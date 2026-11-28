@@ -19,7 +19,15 @@
     fetch(LIST, { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        const files = data && Array.isArray(data.files) ? data.files : [];
+        const listed = data && Array.isArray(data.files) ? data.files : [];
+        const originals = new Set(listed.filter(path => !path.startsWith('half/')).map(path => path.split('?')[0]));
+        const params = new URLSearchParams(location.search);
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const useHalf = !params.getAll('fullart').includes('1') && (params.has('low-memory') || ios || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4));
+        // If both sizes are listed, let the renderer reuse the original it
+        // already needs. A standalone half-size request can still warm cache.
+        const files = listed.filter(path => !path.startsWith('half/') ||
+          (useHalf && !originals.has(path.slice('half/'.length).split('?')[0])));
         let next = 0;
         const worker = () => {
           if (next >= files.length) return Promise.resolve();
