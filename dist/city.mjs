@@ -223,19 +223,25 @@ function drainImageQueue(){
 function queueImage(path,url){return new Promise((resolve,reject)=>{imageQueue.push({path,url,resolve,reject});drainImageQueue();});}
 const retryImage=(p,url)=>queueImageWithRetry(queueImage,p,url,{onRetry:({error})=>{imageLoadRetries++;lastImageLoadFailure={path:p,message:error.message,retrying:true};}});
 async function load(p){const url=new URL(p,document.baseURI).href;if(images.has(p))return images.get(p);const other=imagesByURL.get(url);if(other){images.set(p,other);return other;}let pending=pendingImages.get(url);if(pending)joinedImageRequests++;else{pending=retryImage(p,url);pendingImages.set(url,pending);}try{const im=await pending;images.set(p,im);imagesByURL.set(url,im);return im;}finally{if(pendingImages.get(url)===pending)pendingImages.delete(url);}}
-// A reduced painting is constructed from an expendable decoder. Never borrow a
-// retained scene image here: releasing that shared HTMLImageElement would leave
-// an already registered building complete but 0x0 on low-memory phones.
-// Phones load ready-made half-size paintings (built at deploy from art-half-resolution/) instead of
-// downloading and decoding the full painting only to shrink it. ?fullart=1 keeps the old path for comparison.
+// Reused districts can build a smaller copy from an image that is already
+// retained by the original district. Only release decoders we own.
+const borrowedDensitySources=new WeakSet();
+let reusedDensitySources=0;
 const halfArt=LOW_MEMORY&&!/[?&]fullart=1(&|$)/.test(location.search)?await fetch('half/index.json?v=1').then(r=>r.ok?r.json():null).catch(()=>null):null;
-function loadDensitySource(p){const bare=p.split('?')[0],full=halfArt?.[bare],fullLoad=()=>retryImage(p,new URL(p,document.baseURI).href);
+function loadDensitySource(path){
+ const url=new URL(path,document.baseURI).href,retained=imagesByURL.get(url);
+ if(retained?.naturalWidth>0){borrowedDensitySources.add(retained);reusedDensitySources++;return retained;}
+ const bare=path.split('?')[0],full=halfArt?.[bare],fullLoad=()=>retryImage(path,url);
  if(!full)return fullLoad();
- return retryImage('half/'+bare,new URL('half/'+bare,document.baseURI).href).then(i=>{i.cwFullWidth=full[0];i.cwFullHeight=full[1];return i;},fullLoad);}
+ return retryImage('half/'+bare,new URL('half/'+bare,document.baseURI).href).then(image=>{image.cwFullWidth=full[0];image.cwFullHeight=full[1];return image;},fullLoad);
+}
+function releaseDensitySource(_,source){
+ if(!borrowedDensitySources.has(source))phoneBudget.releaseSource(source);
+}
 const constructionReleases=[];
 function releaseConstructionSource(path,image){if(!LOW_MEMORY)return false;const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;for(const [key,value]of images)if(value===image){images.delete(key);imagesByURL.delete(new URL(key,document.baseURI).href);}const released=phoneBudget.releaseSource(image);if(released)constructionReleases.push({path,width,height,sourceMiB:width*height*4/1048576});return released;}
-const imageLoaderReport=()=>({lowMemory:LOW_MEMORY,ios:memoryIOS,limit:IMAGE_LOAD_LIMIT,timeoutMs:IMAGE_LOAD_TIMEOUT_MS,timeouts:imageLoadTimeouts,retries:imageLoadRetries,lastFailure:lastImageLoadFailure,active:activeImageLoads,queued:imageQueue.length,pending:pendingImages.size,peak:peakImageLoads,completed:completedImageLoads,joined:joinedImageRequests,cached:images.size,decodedMiB:Number((decodedImagePixels*4/1048576).toFixed(1)),largest:largestDecodedImage,...sourceImageResidency(images),constructionReleases});
-const cityImageDensity=createCityImageDensity({load,loadSource:loadDensitySource,enabled:LOW_MEMORY,factor:.5,release:(_,source)=>phoneBudget.releaseSource(source)});
+const imageLoaderReport=()=>({lowMemory:LOW_MEMORY,ios:memoryIOS,limit:IMAGE_LOAD_LIMIT,timeoutMs:IMAGE_LOAD_TIMEOUT_MS,timeouts:imageLoadTimeouts,retries:imageLoadRetries,lastFailure:lastImageLoadFailure,active:activeImageLoads,queued:imageQueue.length,pending:pendingImages.size,peak:peakImageLoads,completed:completedImageLoads,joined:joinedImageRequests,reusedDensitySources,cached:images.size,decodedMiB:Number((decodedImagePixels*4/1048576).toFixed(1)),largest:largestDecodedImage,...sourceImageResidency(images),constructionReleases});
+const cityImageDensity=createCityImageDensity({load,loadSource:loadDensitySource,enabled:LOW_MEMORY,factor:.5,release:releaseDensitySource});
 const pathDS='assets/graphics-p17/dolly_sisters/';
 window.CWPhoneBoot?.stage('Loading street paintings');
 const houseMeta=ds.sprites.filter(x=>x.category==='buildings'&&!/watch|theatre/.test(x.id));
@@ -359,7 +365,7 @@ let sectionS010=null;try{sectionS010=await createSectionS010({read,load,addSprit
 // The four S012 paintings remain in the scene for day and night cutaways.
 // On memory-constrained devices retain their exact-size pixels, independent
 // of the decoder's HTMLImageElement lifetime.
-const s012Paintings=createCityImageDensity({load,loadSource:loadDensitySource,enabled:LOW_MEMORY,factor:1,release:(_,source)=>phoneBudget.releaseSource(source)});
+const s012Paintings=createCityImageDensity({load,loadSource:loadDensitySource,enabled:LOW_MEMORY,factor:1,release:releaseDensitySource});
 let sectionS012=null;try{sectionS012=await createSectionS012({read,load:s012Paintings.image,addSprites:addStreetSprites,lightAnchors:watchLightAnchors});}catch(error){console.error('S012 unavailable; original premises retained',error);}
 let sectionParkLane=null;
 try{
