@@ -1,7 +1,7 @@
-import {createNewspaperReader} from './newspaper-reader.mjs?v=p21-b407-s039-reuse';
+import {createNewspaperReader} from './newspaper-reader.mjs?v=p21-b407-s039-reuse-watch1';
 
 /** Additive bridge for the existing P12/LAB01 notebook. No core game file edits. */
-export async function installCityWatchNewspapers({catalog,editorial=null,getContext,saveKey,storage=window.CW_LAB?.storage,onRefer=null,canRead=()=>true,onPurchaseRequired=()=>{}}){
+export async function installCityWatchNewspapers({catalog,editorial=null,getContext,saveKey,storage=window.CW_LAB?.storage,onRefer=null,canRead=()=>true,onPurchaseRequired=()=>{},extraNews=null}){
   const api=window.CW_NOTEBOOK,overlay=document.getElementById('watch-notebook'),tabs=document.getElementById('nb-tabs'),content=document.getElementById('nb-content');
   if(!api||!overlay||!tabs||!content)throw new Error('Load the real Watch notebook before the newspaper bridge');
   if(document.getElementById('cw-newspaper-reader'))throw new Error('Newspapers are already installed');
@@ -19,7 +19,7 @@ export async function installCityWatchNewspapers({catalog,editorial=null,getCont
     if(tabs.querySelector('[data-tab="Clippings"]'))return;
     const tab=document.createElement('button');tab.id='cw-news-clippings-tab';tab.type='button';tab.dataset.tab='Clippings';tab.textContent='Clippings';tab.onclick=showClippings;tabs.append(tab);
   }
-  reader=await createNewspaperReader({catalog,editorial,getContext,onRefer,canRead,onPurchaseRequired,
+  reader=await createNewspaperReader({catalog,editorial,getContext,onRefer,canRead,onPurchaseRequired,extraNews,
     load(){lastRaw=storage.getItem(saveKey);return lastRaw==null?null:JSON.parse(lastRaw);},
     save(value){if(storage.getItem(saveKey)!==lastRaw)throw new Error('Clippings changed in another session. Reopen the game before saving.');const next=JSON.stringify(value);storage.setItem(saveKey,next);lastRaw=next;},
     onNotebook(){if(api.open()!==false)showClippings();},

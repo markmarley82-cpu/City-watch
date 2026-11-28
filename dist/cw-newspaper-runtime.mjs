@@ -1,6 +1,7 @@
 import {BRIDGE_CASE,BRIDGE_REPORT,bridgeReportPublished,withBridgeEdition} from './newspapers/bridge-closure-edition.mjs?v=1';
 import {editionFor,ownsNewspaper} from './newspapers/purchases.mjs?v=p21-b407-s039-reuse';
-import {installCityWatchNewspapers} from './newspapers/city-watch-newspaper-bridge.mjs?v=p21-b407-s039-reuse';
+import {installCityWatchNewspapers} from './newspapers/city-watch-newspaper-bridge.mjs?v=p21-b407-s039-reuse-watch1';
+import {watchStories} from './newspapers/watch-news.mjs?v=1';
 import {campaignNewspaperContext} from './newspapers/campaign-leads.mjs?v=p21-b407-s039-reuse';
 
 const read = async name => {
@@ -45,6 +46,7 @@ async function start() {
       const notice=document.getElementById('message');if(notice)notice.textContent='Return to the city to follow this saved lead.';
       return false;
     },
+    extraNews: paper=>watchStories(window.CWP21State?.create(localStorage).read().state,paper),
     canRead: paper=>ownsNewspaper(window.CWP21State?.create(localStorage).read().state,paper),
     onPurchaseRequired: ()=>{const message='Buy this edition from a newspaper seller in the street.';if(window.CWP21City)window.CWP21City.tell(message);else{const notice=document.getElementById('message');if(notice)notice.textContent=message;}}
   });

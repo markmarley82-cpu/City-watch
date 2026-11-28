@@ -194,7 +194,10 @@ function bridgeContactClick(p){
 }
 // ---- Street incidents (28 Nov 2026) ----
 let incidentMod=null,incidentActors=[],incidentTick=0;
-const incidentLoad=()=>incidentMod||import('./cases/street-incidents.mjs?v=1').then(m=>incidentMod=m).catch(()=>null);
+// Newsboys shout what the officer just did (watch-news.mjs). Once per story.
+let newsMod=null;import('./newspapers/watch-news.mjs?v=1').then(m=>{newsMod=m;}).catch(()=>{});
+function newsboyCry(s){if(!newsMod)return;const h=newsMod.latestHeadline(s);if(!h)return;let seen=null;try{seen=localStorage.getItem('cw_newsboy_cried');localStorage.setItem('cw_newsboy_cried',h.id);}catch{return;}if(seen===h.id)return;setTimeout(()=>city.tell('A newsboy is already shouting it: “'+h.headline+'” Buy a paper from a seller to read the story.'),6000);}
+const incidentLoad=()=>incidentMod||import('./cases/street-incidents.mjs?v=2').then(m=>incidentMod=m).catch(()=>null);
 incidentLoad();
 function incidentStore(fn){const st=window.CWP21State.create(localStorage),latest=st.read(),r=fn(latest);if(r&&st.replaceRecord(r.next,latest.revision)){refresh();return r;}return null;}
 function tickIncidents(){
@@ -297,7 +300,7 @@ let lastCaseState=null;
 function dutyDeskAction(record=state(),assigned=assignmentContact(record),view=patrolDuty?.view(record)){return !record.pending&&(view?.firstCase||view?.incidentChoice||view?.dimwell||view?.action==='inspect'&&patrolDuty?.shiftDisturbance(record)||assigned?.id==='colon')&&['book','report'].includes(view?.action)?view:null;}
 function primaryAction(){const record=state(),action=assignmentAction(record,encounterBinding(record));if(action.kind==='bridge')return openBridgeCase();if(action.kind==='carrot')return patrolDuty.goCarrot();if(action.kind==='patrol')return patrolDuty.menu();if(action.kind==='chase')return chaseMenu();if(action.kind==='battle')return battle();if(action.kind==='talk')return service('talk',action.id);if(action.kind==='room')return window.CWP21Game.room(city.nearDoor());return walkTo();}
 // One fresh record per HUD refresh. Interactions and saves still read storage separately.
-function refresh(){const v=state(),s=v.state;patrolDuty?.observeDimwell(v);patrolDuty?.observeDeliveryTail(v);syncDeliveryRunner(v);syncMarketActors(v);syncPurseActors(v);bridgeObserve(v);syncBridgeActors(v);incidentObserve(v);syncIncidentActors(v);const filed=filedCase(lastCaseState,s);lastCaseState={chapter:s.chapter,merit:s.merit,coins:s.coins};if(filed)city.tell(filed);if(window.CWP21Game)window.CWP21Game.weaponArtId=window.CWWeapons.inventory(s).equipped;$('p21-health').textContent='Health '+s.hp+'/'+s.maxhp;$('p21-money').textContent=s.coins+(s.coins===1?' coin':' coins');const rank=window.CWP21State?.career(s);
+function refresh(){const v=state(),s=v.state;patrolDuty?.observeDimwell(v);patrolDuty?.observeDeliveryTail(v);syncDeliveryRunner(v);syncMarketActors(v);syncPurseActors(v);bridgeObserve(v);syncBridgeActors(v);incidentObserve(v);syncIncidentActors(v);newsboyCry(s);const filed=filedCase(lastCaseState,s);lastCaseState={chapter:s.chapter,merit:s.merit,coins:s.coins};if(filed)city.tell(filed);if(window.CWP21Game)window.CWP21Game.weaponArtId=window.CWWeapons.inventory(s).equipped;$('p21-health').textContent='Health '+s.hp+'/'+s.maxhp;$('p21-money').textContent=s.coins+(s.coins===1?' coin':' coins');const rank=window.CWP21State?.career(s);
  $('p21-merit').textContent=(rank?rank.name+' · ':'')+s.merit+' merit';
  if(window.CWP21Game?.patrolDuty){
   const inCustody=window.CWP21Game.patrolDuty.escortActive(v);
@@ -341,7 +344,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=7'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=8'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -559,7 +562,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=7'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=8'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});

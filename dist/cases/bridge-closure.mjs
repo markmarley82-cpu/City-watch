@@ -170,7 +170,7 @@ export function apply(record,{id,mentor,position}){
     return {next,message:mentor==='WATCH-04'?'Nobby joins the waiting drivers. You can watch the collector or reopen the crossing.':'Colon stays beside you while the queue waits. Watch the collector, or call it off and reopen.'};
   }
   const proved=id==='file-proved';
-  c.status='filed';c.outcome=proved?'organiser-proved':c.evidence.includes('collector')?'collector-observed':'passage-reopened';
+  c.status='filed';c.filedAt=Date.now();c.outcome=proved?'organiser-proved':c.evidence.includes('collector')?'collector-observed':'passage-reopened';
   c.merit=proved?5:2;
   if(c.prologue&&c.lookoutResult&&c.lookoutResult!=='escaped')c.merit+=1;
   next.state.merit+=c.merit;

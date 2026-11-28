@@ -11,7 +11,7 @@ export function restoreNewspaperFocus(priorFocus,doc=document,app=doc.getElement
 }
 
 /** load/save own only this extension's clipping state. Never pass the player save. */
-export async function createNewspaperReader({catalog,editorial=null,getContext,load,save,onNotebook,onRefer=null,onModal=()=>{},canRead=()=>true,onPurchaseRequired=()=>{},app=document.getElementById('app')}){
+export async function createNewspaperReader({catalog,editorial=null,getContext,load,save,onNotebook,onRefer=null,onModal=()=>{},canRead=()=>true,onPurchaseRequired=()=>{},extraNews=null,app=document.getElementById('app')}){
   if(typeof getContext!=='function'||typeof load!=='function'||typeof save!=='function'||typeof onNotebook!=='function')throw new TypeError('Explicit context, storage and notebook adapters are required');
   const model=createNewspapers(catalog);
   const editorialModel=editorial?createEditorial(editorial):null;
@@ -41,6 +41,8 @@ export async function createNewspaperReader({catalog,editorial=null,getContext,l
   function say(text){status.textContent=text;}
   function render(){
     const list=items(),a=current(),editionCopy=!archive&&editorialModel?editorialModel.edition(paper,context(),a?.id??'front'):null;dialog.dataset.paper=paper;
+    // The Watch's own doings go on top (watch-news.mjs). The edition keeps its four slots.
+    if(editionCopy&&typeof extraNews==='function'){let x=[];try{x=extraNews(paper)||[];}catch{}if(x.length)editionCopy.news=[...x,...editionCopy.news].slice(0,4);}
     chooseTimes.setAttribute('aria-pressed',String(paper==='times'));chooseInquirer.setAttribute('aria-pressed',String(paper==='inquirer'));
     brand.replaceChildren();
     if(paper==='times'){
@@ -69,7 +71,7 @@ export async function createNewspaperReader({catalog,editorial=null,getContext,l
         article.append(el('p','cw-news-eyebrow',label),el('h3','',item.headline));
         if(item.illustration){const figure=el('figure','cw-news-story-figure'),image=el('img','cw-news-story-image');image.src=asset(item.illustration.file);image.alt=item.illustration.alt;image.width=1536;image.height=1024;figure.append(image,el('figcaption','',item.illustration.caption));article.append(figure);}
         article.append(el('p','cw-news-story-text',item.body));
-        if(kind==='news'){
+        if(kind==='news'&&!item.watch){
           const mention=button('Mention this story',()=>{
             const event=new CustomEvent('cw:newspaper-mentioned',{bubbles:true,cancelable:true,detail:{paper,articleId:item.id,slot:a?.id??'front'}});
             dialog.dispatchEvent(event);say(event.defaultPrevented?'You mention the story to the people nearby.':'Come closer to someone before mentioning the story.');
@@ -88,7 +90,7 @@ export async function createNewspaperReader({catalog,editorial=null,getContext,l
       ];
       editionCopy.news.forEach((item,index)=>{
         const spread=el('section','cw-news-spread'+(index%2?' cw-news-spread-reverse':''));spread.setAttribute('aria-label','City report and notices');
-        const story=card(item,'news',paper==='times'?'From around the city':'More from the people’s paper'),rail=el('aside','cw-news-small-column');rail.setAttribute('aria-label','Advertisements and correspondence');rail.append(...rails[index]);spread.append(story,rail);mixed.append(spread);
+        const story=card(item,'news',item.watch?(paper==='times'?'Watch report':'Our coppers, your money'):paper==='times'?'From around the city':'More from the people’s paper'),rail=el('aside','cw-news-small-column');rail.setAttribute('aria-label','Advertisements and correspondence');rail.append(...rails[index]);spread.append(story,rail);mixed.append(spread);
         if(index===1&&editionCopy.vegetable){const v=editionCopy.vegetable,feature=el('figure','cw-news-vegetable'),picture=el('img');picture.src=asset(v.image);picture.alt=v.alt;picture.width=1024;picture.height=1024;const caption=el('figcaption');caption.append(el('h3','',v.headline),el('p','',v.body));feature.append(picture,caption);mixed.append(feature);}
       });
       body.append(mixed);
