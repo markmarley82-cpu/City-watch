@@ -50,6 +50,6 @@ export function createDibbler({city,actors,nearest,onChange}){
  click(p){if(distance(p,actor.p)>1.2)return false;if(nearby())return open();pendingWalk=true;if(!city.nav(actor.p.slice(0,2),actor.p[2])){pendingWalk=false;return true;}city.tell('Walking to Dibbler’s sausage tray.');return true;},
  find(){pendingWalk=true;if(!city.nav(actor.p.slice(0,2),actor.p[2]))pendingWalk=false;else city.tell('Walking to Dibbler’s current selling spot.');},
  drawLabels(ctx,project,zoom){if(!nearby()||zoom<.3)return;const q=project(actor.p);ctx.save();ctx.translate(q.x,q.y-74);ctx.scale(1/zoom,1/zoom);ctx.font='600 12px Georgia';ctx.textAlign='center';ctx.fillStyle='#271d13ef';ctx.fillRect(-63,-14,126,22);ctx.fillStyle='#ffe8b5';ctx.fillText('Dibbler’s tray',0,1);ctx.restore();},
- draw(ctx,p,project){if(!image.complete||!image.naturalWidth)return;const q=project(p);ctx.drawImage(image,207,124,609,1165,q.x-64*609/1165/2,q.y-64,64*609/1165,64);},
+ draw(ctx,p,project){if(!image.complete||!image.naturalWidth)return;const q=project(p);window.CWCharacters.drawSprite(ctx,image,207,124,609,1165,q.x-64*609/1165/2,q.y-64,64*609/1165,64);},
  report:()=>({identity:actor.id,position:actor.p.slice(),stop:current.id,stops:stops.map(s=>({id:s.id,p:s.p.slice()})),artReady:!!image.naturalWidth,animation:'static selling pose; relocation offscreen only',saveKeysAdded:0})};
 }
