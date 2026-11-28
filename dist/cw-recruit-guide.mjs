@@ -3,7 +3,7 @@ export function createRecruitGuide({city,game,freshRecruit=false,storage=localSt
  let progress,storageOK=true,focus=null,lastRibbon='',highlight=null,welcomeOffered=false,section='patrol',welcoming=false,searchTerm='',lessonKey='',lessonSince=Date.now(),attempts=0;
  try{progress=decodeProgress(storage.getItem(GUIDE_KEY));}catch{progress=newProgress();storageOK=false;}
  const make=(tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
- const style=make('link');style.rel='stylesheet';style.href=new URL('cw-recruit-guide.css?v=p21-b407-s039-reuse-bridge-ui1',import.meta.url).href;doc.head.append(style);
+ const style=make('link');style.rel='stylesheet';style.href=new URL('cw-recruit-guide.css?v=p21-b407-s039-reuse-bridge-ui1-hud1',import.meta.url).href;doc.head.append(style);
  const button=(text,fn)=>{const b=make('button','',text);b.type='button';b.onclick=fn;return b;};
  const help=button('Recruit guide',()=>open());help.id='cw-recruit-guide-open';
  (doc.querySelector('.cw-phone-extra-actions')||doc.querySelector('.city-tools')).append(help);

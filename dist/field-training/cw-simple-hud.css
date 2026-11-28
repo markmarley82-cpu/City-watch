@@ -1,0 +1,213 @@
+/* The campaign's simple controls share the screen with the fight. */
+body.cw-simple .shell {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding: 0;
+  background: #191713;
+}
+body.cw-simple .battle-view {
+  grid-area: 1 / 1;
+  grid-template-rows: minmax(0,1fr);
+}
+body.cw-simple .sheet {display:none}
+body.cw-simple :is(header.brand, #incident-brief, #target-intent, #scene-feedback,
+                   #scene-label, #actors, #command-tabs, .folio-page) {
+  display: none !important;
+}
+body.cw-simple #turn-status {
+  top: 8px;
+  right: 8px;
+  padding: 4px 7px;
+  border: none;
+  border-radius: 4px;
+  background: #191713e8;
+  color: #fff0d2;
+  font-size: 13px;
+}
+#cw-sb {
+  display: none;
+}
+body.cw-simple #cw-sb {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: #fff0cf;
+  font: 14px/1.3 Georgia, serif;
+}
+#cw-sb::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 155px;
+  max-height: 35%;
+  background: linear-gradient(transparent, #160f09d9);
+}
+#cw-sb button {pointer-events:auto}
+#cw-sb .status {
+  position: absolute;
+  bottom: 106px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 16px));
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background: #231b14ed;
+  border: 1px solid #88673d;
+  border-radius: 5px;
+  color: #fff0cf;
+  font-size: 12px;
+}
+#cw-sb .cw-stamina {
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.1;
+}
+#cw-sb .foes {flex-grow: 1.65}
+#cw-sb .cw-stamina meter {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: #48372a;
+}
+#cw-sb .cw-stamina meter::-webkit-meter-bar {
+  background: #48372a;
+  border: 0;
+  border-radius: 2px;
+}
+#cw-sb .cw-stamina meter::-webkit-meter-optimum-value {background: #a9bd8d}
+#cw-sb .foes meter::-webkit-meter-optimum-value {background: #e5b976}
+#cw-sb .cw-stamina meter::-moz-meter-bar {background: #a9bd8d}
+#cw-sb .foes meter::-moz-meter-bar {background: #e5b976}
+#cw-sb button[data-next-foe] {
+  flex: none;
+  font-size: 12px;
+  text-decoration: underline;
+}
+#cw-sb .msg {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: min(65%, 300px);
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #231b14e6;
+  color: #fff0cf;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#cw-sb .msg:empty {display:none}
+#cw-sb button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  padding: 3px 7px;
+  white-space: normal;
+  font: inherit;
+  touch-action: manipulation;
+}
+#cw-sb .actions {
+  --cw-action-width: 54px;
+  position: absolute;
+  inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+}
+#cw-sb .dock {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--cw-action-width));
+  gap: 3px;
+}
+#cw-sb .actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #fff0cf;
+  font: 700 11px/14px Georgia, serif;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000, 0 0 6px #000;
+}
+#cw-sb .dock button[data-c="bargain"] {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 3px);
+  width: var(--cw-action-width);
+}
+#cw-sb .actions button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px #e6be77;
+}
+#cw-sb .hud-art {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  color: #eed096;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+#cw-sb .hud-art svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cw-sb [data-art="truncheon"] {background-image:url('../assets/p20-base-03/inventory-v06/item-good-truncheon.exact.webp')}
+#cw-sb [data-art="boots"] {background-image:url('../assets/city-services-b97/stock-quality-boots.webp')}
+#cw-sb [data-art="bandage"] {background-image:url('../assets/p20-base-03/inventory-v06/item-bandages.exact.webp')}
+#cw-sb button:disabled {
+  opacity: .48;
+}
+#cw-sb button:focus-visible {
+  outline: 2px solid #f4ce83;
+  outline-offset: -3px;
+}
+#cw-sb .extras {
+  bottom: 150px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+  pointer-events: auto;
+  gap: 3px;
+}
+#cw-sb .extras button {
+  flex: 0 0 auto;
+  max-width: 84px;
+  padding: 1px 4px;
+  background: #231b14d9;
+}
+#cw-sb .hud-supplies {display: contents}
+#cw-sb [data-art="coffee"] {background-image:url('../assets/shop-tray/coffee.webp')}
+#cw-sb [data-art="crossbow"] {background-image:url('../assets/shop-tray/service-crossbow.webp')}
+#cw-sb [data-art="snack"] {background-image:url('../assets/dibbler-v1/sausage.webp')}
+#cw-sb [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 310px) {
+  #cw-sb .actions {--cw-action-width: 46px}
+}
