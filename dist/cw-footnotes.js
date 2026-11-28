@@ -203,18 +203,26 @@
       box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));' +
         'max-width:520px;margin:0 auto;padding:10px 14px;box-sizing:border-box;background:rgba(28,22,16,.95);' +
         'color:#efe3c8;border-top:2px solid #b08a4a;border-radius:6px;font:italic 15px/1.4 Georgia,serif;' +
-        'z-index:100000;transform:translateY(160%);transition:transform .35s ease;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none';
+        'z-index:100000;opacity:0;transform:translateY(160%);transition:transform .35s ease,opacity .35s ease;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none';
     }
     var h = host();
     if (box.parentNode !== h) h.appendChild(box);
     box.textContent = '* ' + text;
     showing = true;
-    box.style.transform = 'translateY(160%)';
+    var inCombat = h.id === 'p21-combat-dialog';
+    box.style.transform = inCombat ? 'translateY(-12px)' : 'translateY(160%)';
     void box.offsetWidth;
+    box.style.opacity = '1';
     box.style.transform = 'translateY(0)';
     clearTimeout(hideTimer); hideTimer = setTimeout(hide, SHOW_MS);
   }
-  function hide() { if (box) box.style.transform = 'translateY(160%)'; showing = false; }
+  function hide() {
+    if (box) {
+      box.style.opacity = '0';
+      box.style.transform = box.parentNode?.id === 'p21-combat-dialog' ? 'translateY(-12px)' : 'translateY(160%)';
+    }
+    showing = false;
+  }
 
   var Footnotes = {
     render: defaultRender,

@@ -100,7 +100,7 @@ body.cw-report #active-name,body.cw-report .officer-strip,body.cw-report #comman
 .result .cw-big{font:700 30px/1.15 Georgia,serif;margin:6px 0 4px}.result .cw-line{font-size:18px;margin:2px 0}.result .cw-verdict{font-size:17px;margin:6px 0}
 .result .cw-details summary{cursor:pointer;font-size:14px;opacity:.75;margin-top:4px}.result .cw-details[open] summary{margin-bottom:6px}
 body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex:1 1 100%}
-</style></head>
+</style><link rel="stylesheet" href="cw-simple-hud.css?v=campaign1"></head>
 <body><main class="shell">
 <header class="brand"><a class="cw-training-return" href="../index.html" aria-label="Return to patrol"><img src="../watch-oath/assets/watch-badge-star.webp" alt=""><span>← Patrol</span></a><div class="brand-copy"><span class="eyebrow">CITY WATCH</span><h1 id="case-title">Taproom yard</h1></div><button id="notebook-open" aria-haspopup="dialog"><span data-icon="book" aria-hidden="true"></span><span>Notebook</span></button><button id="setup-open" aria-label="Demo setup" aria-haspopup="dialog">⋯</button></header>
 <section class="battle-view" aria-label="Battle scene and targets"><section id="incident-brief" class="incident-brief" aria-label="Incident objective"><div class="incident-brief-line"><strong id="incident-goal"></strong><span id="incident-progress"></span></div><div id="incident-gauge" class="incident-gauge" role="progressbar" aria-label="Suspects in custody" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0"><i id="incident-gauge-fill"></i></div><span id="incident-danger" class="incident-danger" hidden></span></section><div class="stage-wrap"><canvas id="scene" width="900" height="720" tabindex="0" role="img" aria-label="Taproom-yard battle. Select an opponent with the target buttons, then choose a command. Tap a highlighted space to move one step. The Move tab has four direct controls."></canvas><span class="scene-label" id="scene-label"></span><span class="round-label" id="turn-status"></span><div id="target-intent" class="target-intent"></div><div id="scene-feedback" class="scene-feedback" role="status" aria-live="polite" aria-atomic="true" hidden><span class="report-caption" id="event-number"></span><strong id="feedback-summary"></strong><span id="feedback-detail"></span><span id="patrol-remark" class="patrol-remark" hidden></span></div></div><div class="actor-tabs" id="actors" aria-label="Select opponent"></div></section>
@@ -397,11 +397,29 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BastionInput=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   const project=(x,y)=>({x:405+(x-y)*43,y:360+(x+y)*24});
   function camera(w,h){const left=project(0,5).x-68,right=project(7,0).x+68,top=project(0,0).y-155,bottom=project(7,5).y+32,scale=Math.min(w/(right-left),Math.max(1,h-62)/(bottom-top));return {scale,x:(w-(right+left)*scale)/2,y:h-bottom*scale-35};}
-  function pickStep(reachable,screenX,screenY,w,h){
-    const view=camera(w,h),x=(screenX-view.x)/view.scale,y=(screenY-view.y)/view.scale;
+  function fighterCamera(w,h,actors,steps){
+    const base=camera(w,h);
+    if(!actors.length)return base;
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const {x,y,headroom} of actors){
+      left=Math.min(left,x-62);right=Math.max(right,x+62);
+      top=Math.min(top,y-headroom);bottom=Math.max(bottom,y+24);
+    }
+    for(const {x,y} of steps){
+      const foot=project(x,y);
+      left=Math.min(left,foot.x-43);right=Math.max(right,foot.x+43);
+      top=Math.min(top,foot.y-24);bottom=Math.max(bottom,foot.y+24);
+    }
+    const upper=Math.min(104,h*.23),lower=h-Math.min(20,h*.05);
+    const scale=Math.min(base.scale*1.6,(w-24)/(right-left),(lower-upper)/(bottom-top));
+    if(scale<=0)return base;
+    return {scale,x:(w-(left+right)*scale)/2,y:(upper+lower-(top+bottom)*scale)/2};
+  }
+  function pickStep(reachable,screenX,screenY,w,h,view=camera(w,h)){
+    const x=(screenX-view.x)/view.scale,y=(screenY-view.y)/view.scale;
     return reachable.filter(p=>p.cost===1).map(p=>{const q=project(p.x,p.y);return {p,dx:x-q.x,dy:y-q.y};}).filter(q=>Math.abs(q.dx)/43+Math.abs(q.dy)/24<=1.45).sort((a,b)=>a.dx*a.dx+a.dy*a.dy-b.dx*b.dx-b.dy*b.dy)[0]?.p||null;
   }
-  return {project,camera,pickStep};
+  return {project,camera,fighterCamera,pickStep};
 });
 </script><script>/* Battle feedback is derived from real state changes; it never changes combat state. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BastionFeedback=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
@@ -713,14 +731,23 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
     if(w<1||h<1)return;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#353a30';ctx.fillRect(0,0,w,h);
-    view=I.camera(w,h);
+    const simple=document.body.classList.contains('cw-simple');
+    const steps=state.mode!=='classic'&&state.phase==='battle'&&(simple||showMoves||state.mode==='grid')
+      ? C.reachable(state).filter(p=>p.cost===1):[];
+    if(simple){
+      const fighters=state.actors.filter(a=>!['released','escaped'].includes(a.status)).map(a=>({
+        ...position(a),headroom:Math.max(108,window.CWTrainingCharacter.height(a))+42
+      }));
+      const dockRoom=document.body.classList.contains('cw-combat-extras')?184:150;
+      view=I.fighterCamera(w,h-Math.min(dockRoom,h*.43),fighters,steps);
+    }else view=I.camera(w,h);
     const battleScene=window.BastionLocations.resolve(state);canvas.dataset.district=battleScene.id;canvas.dataset.battlePlace=state.location?.placeLabel||battleScene.label;const sceneLabel=document.querySelector('.scene-label');if(sceneLabel)sceneLabel.textContent=(state.location?.placeLabel||battleScene.label)+(window.BastionLocations.lightingCopy(state.location?.lighting)?' · '+state.location.lighting.phase:'');
     const background=battlePainting(battleScene)||(battleScene.id==='tavern'?images.courtyard:null);
     if(background){canvas.dataset.backdropLighting=JSON.stringify(backdropPainter.paint(ctx,background,w,h,state.location,battleScene.cropTop||0,dpr));}
     else window.BastionLocations.shadeBackground(ctx,w,h,state.location);
     ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
     if(state.mode!=='classic'&&state.phase==='battle'){
-      const moves=new Map(C.reachable(state).filter(p=>p.cost===1).map(p=>[`${p.x},${p.y}`,p]));
+      const moves=new Set(steps.map(p=>`${p.x},${p.y}`));
       if(state.mode==='grid'||(showMoves&&state.budget.move>0)){
         for(let y=0;y<state.height;y++)for(let x=0;x<state.width;x++){
           const blocked=state.obstacles.some(q=>q[0]===x&&q[1]===y),reach=moves.has(`${x},${y}`);
@@ -771,12 +798,14 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
     menu=next;showMoves=menu==='move';error='';notice='';render();
     if(focus){const first=$('menu-'+menu).querySelector('button:not(:disabled)');if(first)first.focus({preventScroll:true});}
   }
+  const campaignHud=()=>campaignMode&&state.phase==='battle'&&state.mode!=='classic';
   let crowdOn=null;
   function render(){
+    document.body.classList.toggle('cw-simple',campaignHud());
     if(campaignMode){const on=state.phase==='battle';if(on!==crowdOn){crowdOn=on;try{parent.CWTeamAudio?.crowd?.(on);}catch{}}}
     deathSpectator.update(state);
     window.CWTrainingCharacter.nameState(state);
-    if(campaignMode&&campaignContext)$('return').textContent=window.CWChase.eligible(campaignContext.pending,state)?'Return to city · pursue suspect':'Record outcome & return to city';
+    if(campaignMode&&campaignContext)$('return').textContent=window.CWChase.eligible(campaignContext.pending,state)?'Back to the city · pursue suspect':'Back to the city';
     if(!animationFrame&&!document.hidden)animationFrame=requestAnimationFrame(animate);
     const a=active(),isBattle=state.phase==='battle';canvas.dataset.partnerName=state.actors.find(a=>a.id==='partner').name;
     let foe=state.actors.find(b=>b.id===target);
@@ -936,47 +965,125 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
   $('end-turn').addEventListener('click',()=>{menu='fight';showMoves=false;perform(()=>C.endTurn(state),false,{type:'endTurn'});});
    // Mark 28 Nov 2026 ("the fights are a trap"): once an officer has no moves and no action left, end the turn for them,
    // so a player on the Move page is never stuck hunting for End turn.
-   // Mark 28 Nov 2026: "the whole fight UI is garbage … use FF7 or Pokémon for inspiration".
-   // Simple battle screen: who you're fighting and how they're doing at the top, your officer above a
-   // command box with four big commands (Fight, Talk, Arrest, Bandage). Moving beside the target and
-   // ending the turn happen automatically; your partner acts on their own. Same rules and actions as the
-   // full controls underneath, which stay one tap away ("Full controls").
-   const simpleCSS=document.createElement('style');simpleCSS.textContent=`
-    body.cw-simple #command-tabs,body.cw-simple #commands,body.cw-simple #end-turn,body.cw-simple #feedback,body.cw-simple #actors{display:none!important}
-    body.cw-simple header.brand,body.cw-simple #incident-brief,body.cw-simple #target-intent,body.cw-simple #scene-feedback{display:none!important}
-    #cw-sb{position:relative;z-index:5;margin:0;padding:10px;background:linear-gradient(#20262f,#151a21);border-top:3px solid #c9a45c;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:Georgia,serif}
-    #cw-sb .msg{grid-column:1/3;background:#f4ead2;color:#2b2116;border:3px solid #6d5432;border-radius:10px;padding:8px 11px;font-size:16px;line-height:1.3;min-height:42px}
-    #cw-sb button{font:700 18px/1.1 Georgia,serif;padding:10px 8px;border-radius:12px;border:2px solid #e9c77d;background:linear-gradient(#3d5a7a,#24384f);color:#fff;text-align:left;display:flex;align-items:center;gap:9px;box-shadow:0 3px 0 #0b1118}
-    #cw-sb button[data-c=fight]{background:linear-gradient(#8e3a26,#5c2214)} #cw-sb button[data-c=arrest]{background:linear-gradient(#6b5a1d,#45390f)} #cw-sb button[data-c=item]{background:linear-gradient(#2f6b45,#1c452c)}
-    #cw-sb button:disabled{opacity:.4;filter:grayscale(.6)} #cw-sb button small{display:block;font:400 12px/1.2 Georgia,serif;opacity:.85;margin-top:3px}
-    #cw-sb .row{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;color:#e8dcc0;font-size:13px}
-    #cw-sb .row a{color:#e9c77d;text-decoration:underline;cursor:pointer}
-    .cw-hpbox{position:fixed;z-index:69;max-width:47%;background:#f4ead2;border:3px solid #6d5432;border-radius:10px;padding:6px 10px;font:700 15px Georgia,serif;color:#2b2116;min-width:40%;box-shadow:0 4px 10px rgba(0,0,0,.45)}
-    .cw-hpbox .bar{height:9px;border-radius:5px;background:#3a2f22;margin-top:4px;overflow:hidden}.cw-hpbox .bar i{display:block;height:100%;background:#4caf50;transition:width .4s}
-    .cw-hpbox .bar.r i{background:#d9a441}.cw-hpbox small{font:400 12px Georgia,serif;display:flex;justify-content:space-between}
-    #cw-sb .cw-mebar{grid-column:1/3;color:#f1e4c6;font:700 15px Georgia,serif;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
-    #cw-sb .cw-mebar .bar{height:10px;border-radius:5px;background:#3a2f22;overflow:hidden}#cw-sb .cw-mebar .bar i{display:block;height:100%;background:#4caf50}#cw-sb .cw-mebar small{font:400 12px Georgia,serif;opacity:.85}
-    body:not(.cw-simple) .cw-hpbox,body:not(.cw-simple) #cw-sb{display:none!important}`;
-   document.head.append(simpleCSS);
-   const sb=document.createElement('section');sb.id='cw-sb';sb.innerHTML='<div class="msg" aria-live="polite"></div><button data-c="fight">⚔<span>Fight<small>Truncheon</small></span></button><button data-c="talk">💬<span>Talk<small>Wear down their nerve</small></span></button><button data-c="arrest">⛓<span>Arrest<small>When they give up</small></span></button><button data-c="item">🩹<span>Bandage<small></small></span></button><div class="row"><span class="who"></span><a role="button" tabindex="0" data-full>Full controls</a></div>';
-   (document.querySelector('section.sheet')||document.body).prepend(sb);
-   const foeBox=document.createElement('div');foeBox.className='cw-hpbox';foeBox.style.cssText='top:calc(env(safe-area-inset-top,0px) + 8px);left:8px';document.body.append(foeBox);
-   const meBox=document.createElement('div');meBox.className='cw-hpbox';meBox.style.cssText='';sb.querySelector('.msg').after(meBox);meBox.className='cw-mebar';
+   // Keep the campaign controls beside the battlefield and reuse the tactical
+   // movement and equipment menus when the player opens them.
+   const sb=document.createElement('section');
+   sb.id='cw-sb';
+   sb.setAttribute('aria-label','Fight controls');
+   sb.innerHTML=`
+    <div class="status">
+      <div class="cw-stamina cw-mebar">
+        <span data-stamina-label></span><meter min="0" max="1" value="0"></meter>
+      </div>
+      <div class="cw-stamina foes" aria-live="polite">
+        <span data-stamina-label></span><meter min="0" max="1" value="0"></meter>
+      </div>
+      <button type="button" data-next-foe aria-label="Next target" title="Next target" hidden>Next ›</button>
+    </div>
+    <div class="actions" role="group" aria-label="Combat actions"><div class="dock">
+      <button data-c="fight"><span class="hud-art" data-art="truncheon" aria-hidden="true"></span>Strike</button>
+      <button data-c="talk"><span class="hud-art" data-glyph="talk" aria-hidden="true"></span>Talk</button>
+      <button data-c="guard"><span class="hud-art" data-glyph="shield" aria-hidden="true"></span>Guard</button>
+      <button data-c="shove"><span class="hud-art" data-glyph="push" aria-hidden="true"></span>Shove</button>
+      <button data-c="bargain" aria-label="Let the suspect go" hidden><span class="hud-art" data-glyph="exit" aria-hidden="true"></span>Let go</button>
+    </div><div class="dock">
+      <button data-c="arrest"><span class="hud-art" data-glyph="cuffs" aria-hidden="true"></span>Arrest</button>
+      <button data-move aria-pressed="false"><span class="hud-art" data-art="boots" aria-hidden="true"></span>Move</button>
+      <button data-c="item"><span class="hud-art" data-art="bandage" aria-hidden="true"></span>Bandage</button>
+      <button data-end><span class="hud-art" data-glyph="turn" aria-hidden="true"></span>End turn</button>
+    </div></div>
+    <div class="actions extras" role="group" aria-label="Situation-specific actions" hidden>
+      <button data-c="skill" hidden><span class="hud-art" data-glyph="shield" aria-hidden="true"></span><span data-skill-label>Skill</span></button>
+      <button data-c="revive" hidden><span class="hud-art" data-art="coffee" aria-hidden="true"></span>Coffee</button>
+      <button data-c="reload" hidden><span class="hud-art" data-art="crossbow" aria-hidden="true"></span>Reload</button>
+      <button data-c="stow" hidden><span class="hud-art" data-art="truncheon" aria-hidden="true"></span>Stow</button>
+      <button data-c="escape" hidden><span class="hud-art" data-glyph="exit" aria-hidden="true"></span>Withdraw</button>
+      <button data-auto hidden><span class="hud-art" data-glyph="turn" aria-hidden="true"></span>Auto</button>
+      <span class="hud-supplies"></span>
+    </div>
+    <div class="msg" role="status"></div>`;
+   for(const icon of sb.querySelectorAll('[data-glyph]')){
+    const path=icon.dataset.glyph==='turn'?'M4 16h23 M18 7l9 9-9 9':iconPaths[icon.dataset.glyph];
+    icon.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>';
+   }
+   document.querySelector('.stage-wrap').append(sb);
+   const foeBox=sb.querySelector('.foes'),meBox=sb.querySelector('.cw-mebar'),end=sb.querySelector('[data-end]');
+   let statusKey='';
+   const nextFoe=sb.querySelector('[data-next-foe]');
+   nextFoe.onclick=()=>{
+    if(busy)return;
+    const foes=liveFoes();
+    if(foes.length<2)return;
+    const current=foes.findIndex(foe=>foe.id===target);
+    target=foes[(current+1)%foes.length].id;
+    draw();
+   };
    const msg=sb.querySelector('.msg'),btn=c=>sb.querySelector('[data-c='+c+']');
-   let simpleOn=campaignMode,busy=false;
-   sb.querySelector('[data-full]').onclick=()=>{simpleOn=false;document.body.classList.remove('cw-simple');};
-   const pct=(v,m)=>Math.max(0,Math.min(100,Math.round(100*v/Math.max(1,m))))+'%';
-   const nmS=n=>/^Lad in a flat cap$/.test(n)?'the lad':n;
+   const moveButton=sb.querySelector('[data-move]');
+   let busy=false;
+   function stopChoosingSpace(){
+    if(showMoves)setMenu('fight',false);
+   }
+   moveButton.onclick=()=>{
+    if(busy||moveButton.disabled)return;
+    setMenu(showMoves?'fight':'move',false);
+    moveButton.setAttribute('aria-pressed',String(showMoves));
+   };
+   end.onclick=()=>{if(!busy&&!end.disabled)$('end-turn').click();};
+   const hudActions={fight:'strike',talk:'talk',guard:'defend',arrest:'restrain',shove:'shove',item:'item',
+    skill:'skill',revive:'revive',reload:'reload',stow:'stow',bargain:'bargain',escape:'escape'};
+   const selfActions=new Set(['defend','item','revive','reload','stow','escape']);
+   const approachAction=type=>['strike','talk','restrain','shove'].includes(type);
+   const extras=sb.querySelector('.extras'),supplies=sb.querySelector('.hud-supplies'),auto=sb.querySelector('[data-auto]');
+   auto.onclick=()=>{const actor=active();if(!busy&&playerTurn(actor)&&actor.id!=='officer')partnerTurn(actor);};
+   let supplyKey='';
+   function playerTurn(actor){
+    return actor?.team==='watch'&&(actor.id==='officer'||!!window.BastionMentors.skill(actor));
+   }
+   function refreshSupplies(mine){
+    const goods=window.CWDibblerGoods;
+    const entries=(state.supplies?.dibbler||[]).filter(entry=>!entry.used&&goods?.spec(entry.item));
+    const key=JSON.stringify(entries.map(entry=>[entry.id,goods.reason(state,entry.id)]));
+    if(key!==supplyKey){
+     supplyKey=key;
+     supplies.replaceChildren(...entries.map(entry=>{
+      const item=goods.spec(entry.item),button=document.createElement('button');
+      button.type='button';
+      button.innerHTML='<span class="hud-art" data-art="snack" aria-hidden="true"></span>';
+      button.append(item.name);
+      button.title=goods.reason(state,entry.id)||'';
+      button.onclick=()=>{
+       if(busy||!playerTurn(active())||goods.reason(state,entry.id))return;
+       perform(()=>goods.use(state,entry.id),false,{type:'item'});
+       $('end-turn').click();
+      };
+      return button;
+     }));
+    }
+    for(const button of supplies.children)button.disabled=!mine||busy||!!button.title;
+    return entries.length>0;
+   }
+   function updateStamina(group,actor,name,showNerve=false){
+    group.hidden=!actor;
+    if(!actor)return;
+    const label=group.querySelector('[data-stamina-label]');
+    label.textContent=name+' '+actor.hp+'/'+actor.maxHp+(showNerve?' · Nerve '+actor.morale:'');
+    const meter=group.querySelector('meter');
+    meter.max=Math.max(1,actor.maxHp);meter.value=actor.hp;
+    meter.setAttribute('aria-label',name+' stamina');
+   }
+   function hudMessage(text){if(msg.textContent!==text)msg.textContent=text;}
    function liveFoes(){return state.actors.filter(f=>f.team==='opposition'&&!['released','escaped','arrested','incapacitated'].includes(f.status));}
    function pick(a){const foes=liveFoes();return foes.find(x=>x.id===target)||foes.sort((x,y)=>C.distance(a,x)-C.distance(a,y))[0];}
    const wait=ms=>new Promise(r=>setTimeout(r,ms));
    // Step beside the target if needed, then do the action, then end the turn.
    async function command(type,a,f){
     if(busy)return;busy=true;try{
-     target=f.id;
-     if(C.availability(state,type,f.id)&&C.distance(a,f)>1&&(state.budget?.move||0)>=1){const plan=C.approach(state,f.id);if(plan.ok){perform(()=>C.move(state,plan.to.x,plan.to.y),false,{type:'move'});await wait(650);}}
+     stopChoosingSpace();
+     if(!selfActions.has(type)&&f!==a)target=f.id;
+     if(approachAction(type)&&C.availability(state,type,f.id)&&C.distance(a,f)>1&&(state.budget?.move||0)>=1){const plan=C.approach(state,f.id);if(plan.ok){perform(()=>C.move(state,plan.to.x,plan.to.y),false,{type:'move'});await wait(650);}}
      if(state.phase==='battle'&&!C.availability(state,type,f.id)){perform(()=>C.act(state,type,f.id),true,{type,target:f.id});await wait(900);}
-     else if(state.phase==='battle'){msg.textContent=(C.availability(state,type,f.id)||'Not yet.');await wait(1100);}
+     else if(state.phase==='battle'){notice=C.availability(state,type,f.id)||'Not yet';hudMessage(notice);return;}
      if(state.phase==='battle'&&state.actors[state.turn]===a)$('end-turn').click();
     }finally{busy=false;}
    }
@@ -987,24 +1094,60 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
      if(state.phase==='battle'&&state.actors[state.turn]===a)$('end-turn').click();
     }finally{busy=false;}
    }
-   for(const c of ['fight','talk','arrest','item'])btn(c).addEventListener('click',()=>{const a=state.actors[state.turn];if(!a||a.team!=='watch')return;const f=pick(a);if(!f&&c!=='item')return;
-    command({fight:'strike',talk:'talk',arrest:'restrain',item:'item'}[c],a,c==='item'?(f||a):f);});
+   for(const [c,type] of Object.entries(hudActions))btn(c).addEventListener('click',()=>{
+    const a=state.actors[state.turn];
+    if(busy||state.phase!=='battle'||!playerTurn(a)||btn(c).disabled)return;
+    const f=selfActions.has(type)?a:pick(a)||(type==='skill'?a:null);
+    if(f)command(type,a,f);
+   });
    setInterval(()=>{try{
-    const on=simpleOn&&campaignMode&&state&&state.phase==='battle'&&state.mode!=='classic';document.body.classList.toggle('cw-simple',!!on);if(!on)return;
-    const a=state.actors[state.turn],officer=state.actors.find(x=>x.id==='officer'),partner=state.actors.find(x=>x.team==='watch'&&x.id!=='officer');
-    const foes=liveFoes();
-    foeBox.innerHTML=foes.slice(0,2).map(f=>'<div>'+f.name+'<div class="bar"><i style="width:'+pct(f.hp,f.maxHp)+'"></i></div><small><span>Stamina '+f.hp+'/'+f.maxHp+'</span><span>Nerve '+(f.morale??'–')+'</span></small><div class="bar r"><i style="width:'+pct(f.morale??0,f.maxMorale??f.resolve??8)+'"></i></div></div>').join('<hr style="border:0;border-top:1px solid #b9a37a;margin:6px 0">')||'<div>All dealt with</div>';
-    meBox.innerHTML=officer?'<span>'+officer.name+'</span><div class="bar"><i style="width:'+pct(officer.hp,officer.maxHp)+'"></i></div><small>'+officer.hp+'/'+officer.maxHp+(partner?' · '+partner.name+' '+partner.hp+'/'+partner.maxHp:'')+'</small>':'';
-    const mine=a&&a.id==='officer',f=a&&a.team==='watch'?pick(a):null,last=(state.log||[]).slice(-1)[0]||'';
-    msg.textContent=mine&&!busy?'What will '+a.name+' do?'+(f?' ('+nmS(f.name)+' '+(C.distance(a,f)>1?'is a few steps away':'is right in front of you')+')':''):last;
-    for(const c of ['fight','talk','arrest','item']){const type={fight:'strike',talk:'talk',arrest:'restrain',item:'item'}[c];let ok=mine&&!busy&&!!f;
-     if(ok){const r=C.availability(state,type,c==='item'?a.id:f.id);ok=!r||C.distance(a,f)>1&&/beside|reach|adjacent|range/i.test(r)&&(state.budget?.move||0)>=1&&['strike','talk'].includes(type);}
-     btn(c).disabled=!ok;}
-    btn('item').querySelector('small').textContent=(state.items??0)+' left';
-    sb.querySelector('.who').textContent=a?(a.team==='watch'?a.name+'’s turn':'Their turn'):'';
-    if(a&&a.team==='watch'&&a.id!=='officer'&&!busy)partnerTurn(a);
+    if(!campaignHud())return;
+    const a=state.actors[state.turn],officer=state.actors.find(x=>x.id==='officer');
+    const foes=liveFoes(),mine=playerTurn(a),f=a?.team==='watch'?pick(a):null;
+    const watch=mine?a:officer;
+    const selected=foes.find(foe=>foe.id===target)||f||foes[0];
+    const slot=foes.indexOf(selected)+1;
+    const nextStatus=JSON.stringify([watch?.id,watch?.hp,watch?.maxHp,selected?.id,selected?.name,selected?.hp,selected?.maxHp,selected?.morale,slot,foes.length]);
+    if(nextStatus!==statusKey){
+     statusKey=nextStatus;
+     updateStamina(meBox,watch,watch?.id==='officer'?'You':watch?.name);
+     const name=selected?.name==='Lad in a flat cap'?'Lookout':selected?.name;
+     updateStamina(foeBox,selected,name,true);
+     nextFoe.hidden=foes.length<2;
+     nextFoe.setAttribute('aria-label','Next target ('+slot+' of '+foes.length+')');
+    }
+    nextFoe.disabled=!mine||busy;
+    const last=state.log?.at(-1);
+    hudMessage(mine&&!busy?(error||notice||(state.round===1&&state.budget.action&&last?.startsWith('Patrol partner:')?'Choose an action.':last)||'Choose an action.'):a?.team==='watch'?a.name+'’s turn':last||'Opponents’ turn');
+    end.disabled=!mine||busy;
+    const weapon=window.CWWeapons.profile(watch),specialist=window.BastionMentors.skill(watch);
+    btn('skill').hidden=!specialist;
+    if(specialist)btn('skill').querySelector('[data-skill-label]').textContent=specialist.name;
+    btn('revive').hidden=!(state.supplies?.coffee&&state.actors.some(x=>x.team==='watch'&&x.status==='incapacitated'));
+    btn('reload').hidden=!weapon?.range||!!watch?.loaded;
+    btn('stow').hidden=!weapon||weapon.control;
+    btn('bargain').hidden=!selected||(selected.status!=='surrendered'&&selected.morale>4);
+    btn('escape').hidden=!watch||!(watch.x===0||watch.y===0||watch.x===state.width-1||watch.y===state.height-1);
+    const hasSupplies=refreshSupplies(mine);
+    auto.hidden=!mine||a.id==='officer';auto.disabled=busy;
+    extras.hidden=auto.hidden&&!hasSupplies&&![...extras.querySelectorAll('[data-c]')].some(button=>!button.hidden);
+    document.body.classList.toggle('cw-combat-extras',!extras.hidden);
+    for(const [c,type] of Object.entries(hudActions)){
+     if(btn(c).hidden)continue;
+     const subject=selfActions.has(type)?a:f||(type==='skill'?a:null);
+     const reason=subject?C.availability(state,type,subject.id):'Select an opponent';
+     const canApproach=f&&approachAction(type)&&state.budget.move>0&&C.distance(a,f)>1&&/beside|reach|adjacent|range/i.test(reason);
+     btn(c).disabled=!mine||busy||!!reason&&!canApproach;
+     btn(c).title=reason||'';
+    }
+    if(mine&&!busy&&state.budget.move<1)stopChoosingSpace();
+    moveButton.disabled=!mine||busy||state.budget.move<1;
+    moveButton.setAttribute('aria-pressed',String(!!showMoves));
+    if(showMoves&&mine&&!busy)hudMessage('Tap a highlighted space to move.');
+    btn('item').setAttribute('aria-label','Bandage ('+(state.items??0)+' left)');
+    if(a?.team==='watch'&&!mine&&!busy)partnerTurn(a);
    }catch(e){}},250);
-   let autoEndKey='';setInterval(()=>{try{if(!state||state.phase!=='battle'||state.mode==='classic')return;const a=state.actors?.[state.turn];if(!a||a.team!=='watch')return;if((state.budget?.move||0)>=1||(state.budget?.action||0)>=1){autoEndKey='';return;}const k=state.round+':'+state.turn;if(autoEndKey===k)return;autoEndKey=k;setTimeout(()=>{const b=state.actors?.[state.turn];if(state.phase==='battle'&&b===a&&(state.budget?.move||0)<1&&(state.budget?.action||0)<1){showReport?.({summary:a.name+'’s turn is over',detail:'The other side moves now.',tone:'info'});$('end-turn').click();}},900);}catch{}},400);
+   let autoEndKey='';setInterval(()=>{try{if(busy||!state||state.phase!=='battle'||state.mode==='classic')return;const a=state.actors?.[state.turn];if(!a||a.team!=='watch')return;if((state.budget?.move||0)>=1||(state.budget?.action||0)>=1){autoEndKey='';return;}const k=state.round+':'+state.turn;if(autoEndKey===k)return;autoEndKey=k;setTimeout(()=>{const b=state.actors?.[state.turn];if(state.phase==='battle'&&b===a&&(state.budget?.move||0)<1&&(state.budget?.action||0)<1){showReport?.({summary:a.name+'’s turn is over',detail:'The other side moves now.',tone:'info'});$('end-turn').click();}},900);}catch{}},400);
   $('next-case').addEventListener('click',()=>restart(state.mode,P.next(state)));
   $('replay').addEventListener('click',()=>restart());
   $('return').addEventListener('click',()=>{if(campaignMode){if(state.result)parent.postMessage({type:'cw-p21-battle-result',encounterId:campaignContext?.pending.id,battle:C.clone(state)},location.origin);return;}C.claimResult(state);state.phase='patrol';showMoves=false;error='';render();$('replay').focus({preventScroll:true});});
@@ -1015,7 +1158,7 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
   canvas.addEventListener('click',e=>{
     if(state.phase!=='battle'||book.open||setup.open)return;
     const rect=canvas.getBoundingClientRect(),sx=e.clientX-rect.left,sy=e.clientY-rect.top;
-    const tile=state.mode==='classic'||(!showMoves&&state.mode!=='grid')?null:I.pickStep(C.reachable(state),sx,sy,rect.width,rect.height);
+    const tile=state.mode==='classic'||(!showMoves&&state.mode!=='grid')?null:I.pickStep(C.reachable(state),sx,sy,rect.width,rect.height,view);
     if(tile){perform(()=>C.move(state,tile.x,tile.y),false,{type:'move'});return;}
     const x=(sx-view.x)/view.scale,y=(sy-view.y)/view.scale;
     const foe=state.actors.filter(a=>a.team==='opposition'&&!['released','escaped'].includes(a.status)).find(a=>{const p=position(a);return Math.abs(x-p.x)<40&&y<p.y+15&&y>p.y-110;});
