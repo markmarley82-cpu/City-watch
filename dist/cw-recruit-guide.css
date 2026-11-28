@@ -62,7 +62,7 @@ html body #p21-combat-dialog > header #p21-combat-close {
   font-size: 13px !important;
 }
 #p21-combat-dialog .cw-recruit-battle-help{flex:none}
-.cw-recruit-battle-help summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;font:14px Georgia,serif;text-decoration:underline;cursor:pointer}
+.cw-recruit-battle-help summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;color:inherit;font:14px Georgia,serif;text-decoration:underline;cursor:pointer}
 .cw-recruit-battle-help p{position:absolute;top:52px;right:7px;z-index:4;max-width:min(460px,calc(100% - 14px));max-height:45dvh;overflow:auto;box-sizing:border-box;margin:0;padding:12px;background:#e5d0a7;color:#30271f;border:1px solid #846440;font:14px/1.35 Georgia,serif}
 @media(max-width:360px){.cw-recruit-guide-ribbon{font-size:12px}.cw-guide-actions{grid-template-columns:1fr}}
 @media(max-height:450px){.cw-recruit-guide-ribbon{top:2px;font-size:12px;padding:0 4px}}
