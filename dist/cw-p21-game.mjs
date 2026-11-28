@@ -406,7 +406,7 @@ function closeEngine(){
  refresh();city.update();
 }
 let battleLoadTimer;
-async function battle({savedHandoff=false}={}){if(combatID&&$('p21-combat-dialog').open)return;const v=state();if(dimwellEncounterHold(v)){city.tell(DIMWELL_RENDEZVOUS);return;}const binding=v.pending?.binding??encounterBinding(v);if(v.pending?.chase){chaseMenu();return;}if(!v.pending&&!binding){city.tell('Walk to an active incident or the Mended Drum to begin an encounter.');return;}city.stop();let pending;try{const st=savedHandoff?window.CWP21State.create(localStorage):saveNav();pending=st.begin({'opening-lookout':'CW-OPENING-LOOKOUT','bridge-hobb':'CW-BRIDGE-HOBB',[FIRST_CASE_FIGHT]:'CW-OPENING-PURSE','shift-disturbance':'CW-SHIFT-DISTURBANCE',smuggler:'P21-DELIVERY','crypt-raider':'P21-DELIVERY','cutpurse-0':'P21-PATROL','cutpurse-1':'P21-PATROL'}[binding]||'taproom',binding,encounterLocation(v.pending?.position||city.position()));}catch{saveFailure();return;}combatID=pending.id;activeEncounter=pending;battleSettlement=null;const d=$('p21-combat-dialog'),frame=$('p21-combat-frame');
+async function battle({savedHandoff=false}={}){if(combatID&&$('p21-combat-dialog').open)return;const v=state();if(dimwellEncounterHold(v)){city.tell(DIMWELL_RENDEZVOUS);return;}const binding=v.pending?.binding??encounterBinding(v);if(v.pending?.chase){chaseMenu();return;}if(!v.pending&&!binding){city.tell('Walk to an active incident or the Mended Drum to begin an encounter.');return;}city.stop();let pending;try{const st=savedHandoff?window.CWP21State.create(localStorage):saveNav();pending=st.begin({'opening-lookout':'CW-OPENING-LOOKOUT','bridge-hobb':'CW-BRIDGE-HOBB',[FIRST_CASE_FIGHT]:'CW-OPENING-PURSE','shift-disturbance':'CW-SHIFT-DISTURBANCE',smuggler:'P21-DELIVERY','crypt-raider':'P21-DELIVERY','cutpurse-0':'P21-PATROL','cutpurse-1':'P21-PATROL'}[binding]||'taproom',binding,encounterLocation(v.pending?.position||city.position()));}catch{saveFailure();return;}combatID=pending.id;activeEncounter=pending;battleSettlement=null;if(pending.battle?.phase==='result'&&pending.battle.result){settleBattle(pending.battle);return;}const d=$('p21-combat-dialog'),frame=$('p21-combat-frame');
  d.dataset.loading='';$('p21-combat-loading').hidden=false;$('p21-combat-close').textContent='Cancel';frame.inert=true;
  frame.src='field-training/index.html?campaign=1&v=source-hd-1-opening14';d.showModal();
  battleLoadTimer=setTimeout(()=>{closeBattle();city.tell('The encounter could not open. You can resume it from the street.');},25000);}
@@ -448,29 +448,35 @@ window.addEventListener('message',e=>{
  if(e.data?.type==='cw-p21-battle-load-error'&&combatID&&e.data.encounterId===combatID){closeBattle();city.tell('The encounter could not open. You can resume it from the street.');return;}
  if(e.data?.type==='cw-p21-preparation-bind'&&combatID&&e.data.encounterId===combatID){try{const store=window.CWP21State.create(localStorage);if(!store.replaceRecord(e.data.record,e.data.expectedRevision)){city.tell('The queued preparation could not be bound because the campaign changed. Return to the city and retry.');closeBattle();return;}try{store.project();}catch{}activeEncounter=store.read().pending;}catch{city.tell('The encounter could not be saved. Your preparation is still in the last saved patrol.');closeBattle();return;}}
  if(e.data?.type==='cw-p21-battle-state'&&combatID&&e.data.encounterId===combatID){try{window.CWP21State.create(localStorage).battle(combatID,e.data.battle);}catch{city.tell('The encounter could not be saved. Return after freeing storage to resume the last saved turn.');closeBattle();return;}}
- if(e.data?.type==='cw-p21-battle-result'&&combatID&&e.data.encounterId===combatID){
+ if(e.data?.type==='cw-p21-battle-result'&&combatID&&e.data.encounterId===combatID)settleBattle(e.data.battle);
+ if(e.data?.type==='cw-p21-battle-exit'&&combatID&&e.data.encounterId===combatID)leaveBattle();
+});
+function battleSaveFailure(){saveFailure();$('p21-combat-frame').contentWindow.postMessage({type:'cw-p21-battle-save-failed',encounterId:combatID},location.origin);}
+function settleBattle(battleData){
   const id=combatID,binding=activeEncounter?.binding;
   try{
    battleSettlement=battleSettlement?.id===id?battleSettlement:{id,binding,before:state().state,expected:null};
    const current=state(),archived=current.encounters.at(-1);
    if(!archived||archived.id!==id){
-    if(startChase(id,e.data.battle)){closeBattle();return;}
+    if(startChase(id,battleData)){closeBattle();return;}
     const st=window.CWP21State.create(localStorage);
-    if(!st.resolve(id,e.data.battle)){battleSaveFailure();return;}
+    if(!st.resolve(id,battleData)){battleSaveFailure();return;}
     const expected=st.read();battleSettlement.expected={chapter:expected.state.chapter,stage:expected.state.stage};
    }
    const st=window.CWP21State.create(localStorage),committed=st.read(),last=committed.encounters.at(-1),expected=battleSettlement.expected;
    if(!expected||last?.id!==id||last.binding!==binding||committed.pending!==null||committed.state.chapter!==expected.chapter||committed.state.stage!==expected.stage){battleSaveFailure();return;}
-   st.project();city.restore(committed.position);window.CWTeamAudio.cue('reward');city.tell(window.CWEncounterFeel.outcomeCopy(battleSettlement.before,committed.state,e.data.battle.result));
+   st.project();city.restore(committed.position);window.CWTeamAudio.cue('reward');city.tell(window.CWEncounterFeel.outcomeCopy(battleSettlement.before,committed.state,battleData.result));
    closeBattle();refresh();city.update();
   }catch{battleSaveFailure();}
  }
- if(e.data?.type==='cw-p21-battle-exit'&&combatID&&e.data.encounterId===combatID)closeBattle();
-});
-function battleSaveFailure(){saveFailure();$('p21-combat-frame').contentWindow.postMessage({type:'cw-p21-battle-save-failed',encounterId:combatID},location.origin);}
+// Mark 28 Nov 2026: "The resume button stays after the fight has concluded." A fight that has
+// reached its result is settled however the player leaves it (Return to city, Back, or Resume later),
+// not only through "Record outcome & return to city".
+function finishedBattle(){const b=state().pending?.battle;return b&&b.phase==='result'&&b.result?b:null;}
+function leaveBattle(){const b=combatID&&finishedBattle();if(b)settleBattle(b);else closeBattle();}
 function closeBattle(){clearTimeout(battleLoadTimer);if($('p21-combat-dialog').open)$('p21-combat-dialog').close();$('p21-combat-frame').src='about:blank';combatID=null;activeEncounter=null;battleSettlement=null;syncPartner().catch(e=>city.tell(e.message));refresh();}
 $('p21-engine-frame').addEventListener('load',()=>{if(!engineReady){engineSessionToken=null;engine=null;}});
-$('p21-engine-close').onclick=()=>engine&&!loading?engine.leave():closeEngine();$('p21-engine-dialog').addEventListener('cancel',e=>{e.preventDefault();$('p21-engine-close').click();});$('p21-combat-close').onclick=closeBattle;$('p21-combat-dialog').addEventListener('cancel',e=>{e.preventDefault();closeBattle();});
+$('p21-engine-close').onclick=()=>engine&&!loading?engine.leave():closeEngine();$('p21-engine-dialog').addEventListener('cancel',e=>{e.preventDefault();$('p21-engine-close').click();});$('p21-combat-close').onclick=leaveBattle;$('p21-combat-dialog').addEventListener('cancel',e=>{e.preventDefault();leaveBattle();});
 artStartupTrace('recruitment setup');const recruitment=await createRecruitment({city});artStartupTrace('recruitment ready');
 function guildDirectory(page=0){
  if(state().pending){city.tell('Finish the current encounter before visiting a guildhouse.');return;}
