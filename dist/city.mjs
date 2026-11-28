@@ -105,6 +105,7 @@ import {createCityFrameLoop} from './city-frame-loop.mjs?v=p21-b408-walking-fram
 import {drawLocalCutaway,localCutawayContains} from './city-local-cutaway.mjs?v=p21-b522-reveal-raster';
 import {joinUniversityPublicFootways} from './city-university-walk-joins.mjs?v=p21-b532-university-links';
 import {openPublicGround} from './city-open-ground.mjs?v=p21-b470-public-paving';
+import {createBeats} from './cw-beats.mjs?v=1';
 import {createFreeWalk,footProbeOffsets,palacePassageDrag} from './city-free-walk.mjs?v=junction-continuity-v3';
 import {createAlphaCache} from './city-alpha-cache.mjs?v=p21-b410-mobile-crowd';
 import {bindMapPointer} from './city-pointer.mjs?v=p21-pointer-release-guard';
@@ -533,7 +534,9 @@ function nearestCachedDoor(index,player,x,y){
 function atDimwellWorkshop(radius=1.2){return !!dimwellWorkshop&&distance(player,dimwellWorkshop.landing)<radius;}
 function update(){const d=nearDoor(),atDimwell=atDimwellWorkshop();if(d)visits.add(d.game_id);const edge=world.edges.get(player[2]);const street=cityLocationLabel(edge,world.doors,player),place=atDimwell?dimwellWorkshop.locationLabel:d?.name;$('city-location').textContent=place&&place!==street?street+' · '+place:street;$('city-position').textContent=`${steps} steps · ${tapPlanner?.pending()?'Planning route…':route.length?'Walking…':'Drag to walk · tap for route'} · ${Math.round(zoom*100)}%`;$('city-progress').textContent=`Places ${visits.size}/${[...world.doors.values()].filter(d=>!d.held).length}`;$('city-use').textContent=d?(canEnterDoor(d)?'Enter '+d.name:'Examine '+d.name):distance(player,npc)<=2?'Talk to Sergeant Colon':player[2]==='E004'?"Cross Pon's Bridge":'Walk to Watch';canvas.dataset.position=stateKey(player);canvas.dataset.npc=stateKey(npc);canvas.dataset.steps=String(steps);canvas.dataset.blocked=String(blocked);canvas.dataset.walkCells=String(world.members.size);canvas.dataset.visits=[...visits].join(',');canvas.dataset.route=String(route.length);window.CWP21Game?.refresh();if(atDimwell&&!nearDoor()?.shop_key)$('city-use').textContent='Inspect cobbler workshop';}
 const streetLifeHomeMembers=new Map([...world.members].map(([k,v])=>[k,new Set(v)]));
-const streetOccupied=s=>key(s.slice(0,2))===key(npc.slice(0,2))||!!window.CWCityCarts?.occupied(s);
+// Locked beats (cw-beats.mjs): the partner turns you back from districts above your rank.
+const beats=createBeats({player:()=>{try{return freeWalk.foot()||player;}catch{return player;}},tell:m=>tell(m),onBump:m=>{try{stopMapTravel();}catch{}tell(m);}});window.CWBeats=beats;
+const streetOccupied=s=>key(s.slice(0,2))===key(npc.slice(0,2))||!!window.CWCityCarts?.occupied(s)||beats.blocked(s);
 // Carts, Colon and passers-by are moving obstacles. A route search that treats them as walls fails
 // whenever one stands in a narrow lane (the docks, a bridge), so a walk the player chose falls back to
 // the route past them and the walker waits for the way to clear (holdForPassing) before re-planning.

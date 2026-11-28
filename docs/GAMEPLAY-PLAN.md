@@ -33,10 +33,12 @@ After Hobb, patrol with small **street incidents** that pop up as you walk: a pi
 - **Ranks that change how you play:** recruit → lance-constable (new district) → constable (better truncheon and armour) → corporal (pick your partner) → sergeant (the big conspiracy cases). The newspapers track your rise.
 - **Partners:** start with Nobby, "the useless low-ranker". As you rise you pick your own partners from the Watch, each with their own ability: Angua sniffs out a trail when the lantern goes cold, Carrot talks a brawl down, Detritus breaks a locked door. The partner roster and merit gates already exist (`dist/cw-patrol-mentors.js`), and the partner story missions are briefed in `docs/cases/City-Watch-Partner-Story-Missions.md`.
 - **Locked beats:** districts open by rank. Locked streets stay visible, but your partner turns you back in their own voice: Nobby fearful ("Not down the Shades, mate, not on our pay"), Carrot polite, Angua with a glare. This also means a phone only has to load the area you're allowed in.
+  - *Done 28 Nov (`dist/cw-beats.mjs`):* the Shades open at Constable (8 merit, one paid shift); the docks and the Cattle Market beyond them at 22 merit and two paid shifts. A case that sends you west opens the way. `?beats=0` turns it off.
 
 ## 4. The city reacts to you
 
 - **Newspapers** report what you did: a headline about Hobb's arrest the next morning. (Check how far the current papers follow case results. The Bridge case already feeds the Inquirer.)
+  - *Done 28 Nov (`dist/newspapers/watch-news.mjs`):* Hobb's outcome and your latest street incident lead both papers straight away; a newsboy shouts the headline once.
 - Small touches: carters nod at you on the bridge afterwards, Hobb's yard gets boarded up, and the trader greets you by name.
 
 ## 5. Narrator footnotes
