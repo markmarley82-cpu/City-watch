@@ -1021,6 +1021,9 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
    };
    const msg=sb.querySelector('.msg'),btn=c=>sb.querySelector('[data-c='+c+']');
    const moveButton=sb.querySelector('[data-move]');
+   // Mark 28 Nov (mix of PR #26 and the simple screen): keep it to Strike, Talk, Arrest and Bandage.
+   // Walking up happens on its own; End turn only shows when nothing else can be done.
+   for(const n of [sb.querySelector('[data-c=guard]'),sb.querySelector('[data-c=shove]'),moveButton])n.hidden=true;
    let busy=false;
    function stopChoosingSpace(){
     if(showMoves)setMenu('fight',false);
@@ -1075,7 +1078,10 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
    }
    function hudMessage(text){if(msg.textContent!==text)msg.textContent=text;}
    function liveFoes(){return state.actors.filter(f=>f.team==='opposition'&&!['released','escaped','arrested','incapacitated'].includes(f.status));}
-   function pick(a){const foes=liveFoes();return foes.find(x=>x.id===target)||foes.sort((x,y)=>C.distance(a,x)-C.distance(a,y))[0];}
+   function pick(a){const foes=liveFoes(),t=foes.find(x=>x.id===target);
+    // Out of reach with no move left: swing at whoever is beside you instead of greying everything out.
+    if(t&&!(C.distance(a,t)>1&&(state.budget?.move||0)<1&&foes.some(x=>C.distance(a,x)<=1)))return t;
+    return foes.sort((x,y)=>C.distance(a,x)-C.distance(a,y))[0];}
    const wait=ms=>new Promise(r=>setTimeout(r,ms));
    // Step beside the target if needed, then do the action, then end the turn.
    async function command(type,a,f){
@@ -1141,6 +1147,8 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
      btn(c).disabled=!mine||busy||!!reason&&!canApproach;
      btn(c).title=reason||'';
     }
+    const stuck=mine&&!busy&&['fight','talk','arrest'].every(c=>btn(c).hidden||btn(c).disabled);
+    end.hidden=!stuck;if(stuck&&!showMoves)hudMessage('Nobody in reach this turn. Tap End turn.');
     if(mine&&!busy&&state.budget.move<1)stopChoosingSpace();
     moveButton.disabled=!mine||busy||state.budget.move<1;
     moveButton.setAttribute('aria-pressed',String(!!showMoves));
@@ -1148,7 +1156,7 @@ body.cw-report #return{font-size:18px!important;padding:12px 10px!important;flex
     btn('item').setAttribute('aria-label','Bandage ('+(state.items??0)+' left)');
     if(a?.team==='watch'&&!mine&&!busy)partnerTurn(a);
    }catch(e){}},250);
-   let autoEndKey='';setInterval(()=>{try{if(busy||!state||state.phase!=='battle'||state.mode==='classic')return;const a=state.actors?.[state.turn];if(!a||a.team!=='watch')return;if((state.budget?.move||0)>=1||(state.budget?.action||0)>=1){autoEndKey='';return;}const k=state.round+':'+state.turn;if(autoEndKey===k)return;autoEndKey=k;setTimeout(()=>{const b=state.actors?.[state.turn];if(state.phase==='battle'&&b===a&&(state.budget?.move||0)<1&&(state.budget?.action||0)<1){showReport?.({summary:a.name+'’s turn is over',detail:'The other side moves now.',tone:'info'});$('end-turn').click();}},900);}catch{}},400);
+   let autoEndKey='';setInterval(()=>{try{if(busy||!state||state.phase!=='battle'||state.mode==='classic')return;const a=state.actors?.[state.turn];if(!a||a.team!=='watch')return;const simpleHud=document.body.classList.contains('cw-simple');if((!simpleHud&&(state.budget?.move||0)>=1)||(state.budget?.action||0)>=1){autoEndKey='';return;}const k=state.round+':'+state.turn;if(autoEndKey===k)return;autoEndKey=k;setTimeout(()=>{const b=state.actors?.[state.turn];if(state.phase==='battle'&&b===a&&(simpleHud||(state.budget?.move||0)<1)&&(state.budget?.action||0)<1){showReport?.({summary:a.name+'’s turn is over',detail:'The other side moves now.',tone:'info'});$('end-turn').click();}},900);}catch{}},400);
   $('next-case').addEventListener('click',()=>restart(state.mode,P.next(state)));
   $('replay').addEventListener('click',()=>restart());
   $('return').addEventListener('click',()=>{if(campaignMode){if(state.result)parent.postMessage({type:'cw-p21-battle-result',encounterId:campaignContext?.pending.id,battle:C.clone(state)},location.origin);return;}C.claimResult(state);state.phase='patrol';showMoves=false;error='';render();$('replay').focus({preventScroll:true});});
