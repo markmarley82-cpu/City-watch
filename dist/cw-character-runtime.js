@@ -146,7 +146,7 @@
 const OPENING_CAST=['opening-lookout','opening-hobb','opening-collector'];
 async function createLibrary({baseURL,read,load,maxDecodedBytes=24*1024*1024,drawn}={}){
   const base=baseURL||(typeof document!=='undefined'?document.baseURI:'http://localhost/'),url=p=>new URL(p,base).href;
-  let drawnLibrary=drawn||null;if(!drawnLibrary&&typeof document!=='undefined'&&!read&&!load){await import(url('cw-drawn-characters.js?v=opening-cast-1'));drawnLibrary=await globalThis.CWDrawnCharacters.open(base);}
+  let drawnLibrary=drawn||null;if(!drawnLibrary&&typeof document!=='undefined'&&!read&&!load){await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12'));drawnLibrary=await globalThis.CWDrawnCharacters.open(base);}
   if(typeof document!=='undefined'&&!read&&!load){
    await import(url('cw-race-player.js?v=p21-b407-s039-reuse'));
    await globalThis.CWRacePlayer.open(base);
@@ -162,7 +162,7 @@ async function createLibrary({baseURL,read,load,maxDecodedBytes=24*1024*1024,dra
   // Keep custom loaders intact. Default legacy atlases and portraits must use the
   // same queue as drawn atlases; a retained-byte budget cannot bound active decodes.
   let image=load;
-  if(!image){let loaders=globalThis.CWDrawnCharacters;if(!loaders){if(typeof module==='object'&&module.exports)loaders=require('./cw-drawn-characters.js');else{await import(url('cw-drawn-characters.js?v=opening-cast-1'));loaders=globalThis.CWDrawnCharacters;}}image=loaders.getImageLoader();}
+  if(!image){let loaders=globalThis.CWDrawnCharacters;if(!loaders){if(typeof module==='object'&&module.exports)loaders=require('./cw-drawn-characters.js');else{await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12'));loaders=globalThis.CWDrawnCharacters;}}image=loaders.getImageLoader();}
   function get(key){const a=cache.get(key);if(a){cache.delete(key);cache.set(key,a);}return a?.borrowedDrawnAtlas?{...a,atlasImage:drawnLibrary.get(key)?.atlasImage,motionOnly:!!drawnLibrary.get(key)?.motionOnly}:a;}
   function evict(){for(const [key,a]of cache){if(decodedBytes<=maxDecodedBytes)break;if(pinned.has(key))continue;cache.delete(key);decodedBytes-=a.decodedBytes;}}
   async function ensure(key,{motionOnly=false}={}){
