@@ -275,6 +275,10 @@ export function createBakedLighting({createCanvas=()=>document.createElement('ca
    const entry={image,box,textureNight,bytes:w*h*4};
    localPairBytes+=entry.bytes-(old?.bytes||0);localPairs.set(o,entry);return entry;
   },
+  withSceneryClip(bounds,paint){
+   const previous=viewClip;viewClip=bounds;
+   try{return paint();}finally{viewClip=previous;}
+  },
   drawScenery(g,o,opacity,paint,paintBaked){
    if(!night||!o.im){paint();return;}const entry=baked(o);if(!entry){paintNightFallback(g,o,opacity,paintBaked);return;}
    paintEntry(g,entry,opacity,paintBaked);
