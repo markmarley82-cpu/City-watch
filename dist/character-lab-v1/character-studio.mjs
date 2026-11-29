@@ -1,4 +1,4 @@
-import './cw-action-frames.js?v=p21-b407-s039-reuse';
+import './cw-action-frames.js?v=p21-b407-s039-reuse-density1';
 import '../cw-action-rigs-data.js?v=p21-b407-s039-reuse';
 /* Approved recruit folio. Live sprite/head/kit controls; no baked-in UI. */
 if(!window.CWCharacters)await import('./cw-character-runtime.js?v=p21-b498-appearance-recovery-cast2-sheet12');

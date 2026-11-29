@@ -7,6 +7,44 @@
  const recruits=["watch-recruit","watch-recruit-dark","watch-recruit-female","p3_human_01","p3_human_02","townswoman","young-citizen","p3_dwarf_01","p3_dwarf_02","dwarf-adventurer","p3_troll_01","p3_troll_02","p3_goblin_01","p3_goblin_02","goblin","p3_gnome_01","p3_gnome_02","gnome","p3_feegle_01","p3_feegle_02","blue-imp","p3_vampire_01","p3_vampire_02","vampire","p3_zombie_01","p3_zombie_02","ghoul","p3_werewolf_human_01","p3_werewolf_human_02","werefolk","p3_igor_01","p3_igor_02","p3_orc_01","p3_orc_02","p3_golem_01","p3_golem_02","p3_gargoyle_01","p3_gargoyle_02","p3_elf_01","p3_elf_02","p3_gnoll_01","p3_gnoll_02"];
  const heights={dwarf:44,feegle:12,gnome:12,goblin:40,troll:80,golem:78,gnoll:52,igor:54,orc:64,human:60,vampire:60,zombie:60,werewolf_human:60,elf:62};
  const roleHeights={'p3_named_colon_base':58,'p3_named_carrot_base':68,'p3_named_vimes_base':60,'p3_named_mrs_palm_base':60,'p3_named_street_urchin_base':40,colon:58,carrot:68,vimes:60,urchin:40,gnome:12,goblin:40,dwarf:44,'dwarf-adventurer':44,'dwarf-p2':44,'dwarf-guard':44,troll:80,'troll-p2':80,'troll-hooded':80};
+ // Cache the presentation frame at a common density for the city and battle
+ // canvases. Keep the authored atlas, frame rectangle, foot pivot and draw size.
+ const spritePixelsPerUnit=2,spriteCacheLimit=8*1024*1024;
+ const spriteSources=new WeakMap(),spriteFrames=new Map();
+ let nextSpriteSource=0,spriteCacheBytes=0,spriteCacheHits=0,spriteCacheMisses=0;
+ function drawSprite(g,image,...rect){
+  const scene=g.canvas?.id;
+  if(scene!=='city-scene'&&scene!=='scene')return g.drawImage(image,...rect);
+  const crop=rect.length===8;
+  const sx=crop?rect[0]:0,sy=crop?rect[1]:0;
+  const sw=crop?rect[2]:image.naturalWidth||image.width,sh=crop?rect[3]:image.naturalHeight||image.height;
+  const offset=crop?4:0,dx=rect[offset],dy=rect[offset+1],dw=rect[offset+2],dh=rect[offset+3];
+  const width=Math.round(dw*spritePixelsPerUnit),height=Math.round(dh*spritePixelsPerUnit),bytes=width*height*4;
+  if(!(width>0&&height>0&&sw>0&&sh>0)||bytes>spriteCacheLimit||width===sw&&height===sh)return g.drawImage(image,...rect);
+  let source=spriteSources.get(image);
+  if(source===undefined){source=nextSpriteSource++;spriteSources.set(image,source);}
+  const key=[source,sx,sy,sw,sh,width,height].join(':');
+  let frame=spriteFrames.get(key);
+  if(frame){
+   spriteCacheHits++;spriteFrames.delete(key);
+  }else{
+   const surface=typeof OffscreenCanvas==='function'?new OffscreenCanvas(width,height):globalThis.document?.createElement('canvas');
+   if(!surface)return g.drawImage(image,...rect);
+   if(surface.width!==width)surface.width=width;
+   if(surface.height!==height)surface.height=height;
+   const raster=surface.getContext('2d');
+   if(!raster)return g.drawImage(image,...rect);
+   raster.imageSmoothingEnabled=true;raster.imageSmoothingQuality='high';
+   raster.drawImage(image,sx,sy,sw,sh,0,0,width,height);
+   while(spriteCacheBytes+bytes>spriteCacheLimit){
+    const oldest=spriteFrames.keys().next().value;
+    spriteCacheBytes-=spriteFrames.get(oldest).bytes;spriteFrames.delete(oldest);
+   }
+   frame={surface,bytes};spriteCacheBytes+=bytes;spriteCacheMisses++;
+  }
+  spriteFrames.set(key,frame);
+  return g.drawImage(frame.surface,dx,dy,dw,dh);
+ }
  const number=(v)=>Number.isFinite(v)&&v>0;
  function hash(value){let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
  function height(meta={},key){return meta.renderHeight??roleHeights[key]??heights[meta.species]??meta.height??60;}
@@ -60,7 +98,7 @@
   const action=actions?.render(g,meta,image,actionPose||pose,x,y,drawHeight??height(meta,meta.id));if(action)return {...frame(meta,pose),...action};
   const f=frame(meta,pose),scale=(drawHeight??height(meta,meta.id))/meta.visibleHeight;
   if(!number(scale)||!Number.isFinite(x)||!Number.isFinite(y))return false;
-  g.save();try{g.translate(x,y);if(f.flip)g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,f.sx,f.sy,f.sw,f.sh,-meta.footX*scale,-meta.footY*scale,meta.cellWidth*scale,meta.cellHeight*scale);}finally{g.restore();}return f;
+  g.save();try{g.translate(x,y);if(f.flip)g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';drawSprite(g,image,f.sx,f.sy,f.sw,f.sh,-meta.footX*scale,-meta.footY*scale,meta.cellWidth*scale,meta.cellHeight*scale);}finally{g.restore();}return f;
  }
  function movement(previous,position,now,space='world',travel={}){
   let a=previous;if(!a||a.space!==space)a={x:position[0],y:position[1],space,facing:-1,lastMove:-Infinity,walkStart:now,moving:false};
@@ -146,11 +184,11 @@
 const OPENING_CAST=['opening-lookout','opening-hobb','opening-collector'];
 async function createLibrary({baseURL,read,load,maxDecodedBytes=24*1024*1024,drawn}={}){
   const base=baseURL||(typeof document!=='undefined'?document.baseURI:'http://localhost/'),url=p=>new URL(p,base).href;
-  let drawnLibrary=drawn||null;if(!drawnLibrary&&typeof document!=='undefined'&&!read&&!load){await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12'));drawnLibrary=await globalThis.CWDrawnCharacters.open(base);}
+  let drawnLibrary=drawn||null;if(!drawnLibrary&&typeof document!=='undefined'&&!read&&!load){await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12-d28'));drawnLibrary=await globalThis.CWDrawnCharacters.open(base);}
   if(typeof document!=='undefined'&&!read&&!load){
-   await import(url('cw-race-player.js?v=p21-b407-s039-reuse'));
+   await import(url('cw-race-player.js?v=p21-b407-s039-reuse-density1'));
    await globalThis.CWRacePlayer.open(base);
-   recruitArtOpening ||= import(url('cw-recruit-art-v2.mjs?v=source-hd-1')).then(({openRecruitArt})=>
+   recruitArtOpening ||= import(url('cw-recruit-art-v2.mjs?v=source-hd-1-density1')).then(({openRecruitArt})=>
     openRecruitArt(base,globalThis.CWDrawnCharacters.getImageLoader())).then(value=>{recruitArt=value;recruitArtError=null;})
     .catch(error=>{recruitArtError=String(error.message||error);recruitArtOpening=null;});
    await recruitArtOpening;
@@ -162,7 +200,7 @@ async function createLibrary({baseURL,read,load,maxDecodedBytes=24*1024*1024,dra
   // Keep custom loaders intact. Default legacy atlases and portraits must use the
   // same queue as drawn atlases; a retained-byte budget cannot bound active decodes.
   let image=load;
-  if(!image){let loaders=globalThis.CWDrawnCharacters;if(!loaders){if(typeof module==='object'&&module.exports)loaders=require('./cw-drawn-characters.js');else{await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12'));loaders=globalThis.CWDrawnCharacters;}}image=loaders.getImageLoader();}
+  if(!image){let loaders=globalThis.CWDrawnCharacters;if(!loaders){if(typeof module==='object'&&module.exports)loaders=require('./cw-drawn-characters.js');else{await import(url('cw-drawn-characters.js?v=opening-cast-1-sheet12-d28'));loaders=globalThis.CWDrawnCharacters;}}image=loaders.getImageLoader();}
   function get(key){const a=cache.get(key);if(a){cache.delete(key);cache.set(key,a);}return a?.borrowedDrawnAtlas?{...a,atlasImage:drawnLibrary.get(key)?.atlasImage,motionOnly:!!drawnLibrary.get(key)?.motionOnly}:a;}
   function evict(){for(const [key,a]of cache){if(decodedBytes<=maxDecodedBytes)break;if(pinned.has(key))continue;cache.delete(key);decodedBytes-=a.decodedBytes;}}
   async function ensure(key,{motionOnly=false}={}){
@@ -173,5 +211,5 @@ async function createLibrary({baseURL,read,load,maxDecodedBytes=24*1024*1024,dra
   }
   return {manifest,entries,ensure,get,ensureRecruitArt,request(key,options={}){if(!cache.has(key)&&!pending.has(key)&&!errors.has(key))ensure(key,options).catch(()=>{});},retry(key){errors.delete(key);return ensure(key);},pin(keys){pinned.clear();pinned.add(defaultRecruit);keys.filter(k=>entries[k]).forEach(k=>pinned.add(k));drawnLibrary?.pin?.([...pinned]);evict();},report:()=>({recruitArt:recruitArt?.report()||{error:recruitArtError},catalogue:Object.keys(entries).length,decoded:cache.size,decodedBytes,maxDecodedBytes,pinned:pinned.size,imageLoader:image.report?.()||null,drawn:drawnLibrary?.report(),pending:pending.size,errors:[...errors].map(([key,message])=>({key,message}))})};
  }
- return Object.freeze({version:'2.0-authored-frames',preferenceKey,defaultRecruit,recruits,hash,height,previewLayout,validate,clip,frame,draw,movement,createWalkMotion,selected,saveSelected,motionPreference,createLibrary});
+ return Object.freeze({version:'2.0-authored-frames',preferenceKey,defaultRecruit,recruits,hash,height,previewLayout,validate,clip,frame,draw,drawSprite,spriteDensityReport:()=>({pixelsPerUnit:spritePixelsPerUnit,entries:spriteFrames.size,bytes:spriteCacheBytes,limit:spriteCacheLimit,hits:spriteCacheHits,misses:spriteCacheMisses}),movement,createWalkMotion,selected,saveSelected,motionPreference,createLibrary});
 });

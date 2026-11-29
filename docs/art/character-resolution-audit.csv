@@ -1,0 +1,289 @@
+catalogue,character,variant,file,source_width,source_height,world_height,declared_pixels_per_world_unit,idle_pixels_per_world_unit,action_count,blank_body_frames,static_walk,grid_or_pivot_issue,missing_portrait,hash_mismatch
+Drawn city roster,troll,base,assets/characters-drawn-v1/troll.webp,960,1728,80,1.166,1.15,9,0,False,,False,False
+Drawn city roster,dwarf,base,assets/characters-drawn-v1/dwarf.webp,576,1152,44,1.39,1.386,9,0,False,,False,False
+Drawn city roster,tavern-worker,base,assets/characters-drawn-v1/tavern-worker.webp,768,1440,56,1.651,1.643,9,0,False,,False,False
+Drawn city roster,scholar,base,assets/characters-drawn-v1/scholar.webp,768,1440,58,1.582,1.552,9,0,False,,False,False
+Drawn city roster,urchin,base,assets/characters-drawn-v1/urchin.webp,576,1152,40,1.7,1.675,9,0,False,,False,False
+Drawn city roster,fish-vendor,base,assets/characters-drawn-v1/fish-vendor.webp,768,1440,55,1.563,1.573,9,0,False,,False,False
+Drawn city roster,dockworker,base,assets/characters-drawn-v1/dockworker.webp,768,1440,59,1.282,1.254,9,0,False,,False,False
+Drawn city roster,produce-vendor,base,assets/characters-drawn-v1/produce-vendor.webp,768,1440,56,1.565,1.536,9,0,False,,False,False
+Drawn city roster,watch-recruit,base,assets/characters-drawn-v1/watch-recruit.webp,768,1440,60,1.627,1.633,9,0,False,,False,False
+Drawn city roster,watch-recruit,truncheon,assets/characters-drawn-v1/weapons/watch-recruit-truncheon.webp,1152,224,60,1.627,,1,0,False,,False,False
+Drawn city roster,watch-recruit-dark,base,assets/characters-drawn-v1/watch-recruit-dark.webp,768,1440,60,1.316,1.283,9,0,False,,False,False
+Drawn city roster,watch-recruit-dark,truncheon,assets/characters-drawn-v1/weapons/watch-recruit-dark-truncheon.webp,1152,224,60,1.316,,1,0,False,,False,False
+Drawn city roster,watch-recruit-female,base,assets/characters-drawn-v1/watch-recruit-female.webp,768,1440,58,1.736,1.716,9,0,False,,False,False
+Drawn city roster,watch-recruit-female,truncheon,assets/characters-drawn-v1/weapons/watch-recruit-female-truncheon.webp,1152,224,58,1.736,,1,0,False,,False,False
+Drawn city roster,vimes,base,assets/characters-drawn-v1/vimes.webp,768,1440,60,1.061,1.042,9,0,False,,False,False
+Drawn city roster,igor,base,assets/characters-drawn-v1/igor.webp,768,1440,58,1.621,1.586,9,0,False,,False,False
+Drawn city roster,cutpurse,base,assets/characters-drawn-v1/cutpurse.webp,768,1440,57,1.93,1.895,9,0,False,,False,False
+Drawn city roster,goblin,base,assets/characters-drawn-v1/goblin.webp,576,1152,40,1.554,1.525,9,0,False,,False,False
+Drawn city roster,goblin,truncheon,assets/characters-drawn-v1/weapons/goblin-truncheon.webp,1152,224,40,1.554,,1,0,False,,False,False
+Drawn city roster,gnome,base,assets/characters-drawn-v1/gnome.webp,384,864,12,3.673,3.667,9,0,False,,False,False
+Drawn city roster,gnome,truncheon,assets/characters-drawn-v1/weapons/gnome-truncheon.webp,1152,224,12,3.673,,1,0,False,,False,False
+Drawn city roster,blue-imp,base,assets/characters-drawn-v1/blue-imp.webp,768,1440,48,1.785,1.708,9,0,False,,False,False
+Drawn city roster,blue-imp,truncheon,assets/characters-drawn-v1/weapons/blue-imp-truncheon.webp,1152,224,48,1.785,,1,0,False,,False,False
+Drawn city roster,vampire,base,assets/characters-drawn-v1/vampire.webp,768,1440,48,1.897,1.854,9,0,False,,False,False
+Drawn city roster,vampire,truncheon,assets/characters-drawn-v1/weapons/vampire-truncheon.webp,1152,224,48,1.897,,1,0,False,,False,False
+Drawn city roster,zombie,base,assets/characters-drawn-v1/zombie.webp,768,1440,48,1.959,1.896,9,0,False,,False,False
+Drawn city roster,ghoul,base,assets/characters-drawn-v1/ghoul.webp,768,1440,48,1.855,1.833,9,0,False,,False,False
+Drawn city roster,ghoul,truncheon,assets/characters-drawn-v1/weapons/ghoul-truncheon.webp,1152,224,48,1.855,,1,0,False,,False,False
+Drawn city roster,werefolk,base,assets/characters-drawn-v1/werefolk.webp,768,1440,48,1.527,1.438,9,0,False,,False,False
+Drawn city roster,werefolk,truncheon,assets/characters-drawn-v1/weapons/werefolk-truncheon.webp,1152,224,48,1.527,,1,0,False,,False,False
+Drawn city roster,troll-p2,base,assets/characters-drawn-v1/troll-p2.webp,960,1728,80,1.44,1.419,9,0,False,,False,False
+Drawn city roster,troll-hooded,base,assets/characters-drawn-v1/troll-hooded.webp,960,1728,80,1.114,1.1,9,0,False,,False,False
+Drawn city roster,farmer,base,assets/characters-drawn-v1/farmer.webp,768,1440,48,2.145,2.125,9,0,False,,False,False
+Drawn city roster,townswoman,base,assets/characters-drawn-v1/townswoman.webp,768,1440,48,1.649,1.625,9,0,False,,False,False
+Drawn city roster,townswoman,truncheon,assets/characters-drawn-v1/weapons/townswoman-truncheon.webp,1152,224,48,1.649,,1,0,False,,False,False
+Drawn city roster,young-citizen,base,assets/characters-drawn-v1/young-citizen.webp,768,1440,48,2.14,2.104,9,0,False,,False,False
+Drawn city roster,young-citizen,truncheon,assets/characters-drawn-v1/weapons/young-citizen-truncheon.webp,1152,224,48,2.14,,1,0,False,,False,False
+Drawn city roster,dwarf-adventurer,base,assets/characters-drawn-v1/dwarf-adventurer.webp,576,1152,44,1.124,1.125,9,0,False,,False,False
+Drawn city roster,dwarf-adventurer,truncheon,assets/characters-drawn-v1/weapons/dwarf-adventurer-truncheon.webp,1152,224,44,1.124,,1,0,False,,False,False
+Drawn city roster,dwarf-guard,base,assets/characters-drawn-v1/dwarf-guard.webp,576,1152,44,1.564,1.568,9,0,False,,False,False
+Drawn city roster,p3_dwarf_01,base,assets/characters-drawn-v1/p3_dwarf_01.webp,576,1152,44,1.541,1.545,9,0,False,,False,False
+Drawn city roster,p3_dwarf_01,truncheon,assets/characters-drawn-v1/weapons/p3_dwarf_01-truncheon.webp,1152,224,44,1.541,,1,0,False,,False,False
+Drawn city roster,p3_dwarf_02,base,assets/characters-drawn-v1/p3_dwarf_02.webp,576,1152,44,1.221,1.227,9,0,False,,False,False
+Drawn city roster,p3_dwarf_02,truncheon,assets/characters-drawn-v1/weapons/p3_dwarf_02-truncheon.webp,1152,224,44,1.221,,1,0,False,,False,False
+Drawn city roster,p3_elf_01,base,assets/characters-drawn-v1/p3_elf_01.webp,768,1440,62,1.171,1.145,9,0,False,,False,False
+Drawn city roster,p3_elf_01,truncheon,assets/characters-drawn-v1/weapons/p3_elf_01-truncheon.webp,1152,224,62,1.171,,1,0,False,,False,False
+Drawn city roster,p3_elf_02,base,assets/characters-drawn-v1/p3_elf_02.webp,768,1440,62,1.245,1.21,9,0,False,,False,False
+Drawn city roster,p3_elf_02,truncheon,assets/characters-drawn-v1/weapons/p3_elf_02-truncheon.webp,1152,224,62,1.245,,1,0,False,,False,False
+Drawn city roster,p3_feegle_01,base,assets/characters-drawn-v1/p3_feegle_01.webp,384,864,12,3.173,3.167,9,0,False,,False,False
+Drawn city roster,p3_feegle_01,truncheon,assets/characters-drawn-v1/weapons/p3_feegle_01-truncheon.webp,1152,224,12,3.173,,1,0,False,,False,False
+Drawn city roster,p3_feegle_02,base,assets/characters-drawn-v1/p3_feegle_02.webp,384,864,12,3.231,3.167,9,0,False,,False,False
+Drawn city roster,p3_feegle_02,truncheon,assets/characters-drawn-v1/weapons/p3_feegle_02-truncheon.webp,1152,224,12,3.231,,1,0,False,,False,False
+Drawn city roster,p3_gargoyle_01,base,assets/characters-drawn-v1/p3_gargoyle_01.webp,768,1440,58,1.35,1.328,9,0,False,,False,False
+Drawn city roster,p3_gargoyle_01,truncheon,assets/characters-drawn-v1/weapons/p3_gargoyle_01-truncheon.webp,1152,224,58,1.35,,1,0,False,,False,False
+Drawn city roster,p3_gargoyle_02,base,assets/characters-drawn-v1/p3_gargoyle_02.webp,768,1440,58,1.559,1.534,9,0,False,,False,False
+Drawn city roster,p3_gargoyle_02,truncheon,assets/characters-drawn-v1/weapons/p3_gargoyle_02-truncheon.webp,1152,224,58,1.559,,1,0,False,,False,False
+Drawn city roster,p3_gnoll_01,base,assets/characters-drawn-v1/p3_gnoll_01.webp,768,1440,52,1.6,1.587,9,0,False,,False,False
+Drawn city roster,p3_gnoll_01,truncheon,assets/characters-drawn-v1/weapons/p3_gnoll_01-truncheon.webp,1152,224,52,1.6,,1,0,False,,False,False
+Drawn city roster,p3_gnoll_02,base,assets/characters-drawn-v1/p3_gnoll_02.webp,768,1440,52,1.358,1.327,9,0,False,,False,False
+Drawn city roster,p3_gnoll_02,truncheon,assets/characters-drawn-v1/weapons/p3_gnoll_02-truncheon.webp,1152,224,52,1.358,,1,0,False,,False,False
+Drawn city roster,p3_gnome_01,base,assets/characters-drawn-v1/p3_gnome_01.webp,384,864,12,2.952,2.917,9,0,False,,False,False
+Drawn city roster,p3_gnome_01,truncheon,assets/characters-drawn-v1/weapons/p3_gnome_01-truncheon.webp,1152,224,12,2.952,,1,0,False,,False,False
+Drawn city roster,p3_gnome_02,base,assets/characters-drawn-v1/p3_gnome_02.webp,384,864,12,3.281,3.333,9,0,False,,False,False
+Drawn city roster,p3_gnome_02,truncheon,assets/characters-drawn-v1/weapons/p3_gnome_02-truncheon.webp,1152,224,12,3.281,,1,0,False,,False,False
+Drawn city roster,p3_goblin_01,base,assets/characters-drawn-v1/p3_goblin_01.webp,576,1152,40,1.448,1.4,9,0,False,,False,False
+Drawn city roster,p3_goblin_01,truncheon,assets/characters-drawn-v1/weapons/p3_goblin_01-truncheon.webp,1152,224,40,1.448,,1,0,False,,False,False
+Drawn city roster,p3_goblin_02,base,assets/characters-drawn-v1/p3_goblin_02.webp,576,1152,40,1.661,1.625,9,0,False,,False,False
+Drawn city roster,p3_goblin_02,truncheon,assets/characters-drawn-v1/weapons/p3_goblin_02-truncheon.webp,1152,224,40,1.661,,1,0,False,,False,False
+Drawn city roster,p3_golem_01,base,assets/characters-drawn-v1/p3_golem_01.webp,960,1728,78,1.404,1.378,9,0,False,,False,False
+Drawn city roster,p3_golem_01,truncheon,assets/characters-drawn-v1/weapons/p3_golem_01-truncheon.webp,1152,224,78,1.404,,1,0,False,,False,False
+Drawn city roster,p3_golem_02,base,assets/characters-drawn-v1/p3_golem_02.webp,960,1728,78,1.442,1.41,9,0,False,,False,False
+Drawn city roster,p3_golem_02,truncheon,assets/characters-drawn-v1/weapons/p3_golem_02-truncheon.webp,1152,224,78,1.442,,1,0,False,,False,False
+Drawn city roster,p3_human_01,base,assets/characters-drawn-v1/p3_human_01.webp,768,1440,60,1.532,1.525,9,0,False,,False,False
+Drawn city roster,p3_human_01,truncheon,assets/characters-drawn-v1/weapons/p3_human_01-truncheon.webp,1152,224,60,1.532,,1,0,False,,False,False
+Drawn city roster,p3_human_02,base,assets/characters-drawn-v1/p3_human_02.webp,768,1440,60,1.426,1.417,9,0,False,,False,False
+Drawn city roster,p3_human_02,truncheon,assets/characters-drawn-v1/weapons/p3_human_02-truncheon.webp,1152,224,60,1.426,,1,0,False,,False,False
+Drawn city roster,p3_igor_01,base,assets/characters-drawn-v1/p3_igor_01.webp,768,1440,54,1.88,1.833,9,0,False,,False,False
+Drawn city roster,p3_igor_01,truncheon,assets/characters-drawn-v1/weapons/p3_igor_01-truncheon.webp,1152,224,54,1.88,,1,0,False,,False,False
+Drawn city roster,p3_igor_02,base,assets/characters-drawn-v1/p3_igor_02.webp,768,1440,54,1.65,1.611,9,0,False,,False,False
+Drawn city roster,p3_igor_02,truncheon,assets/characters-drawn-v1/weapons/p3_igor_02-truncheon.webp,1152,224,54,1.65,,1,0,False,,False,False
+Drawn city roster,p3_named_mrs_palm_base,base,assets/characters-drawn-v1/p3_named_mrs_palm_base.webp,768,1440,60,1.681,1.667,9,0,False,,False,False
+Drawn city roster,p3_orc_01,base,assets/characters-drawn-v1/p3_orc_01.webp,768,1440,64,1.621,1.594,9,0,False,,False,False
+Drawn city roster,p3_orc_01,truncheon,assets/characters-drawn-v1/weapons/p3_orc_01-truncheon.webp,1152,224,64,1.621,,1,0,False,,False,False
+Drawn city roster,p3_orc_02,base,assets/characters-drawn-v1/p3_orc_02.webp,768,1440,64,1.359,1.328,9,0,False,,False,False
+Drawn city roster,p3_orc_02,truncheon,assets/characters-drawn-v1/weapons/p3_orc_02-truncheon.webp,1152,224,64,1.359,,1,0,False,,False,False
+Drawn city roster,p3_troll_01,base,assets/characters-drawn-v1/p3_troll_01.webp,960,1728,80,1.38,1.375,9,0,False,,False,False
+Drawn city roster,p3_troll_01,truncheon,assets/characters-drawn-v1/weapons/p3_troll_01-truncheon.webp,1152,224,80,1.38,,1,0,False,,False,False
+Drawn city roster,p3_troll_02,base,assets/characters-drawn-v1/p3_troll_02.webp,960,1728,80,1.071,1.05,9,0,False,,False,False
+Drawn city roster,p3_troll_02,truncheon,assets/characters-drawn-v1/weapons/p3_troll_02-truncheon.webp,1152,224,80,1.071,,1,0,False,,False,False
+Drawn city roster,p3_vampire_01,base,assets/characters-drawn-v1/p3_vampire_01.webp,768,1440,60,1.748,1.725,9,0,False,,False,False
+Drawn city roster,p3_vampire_01,truncheon,assets/characters-drawn-v1/weapons/p3_vampire_01-truncheon.webp,1152,224,60,1.748,,1,0,False,,False,False
+Drawn city roster,p3_vampire_02,base,assets/characters-drawn-v1/p3_vampire_02.webp,768,1440,60,1.376,1.35,9,0,False,,False,False
+Drawn city roster,p3_vampire_02,truncheon,assets/characters-drawn-v1/weapons/p3_vampire_02-truncheon.webp,1152,224,60,1.376,,1,0,False,,False,False
+Drawn city roster,p3_werewolf_human_01,base,assets/characters-drawn-v1/p3_werewolf_human_01.webp,768,1440,60,1.786,1.758,9,0,False,,False,False
+Drawn city roster,p3_werewolf_human_01,truncheon,assets/characters-drawn-v1/weapons/p3_werewolf_human_01-truncheon.webp,1152,224,60,1.786,,1,0,False,,False,False
+Drawn city roster,p3_werewolf_human_02,base,assets/characters-drawn-v1/p3_werewolf_human_02.webp,768,1440,60,1.326,1.3,9,0,False,,False,False
+Drawn city roster,p3_werewolf_human_02,truncheon,assets/characters-drawn-v1/weapons/p3_werewolf_human_02-truncheon.webp,1152,224,60,1.326,,1,0,False,,False,False
+Drawn city roster,p3_zombie_01,base,assets/characters-drawn-v1/p3_zombie_01.webp,768,1440,60,1.503,1.475,9,0,False,,False,False
+Drawn city roster,p3_zombie_01,truncheon,assets/characters-drawn-v1/weapons/p3_zombie_01-truncheon.webp,1152,224,60,1.503,,1,0,False,,False,False
+Drawn city roster,p3_zombie_02,base,assets/characters-drawn-v1/p3_zombie_02.webp,768,1440,60,1.499,1.467,9,0,False,,False,False
+Drawn city roster,p3_zombie_02,truncheon,assets/characters-drawn-v1/weapons/p3_zombie_02-truncheon.webp,1152,224,60,1.499,,1,0,False,,False,False
+Drawn city roster,mentor-nobby,base,assets/characters-drawn-v1/mentor-nobby-painted-v2.webp,1152,1512,44,2.318,2.341,9,0,False,,False,False
+Drawn city roster,mentor-nobby,fitted fallback,assets/characters-drawn-v1/mentor-nobby.webp,576,1152,44,1.264,1.25,9,0,False,,False,False
+Drawn city roster,mentor-colon,base,assets/characters-drawn-v1/mentor-colon-painted-v2.webp,1344,1728,60,2.3,2.3,9,0,False,,False,False
+Drawn city roster,mentor-colon,fitted fallback,assets/characters-drawn-v1/mentor-colon.webp,768,1440,60,1.434,1.433,9,0,False,,False,False
+Drawn city roster,mentor-detritus,base,assets/characters-drawn-v1/mentor-detritus.webp,960,1728,80,1.319,1.3,9,0,False,,False,False
+Drawn city roster,mentor-visit,base,assets/characters-drawn-v1/mentor-visit.webp,768,1440,60,1.562,1.533,9,0,False,,False,False
+Drawn city roster,mentor-reg,base,assets/characters-drawn-v1/mentor-reg.webp,768,1440,60,1.492,1.475,9,0,False,,False,False
+Drawn city roster,mentor-cheery,base,assets/characters-drawn-v1/mentor-cheery.webp,576,1152,42,1.295,1.31,9,0,False,,False,False
+Drawn city roster,mentor-cheery,truncheon,assets/characters-drawn-v1/weapons/mentor-cheery-truncheon.webp,1152,224,42,1.295,,1,0,False,,False,False
+Drawn city roster,mentor-dorfl,base,assets/characters-drawn-v1/mentor-dorfl.webp,960,1728,76,1.469,1.447,9,0,False,,False,False
+Drawn city roster,mentor-angua,base,assets/characters-drawn-v1/mentor-angua.webp,768,1440,60,1.601,1.583,9,0,False,,False,False
+Drawn city roster,mentor-sally,base,assets/characters-drawn-v1/mentor-sally.webp,768,1440,58,1.205,1.19,9,0,False,,False,False
+Drawn city roster,mentor-carrot,base,assets/characters-drawn-v1/mentor-carrot.webp,768,1440,70,1.145,1.129,9,0,False,,False,False
+Drawn city roster,colon,base,assets/characters-drawn-v1/mentor-colon-painted-v2.webp,1344,1728,58,2.379,2.379,9,0,False,,False,False
+Drawn city roster,colon,fitted fallback,assets/characters-drawn-v1/mentor-colon.webp,768,1440,58,1.484,1.483,9,0,False,,False,False
+Drawn city roster,p3_named_colon_base,base,assets/characters-drawn-v1/mentor-colon-painted-v2.webp,1344,1728,58,2.379,2.379,9,0,False,,False,False
+Drawn city roster,p3_named_colon_base,fitted fallback,assets/characters-drawn-v1/mentor-colon.webp,768,1440,58,1.484,1.483,9,0,False,,False,False
+Drawn city roster,carrot,base,assets/characters-drawn-v1/mentor-carrot.webp,768,1440,68,1.179,1.162,9,0,False,,False,False
+Drawn city roster,p3_named_carrot_base,base,assets/characters-drawn-v1/mentor-carrot.webp,768,1440,68,1.179,1.162,9,0,False,,False,False
+Drawn city roster,p3_named_vimes_base,base,assets/characters-drawn-v1/vimes.webp,768,1440,60,1.061,1.042,9,0,False,,False,False
+Drawn city roster,p3_named_street_urchin_base,base,assets/characters-drawn-v1/urchin.webp,576,1152,40,1.7,1.675,9,0,False,,False,False
+Drawn city roster,mentor-angua-wolf,base,assets/characters-drawn-v1/mentor-angua-wolf.webp,1152,1152,40,1.75,1.663,9,0,False,,False,False
+Drawn city roster,opening-lookout,base,assets/characters-drawn-v1/opening-lookout.webp,768,1440,48,2.125,2.104,9,0,False,,False,False
+Drawn city roster,opening-hobb,base,assets/characters-drawn-v1/opening-hobb.webp,768,1440,48,2.125,1.979,9,0,False,,False,False
+Drawn city roster,opening-collector,base,assets/characters-drawn-v1/opening-collector.webp,768,1440,48,2.125,2.104,9,0,False,,False,False
+Unseen University,wizard-ridcully,base,assets/wizard-characters-v1/wizard-ridcully.webp,768,1440,64,1.414,1.414,9,0,False,,False,False
+Unseen University,wizard-ponder-stibbons,base,assets/wizard-characters-v1/wizard-ponder-stibbons.webp,768,1440,60,1.56,1.55,9,0,False,,False,False
+Unseen University,wizard-rincewind,base,assets/wizard-characters-v1/wizard-rincewind.webp,768,1440,64,1.182,1.156,9,0,False,,False,False
+Unseen University,wizard-dr-john-hix,base,assets/wizard-characters-v1/wizard-dr-john-hix.webp,768,1440,60,1.514,1.517,9,0,False,,False,False
+Unseen University,wizard-librarian,base,assets/wizard-characters-v1/wizard-librarian.webp,768,1440,60,0.973,0.958,9,0,False,,False,False
+Unseen University,wizard-bursar,base,assets/wizard-characters-v1/wizard-bursar.webp,768,1440,60,1.378,1.367,9,0,False,,False,False
+Unseen University,wizard-senior-wrangler,base,assets/wizard-characters-v1/wizard-senior-wrangler.webp,768,1440,54,1.66,1.667,9,0,False,,False,False
+Unseen University,wizard-recent-runes,base,assets/wizard-characters-v1/wizard-recent-runes.webp,768,1440,60,1.387,1.367,9,0,False,,False,False
+Unseen University,wizard-modo,base,assets/wizard-characters-v1/wizard-modo.webp,768,1440,42,1.59,1.595,9,0,False,,False,False
+Legacy fallback,troll,base,assets/characters/original/troll-atlas.webp,512,352,80,1.962,1.962,2,0,False,,False,False
+Legacy fallback,dwarf,base,assets/characters/original/dwarf-atlas.webp,512,352,44,3.391,3.409,2,0,False,,False,False
+Legacy fallback,tavern-worker,base,assets/characters/original/tavern-worker-atlas.webp,512,352,56,2.804,2.804,2,0,False,,False,False
+Legacy fallback,scholar,base,assets/characters/original/scholar-atlas.webp,512,352,58,2.707,2.707,2,0,False,,False,False
+Legacy fallback,urchin,base,assets/characters/original/urchin-atlas.webp,512,352,40,3.925,3.925,2,0,False,,False,False
+Legacy fallback,fish-vendor,base,assets/characters/original/fish-vendor-atlas.webp,512,352,55,2.855,2.855,2,0,False,,False,False
+Legacy fallback,dockworker,base,assets/characters/original/dockworker-atlas.webp,512,352,59,2.661,2.661,2,0,False,,False,False
+Legacy fallback,produce-vendor,base,assets/characters/original/produce-vendor-atlas.webp,512,352,56,2.804,2.804,2,0,False,,False,False
+Legacy fallback,watch-recruit,base,assets/characters/original/watch-recruit-atlas.webp,512,352,60,2.617,2.617,2,0,False,,False,False
+Legacy fallback,watch-recruit-dark,base,assets/characters/original/watch-recruit-dark-atlas.webp,512,352,60,2.617,2.617,2,0,False,,False,False
+Legacy fallback,watch-recruit-female,base,assets/characters/original/watch-recruit-female-atlas.webp,512,352,58,2.707,2.707,2,0,False,,False,False
+Legacy fallback,colon,base,assets/characters/original/colon-atlas.webp,512,352,58,2.707,2.707,2,0,False,,False,False
+Legacy fallback,carrot,base,assets/characters/original/carrot-atlas.webp,512,352,68,2.309,2.309,2,0,False,,False,False
+Legacy fallback,vimes,base,assets/characters/original/vimes-atlas.webp,512,352,60,2.617,2.617,2,0,False,,False,False
+Legacy fallback,igor,base,assets/characters/original/igor-atlas.webp,512,352,58,2.707,2.707,2,0,False,,False,False
+Legacy fallback,cutpurse,base,assets/characters/original/cutpurse-atlas.webp,512,352,57,2.754,2.754,2,0,False,,False,False
+Legacy fallback,goblin,base,assets/characters/original/goblin-atlas.webp,512,416,40,3.675,3.675,2,0,False,,False,False
+Legacy fallback,gnome,base,assets/characters/original/gnome-atlas.webp,512,416,12,12.333,12.333,2,0,False,,False,False
+Legacy fallback,blue-imp,base,assets/characters/original/blue-imp-atlas.webp,512,416,48,2.792,2.792,2,0,False,,False,False
+Legacy fallback,vampire,base,assets/characters/original/vampire-atlas.webp,512,416,48,2.812,2.812,2,0,False,,False,False
+Legacy fallback,zombie,base,assets/characters/original/zombie-atlas.webp,512,416,48,3.0,3.0,2,0,False,,False,False
+Legacy fallback,ghoul,base,assets/characters/original/ghoul-atlas.webp,512,416,48,3.0,3.0,2,0,False,,False,False
+Legacy fallback,werefolk,base,assets/characters/original/werefolk-atlas.webp,512,416,48,2.896,2.896,2,0,False,,False,False
+Legacy fallback,troll-p2,base,assets/characters/original/troll-p2-atlas.webp,512,416,80,2.188,2.188,2,0,False,,False,False
+Legacy fallback,troll-hooded,base,assets/characters/original/troll-hooded-atlas.webp,512,416,80,2.312,2.312,2,0,False,,False,False
+Legacy fallback,farmer,base,assets/characters/original/farmer-atlas.webp,512,416,48,3.104,3.104,2,0,False,,False,False
+Legacy fallback,townswoman,base,assets/characters/original/townswoman-atlas.webp,512,416,48,3.042,3.062,2,0,False,,False,False
+Legacy fallback,young-citizen,base,assets/characters/original/young-citizen-atlas.webp,512,416,48,2.938,2.938,2,0,False,,False,False
+Legacy fallback,dwarf-adventurer,base,assets/characters/original/dwarf-adventurer-atlas.webp,512,416,44,3.429,3.443,2,0,False,,False,False
+Legacy fallback,dwarf-guard,base,assets/characters/original/dwarf-guard-atlas.webp,512,416,44,3.534,3.557,2,0,False,,False,False
+Legacy fallback,p3_dwarf_01,base,assets/spawn-p3/dwarf_01.webp,768,512,44,2.023,,4,0,False,,False,False
+Legacy fallback,p3_dwarf_02,base,assets/spawn-p3/dwarf_02.webp,768,512,44,2.023,,4,0,False,,False,False
+Legacy fallback,p3_elf_01,base,assets/spawn-p3/elf_01.webp,768,512,62,1.661,,4,0,False,,False,False
+Legacy fallback,p3_elf_02,base,assets/spawn-p3/elf_02.webp,768,512,62,1.661,,4,0,False,,False,False
+Legacy fallback,p3_feegle_01,base,assets/spawn-p3/feegle_01.webp,768,512,12,4.0,,4,0,False,,False,False
+Legacy fallback,p3_feegle_02,base,assets/spawn-p3/feegle_02.webp,768,512,12,4.0,,4,0,False,,False,False
+Legacy fallback,p3_gargoyle_01,base,assets/spawn-p3/gargoyle_01.webp,768,512,58,1.534,,4,0,False,,False,False
+Legacy fallback,p3_gargoyle_02,base,assets/spawn-p3/gargoyle_02.webp,768,512,58,1.534,,4,0,False,,False,False
+Legacy fallback,p3_gnoll_01,base,assets/spawn-p3/gnoll_01.webp,768,512,52,1.731,,4,0,False,,False,False
+Legacy fallback,p3_gnoll_02,base,assets/spawn-p3/gnoll_02.webp,768,512,52,1.731,,4,0,False,,False,False
+Legacy fallback,p3_gnome_01,base,assets/spawn-p3/gnome_01.webp,768,512,12,3.833,,4,0,False,,False,False
+Legacy fallback,p3_gnome_02,base,assets/spawn-p3/gnome_02.webp,768,512,12,3.833,,4,0,False,,False,False
+Legacy fallback,p3_goblin_01,base,assets/spawn-p3/goblin_01.webp,768,512,40,1.925,,4,0,False,,False,False
+Legacy fallback,p3_goblin_02,base,assets/spawn-p3/goblin_02.webp,768,512,40,1.925,,4,0,False,,False,False
+Legacy fallback,p3_golem_01,base,assets/spawn-p3/golem_01.webp,768,512,78,1.385,,4,0,False,,False,False
+Legacy fallback,p3_golem_02,base,assets/spawn-p3/golem_02.webp,768,512,78,1.385,,4,0,False,,False,False
+Legacy fallback,p3_human_01,base,assets/spawn-p3/human_01.webp,768,512,60,1.767,,4,0,False,,False,False
+Legacy fallback,p3_human_02,base,assets/spawn-p3/human_02.webp,768,512,60,1.733,,4,0,False,,False,False
+Legacy fallback,p3_igor_01,base,assets/spawn-p3/igor_01.webp,768,512,54,1.667,,4,0,False,,False,False
+Legacy fallback,p3_igor_02,base,assets/spawn-p3/igor_02.webp,768,512,54,1.667,,4,0,False,,False,False
+Legacy fallback,p3_named_carrot_base,base,assets/spawn-p3/named_carrot_base.webp,768,512,68,1.588,,4,0,False,,False,False
+Legacy fallback,p3_named_colon_base,base,assets/spawn-p3/named_colon_base.webp,768,512,58,1.828,,4,0,False,,False,False
+Legacy fallback,p3_named_mrs_palm_base,base,assets/spawn-p3/named_mrs_palm_base.webp,768,512,60,1.783,,4,0,False,,False,False
+Legacy fallback,p3_named_street_urchin_base,base,assets/spawn-p3/named_street_urchin_base.webp,768,512,40,2.675,,4,0,False,,False,False
+Legacy fallback,p3_named_vimes_base,base,assets/spawn-p3/named_vimes_base.webp,768,512,60,1.767,,4,0,False,,False,False
+Legacy fallback,p3_orc_01,base,assets/spawn-p3/orc_01.webp,768,512,64,1.578,,4,0,False,,False,False
+Legacy fallback,p3_orc_02,base,assets/spawn-p3/orc_02.webp,768,512,64,1.578,,4,0,False,,False,False
+Legacy fallback,p3_troll_01,base,assets/anatomy-lore-v1/p3_troll_01.webp,768,512,80,1.35,,4,0,False,,False,False
+Legacy fallback,p3_troll_02,base,assets/anatomy-lore-v1/p3_troll_02.webp,768,512,80,1.35,,4,0,False,,False,False
+Legacy fallback,p3_vampire_01,base,assets/spawn-p3/vampire_01.webp,768,512,60,1.717,,4,0,False,,False,False
+Legacy fallback,p3_vampire_02,base,assets/spawn-p3/vampire_02.webp,768,512,60,1.717,,4,0,False,,False,False
+Legacy fallback,p3_werewolf_human_01,base,assets/spawn-p3/werewolf_human_01.webp,768,512,60,1.683,,4,0,False,,False,False
+Legacy fallback,p3_werewolf_human_02,base,assets/spawn-p3/werewolf_human_02.webp,768,512,60,1.683,,4,0,False,,False,False
+Legacy fallback,p3_zombie_01,base,assets/spawn-p3/zombie_01.webp,768,512,60,1.683,,4,0,False,,False,False
+Legacy fallback,p3_zombie_02,base,assets/spawn-p3/zombie_02.webp,768,512,60,1.683,,4,0,False,,False,False
+Race creator,watch-recruit,base,assets/characters-drawn-v1/watch-recruit.webp,768,1440,60,1.627,1.633,9,0,False,,False,False
+Race creator,watch-recruit,special,assets/race-recruits-v2/human-special.webp,768,160,60,1.627,,1,0,False,,False,False
+Race creator,watch-recruit,truncheon,assets/characters-drawn-v1/weapons/watch-recruit-truncheon.webp,1152,224,60,1.627,,1,0,False,,False,False
+Race creator,p3_dwarf_01,base,assets/characters-drawn-v1/p3_dwarf_01.webp,576,1152,44,1.541,1.545,9,0,False,,False,False
+Race creator,p3_dwarf_01,special,assets/race-recruits-v2/dwarf-special.webp,576,128,44,1.541,,1,0,False,,False,False
+Race creator,p3_dwarf_01,truncheon,assets/characters-drawn-v1/weapons/p3_dwarf_01-truncheon.webp,1152,224,44,1.541,,1,0,False,,False,False
+Race creator,p3_troll_01,base,assets/characters-drawn-v1/p3_troll_01.webp,960,1728,80,1.38,1.375,9,0,False,,False,False
+Race creator,p3_troll_01,special,assets/race-recruits-v2/troll-special.webp,1344,224,80,1.38,,1,0,False,,False,False
+Race creator,p3_troll_01,truncheon,assets/characters-drawn-v1/weapons/p3_troll_01-truncheon.webp,1152,224,80,1.38,,1,0,False,,False,False
+Race creator,p3_goblin_01,base,assets/race-recruits-v2/goblin-base.webp,576,1152,40,1.448,1.45,9,0,False,,False,False
+Race creator,p3_goblin_01,special,assets/race-recruits-v2/goblin-special.webp,576,128,40,1.448,,1,0,False,,False,False
+Race creator,p3_gnome_01,base,assets/race-recruits-v2/gnome-base.webp,384,864,12,2.952,2.917,9,0,False,,False,False
+Race creator,p3_gnome_01,special,assets/race-recruits-v2/gnome-special.webp,384,96,12,2.952,,1,0,False,,False,False
+Race creator,p3_feegle_01,base,assets/race-recruits-v2/feegle-base.webp,384,864,12,3.173,3.167,9,0,False,,False,False
+Race creator,p3_feegle_01,special,assets/race-recruits-v2/feegle-special.webp,384,96,12,3.173,,1,0,False,,False,False
+Race creator,blue-imp,base,assets/race-recruits-v2/imp-base.webp,768,1440,48,1.785,1.792,9,0,False,,False,False
+Race creator,blue-imp,special,assets/race-recruits-v2/imp-special.webp,768,160,48,1.785,,1,0,False,,False,False
+Race creator,p3_vampire_01,base,assets/race-recruits-v2/vampire-base.webp,768,1440,60,1.748,1.75,9,0,False,,False,False
+Race creator,p3_vampire_01,special,assets/race-recruits-v2/vampire-special.webp,768,160,60,1.748,,1,0,False,,False,False
+Race creator,p3_zombie_01,base,assets/race-recruits-v2/zombie-base.webp,768,1440,60,1.503,1.5,9,0,False,,False,False
+Race creator,p3_zombie_01,special,assets/race-recruits-v2/zombie-special.webp,768,160,60,1.503,,1,0,False,,False,False
+Race creator,ghoul,base,assets/race-recruits-v2/ghoul-base.webp,768,1440,48,1.855,1.854,9,0,False,,False,False
+Race creator,ghoul,special,assets/race-recruits-v2/ghoul-special.webp,768,160,48,1.855,,1,0,False,,False,False
+Race creator,p3_werewolf_human_01,base,assets/race-recruits-v2/werewolf-base.webp,768,1440,60,1.786,1.783,9,0,False,,False,False
+Race creator,p3_igor_01,base,assets/race-recruits-v2/igor-base.webp,768,1440,54,1.88,1.87,9,0,False,,False,False
+Race creator,p3_igor_01,special,assets/race-recruits-v2/igor-special.webp,768,160,54,1.88,,1,0,False,,False,False
+Race creator,p3_orc_01,base,assets/race-recruits-v2/orc-base.webp,768,1440,64,1.621,1.625,9,0,False,,False,False
+Race creator,p3_orc_01,special,assets/race-recruits-v2/orc-special.webp,768,160,64,1.621,,1,0,False,,False,False
+Race creator,p3_golem_01,base,assets/race-recruits-v2/golem-base.webp,960,1728,78,1.404,1.397,9,0,False,,False,False
+Race creator,p3_golem_01,special,assets/race-recruits-v2/golem-special.webp,960,192,78,1.404,,1,0,False,,False,False
+Race creator,p3_gargoyle_01,base,assets/race-recruits-v2/gargoyle-base.webp,768,1440,58,1.35,1.345,9,0,False,,False,False
+Race creator,p3_gargoyle_01,special,assets/race-recruits-v2/gargoyle-special.webp,768,160,58,1.35,,1,0,False,,False,False
+Race creator,p3_elf_01,base,assets/race-recruits-v2/elf-base.webp,768,1440,62,1.171,1.169,9,0,False,,False,False
+Race creator,p3_elf_01,special,assets/race-recruits-v2/elf-special.webp,768,160,62,1.171,,1,0,False,,False,False
+Race creator,p3_gnoll_01,base,assets/race-recruits-v2/gnoll-base.webp,768,1440,52,1.6,1.596,9,0,False,,False,False
+Race creator,p3_gnoll_01,special,assets/race-recruits-v2/gnoll-special.webp,768,160,52,1.6,,1,0,False,,False,False
+Race creator,werewolf,wolf,assets/race-recruits-v2/wolf.webp,1152,640,32,2.0,2.0,5,0,False,,False,False
+Race creator,werewolf,transform,assets/race-recruits-v2/transform.webp,768,320,60,1.786,,2,0,False,,False,False
+HD recruit,watch-recruit,idle,assets/recruit-art-hd/idle/watch-recruit-body.webp,1536,192,60,1.95,1.95,1,0,False,,False,False
+HD recruit,watch-recruit,walk,assets/recruit-art-hd/walk/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,attack,assets/recruit-art-hd/attack/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,guard,assets/recruit-art-hd/guard/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,hit,assets/recruit-art-hd/hit/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,shove,assets/recruit-art-hd/shove/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,restrain,assets/recruit-art-hd/restrain/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,surrender,assets/recruit-art-hd/surrender/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,down,assets/recruit-art-hd/down/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit,truncheon,assets/recruit-art-hd/truncheon/watch-recruit-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-female,idle,assets/recruit-art-hd/idle/watch-recruit-female-body.webp,1536,192,58,2.017,2.017,1,0,False,,False,False
+HD recruit,watch-recruit-female,walk,assets/recruit-art-hd/walk/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,attack,assets/recruit-art-hd/attack/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,guard,assets/recruit-art-hd/guard/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,hit,assets/recruit-art-hd/hit/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,shove,assets/recruit-art-hd/shove/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,restrain,assets/recruit-art-hd/restrain/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,surrender,assets/recruit-art-hd/surrender/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,down,assets/recruit-art-hd/down/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-female,truncheon,assets/recruit-art-hd/truncheon/watch-recruit-female-body.webp,1536,192,58,2.017,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,idle,assets/recruit-art-hd/idle/watch-recruit-dark-body.webp,1536,192,60,1.95,1.958,1,0,False,,False,False
+HD recruit,watch-recruit-dark,walk,assets/recruit-art-hd/walk/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,attack,assets/recruit-art-hd/attack/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,guard,assets/recruit-art-hd/guard/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,hit,assets/recruit-art-hd/hit/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,shove,assets/recruit-art-hd/shove/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,restrain,assets/recruit-art-hd/restrain/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,surrender,assets/recruit-art-hd/surrender/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,down,assets/recruit-art-hd/down/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,watch-recruit-dark,truncheon,assets/recruit-art-hd/truncheon/watch-recruit-dark-body.webp,1536,192,60,1.95,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,idle,assets/recruit-art-hd/idle/dwarf-recruit-body.webp,1536,192,44,2.0,2.023,1,0,False,,False,False
+HD recruit,p3_dwarf_02,walk,assets/recruit-art-hd/walk/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,attack,assets/recruit-art-hd/attack/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,guard,assets/recruit-art-hd/guard/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,hit,assets/recruit-art-hd/hit/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,shove,assets/recruit-art-hd/shove/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,restrain,assets/recruit-art-hd/restrain/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,surrender,assets/recruit-art-hd/surrender/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,down,assets/recruit-art-hd/down/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_dwarf_02,truncheon,assets/recruit-art-hd/truncheon/dwarf-recruit-body.webp,1536,192,44,2.0,,1,0,False,,False,False
+HD recruit,p3_troll_01,idle,assets/recruit-art-hd/idle/troll-recruit-body.webp,1536,192,80,1.925,1.919,1,0,False,,False,False
+HD recruit,p3_troll_01,walk,assets/recruit-art-hd/walk/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,attack,assets/recruit-art-hd/attack/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,guard,assets/recruit-art-hd/guard/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,hit,assets/recruit-art-hd/hit/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,shove,assets/recruit-art-hd/shove/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,restrain,assets/recruit-art-hd/restrain/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,surrender,assets/recruit-art-hd/surrender/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,down,assets/recruit-art-hd/down/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False
+HD recruit,p3_troll_01,truncheon,assets/recruit-art-hd/truncheon/troll-recruit-body.webp,1536,192,80,1.925,,1,0,False,,False,False

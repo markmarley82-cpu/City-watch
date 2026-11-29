@@ -1,4 +1,5 @@
 /* The same authored recruit poses and fitted layers for streets, rooms and combat. */
+const drawSprite=(g,...args)=>{const draw=globalThis.CWCharacters?.drawSprite;return draw?draw(g,...args):g.drawImage(...args);};
 const directory = 'assets/recruit-art-v2/';
 const clips = ['idle', 'walk', 'attack', 'guard', 'hit', 'shove', 'restrain', 'surrender', 'down'];
 const frameTimes = [200, 100, 85, 90, 75, 90, 100, 110, 120];
@@ -229,10 +230,10 @@ export function createRecruitArt(data, {
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       if (ready && expected.length > 1) {
-        context.drawImage(compose(id, frame, style, loaded), -footX * scale, -footY * scale,
+        drawSprite(context, compose(id, frame, style, loaded), -footX * scale, -footY * scale,
           width * scale, height * scale);
       } else {
-        context.drawImage(loaded.body, frame.sx, frame.sy, width, height,
+        drawSprite(context, loaded.body, frame.sx, frame.sy, width, height,
           -footX * scale, -footY * scale, width * scale, height * scale);
       }
     } finally {
