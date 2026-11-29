@@ -191,6 +191,9 @@ const parkRegistration=await read('assets/hide-park260/registration.json');
 world.water.push(parkRegistration.pondPolygon);
 const waterCollision=installWaterCollision(world,riverContract,allBridges);
 const LITE=/[?&]lite=1(&|$)/.test(location.search);
+// Mark 29 Nov 2026 chose "mostly lite" for phones: 3 walking townspeople, no carts, 0.75x drawing,
+// night kept. ?crowd=1 brings the full street back.
+const FULL_CROWD=/[?&]crowd=1(&|$)/.test(location.search);
 let clockSlot=-1,cityClock=campaignClock(LITE?'?lighting-preview=day':location.search,window.CWP21State?.create(localStorage).read().state);
 let visibleEntranceDoors=[];
 let tapPlanner=null,tapRouteGoal=null,tapRouteMeta=null;
@@ -268,7 +271,7 @@ const watchLightAnchors={};const windowLighting=createBakedLighting({staticGroun
 // Phones draw at 1x (Mark, 29 Nov 2026: lag). ?sharp=1 restores the old 1.25x.
 // ?lite=1 (Mark, 29 Nov 2026, diagnosis): daytime only, no walking townspeople, no carts, softer
 // drawing. If this is smooth on a phone, the cut features are where the time goes.
-const PHONE_SHARPNESS=/[?&]sharp=1(&|$)/.test(location.search)?1.25:LITE?.75:1;
+const PHONE_SHARPNESS=/[?&]sharp=1(&|$)/.test(location.search)?1.25:.75;
 const TILE_MODE=/[?&]tiles=1(&|$)/.test(location.search)||(LOW_MEMORY&&!/[?&]tiles=0(&|$)/.test(location.search));
 let tileFrame=null,sceneTiles=null;
 const alphaCache=createAlphaCache();const pixels=alphaCache.pixels;
@@ -915,7 +918,7 @@ function sceneryPaintings(bounds,margin,focus){
  return objects.map(o=>({o,visible:sceneryInside(o.bounds,bounds,0),distance:distanceTo(o)}))
   .sort((a,b)=>Number(b.visible)-Number(a.visible)||a.distance-b.distance).map(({o})=>o);
 }
-const streetLife=createStreetLife({world,homeMembers:streetLifeHomeMembers,painter:characterPainter,player:()=>player,inView:p=>{const b=currentPlayerView?.bounds;if(!b)return true;const q=project(p);const margin=50/zoom;return q.x>=b[0]-60-margin&&q.x<=b[2]+60+margin&&q.y>=b[1]-20-margin&&q.y<=b[3]+160+margin;},blocked:p=>!!window.CWCityCarts?.occupied(p),contacts:()=>[npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p)],limit:LITE?0:LOW_MEMORY?8:12});
+const streetLife=createStreetLife({world,homeMembers:streetLifeHomeMembers,painter:characterPainter,player:()=>player,inView:p=>{const b=currentPlayerView?.bounds;if(!b)return true;const q=project(p);const margin=50/zoom;return q.x>=b[0]-60-margin&&q.x<=b[2]+60+margin&&q.y>=b[1]-20-margin&&q.y<=b[3]+160+margin;},blocked:p=>!!window.CWCityCarts?.occupied(p),contacts:()=>[npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p)],limit:LITE?0:LOW_MEMORY&&!FULL_CROWD?3:LOW_MEMORY?8:12});
 const streetLifeWarmup=createStreetLifeWarmup(streetLife,{onError:error=>console.warn('Street resident artwork unavailable',error)});
 window.CWStreetLife=streetLife;
 startupMark('street-life-end');
@@ -925,7 +928,7 @@ function startCartTraffic(){
  if(cartTrafficStarted||cartTrafficDisposed||document.hidden)return;
  cartTrafficStarted=true;
  const setup=async()=>{if(cartTrafficDisposed)return;if(document.hidden){cartTrafficStarted=false;return;}
- try{const traffic=await createCityCarts({world,objects:sceneryObjects,data,read,load,view:()=>currentPlayerView,occupants:()=>[freeWalk.foot()||player,npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p),...streetLife.actors().map(a=>a.p)],limit:LITE?0:LOW_MEMORY?1:2});if(cartTrafficDisposed)traffic.dispose();else window.CWCityCarts=cityCarts=traffic;}catch(error){console.warn('Cart traffic unavailable; existing streets retained',error);}
+ try{const traffic=await createCityCarts({world,objects:sceneryObjects,data,read,load,view:()=>currentPlayerView,occupants:()=>[freeWalk.foot()||player,npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p),...streetLife.actors().map(a=>a.p)],limit:LITE||(LOW_MEMORY&&!FULL_CROWD)?0:LOW_MEMORY?1:2});if(cartTrafficDisposed)traffic.dispose();else window.CWCityCarts=cityCarts=traffic;}catch(error){console.warn('Cart traffic unavailable; existing streets retained',error);}
  };
  // Traffic is optional for the first frame, and heavy setup waits for idle time.
  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(setup,{timeout:1500});
