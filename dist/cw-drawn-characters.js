@@ -9,7 +9,7 @@
   limit=limit??(lowMemory?2:4);if(!Number.isInteger(limit)||limit<1)throw Error('Invalid character decode limit');
   const queue=[];let active=0,peak=0,completed=0,timeouts=0;
   function pump(){while(active<limit&&queue.length){const job=queue.shift();let im=null,timer=null,settled=false;active++;peak=Math.max(peak,active);
-   const finish=(error,value=im)=>{if(settled)return;settled=true;clearTimer(timer);if(im){im.onload=null;im.onerror=null;}active--;if(error){try{im?.removeAttribute?.('src');}catch{}job.reject(error);}else{completed++;job.resolve(value);}pump();};
+   const finish=(error,value=im)=>{if(settled)return false;settled=true;clearTimer(timer);if(im){im.onload=null;im.onerror=null;}active--;if(error){try{im?.removeAttribute?.('src');}catch{}job.reject(error);}else{completed++;job.resolve(value);}pump();return true;};
    try{im=new ImageClass();im.onload=()=>keep(im,finish);im.onerror=()=>finish(Error('Character image unavailable: '+job.url));timer=setTimer(()=>{timeouts++;finish(Error('Character image timed out: '+job.url));},timeoutMS);im.src=job.url;}catch(error){finish(error);}
   }}
   // Mark 29 Nov 2026 (?perf=2 showed 1-2 s of "code" per stall on iPhone, none in desktop tests):
@@ -19,7 +19,9 @@
   let bitmaps=0;
   function keep(im,finish){
    if(!useBitmaps){finish();return;}
-   root.createImageBitmap(im).then(bitmap=>{bitmaps++;try{im.removeAttribute('src');}catch{}finish(null,bitmap);},()=>finish());
+   let conversion;try{conversion=root.createImageBitmap(im);}catch{finish();return;}
+   // Conversion can outlive the load timeout. Its orphan must not retain GPU memory.
+   conversion.then(bitmap=>{if(!finish(null,bitmap)){bitmap.close?.();return;}bitmaps++;try{im.removeAttribute('src');}catch{}},()=>finish());
   }
   const load=url=>new Promise((resolve,reject)=>{queue.push({url,resolve,reject});pump();});
   load.report=()=>({limit,lowMemory,active,queued:queue.length,peak,completed,timeouts,timeoutMS,bitmaps});return load;
