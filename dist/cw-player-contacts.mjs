@@ -40,7 +40,7 @@ export function createPlayerContacts({city,actors,state,member,university,seller
   if(actor.id==='patrol-partner')choices.append(button('Patrol advice',partner));
   choices.append(button('Return to patrol',dismiss));content.replaceChildren(speech,choices);return true;
  }
- function active(){const chase=state().pending?.chase;return actors.filter(a=>kind(a)&&a.p&&(a.id!=='chase-suspect'||(chase?.visible&&!a.stoodDown)));}
+ function active(){const chase=state().pending?.chase;return actors.filter(a=>kind(a)&&a.p&&!(a.stoodDown&&a.id!=='chase-suspect')&&(a.id!=='chase-suspect'||(chase?.visible&&!a.stoodDown)));}
  function talk(id){const other=doc.querySelector?.('dialog[open]');if(other&&other!==dialog)return false;const a=active().find(a=>a.id===id);if(!a)return false;const k=kind(a),range=k==='newspaper'?2.5:3;if(state().pending?.chase&&k!=='pursuit'&&k!=='partner'){city.tell('Finish the pursuit before speaking with other contacts.');return false;}if(distance(a)>range){city.tell('Walk closer to '+a.name+' before speaking.');return false;}
   if(k==='partner')return !!smallTalk?.(id);if(k==='campaign'&&smallTalk?.(id))return true;dismiss();if(k==='university')return university.talk(id);if(k==='newspaper')return sellers.talk(id);if(k==='pursuit'){pursuit();return true;}campaignTalk(id);return true;
  }

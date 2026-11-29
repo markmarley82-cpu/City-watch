@@ -13,7 +13,7 @@ import {createPalaceHost} from './palace/palace-host.mjs?v=civic-v2';
 import {createUniversityHost} from './university-host.mjs?v=source-hd-1-sheet12';
 import {projectCase01Notebook} from './university-case/notebook.mjs?v=cw1';
 import {createRecruitGuide} from './cw-recruit-guide.mjs?v=p21-b461-watch-ui-o3-ui1-hud1';
-import {createPlayerContacts} from './cw-player-contacts.mjs?v=seal-2';
+import {createPlayerContacts} from './cw-player-contacts.mjs?v=seal-2-indoor1';
 import {createUniversityWizards} from './university-wizards.mjs?v=seal-2';
 import {campaignClock} from './city-clock.mjs?v=game-time';
 import {organiserBriefing} from './city-imp-clock.mjs?v=purse-street-leads';
@@ -278,7 +278,7 @@ function marketContactClick(p){
  }else city.nav(actor.p.slice(0,2),actor.p[2]);
  return true;
 }
-function npcNear(){return actors.filter(a=>!a.id.startsWith('market-case-')&&!a.id.startsWith('purse-')&&!a.id.startsWith('bridge-')&&!a.id.startsWith('incident-')&&a.id!=='dibbler'&&a.id!=='colon'&&a.id!=='patrol-partner'&&a.id!=='chase-suspect'&&a.id!=='delivery-runner'&&a.id!=='patrol-detainee'&&!newspaperSellers.isSeller(a.id)&&distance(city.position(),a.p)<=3).sort((a,b)=>distance(city.position(),a.p)-distance(city.position(),b.p))[0]||(city.nearColon()?{id:'colon',name:names.colon}:null);}
+function npcNear(){return actors.filter(a=>!a.stoodDown&&!a.id.startsWith('market-case-')&&!a.id.startsWith('purse-')&&!a.id.startsWith('bridge-')&&!a.id.startsWith('incident-')&&a.id!=='dibbler'&&a.id!=='colon'&&a.id!=='patrol-partner'&&a.id!=='chase-suspect'&&a.id!=='delivery-runner'&&a.id!=='patrol-detainee'&&!newspaperSellers.isSeller(a.id)&&distance(city.position(),a.p)<=3).sort((a,b)=>distance(city.position(),a.p)-distance(city.position(),b.p))[0]||(city.nearColon()?{id:'colon',name:names.colon}:null);}
 function assignmentContact(record){const current=target(record);if(!current.startsWith('npc:'))return null;const id=current.slice(4);if(id==='colon')return city.nearColon()?{id,name:names.colon}:null;return actors.find(a=>a.id===id&&distance(city.position(),a.p)<=3)||null;}
 const DIMWELL_RENDEZVOUS='Meet Nobby at the Park Lane approach before starting another encounter.';
 function dimwellEncounterHold(record){return !record.pending&&patrolDuty?.dimwellPartnerAway(record);}
@@ -300,7 +300,14 @@ let lastCaseState=null;
 function dutyDeskAction(record=state(),assigned=assignmentContact(record),view=patrolDuty?.view(record)){return !record.pending&&(view?.firstCase||view?.incidentChoice||view?.dimwell||view?.action==='inspect'&&patrolDuty?.shiftDisturbance(record)||assigned?.id==='colon')&&['book','report'].includes(view?.action)?view:null;}
 function primaryAction(){const record=state(),action=assignmentAction(record,encounterBinding(record));if(action.kind==='bridge')return openBridgeCase();if(action.kind==='carrot')return patrolDuty.goCarrot();if(action.kind==='patrol')return patrolDuty.menu();if(action.kind==='chase')return chaseMenu();if(action.kind==='battle')return battle();if(action.kind==='talk')return service('talk',action.id);if(action.kind==='room')return window.CWP21Game.room(city.nearDoor());return walkTo();}
 // One fresh record per HUD refresh. Interactions and saves still read storage separately.
-function refresh(){const v=state(),s=v.state;patrolDuty?.observeDimwell(v);patrolDuty?.observeDeliveryTail(v);syncDeliveryRunner(v);syncMarketActors(v);syncPurseActors(v);bridgeObserve(v);syncBridgeActors(v);incidentObserve(v);syncIncidentActors(v);newsboyCry(s);const filed=filedCase(lastCaseState,s);lastCaseState={chapter:s.chapter,merit:s.merit,coins:s.coins};if(filed)city.tell(filed);if(window.CWP21Game)window.CWP21Game.weaponArtId=window.CWWeapons.inventory(s).equipped;$('p21-health').textContent='Health '+s.hp+'/'+s.maxhp;$('p21-money').textContent=s.coins+(s.coins===1?' coin':' coins');const rank=window.CWP21State?.career(s);
+// Mark 29 Nov 2026: "offload the watch characters and wizards inside the buildings" (lag in Watch
+// Square and outside the University). Vimes, Carrot and Igor wait inside the Watch House and come out
+// only when the case or a delivery needs them; six wizards stay inside, three stay at the gate.
+// ?crowd=1 keeps everyone outside.
+const KEEP_CROWD=/[?&]crowd=1(&|$)/.test(location.search),INDOOR_WATCH=['vimes','carrot','igor'],GATE_WIZARDS=new Set(['uu-ridcully','uu-librarian','uu-rincewind']);
+function syncIndoorActors(v){if(KEEP_CROWD)return;const wanted=target(v);let delivery=false;try{delivery=!!patrolDuty?.deliveryContact?.(v)||carrotWaiting(v);}catch{}
+ for(const a of actors){if(INDOOR_WATCH.includes(a.id)){const need=wanted==='npc:'+a.id||(a.id==='carrot'&&delivery);a.stoodDown=!need;}else if(a.universityWizard&&!GATE_WIZARDS.has(a.id))a.stoodDown=true;}}
+function refresh(){const v=state(),s=v.state;syncIndoorActors(v);patrolDuty?.observeDimwell(v);patrolDuty?.observeDeliveryTail(v);syncDeliveryRunner(v);syncMarketActors(v);syncPurseActors(v);bridgeObserve(v);syncBridgeActors(v);incidentObserve(v);syncIncidentActors(v);newsboyCry(s);const filed=filedCase(lastCaseState,s);lastCaseState={chapter:s.chapter,merit:s.merit,coins:s.coins};if(filed)city.tell(filed);if(window.CWP21Game)window.CWP21Game.weaponArtId=window.CWWeapons.inventory(s).equipped;$('p21-health').textContent='Health '+s.hp+'/'+s.maxhp;$('p21-money').textContent=s.coins+(s.coins===1?' coin':' coins');const rank=window.CWP21State?.career(s);
  $('p21-merit').textContent=(rank?rank.name+' · ':'')+s.merit+' merit';
  if(window.CWP21Game?.patrolDuty){
   const inCustody=window.CWP21Game.patrolDuty.escortActive(v);
