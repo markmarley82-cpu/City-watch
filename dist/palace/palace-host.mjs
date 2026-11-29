@@ -1,6 +1,6 @@
 import {createRoomSession,canStand} from '../guild-interiors/room-core.mjs?v=p21-b407-s039-reuse';
 import {createGuildCampaign} from '../guild-interiors/guild-campaign.mjs?v=p21-b407-s039-reuse';
-import {civicRoomMarkup,createCivicRoomView,loadCivicRoomStyles} from '../guild-interiors/civic-room-view.mjs?v=1';
+import {civicRoomMarkup,createCivicRoomView,loadCivicRoomStyles} from '../guild-interiors/civic-room-view.mjs?v=sharp-recruit-1';
 import {createInteriorLightingClock} from '../city-clock.mjs?v=b507';
 // Production Palace interior uses the retained room collision and campaign ledger.
 // Its own flag keeps Palace room records separate from existing guild visits.

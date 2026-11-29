@@ -1,5 +1,6 @@
 // Shared presentation for civic rooms; their authored movement, people and save ledgers stay in their hosts.
 import {roomMarkup} from './room-markup.mjs?v=civic-v2';
+import {sharpRoomScale} from './room-presentation.mjs?v=sharp-recruit-1';
 const styles=new WeakMap();
 export function civicRoomMarkup(prefix){
  return roomMarkup.replace('<main id="interior-app">','<main id="interior-app" class="room-v2">')
@@ -20,7 +21,7 @@ export function createCivicRoomView(room){
  function camera(w,h,p,follow=true){
   if(!follow){const scale=Math.min(w/1536,h/1024);return{scale,x:(w-1536*scale)/2,y:(h-1024*scale)/2};}
   const cw=content.x1-content.x0,ch=content.y1-content.y0;
-  const scale=Math.max(w/cw,Math.min(h/ch,w/(cw*.58)));
+  const scale=sharpRoomScale(Math.max(w/cw,Math.min(h/ch,w/(cw*.58))),room.actorHeight||240,{floor:Math.min(w/cw,h/ch)});
   const cx=cw*scale<=w?(content.x0+content.x1)/2:Math.min(Math.max(p[0]*1536,content.x0+w/2/scale),content.x1-w/2/scale);
   const cy=ch*scale<=h?(content.y0+content.y1)/2:Math.min(Math.max(p[1]*1024-40,content.y0+h/2/scale),content.y1-h/2/scale);
   return{scale,x:w/2-cx*scale,y:h/2-cy*scale};

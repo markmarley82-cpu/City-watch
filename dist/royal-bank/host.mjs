@@ -1,6 +1,6 @@
 import {createRoomSession} from '../guild-interiors/room-core.mjs?v=p21-b407-s039-reuse';
 import {createGuildCampaign} from '../guild-interiors/guild-campaign.mjs?v=p21-b407-s039-reuse';
-import {civicRoomMarkup,createCivicRoomView,loadCivicRoomStyles} from '../guild-interiors/civic-room-view.mjs?v=1';
+import {civicRoomMarkup,createCivicRoomView,loadCivicRoomStyles} from '../guild-interiors/civic-room-view.mjs?v=sharp-recruit-1';
 import {createInteriorLightingClock} from '../city-clock.mjs?v=b507';
 import {loadPostalPaint} from "./paint.mjs?v=b505";
 // Royal Bank uses the same movement controls and campaign ledger as Palace reception.

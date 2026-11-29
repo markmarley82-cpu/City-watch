@@ -1,4 +1,4 @@
-import {actorHeight,clipRoomForeground} from './room-presentation.mjs?v=rooms-complete-1';
+import {actorHeight,clipRoomForeground,sharpRoomScale} from './room-presentation.mjs?v=sharp-recruit-1';
 import {createShopCharacters} from './shop-characters.mjs?v=rooms-complete-1';
 import {createRoomSession,canStand} from './room-core.mjs?v=p21-b407-s039-reuse';
 import {createGuildContactView} from './cw-guild-contact-view.mjs?v=rooms-complete-1';
@@ -41,7 +41,7 @@ function marker(h,s,active,now){const q=spotAt(h),x=q[0]*1536*s+camera.x,y=q[1]*
 function draw(now){if(!ready)return;const box=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=box.width,h=box.height;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,w,h);
  if(ready&&picture){const modal=!!root.querySelector('dialog[open]')||contact.element.open;if(!modal&&!document.hidden)session.step(last?now-last:0,now);const view=session.view(),p=view.position,cw=content.x1-content.x0,ch=content.y1-content.y0;
   // Fill the stage height; on a narrow phone show about 60% of the room's width and follow the officer.
-  const playerHeight=drawRecruit?.height?.(actorHeight(room))||actorHeight(room);const scale=overview?Math.min(w/cw,h/ch):Math.min(Math.max(w/cw,Math.min(h/ch,w/(cw*.58))),h/(playerHeight+56));const fx=p[0]*1536,fy=(content.y0+content.y1)/2;
+  const playerHeight=drawRecruit?.height?.(actorHeight(room))||actorHeight(room);const scale=overview?Math.min(w/cw,h/ch):sharpRoomScale(Math.min(Math.max(w/cw,Math.min(h/ch,w/(cw*.58))),h/(playerHeight+56)),actorHeight(room),{dpr,floor:Math.min(w/cw,h/ch)});const fx=p[0]*1536,fy=(content.y0+content.y1)/2;
   const cx=cw*scale<=w?(content.x0+content.x1)/2:Math.min(Math.max(fx,content.x0+w/2/scale),content.x1-w/2/scale),cy=ch*scale<=h?fy:Math.min(Math.max(p[1]*1024-playerHeight*.45,content.y0+h/2/scale),content.y1-h/2/scale);
   camera={scale,x:w/2-cx*scale,y:h/2-cy*scale};g.save();g.translate(camera.x,camera.y);g.scale(scale,scale);g.drawImage(picture,0,0,1536,1024);
   if(view.moving&&!wasMoving)walkEpoch=now;if(!view.moving&&wasMoving){idleEpoch=now;if(pendingUse&&!modal){const h=pendingUse;pendingUse=null;if(near(h))use(h);}else if(!view.closed&&!view.exitRequested&&!view.pendingSave)report('Tap a marked spot to use it, or Talk / Use when you are beside it.');}wasMoving=view.moving;

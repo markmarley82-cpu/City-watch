@@ -1,5 +1,5 @@
 import {createGuildCampaign} from './guild-campaign.mjs?v=p21-b407-s039-reuse';
-import {createGuildInteriorView} from './interior-view.mjs?v=rooms-complete-1';
+import {createGuildInteriorView} from './interior-view.mjs?v=sharp-recruit-1';
 import {roomMarkupV2 as roomMarkup} from './room-markup.mjs?v=rooms-complete-1';
 export function currentRecruitPainter(city,C=globalThis.CWCharacters){
  let motion=null,opening=null;
