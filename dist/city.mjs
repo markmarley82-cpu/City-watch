@@ -107,7 +107,7 @@ import {joinUniversityPublicFootways} from './city-university-walk-joins.mjs?v=p
 import {openPublicGround} from './city-open-ground.mjs?v=p21-b470-public-paving';
 import {createBeats} from './cw-beats.mjs?v=1';
 import {createFreeWalk,footProbeOffsets,palacePassageDrag} from './city-free-walk.mjs?v=junction-continuity-v3';
-import {createSceneTiles} from './city-scene-tiles.mjs?v=1';
+import {createSceneTiles} from './city-scene-tiles.mjs?v=2';
 import {createAlphaCache} from './city-alpha-cache.mjs?v=p21-b410-mobile-crowd-worker2';
 import {bindMapPointer} from './city-pointer.mjs?v=p21-pointer-release-guard';
 import {createStreetStepper,walkDuration,streetPath,acceptStreetStep,streetTapPath,streetTapCellConnected,nextWalkTick} from './city-movement.mjs?v=junction-continuity-v3';
@@ -141,6 +141,7 @@ import {createE043Premise002} from './e043-premise-002.mjs?v=p21-b407-s039-reuse
 import {createE043Premise003} from './e043-premise-003.mjs?v=p21-b407-s039-reuse';
 import {createE043Premise004} from './e043-premise-004.mjs?v=p21-b407-s039-reuse';
 import {GroundFrameCache} from './city-ground-cache.mjs?v=scroll-1';
+import {GroundTiles} from './city-ground-tiles.mjs?v=2';
 import {createSceneryIndex} from './city-scenery-index.mjs?v=p21-b407-s039-reuse';
 import {createQuayWallPainter} from './river-quay-walls.mjs?v=p21-b407-s039-reuse';
 import {createPavingUnderlay,CITY_LAND_FINISH} from './city-paving.mjs?v=strip-1';
@@ -263,6 +264,8 @@ images.delete('assets/campaign-quay-v12/isle_quay_smooth_front_faces.webp');imag
 const lampMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const watchLightAnchors={};const windowLighting=createBakedLighting({staticGroundPools:true,anchors:watchLightAnchors,maxCacheMiB:LOW_MEMORY?12:96,maxDensity:LOW_MEMORY?.75:Infinity});
 // Phones draw scenery from ready-made tiles (?tiles=0 / ?tiles=1 override).
+// Phones draw at 1x (Mark, 29 Nov 2026: lag). ?sharp=1 restores the old 1.25x.
+const PHONE_SHARPNESS=/[?&]sharp=1(&|$)/.test(location.search)?1.25:1;
 const TILE_MODE=/[?&]tiles=1(&|$)/.test(location.search)||(LOW_MEMORY&&!/[?&]tiles=0(&|$)/.test(location.search));
 let tileFrame=null,sceneTiles=null;
 const alphaCache=createAlphaCache();const pixels=alphaCache.pixels;
@@ -594,7 +597,7 @@ function save(){stopMapTravel();try{const st=window.CWP21State.create(localStora
 function camera(){follow=true;cameraMode='follow';inspectedBridge=null;zoom=DEFAULT_CITY_ZOOM;update();}
 let currentPlayerView=null,streetLifeReportAt=0;
 let canvasSize={width:1,height:1,pixelRatio:1};
-function size(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,LOW_MEMORY?1.25:2);canvasSize={width:r.width,height:r.height,pixelRatio:d};canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);follow=true;cameraMode='follow';zoom=DEFAULT_CITY_ZOOM;}
+function size(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,LOW_MEMORY?PHONE_SHARPNESS:2);canvasSize={width:r.width,height:r.height,pixelRatio:d};canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);follow=true;cameraMode='follow';zoom=DEFAULT_CITY_ZOOM;}
 function polygon(points,fill,stroke,g=ctx){g.beginPath();points.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=.7;g.stroke();}}
 const diamond=p=>[[p[0]-.5,p[1]-.5],[p[0]+.5,p[1]-.5],[p[0]+.5,p[1]+.5],[p[0]-.5,p[1]+.5]].map(p=>project(p));
 function visibleNear(bounds,r,margin=50){const x=(bounds[0]-cam.x)*zoom+r.width/2,y=(bounds[1]-cam.y)*zoom+r.height*.5;return x<r.width+margin&&x+bounds[2]*zoom>-margin&&y<r.height+margin&&y+bounds[3]*zoom>-margin;}
@@ -974,7 +977,7 @@ windowLighting.registerScene(sceneryObjects);
 // Shared bridge/street cells already have the continuous city paving.
 // The old diamond fallback would paint a hard patch over that landing.
 const roadTiles=[...world.members].filter(([,ids])=>bridgeFallbackCell(ids)).map(([k,ids])=>({p:k.split(',').map(Number),ids}));
-const groundCache=new GroundFrameCache(LOW_MEMORY?{margin:96,maxPixels:2*1048576,refreshMS:600}:{margin:128,maxPixels:8*1048576,refreshMS:600});if(/[?&]noscroll=1(&|$)/.test(location.search))groundCache.scroll=false; // compare against whole-picture repaints
+const groundCache=/[?&]groundtiles=1(&|$)/.test(location.search)?new GroundTiles():new GroundFrameCache(LOW_MEMORY?{margin:96,maxPixels:2*1048576,refreshMS:2500}:{margin:128,maxPixels:8*1048576,refreshMS:600});if(/[?&]noscroll=1(&|$)/.test(location.search))groundCache.scroll=false; // compare against whole-picture repaints
 const groundSources=[ground,conceptGround,shadesGround,bankPainter,hideParkArt.ground,deferredGround,countryside?.painter].filter(Boolean);
 let lastSceneryPrefetch=-Infinity,lastSceneryView=null;
 // Full debug snapshots serialize city-wide state; keep that work off most phone paints.
