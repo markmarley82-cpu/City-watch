@@ -279,6 +279,9 @@ export function createBakedLighting({createCanvas=()=>document.createElement('ca
    if(!night||!o.im){paint();return;}const entry=baked(o);if(!entry){paintNightFallback(g,o,opacity,paintBaked);return;}
    paintEntry(g,entry,opacity,paintBaked);
   },
+  // Scene tiles (city-scene-tiles.mjs) reach past the screen: paint whole buildings there, not just
+  // the on-screen part, or a cut-off piece is kept in the tile (Mark, 29 Nov: square wall chunks).
+  unclipped(fn){const keep=viewClip;viewClip=null;try{return fn();}finally{viewClip=keep;}},
   drawActor(g,paint){paint(g);},
   drawPlayerLantern(g){if(!lantern)return;const x=lantern.x+12,y=lantern.y-25;g.save();g.strokeStyle='#36251a';g.lineWidth=1.5;g.beginPath();g.moveTo(x-10,y-8);g.lineTo(x,y-6);g.stroke();g.beginPath();g.arc(x,y-6,3,Math.PI,Math.PI*2);g.stroke();g.fillStyle='#a77e38';g.fillRect(x-4,y-4,8,11);g.fillStyle='#d4aa66';g.fillRect(x-2.5,y-2,5,7);g.strokeStyle='#49321c';g.strokeRect(x-4,y-4,8,11);g.restore();glow(g,x,y+1,16,PLAYER_LANTERN_LIGHT.halo);glow(g,x,y+1,5,PLAYER_LANTERN_LIGHT.core);},
   composite(g){if(!lantern||!viewWidth||!viewHeight)return;const x=(lantern.x-viewCamera.x)*viewZoom+viewWidth/2,y=(lantern.y-25-viewCamera.y)*viewZoom+viewHeight/2;g.save();g.globalCompositeOperation='screen';glow(g,x,y,Math.max(120,230*viewZoom),PLAYER_LANTERN_LIGHT.facades*night,1,['rgba(255,228,169,.9)','rgba(255,198,107,.42)','rgba(255,175,69,0)']);g.restore();},
