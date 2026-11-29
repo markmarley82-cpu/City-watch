@@ -157,7 +157,7 @@ import {GroundPainter,groundView,intersects} from './city-ground.mjs?v=p21-b407-
 import {createCityImageDensity} from './city-image-density.mjs?v=half-art-1';
 import {createPhoneBudget} from './city-phone-budget.mjs?v=p21-b407-s039-reuse';
 import {BRIDGE_LOCAL_CUTAWAY_TRANSMISSION,BridgePainter,bridgeHouseCutawayEligible,bridgeActorInFront,bridgeLocalCutawayContains,bridgeLocalCutawayEligible,bridgeLocalCutawayMask} from './city-bridges.mjs?v=p21-bridge-layer-cache';
-import {createActorPainter} from './character-actors.mjs?v=rooms-complete-1-sheet12-d28-nc1-bmp2-paint1-style2';
+import {createActorPainter} from './character-actors.mjs?v=rooms-complete-1-sheet12-d28-nc1-bmp2-paint1-style2-lite1';
 import {createUniversityStreets} from './university-streets.mjs?v=phone-deferred-v2';
 import {createShadesStreets} from './shades-streets.mjs?v=p21-b407-s039-reuse';
 import {createRiverPainter} from './city-river.mjs?v=river-sliced-1';
@@ -190,7 +190,8 @@ let riverAppearance=null,riverDetailJob=null;
 const parkRegistration=await read('assets/hide-park260/registration.json');
 world.water.push(parkRegistration.pondPolygon);
 const waterCollision=installWaterCollision(world,riverContract,allBridges);
-let clockSlot=-1,cityClock=campaignClock(location.search,window.CWP21State?.create(localStorage).read().state);
+const LITE=/[?&]lite=1(&|$)/.test(location.search);
+let clockSlot=-1,cityClock=campaignClock(LITE?'?lighting-preview=day':location.search,window.CWP21State?.create(localStorage).read().state);
 let visibleEntranceDoors=[];
 let tapPlanner=null,tapRouteGoal=null,tapRouteMeta=null;
 // Phones get a closer street-level view (22 Nov 2026); larger screens keep 1.
@@ -265,7 +266,9 @@ const lampMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const watchLightAnchors={};const windowLighting=createBakedLighting({staticGroundPools:true,anchors:watchLightAnchors,maxCacheMiB:LOW_MEMORY?12:96,maxDensity:LOW_MEMORY?.75:Infinity});
 // Phones draw scenery from ready-made tiles (?tiles=0 / ?tiles=1 override).
 // Phones draw at 1x (Mark, 29 Nov 2026: lag). ?sharp=1 restores the old 1.25x.
-const PHONE_SHARPNESS=/[?&]sharp=1(&|$)/.test(location.search)?1.25:1;
+// ?lite=1 (Mark, 29 Nov 2026, diagnosis): daytime only, no walking townspeople, no carts, softer
+// drawing. If this is smooth on a phone, the cut features are where the time goes.
+const PHONE_SHARPNESS=/[?&]sharp=1(&|$)/.test(location.search)?1.25:LITE?.75:1;
 const TILE_MODE=/[?&]tiles=1(&|$)/.test(location.search)||(LOW_MEMORY&&!/[?&]tiles=0(&|$)/.test(location.search));
 let tileFrame=null,sceneTiles=null;
 const alphaCache=createAlphaCache();const pixels=alphaCache.pixels;
@@ -912,7 +915,7 @@ function sceneryPaintings(bounds,margin,focus){
  return objects.map(o=>({o,visible:sceneryInside(o.bounds,bounds,0),distance:distanceTo(o)}))
   .sort((a,b)=>Number(b.visible)-Number(a.visible)||a.distance-b.distance).map(({o})=>o);
 }
-const streetLife=createStreetLife({world,homeMembers:streetLifeHomeMembers,painter:characterPainter,player:()=>player,inView:p=>{const b=currentPlayerView?.bounds;if(!b)return true;const q=project(p);const margin=50/zoom;return q.x>=b[0]-60-margin&&q.x<=b[2]+60+margin&&q.y>=b[1]-20-margin&&q.y<=b[3]+160+margin;},blocked:p=>!!window.CWCityCarts?.occupied(p),contacts:()=>[npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p)],limit:LOW_MEMORY?8:12});
+const streetLife=createStreetLife({world,homeMembers:streetLifeHomeMembers,painter:characterPainter,player:()=>player,inView:p=>{const b=currentPlayerView?.bounds;if(!b)return true;const q=project(p);const margin=50/zoom;return q.x>=b[0]-60-margin&&q.x<=b[2]+60+margin&&q.y>=b[1]-20-margin&&q.y<=b[3]+160+margin;},blocked:p=>!!window.CWCityCarts?.occupied(p),contacts:()=>[npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p)],limit:LITE?0:LOW_MEMORY?8:12});
 const streetLifeWarmup=createStreetLifeWarmup(streetLife,{onError:error=>console.warn('Street resident artwork unavailable',error)});
 window.CWStreetLife=streetLife;
 startupMark('street-life-end');
@@ -922,7 +925,7 @@ function startCartTraffic(){
  if(cartTrafficStarted||cartTrafficDisposed||document.hidden)return;
  cartTrafficStarted=true;
  const setup=async()=>{if(cartTrafficDisposed)return;if(document.hidden){cartTrafficStarted=false;return;}
- try{const traffic=await createCityCarts({world,objects:sceneryObjects,data,read,load,view:()=>currentPlayerView,occupants:()=>[freeWalk.foot()||player,npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p),...streetLife.actors().map(a=>a.p)],limit:LOW_MEMORY?1:2});if(cartTrafficDisposed)traffic.dispose();else window.CWCityCarts=cityCarts=traffic;}catch(error){console.warn('Cart traffic unavailable; existing streets retained',error);}
+ try{const traffic=await createCityCarts({world,objects:sceneryObjects,data,read,load,view:()=>currentPlayerView,occupants:()=>[freeWalk.foot()||player,npc,...(window.CWP21Game?.actors||[]).filter(a=>!a.stoodDown).map(a=>a.p),...streetLife.actors().map(a=>a.p)],limit:LITE?0:LOW_MEMORY?1:2});if(cartTrafficDisposed)traffic.dispose();else window.CWCityCarts=cityCarts=traffic;}catch(error){console.warn('Cart traffic unavailable; existing streets retained',error);}
  };
  // Traffic is optional for the first frame, and heavy setup waits for idle time.
  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(setup,{timeout:1500});
@@ -1027,7 +1030,7 @@ function refreshCityClock(){
  if(slot===clockSlot)return;
  clockSlot=slot;
  const state=window.CWP21State.create(localStorage).read().state;
- cityClock=campaignClock(location.search,state,now);
+ cityClock=campaignClock(LITE?'?lighting-preview=day':location.search,state,now);
  $('city-version').textContent=(cityClock.preview?'LIGHTING PREVIEW · ':'ANKH-MORPORK · ')+cityClock.time+' · '+cityClock.phase;
  updateImpClock($('cw-phone-more-open'),cityClock.preview?campaignClock('',state,now):cityClock);
  canvas.dataset.clock=JSON.stringify(cityClock);
@@ -1402,7 +1405,7 @@ window.CW_AUDIO_CONTEXT=()=>({sceneKey:'rebuilt-city',inside:false,room:null,pos
 window.CWP21City={movementProfile:{reference:CWLocomotion.profile.reference,stepMS:WALK_STEP_MS,timeScale:160/WALK_STEP_MS},refreshClock:()=>{clockSlot=-1;},clock:()=>({...cityClock}),worldServices,world,data,allBridges,characterPainter,nav,serviceRoute,tell,save,update,position:()=>player.slice(),footPosition:()=>freeWalk.foot(),steps:()=>steps,visits:()=>[...visits],stop:()=>{window.CWP21Game?.cancelPursuitTracking?.();stopMapTravel();mapPointer.cancel();},restore:p=>{if(validSave({version:7,position:p,visited:[]},world)){stopMapTravel();mapPointer.cancel();freeWalk.clear();player=p.slice();follow=true;update();}},isNavigating:()=>route.length>0||!!tapPlanner?.pending(),nearDoor,nearColon:()=>distance(player,npc)<=3};
 startupMark('assignment-start');
 window.CWPhoneBoot?.stage('Preparing your Watch assignment');
-npc=[121,135,'RC1'];npcRoute=[];await import('./cw-p21-game.mjs?v=rooms-complete-1-guide-b33-resume2-news1-hud1-mix1-sheet12-trail0-d28-gpu1-bmp2-indoor1-tx1-paint1-style2');refreshAtlasDoorLabels();
+npc=[121,135,'RC1'];npcRoute=[];await import('./cw-p21-game.mjs?v=rooms-complete-1-guide-b33-resume2-news1-hud1-mix1-sheet12-trail0-d28-gpu1-bmp2-indoor1-tx1-paint1-style2-lite1');refreshAtlasDoorLabels();
 if(e043QuayRecovery||mateStreetRecovery||recoveredRiverPosition||palaceBRecovery||e045WorkshopRecovery||e045PairRecovery||e046P03Recovery||e046P04P05Recovery||e046P06Recovery||hideParkRecovery){try{const currentCampaign=window.CWP21State.create(localStorage);currentCampaign.navigation(player,[...visits],steps,freeWalk.foot());currentCampaign.project();}catch{}tell(e043QuayRecovery?'Your saved patrol is on clear ground beside the quay lodging house. Your progress and equipment are kept.':mateStreetRecovery?'Your saved patrol is on clear ground beside the joined premises. Your case progress and equipment are kept.':hideParkRecovery?'Your saved patrol is on clear ground beside the new premises. Your case progress and equipment are kept.':e046P06Recovery?'Your saved patrol has moved to clear public ground beside the new dockside workshop. Your case progress and equipment are kept.':e046P04P05Recovery?'Your saved patrol has moved to clear public ground beside the new E046 premises. Your case progress and equipment are kept.':e046P03Recovery?'Your saved patrol has moved to clear public ground beside the western E046 premises. Your case progress and equipment are kept.':e045PairRecovery?'Your saved patrol has moved to clear public ground beside the joined premises.':e045WorkshopRecovery?'Your saved patrol has moved to safe ground on the same street beside the new workshop. Your case progress and equipment are kept.':palaceBRecovery?'Your saved patrol position is no longer available. You have been moved to the nearest safe point on the same street. Your case progress and equipment are kept.':'Your patrol is back on safe ground. Your case progress and equipment are kept.');}
 addEventListener('pageshow',()=>cityFrameLoop.start());
 if(LOW_MEMORY){
