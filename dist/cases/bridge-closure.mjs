@@ -126,7 +126,7 @@ export function apply(record,{id,mentor,position}){
     return {next,message:'Two leads to start: the closure notice at Brass Bridge, or the dispatch clerk on Lower Broad Way. Tap a Walk to … button below. When you arrive, tap the button that appears on the street.'};
   }
   const c=flags[FLAG];
-  if(id==='alarm'){c.stage='robbery';return {next,message:'Nobby falls in beside you, grumbling about his tea. Follow the lantern trail to Brass Bridge.'};}
+  if(id==='alarm'){c.stage='robbery';return {next,message:'Nobby falls in beside you, grumbling about his tea. Follow the arrow to Brass Bridge.'};}
   if(id==='carter'){c.stage='chase';return {next,chase:true,message:'“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!'};}
   if(id==='collar'){c.stage='collar';c.encounterStart=next.encounters?.length||0;return {next,fight:'opening-lookout',message:'The lad turns, fists up. “Come on then, copper!”'};}
   if(id==='paid'){
@@ -194,7 +194,7 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
     line('h3',c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':TITLE);
     if(c?.status==='prologue'){
       const say={alarm:'A runner bursts through the Watch House door, out of breath. “Thief! On Brass Bridge! A carter’s just been robbed!” Sergeant Colon jerks a thumb at you. “Well, don’t stand there, recruit. Take Nobby.”',
-        robbery:'Follow the lantern trail to Brass Bridge and find the carter who was robbed.',
+        robbery:'Follow the arrow to Brass Bridge and find the carter who was robbed.',
         chase:'The lookout is running. Keep him in sight and follow him into the yards.',
         cornered:'You’ve run him into a yard with no way out.',collar:'The lad is squaring up. Collar him.',
         fought:c.lookoutResult==='escaped'?'He slipped away, but something fell from his pocket.':'The lad is caught. Ask him what he was really doing on the bridge.'}[c.stage];
@@ -227,7 +227,7 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
         onChange(result.message);
         if(result.fight){dialog.close();onFight(result.fight);return;}
         if(result.chase){dialog.close();onChase();return;}
-        if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the lantern trail to Brass Bridge.');return;}
+        if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
         render();line('p',result.message);
       });
     }
