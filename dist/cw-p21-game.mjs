@@ -616,17 +616,20 @@ function updateChase(now){
  const st=window.CWP21State.create(localStorage),current=st.readChase();
  if(!current){runner.stoodDown=true;chaseLive=false;return;}
  const {id,chase:c}=current;
- if(!chaseRouteValid(id,c)){finishChase('lost');city.tell('The saved pursuit route is unavailable. The incident has been recorded without an arrest.');return;}
+ if(!chaseRouteValid(id,c)){if(finishChase('lost'))city.tell('The saved pursuit route is unavailable. The incident has been recorded without an arrest.');return;}
  const player=city.position();
- const ticking=!['caught','surrendered'].includes(c.status);
+ const ticking=!Chase.terminal(c)&&!['caught','surrendered'].includes(c.status);
  if(ticking){
-  st.chase(id,'tick',{player,dt:dt*(city.movementProfile?.timeScale||1),visible:Chase.visible(city.world,player,c.route[c.index])});
+  try{
+   if(!st.chase(id,'tick',{player,dt:dt*(city.movementProfile?.timeScale||1),visible:Chase.visible(city.world,player,c.route[c.index])})){saveFailure();return;}
+   saveFailureShown=false;
+  }catch{saveFailure();return;}
  }
  const next=ticking?st.readChase().chase:c;
  runner.p=next.route[next.index].slice();runner.name=next.name;
  runner.key=next.artKey||(next.suspectId==='patron'?'dockworker':'cutpurse');
  runner.stoodDown=!next.visible||Chase.terminal(next);
- if(next.status==='lost'){finishChase('lost');return;}
+ if(Chase.terminal(next)){finishChase(next.status);return;}
  if(chaseTracking&&!['caught','surrendered'].includes(next.status)){
   const at=next.visible?next.route[next.index]:next.lastSeen,k=at.join(',');
   if(k!==lastChaseTarget||(city.isNavigating?.()===false&&distance(player,at)>(next.catchRadius||1.8))){
@@ -647,7 +650,21 @@ function updateChase(now){
  }
 }
 function cancelPursuitTracking(){chaseTracking=false;lastChaseTarget='';}
-function finishChase(status){cancelPursuitTracking();const st=saveNav(),p=st.read().pending;if(!p?.chase)return false;if(!Chase.terminal(p.chase)&&!st.chase(p.id,status,{player:city.position()}))return false;const b=st.read().pending.battle;if(!st.resolve(p.id,b))return false;st.project();runner.stoodDown=true;chaseLive=false;if(status==='arrested')window.CWTeamAudio?.cue('arrest');syncPartner().catch(e=>city.tell(e.message));refresh();city.update();city.tell(status==='arrested'?'The pursued suspect is in custody. The original incident is recorded once.':status==='released'?'The pursued suspect was allowed to go. The original incident is recorded.':'The search ends; the pursued suspect remains at large. Your existing incident progress is retained.');return true;}
+function finishChase(status){
+ try{
+  cancelPursuitTracking();
+  const st=saveNav(),p=st.read().pending;
+  if(!p?.chase)return false;
+  if(!Chase.terminal(p.chase)&&!st.chase(p.id,status,{player:city.position()}))return false;
+  const b=st.read().pending.battle;
+  if(!st.resolve(p.id,b))return false;
+  st.project();runner.stoodDown=true;chaseLive=false;
+  if(status==='arrested')window.CWTeamAudio?.cue('arrest');
+  syncPartner().catch(e=>city.tell(e.message));refresh();city.update();
+  city.tell(status==='arrested'?'The pursued suspect is in custody. The original incident is recorded once.':status==='released'?'The pursued suspect was allowed to go. The original incident is recorded.':'The search ends; the pursued suspect remains at large. Your existing incident progress is retained.');
+  saveFailureShown=false;return true;
+ }catch{saveFailure();return false;}
+}
 // Save the new fight and the current street position together. A paused or
 // unloaded combat frame can then always reopen from the place you caught up.
 function reopenPursuitBattle(id){
