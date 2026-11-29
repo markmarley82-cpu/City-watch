@@ -2,8 +2,25 @@
 // A full RGBA copy of every city painting is unnecessary for point queries.
 export function createAlphaCache({createCanvas=()=>document.createElement('canvas'),tileSize=64,maxTiles=512}={}){
  const sources=new WeakMap(),tiles=new Map();let surface=null,context=null,next=0,hits=0,misses=0;
+ // Phones (Mark, 29 Nov 2026): getImageData took 250-900 ms per tile on iPhone. There the outline is
+ // read by a background worker at quarter size instead; until it arrives a point counts as uncovered,
+ // so people are never hidden by a guess (the worst case is a building fading a moment late). ?alphaworker=0 / =1 overrides.
+ const query=typeof location!=='undefined'?new URLSearchParams(location.search):new URLSearchParams(),agent=globalThis.navigator;
+ const phone=/iPhone|iPad|iPod/.test(agent?.userAgent||'')||(agent?.platform==='MacIntel'&&agent?.maxTouchPoints>1)||!!(agent?.deviceMemory&&agent.deviceMemory<=4)||query.has('low-memory');
+ const useWorker=query.get('alphaworker')==='1'||(query.get('alphaworker')!=='0'&&phone&&typeof Worker==='function');
+ let worker=null,workerFailed=false,nextJob=0,workerJobs=0,workerDone=0,workerErrors=0;const jobs=new Map();
+ function startWorker(){if(worker||workerFailed)return worker;try{worker=new Worker(new URL('./city-alpha-worker.js?v=1',import.meta.url));worker.onmessage=e=>{const job=jobs.get(e.data.id);jobs.delete(e.data.id);if(!job)return;if(e.data.error){workerErrors++;job.state='failed';}else{workerDone++;job.alpha=e.data.alpha;job.state='ready';}};worker.onerror=()=>{workerFailed=true;};}catch{workerFailed=true;worker=null;}return worker;}
+ function sourceURL(image){const raw=image?.cwPath||image?.cwOriginalSource||image?.currentSrc||image?.src;if(!raw||typeof raw!=='string'||raw.startsWith('blob:')||raw.startsWith('data:'))return null;try{return new URL(raw,globalThis.document?.baseURI||location.href).href;}catch{return null;}}
+ function workerHandle(image){
+  const width=image.width,height=image.height,w=Math.max(1,Math.ceil(width/4)),h=Math.max(1,Math.ceil(height/4)),job={state:'idle',alpha:null};
+  const request=()=>{if(job.state!=='idle')return;const url=sourceURL(image),wk=url&&startWorker();if(!wk){job.state='failed';return;}const id=nextJob++;job.state='pending';jobs.set(id,job);workerJobs++;wk.postMessage({id,url,width:w,height:h});};
+  const at=(x,y)=>job.alpha[Math.min(h-1,Math.floor(y/4))*w+Math.min(w-1,Math.floor(x/4))];
+  return {sample(x,y){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=width||y>=height)return 0;if(job.state==='ready'){hits++;return at(x,y)/255;}misses++;request();return 0;},
+   coversCachedOpaqueRect(left,top,right,bottom){if(job.state!=='ready'||left<0||top<0||right>width||bottom>height||right<=left||bottom<=top)return false;for(let y=top;y<bottom;y+=4)for(let x=left;x<right;x+=4)if(at(x,y)!==255)return false;return at(right-1,bottom-1)===255;}};
+ }
  function pixels(image){
   if(sources.has(image))return sources.get(image);
+  if(useWorker){const handle=workerHandle(image);sources.set(image,handle);return handle;}
   const id=next++,width=image.width,height=image.height;
   const handle={sample(x,y){
    x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=width||y>=height)return 0;
@@ -30,5 +47,5 @@ export function createAlphaCache({createCanvas=()=>document.createElement('canva
    return true;
   }};sources.set(image,handle);return handle;
  }
- return {pixels,report:()=>({tiles:tiles.size,maxTiles,hits,misses,bytes:tiles.size*tileSize*tileSize,fullImageCopies:0}),dispose(){tiles.clear();if(surface)surface.width=surface.height=1;surface=context=null;}};
+ return {pixels,report:()=>({tiles:tiles.size,maxTiles,hits,misses,bytes:tiles.size*tileSize*tileSize,fullImageCopies:0,worker:useWorker,workerJobs,workerDone,workerErrors,workerFailed}),dispose(){tiles.clear();if(surface)surface.width=surface.height=1;surface=context=null;}};
 }
