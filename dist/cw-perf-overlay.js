@@ -78,6 +78,7 @@
       lastPainted = pb.painted;
     }
     mem = d ? 'pictures ' + Math.round(d.residentMiB || 0) + ' MB' + (d.pending ? ' · loading ' + d.pending : '') : '';
+    try { const st = JSON.parse(document.getElementById('city-scene')?.dataset.sceneTiles || 'null'); if (st && st.on) mem += ' · tiles ' + (st.frame?.tiled ? 'on' : 'building') + ' (' + st.tiles + ', live ' + (st.frame?.live ?? '-') + ')'; } catch (e) {}
     try { walking = window.CWP21City && window.CWP21City.isNavigating() ? ' · walking' : ''; } catch (e) { walking = ''; }
   }
   let worstGap = [0, 0, 0];
