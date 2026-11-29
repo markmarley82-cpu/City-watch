@@ -60,11 +60,22 @@ export function createSceneTiles({createCanvas = () => document.createElement('c
       if (visible) want.push(entry);
     };
     for (let iy = iy0; iy <= iy1; iy++) for (let ix = ix0; ix <= ix1; ix++) visit(ix, iy, true);
-    // One ring of tiles around the screen is painted ahead while walking, one per frame.
+    // Reserve only the nearest part of the surrounding ring that fits the cache.
+    // Protect the whole selection before baking: otherwise prefetch can evict a
+    // tile that it will request again on the next frame. Visible tiles take priority
+    // even on a viewport that needs more tiles than the configured budget.
+    const ahead = [];
+    for (let iy = iy0 - 1; iy <= iy1 + 1; iy++) for (let ix = ix0 - 1; ix <= ix1 + 1; ix++) {
+      if (iy >= iy0 && iy <= iy1 && ix >= ix0 && ix <= ix1) continue;
+      ahead.push({ix, iy, distance: ((ix + .5) * size - camera.x) ** 2 + ((iy + .5) * size - camera.y) ** 2});
+    }
+    ahead.sort((a, b) => a.distance - b.distance);
+    const prefetch = ahead.slice(0, Math.max(0, maxTiles - want.length));
+    for (const {ix, iy} of prefetch) keep.add(ix + ':' + iy);
+    // At most one tile is painted per frame, after all visible tiles are ready.
     if (!missing && !baked) {
-      outer: for (let iy = iy0 - 1; iy <= iy1 + 1; iy++) for (let ix = ix0 - 1; ix <= ix1 + 1; ix++) {
-        if (iy >= iy0 && iy <= iy1 && ix >= ix0 && ix <= ix1) continue;
-        visit(ix, iy, false); if (baked) break outer;
+      for (const {ix, iy} of prefetch) {
+        visit(ix, iy, false); if (baked) break;
       }
     }
     evict(keep);
