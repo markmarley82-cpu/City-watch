@@ -9,12 +9,14 @@
  const roleHeights={'p3_named_colon_base':58,'p3_named_carrot_base':68,'p3_named_vimes_base':60,'p3_named_mrs_palm_base':60,'p3_named_street_urchin_base':40,colon:58,carrot:68,vimes:60,urchin:40,gnome:12,goblin:40,dwarf:44,'dwarf-adventurer':44,'dwarf-p2':44,'dwarf-guard':44,troll:80,'troll-p2':80,'troll-hooded':80};
  // Cache the presentation frame at a common density for the city and battle
  // canvases. Keep the authored atlas, frame rectangle, foot pivot and draw size.
- const spritePixelsPerUnit=2,spriteCacheLimit=8*1024*1024;
+ const spritePixelsPerUnit=2,spriteCacheLimit=8*1024*1024,SPRITE_CACHE_ON=typeof location!=='undefined'&&/[?&]spritecache=1(&|$)/.test(location.search);
  const spriteSources=new WeakMap(),spriteFrames=new Map();
  let nextSpriteSource=0,spriteCacheBytes=0,spriteCacheHits=0,spriteCacheMisses=0;
  function drawSprite(g,image,...rect){
   const scene=g.canvas?.id;
-  if(scene!=='city-scene'&&scene!=='scene')return g.drawImage(image,...rect);
+  // Mark 29 Nov 2026: with a crowd in Watch Square the 8 MB cache thrashed, building new canvases
+  // every frame, and characters flickered on iPhone. Off unless ?spritecache=1.
+  if(!SPRITE_CACHE_ON||scene!=='city-scene'&&scene!=='scene')return g.drawImage(image,...rect);
   const crop=rect.length===8;
   const sx=crop?rect[0]:0,sy=crop?rect[1]:0;
   const sw=crop?rect[2]:image.naturalWidth||image.width,sh=crop?rect[3]:image.naturalHeight||image.height;

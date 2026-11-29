@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+// The frame cache is opt-in since 29 Nov 2026 (it thrashed in crowds); test it switched on.
+globalThis.location = { search: '?spritecache=1' };
 const { drawSprite, spriteDensityReport } = require('../dist/cw-character-runtime.js');
 
 let rasterizations = 0;

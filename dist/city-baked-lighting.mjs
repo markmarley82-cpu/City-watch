@@ -16,6 +16,9 @@ function nightRGB(level){
  NIGHT_RGB.set(level,tables);return tables;
 }
 
+const NIGHT_PIXELS=typeof location!=='undefined'&&/[?&]nightpixels=1(&|$)/.test(location.search);
+function nightTint(level){const c=[24,41,67].map(channel=>Math.max(0,Math.min(255,Math.round(255*(1+(channel/255-1)*.78*level)))));return 'rgb('+c.join(',')+')';}
+
 // Static night art and window emissions are baked at the actual display density.
 // Normal depth sorting then occludes lights naturally, just like the source art.
 export function createBakedLighting({createCanvas=()=>document.createElement('canvas'),anchors=null,maxCacheMiB=192,maxDensity=Infinity,staticGroundPools=false}={}){
@@ -57,9 +60,19 @@ export function createBakedLighting({createCanvas=()=>document.createElement('ca
  function source(g,o){if(o.paint)o.paint(g);else g.drawImage(o.im,o.bounds[0],o.bounds[1],o.im.width*o.scale,o.im.height*o.scale);}
  function paintNightSource(g,o,w,h,textureNight){
   source(g,o);
-  const pixels=g.getImageData(0,0,w,h),rgba=pixels.data,[red,green,blue]=nightRGB(textureNight);
-  for(let i=0;i<rgba.length;i+=4){rgba[i]=red[rgba[i]];rgba[i+1]=green[rgba[i+1]];rgba[i+2]=blue[rgba[i+2]];}
-  g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(pixels,0,0);g.restore();g.globalCompositeOperation='screen';
+  // Mark 29 Nov 2026 (walking stalls of 1-3 s at night on iPhone): the night tint is a plain
+  // per-channel gain, so do it on the graphics chip with 'multiply' instead of reading every
+  // pixel back with getImageData. 'destination-in' then restores the painting's own outline.
+  // ?nightpixels=1 keeps the old pixel loop for comparison.
+  if(NIGHT_PIXELS){
+   const pixels=g.getImageData(0,0,w,h),rgba=pixels.data,[red,green,blue]=nightRGB(textureNight);
+   for(let i=0;i<rgba.length;i+=4){rgba[i]=red[rgba[i]];rgba[i+1]=green[rgba[i+1]];rgba[i+2]=blue[rgba[i+2]];}
+   g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(pixels,0,0);g.restore();
+  }else{
+   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle=nightTint(textureNight);g.fillRect(0,0,w,h);g.restore();
+   g.save();g.globalCompositeOperation='destination-in';source(g,o);g.restore();
+  }
+  g.globalCompositeOperation='screen';
   const mood=LAMP_MOODS[o.lampMood]||LAMP_MOODS.civic;
   for(const p of reg(o).points){if(watchPanePoint(o,p))continue;const q=point(o,p),gain=o.sceneryKind==='street-lamp'?mood.intensity:1;glow(g,q.x,q.y,Math.max(8,24*o.scale),.12*textureNight*gain,1,mood.colors);if(!o.nightEmission)glow(g,q.x,q.y,Math.max(5,12*o.scale),.65*textureNight*gain,1,mood.colors);}
   drawWatchPanes(g,o,textureNight);

@@ -120,7 +120,7 @@ import {fitLegacyBuilding} from './city-legacy-fit.mjs?v=p21-b407-s039-reuse';
 import {createWatchNeighbourhood} from './watch-neighbourhood.mjs?v=p21-b407-s039-reuse';
 import {createShoplaneGround} from './shoplane-ground-v3.mjs?v=p21-shoplane-west-blend';
 import {shadeNight,campaignClock,initializeCityClock} from './city-clock.mjs?v=game-time';
-import {createBakedLighting} from './city-baked-lighting.mjs?v=p21-b520-night-pan';
+import {createBakedLighting} from './city-baked-lighting.mjs?v=p21-b520-night-pan-gpu1';
 import {createCourtSurface} from './e045-court-surface.mjs?v=p21-b478-e045-court-turn';
 import {createNeighbourhoodStreets} from './city-neighbourhood-streets.mjs?v=p21-b534-shades-footway';
 import {createE045Riverfront} from './city-e045-riverfront.mjs?v=p21-b407-s039-reuse';
@@ -155,7 +155,7 @@ import {GroundPainter,groundView,intersects} from './city-ground.mjs?v=p21-b407-
 import {createCityImageDensity} from './city-image-density.mjs?v=half-art-1';
 import {createPhoneBudget} from './city-phone-budget.mjs?v=p21-b407-s039-reuse';
 import {BRIDGE_LOCAL_CUTAWAY_TRANSMISSION,BridgePainter,bridgeHouseCutawayEligible,bridgeActorInFront,bridgeLocalCutawayContains,bridgeLocalCutawayEligible,bridgeLocalCutawayMask} from './city-bridges.mjs?v=p21-bridge-layer-cache';
-import {createActorPainter} from './character-actors.mjs?v=rooms-complete-1-sheet12-d28';
+import {createActorPainter} from './character-actors.mjs?v=rooms-complete-1-sheet12-d28-nc1';
 import {createUniversityStreets} from './university-streets.mjs?v=phone-deferred-v2';
 import {createShadesStreets} from './shades-streets.mjs?v=p21-b407-s039-reuse';
 import {createRiverPainter} from './city-river.mjs?v=river-sliced-1';
@@ -542,6 +542,7 @@ function update(){const d=nearDoor(),atDimwell=atDimwellWorkshop();if(d)visits.a
 const streetLifeHomeMembers=new Map([...world.members].map(([k,v])=>[k,new Set(v)]));
 // Locked beats (cw-beats.mjs): the partner turns you back from districts above your rank.
 const beats=createBeats({player:()=>{try{return freeWalk.foot()||player;}catch{return player;}},tell:m=>tell(m),onBump:m=>{try{stopMapTravel();}catch{}tell(m);}});window.CWBeats=beats;
+const SHOW_ROUTE_LINE=/[?&]routeline=1(&|$)/.test(location.search);
 const streetOccupied=s=>key(s.slice(0,2))===key(npc.slice(0,2))||!!window.CWCityCarts?.occupied(s)||beats.blocked(s);
 // Carts, Colon and passers-by are moving obstacles. A route search that treats them as walls fails
 // whenever one stands in a narrow lane (the docks, a bridge), so a walk the player chose falls back to
@@ -1169,7 +1170,8 @@ function frame(now){if(document.hidden){cityCarts?.tick(now,{hidden:true});retur
  const bridgeKey=bridgePainter.revision+':'+bridgePainter.resolution+':'+lastBridgeView.join(',');
  if(bridgeKey!==bridgeObjectKey){cachedBridgeObjects=bridgePainter.objects(pixels);bridgeObjectKey=bridgeKey;}
  const bridgeObjects=cachedBridgeObjects;
- if(route.length){
+ // Mark 29 Nov 2026: no dotted route line either. ?routeline=1 brings it back.
+ if(route.length&&SHOW_ROUTE_LINE){
   ctx.strokeStyle='#f5d584';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(pov.x,pov.y);
   for(const step of route){let q=routeProjection.get(step);if(!q){q=project(step);routeProjection.set(step,q);}ctx.lineTo(q.x,q.y);}
   ctx.stroke();ctx.setLineDash([]);
@@ -1375,7 +1377,7 @@ window.CW_AUDIO_CONTEXT=()=>({sceneKey:'rebuilt-city',inside:false,room:null,pos
 window.CWP21City={movementProfile:{reference:CWLocomotion.profile.reference,stepMS:WALK_STEP_MS,timeScale:160/WALK_STEP_MS},refreshClock:()=>{clockSlot=-1;},clock:()=>({...cityClock}),worldServices,world,data,allBridges,characterPainter,nav,serviceRoute,tell,save,update,position:()=>player.slice(),footPosition:()=>freeWalk.foot(),steps:()=>steps,visits:()=>[...visits],stop:()=>{window.CWP21Game?.cancelPursuitTracking?.();stopMapTravel();mapPointer.cancel();},restore:p=>{if(validSave({version:7,position:p,visited:[]},world)){stopMapTravel();mapPointer.cancel();freeWalk.clear();player=p.slice();follow=true;update();}},isNavigating:()=>route.length>0||!!tapPlanner?.pending(),nearDoor,nearColon:()=>distance(player,npc)<=3};
 startupMark('assignment-start');
 window.CWPhoneBoot?.stage('Preparing your Watch assignment');
-npc=[121,135,'RC1'];npcRoute=[];await import('./cw-p21-game.mjs?v=rooms-complete-1-guide-b33-resume2-news1-hud1-mix1-sheet12-trail0-d28');refreshAtlasDoorLabels();
+npc=[121,135,'RC1'];npcRoute=[];await import('./cw-p21-game.mjs?v=rooms-complete-1-guide-b33-resume2-news1-hud1-mix1-sheet12-trail0-d28-gpu1');refreshAtlasDoorLabels();
 if(e043QuayRecovery||mateStreetRecovery||recoveredRiverPosition||palaceBRecovery||e045WorkshopRecovery||e045PairRecovery||e046P03Recovery||e046P04P05Recovery||e046P06Recovery||hideParkRecovery){try{const currentCampaign=window.CWP21State.create(localStorage);currentCampaign.navigation(player,[...visits],steps,freeWalk.foot());currentCampaign.project();}catch{}tell(e043QuayRecovery?'Your saved patrol is on clear ground beside the quay lodging house. Your progress and equipment are kept.':mateStreetRecovery?'Your saved patrol is on clear ground beside the joined premises. Your case progress and equipment are kept.':hideParkRecovery?'Your saved patrol is on clear ground beside the new premises. Your case progress and equipment are kept.':e046P06Recovery?'Your saved patrol has moved to clear public ground beside the new dockside workshop. Your case progress and equipment are kept.':e046P04P05Recovery?'Your saved patrol has moved to clear public ground beside the new E046 premises. Your case progress and equipment are kept.':e046P03Recovery?'Your saved patrol has moved to clear public ground beside the western E046 premises. Your case progress and equipment are kept.':e045PairRecovery?'Your saved patrol has moved to clear public ground beside the joined premises.':e045WorkshopRecovery?'Your saved patrol has moved to safe ground on the same street beside the new workshop. Your case progress and equipment are kept.':palaceBRecovery?'Your saved patrol position is no longer available. You have been moved to the nearest safe point on the same street. Your case progress and equipment are kept.':'Your patrol is back on safe ground. Your case progress and equipment are kept.');}
 addEventListener('pageshow',()=>cityFrameLoop.start());
 if(LOW_MEMORY){
