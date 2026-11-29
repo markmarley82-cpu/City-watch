@@ -39,6 +39,9 @@ export class GroundFrameCache {
         }
       }
       const rect=fits&&this.surface?.width===pw&&this.surface?.height===ph?this.rect.slice():[x-ww/2,y-hh/2,x+ww/2,y+hh/2];
+      if(this.back&&(this.back.width!==pw||this.back.height!==ph)){
+        this.back.width=this.back.height=1;this.back=null;
+      }
       if(!this.surface)this.surface=this.createCanvas();
       if(this.surface.width!==pw)this.surface.width=pw;
       if(this.surface.height!==ph)this.surface.height=ph;
@@ -85,6 +88,10 @@ export class GroundFrameCache {
     const sw=ex-sx,sh=ey-sy;this.copiedPixels=sw*sh;
     ctx.drawImage(this.surface,sx,sy,sw,sh,this.rect[0]+sx/sxScale,this.rect[1]+sy/syScale,sw/sxScale,sh/syScale);
   }
-  report(){return {rebuilds:this.rebuilds,scrolls:this.scrolls||0,edgeRebuilds:this.edgeRebuilds||0,contentRebuilds:this.contentRebuilds||0,reuses:this.reuses,copiedPixels:this.copiedPixels||0,retainedPixels:(this.surface?.width||0)*(this.surface?.height||0),decodedMiB:(this.surface?.width||0)*(this.surface?.height||0)*4/1048576,maxMiB:this.maxPixels*4/1048576};}
-  dispose(){if(this.surface)this.surface.width=this.surface.height=1;this.surface=null;this.rect=null;}
+  report(){
+    const front=(this.surface?.width||0)*(this.surface?.height||0),back=(this.back?.width||0)*(this.back?.height||0),retainedPixels=front+back;
+    // maxPixels limits each raster; scrolling can retain a front and a back.
+    return {rebuilds:this.rebuilds,scrolls:this.scrolls||0,edgeRebuilds:this.edgeRebuilds||0,contentRebuilds:this.contentRebuilds||0,reuses:this.reuses,copiedPixels:this.copiedPixels||0,retainedPixels,decodedMiB:retainedPixels*4/1048576,scrollBufferMiB:back*4/1048576,maxSurfaceMiB:this.maxPixels*4/1048576,maxMiB:this.maxPixels*4*(this.back?2:1)/1048576};
+  }
+  dispose(){for(const surface of [this.surface,this.back])if(surface)surface.width=surface.height=1;this.surface=this.back=null;this.rect=null;}
 }

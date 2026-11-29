@@ -1,6 +1,6 @@
 import './cw-action-frames.js?v=p21-b407-s039-reuse-density1';
 import './cw-action-rigs-data.js?v=p21-b407-s039-reuse';
-import './cw-character-runtime.js?v=source-hd-1-cast2-sheet12-d28-nc1-bmp1';
+import './cw-character-runtime.js?v=source-hd-1-cast2-sheet12-d28-nc1-bmp2';
 import './cw-clothing.js?v=p21-b407-s039-reuse';
 import {openCharacterStudio} from './character-studio.mjs?v=three-peoples-1-density1-watch-repaint2';
 export async function createActorPainter({baseURL=new URL('./',import.meta.url),stepMS=115,canInterpolateDiagonal=()=>false,durationForStep=null}={}){
