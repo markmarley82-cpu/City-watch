@@ -6,7 +6,7 @@ export const FLAG='streetIncidentsV1';
 export const COOLDOWN_MS=75000, MIN_STEPS=25;
 
 export const TYPES=Object.freeze({
-  pickpocket:{title:'Stop, thief!',people:[{role:'victim',name:'Woman with a cut purse-string',key:'townswoman'},{role:'thief',name:'Pickpocket',key:'cutpurse',dx:2,dy:1}],
+  pickpocket:{title:'Stop, thief!',people:[{role:'victim',name:'Woman with a cut purse-string',key:'produce-vendor'},{role:'thief',name:'Pickpocket',key:'cutpurse',dx:2,dy:1}],
     alert:'“Stop, thief! He’s had my purse!”',
     intro:'A woman is pointing at a lad edging away with something that is very clearly her purse.',
     options:[{id:'grab',label:'Grab him',fight:'incident-thief'},{id:'shout',label:'Shout “Stop! City Watch!”'}]},
@@ -14,11 +14,11 @@ export const TYPES=Object.freeze({
     alert:'Shouting up ahead. Somebody has thrown the first punch.',
     intro:'A docker and a dwarf are arguing about who owes whom for the last round. Fists are involved.',
     options:[{id:'talk',label:'Talk them down'},{id:'break',label:'Break it up (fight)',fight:'incident-brawl'}]},
-  cart:{title:'Cart in the road',people:[{role:'carter',name:'Stuck carter',key:'farmer'}],
+  cart:{title:'Cart in the road',people:[{role:'carter',name:'Stuck carter',key:'dockworker'}],
     alert:'A cart has lost a wheel and the whole street is backing up behind it.',
     intro:'The carter is shouting at his horse, the horse is ignoring him, and the queue behind is getting creative with its language.',
     options:[{id:'push',label:'Help him get it clear'},{id:'ticket',label:'Write him a ticket for blocking the road'}]},
-  lost:{title:'Lost child',people:[{role:'child',name:'Lost little lad',key:'young-citizen'}],
+  lost:{title:'Lost child',people:[{role:'child',name:'Lost little lad',key:'urchin'}],
     alert:'A small boy is crying in the middle of the street.',
     intro:'“I’ve lost me mam,” he says. “She’s got a blue shawl and a very loud voice.”',
     options:[{id:'shawl',label:'Ask round for a woman in a blue shawl'},{id:'house',label:'Take him to the Watch House'}]}

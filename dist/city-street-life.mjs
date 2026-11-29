@@ -2,7 +2,9 @@ import {acceptStreetStep,createStreetSearch} from './city-movement.mjs?v=p21-b40
 // Generic residents circulate on existing public streets; no campaign/save actors.
 export function createStreetLife({world,painter,player,random=Math.random,contacts=()=>[],blocked=()=>false,inView=null,limit=12,homeMembers=world.members}){
  const roles=[['p3_human_01','Shopper','Prices have gone up again.'],['p3_human_02','Errand runner','Coming through. Late already!'],['p3_dwarf_01','Craftsperson','A proper day’s work, then home.'],['p3_human_01','Porter','Mind your feet, officer.'],['p3_dwarf_02','Trader','Honest weights. Ask anyone.'],['p3_human_02','Neighbour','Quiet shift, I hope.']];
- const appearances=['p3_human_01','p3_human_02','p3_dwarf_01','p3_dwarf_02','scholar','tavern-worker','townswoman','farmer'];
+ // Mark 29 Nov 2026: the big-headed older townspeople (p3_human_01, townswoman, farmer, tavern-worker,
+ // young-citizen) are out of style; the street uses the newer, properly proportioned people only.
+ const appearances=['p3_human_02','p3_dwarf_01','p3_dwarf_02','scholar','dockworker','fish-vendor','produce-vendor'];
  const doors=[...world.doors.values()].map(d=>d.position),residents=[],buckets=new Map();let active=[],seeded=false,lastTick=null,moves=0,journeys=0,planned=0,plansThisFrame=0,cursor=0;
  const cell=p=>p.slice(0,2).join(','),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  const visible=p=>inView?inView(p):dist(p,player())<28;

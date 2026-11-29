@@ -3,7 +3,7 @@ import {NEWSPAPER_PRICE,editionFor,ownsNewspaper,purchaseNewspaper} from './news
 const names={times:'The Ankh-Morpork Times',inquirer:'The Ankh-Morpork Inquirer'};
 export function createNewspaperStreetSellers({city,actors,nearest,onChange}){
   const market=city.world.doors.get('market').position;
-  const entries=[{id:'news-times',paper:'times',name:'Times seller',key:'p3_human_01',target:[123,139]},
+  const entries=[{id:'news-times',paper:'times',name:'Times seller',key:'urchin',target:[123,139]},
     {id:'news-inquirer',paper:'inquirer',name:'Inquirer seller',key:'p3_human_02',target:[market[0]+3,market[1]+2]}];
   const occupied=p=>actors.some(a=>a.p[0]===p[0]&&a.p[1]===p[1]);
   for(const entry of entries){

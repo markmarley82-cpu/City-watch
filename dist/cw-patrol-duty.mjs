@@ -709,7 +709,7 @@ export function createPatrolDuty({city,nearest,makeStore,saveNavigation=()=>{},g
   const a=data(record).active;
   if(!market||a?.routeId!==MARKET_ENQUIRY||a.index!==0)return [];
   return [
-   {id:'market-case-visitor',name:'Visitor',key:'townswoman',p:market.visitor,escorting:!!a.marketEscort},
+   {id:'market-case-visitor',name:'Visitor',key:'fish-vendor',p:market.visitor,escorting:!!a.marketEscort},
    {id:'market-case-guide',name:'Guide',key:'p3_human_02',p:market.guide}
   ];
  }
@@ -782,8 +782,8 @@ export function createPatrolDuty({city,nearest,makeStore,saveNavigation=()=>{},g
   const a=data(record).active;
   if(record.pending||a?.routeId!==FIRST_CASE_ROUTE||a.index!==0||!valid(a))return [];
   const contacts=[
-   {id:'purse-stall',name:'Trader',key:'tavern-worker',p:openingPositions.stall},
-   {id:'purse-witness',name:'Market witness',key:'townswoman',p:openingPositions.witness}
+   {id:'purse-stall',name:'Trader',key:'produce-vendor',p:openingPositions.stall},
+   {id:'purse-witness',name:'Market witness',key:'produce-vendor',p:openingPositions.witness}
   ];
   const look=globalThis.CWOpeningSuspect.look(a.enquiry?.variantId);
   if(look&&a.enquiry.clueIds.length&&!openingIncident(record,a)){

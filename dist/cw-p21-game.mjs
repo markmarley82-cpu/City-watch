@@ -3,7 +3,7 @@ import {createPatrolConversations} from './city-conversations.mjs?v=p21-b407-s03
 import {createDibbler} from './cw-dibbler.mjs?v=p21-b461-watch-ui-density1';
 import './field-training/cw-encounter-feel.js?v=p21-b407-s039-reuse';
 import {createPartnerTrail} from './city-partner-trail.mjs?v=p21-b407-s039-reuse';
-import {createPatrolDuty} from './cw-patrol-duty.mjs?v=p21-b534-cw8-o5';
+import {createPatrolDuty} from './cw-patrol-duty.mjs?v=p21-b534-cw8-o5-style2';
 import {canFollowNewspaperLead} from './newspapers/campaign-leads.mjs?v=p21-b407-s039-reuse';
 import {createPatrolLoop} from './cw-patrol-loop.mjs?v=p21-b527-patrol-state-cw6';
 import {patrolAction,caseProgress,filedCase} from './patrol-flow.mjs?v=p21-b407-s039-reuse';
@@ -18,7 +18,7 @@ import {createUniversityWizards} from './university-wizards.mjs?v=seal-2';
 import {campaignClock} from './city-clock.mjs?v=game-time';
 import {organiserBriefing} from './city-imp-clock.mjs?v=purse-street-leads';
 import {createGuildInteriorHost} from './guild-interiors/guild-host.mjs?v=rooms-complete-1';
-import {createNewspaperStreetSellers} from './cw-newspaper-sellers.mjs?v=p21-b527-patrol-state';
+import {createNewspaperStreetSellers} from './cw-newspaper-sellers.mjs?v=p21-b527-patrol-state-style2';
 import {createRecruitment}from './cw-recruitment.mjs?v=three-peoples-1-density1-watch-repaint2';
 import {createFirstPatrolBriefing}from './cw-first-patrol-briefing.mjs?v=p21-b466-colon-outside-o2';
 import {createCityServicesHost} from './city-services/city-services-host.mjs?v=p21-b461-watch-ui';
@@ -136,9 +136,9 @@ function bridgePeople(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed'||record.pending&&c.status!=='prologue')return [];
  if(c.status==='prologue'){
   const at=q=>nearest(q),list=[];
-  if(c.stage==='alarm')list.push({id:'bridge-runner',name:'Breathless runner',key:'young-citizen',p:at([124,135]),stop:'watch'});
-  if(c.stage==='robbery'||c.stage==='chase')list.push({id:'bridge-trader',name:'Street trader',key:'tavern-worker',p:at([131,145]),stop:'bridge'});
-  if(c.stage!=='alarm')list.push({id:'bridge-carter',name:'Robbed carter',key:'farmer',p:at([134,161]),stop:'bridge'});
+  if(c.stage==='alarm')list.push({id:'bridge-runner',name:'Breathless runner',key:'urchin',p:at([124,135]),stop:'watch'});
+  if(c.stage==='robbery'||c.stage==='chase')list.push({id:'bridge-trader',name:'Street trader',key:'fish-vendor',p:at([131,145]),stop:'bridge'});
+  if(c.stage!=='alarm')list.push({id:'bridge-carter',name:'Robbed carter',key:'dockworker',p:at([134,161]),stop:'bridge'});
   if(c.stage==='robbery'&&!bridgeLookout.p)bridgeLookout.p=at([135,163]);
   if(c.stage==='robbery')bridgeLookout.p=at([135,163]);
   if(['cornered','collar','fought'].includes(c.stage))bridgeLookout.p=at([120,158]);
@@ -147,9 +147,9 @@ function bridgePeople(record){
  }
  const at=q=>nearest(q),list=[{id:'bridge-clerk',name:'Dispatch clerk',key:'scholar',p:at([123,165]),stop:'clerk'}];
  if(!c.reopened){list.push({id:'bridge-collector',name:'Man in a borrowed Watch sash',key:'opening-collector',p:at([135,162]),stop:'bridge'},
-  {id:'bridge-driver-1',name:'Waiting carter',key:'farmer',p:at([131,160]),stop:'bridge'},
+  {id:'bridge-driver-1',name:'Waiting carter',key:'scholar',p:at([131,160]),stop:'bridge'},
   {id:'bridge-driver-2',name:'Waiting carter',key:'p3_dwarf_01',p:at([130,158]),stop:'bridge'});}
- else list.push({id:'bridge-driver-1',name:'Carter, now on his way',key:'farmer',p:at([134,166]),stop:'bridge'});
+ else list.push({id:'bridge-driver-1',name:'Carter, now on his way',key:'scholar',p:at([134,166]),stop:'bridge'});
  // The trader once confronted: by the notice, then held beside the lamp after an arrest.
  if(c.confront)list.push({id:'bridge-trader',name:c.confront==='arrested'?'Mr Hobb, under arrest':'Mr Ernest Hobb, carrier',key:'opening-hobb',p:at(c.confront==='arrested'?[131,162]:[136,163]),stop:'bridge'});
  return list;
@@ -197,7 +197,7 @@ let incidentMod=null,incidentActors=[],incidentTick=0;
 // Newsboys shout what the officer just did (watch-news.mjs). Once per story.
 let newsMod=null;import('./newspapers/watch-news.mjs?v=1').then(m=>{newsMod=m;}).catch(()=>{});
 function newsboyCry(s){if(!newsMod)return;const h=newsMod.latestHeadline(s);if(!h)return;let seen=null;try{seen=localStorage.getItem('cw_newsboy_cried');localStorage.setItem('cw_newsboy_cried',h.id);}catch{return;}if(seen===h.id)return;setTimeout(()=>city.tell('A newsboy is already shouting it: “'+h.headline+'” Buy a paper from a seller to read the story.'),6000);}
-const incidentLoad=()=>incidentMod||import('./cases/street-incidents.mjs?v=2').then(m=>incidentMod=m).catch(()=>null);
+const incidentLoad=()=>incidentMod||import('./cases/street-incidents.mjs?v=3').then(m=>incidentMod=m).catch(()=>null);
 incidentLoad();
 function incidentStore(fn){const st=window.CWP21State.create(localStorage),latest=st.read(),r=fn(latest);if(r&&st.replaceRecord(r.next,latest.revision)){refresh();return r;}return null;}
 function tickIncidents(){
@@ -602,7 +602,7 @@ function syncDeliveryRunner(record){
  if(point)deliveryRunner.p=point;
 }
 const runner={id:'chase-suspect',name:'Fleeing accomplice',key:'cutpurse',p:city.position().slice(),stoodDown:true};actors.push(runner);
-artStartupTrace('suspect setup');await Promise.all(['cutpurse','dockworker','townswoman'].map(key=>city.characterPainter.library.ensure(key)));artStartupTrace('suspects ready');
+artStartupTrace('suspect setup');await Promise.all(['cutpurse','dockworker','produce-vendor','fish-vendor','urchin'].map(key=>city.characterPainter.library.ensure(key)));artStartupTrace('suspects ready');
 let lastChaseRoute=null;
 function chaseRouteValid(id,c){
  if(!Chase.valid(c))return false;
