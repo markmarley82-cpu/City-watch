@@ -26,7 +26,10 @@ export function createSceneTiles({createCanvas = () => document.createElement('c
     g.clearRect(0, 0, c.width, c.height);
     // Scene units -> tile pixels, with a small margin so neighbouring tiles join without seams.
     g.setTransform(density, 0, 0, density, margin - entry.x * density, margin - entry.y * density);
-    paint(g, objects);
+    const pad = margin / density;
+    // Lighting normally crops to the camera. A cached tile must instead contain
+    // its entire area, including pixels that will enter view on a later frame.
+    paint(g, objects, [entry.x - pad, entry.y - pad, entry.x + entry.size + pad, entry.y + entry.size + pad]);
     g.setTransform(1, 0, 0, 1, 0, 0);
     entry.c = c;
     bakes++;
@@ -47,7 +50,7 @@ export function createSceneTiles({createCanvas = () => document.createElement('c
     let baked = false, missing = false;
     const visit = (ix, iy, visible) => {
       const id = ix + ':' + iy; keep.add(id);
-      const x = ix * size, y = iy * size, box = [x, y, size, size];
+      const x = ix * size, y = iy * size, pad = margin / density, box = [x - pad, y - pad, size + 2 * pad, size + 2 * pad];
       const objects = contents(box, isStatic);
       const key = density.toFixed(4) + '|' + night + '|' + objects.map(o => o.id).join(',');
       let entry = tiles.get(id);

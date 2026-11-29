@@ -14,9 +14,17 @@ export function createAlphaCache({createCanvas=()=>document.createElement('canva
  function workerHandle(image){
   const width=image.width,height=image.height,w=Math.max(1,Math.ceil(width/4)),h=Math.max(1,Math.ceil(height/4)),job={state:'idle',alpha:null};
   const request=()=>{if(job.state!=='idle')return;const url=sourceURL(image),wk=url&&startWorker();if(!wk){job.state='failed';return;}const id=nextJob++;job.state='pending';jobs.set(id,job);workerJobs++;wk.postMessage({id,url,width:w,height:h});};
-  const at=(x,y)=>job.alpha[Math.min(h-1,Math.floor(y/4))*w+Math.min(w-1,Math.floor(x/4))];
+  // ceil(width/4) is not always exactly quarter size. Use the actual resize
+  // ratios for both point samples and every alpha cell touched by a rectangle.
+  const sx=w/width,sy=h/height;
+  const at=(x,y)=>job.alpha[Math.min(h-1,Math.floor(y*sy))*w+Math.min(w-1,Math.floor(x*sx))];
   return {sample(x,y){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=width||y>=height)return 0;if(job.state==='ready'){hits++;return at(x,y)/255;}misses++;request();return 0;},
-   coversCachedOpaqueRect(left,top,right,bottom){if(job.state!=='ready'||left<0||top<0||right>width||bottom>height||right<=left||bottom<=top)return false;for(let y=top;y<bottom;y+=4)for(let x=left;x<right;x+=4)if(at(x,y)!==255)return false;return at(right-1,bottom-1)===255;}};
+   coversCachedOpaqueRect(left,top,right,bottom){
+    if(job.state!=='ready'||![left,top,right,bottom].every(Number.isFinite)||left<0||top<0||right>width||bottom>height||right<=left||bottom<=top)return false;
+    const x0=Math.floor(left*sx),x1=Math.min(w,Math.ceil(right*sx)),y0=Math.floor(top*sy),y1=Math.min(h,Math.ceil(bottom*sy));
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(job.alpha[y*w+x]!==255)return false;
+    return true;
+   }};
  }
  function pixels(image){
   if(sources.has(image))return sources.get(image);

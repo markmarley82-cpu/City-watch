@@ -108,7 +108,7 @@ import {openPublicGround} from './city-open-ground.mjs?v=p21-b470-public-paving'
 import {createBeats} from './cw-beats.mjs?v=1';
 import {createFreeWalk,footProbeOffsets,palacePassageDrag} from './city-free-walk.mjs?v=junction-continuity-v3';
 import {createSceneTiles} from './city-scene-tiles.mjs?v=3';
-import {createAlphaCache} from './city-alpha-cache.mjs?v=p21-b410-mobile-crowd-worker2';
+import {createAlphaCache} from './city-alpha-cache.mjs?v=p21-b410-mobile-crowd-worker3';
 import {bindMapPointer} from './city-pointer.mjs?v=p21-pointer-release-guard';
 import {createStreetStepper,walkDuration,streetPath,acceptStreetStep,streetTapPath,streetTapCellConnected,nextWalkTick} from './city-movement.mjs?v=junction-continuity-v3';
 import {createTapRoutePlanner} from './city-tap-search.mjs?v=budget-1';
@@ -121,7 +121,7 @@ import {fitLegacyBuilding} from './city-legacy-fit.mjs?v=p21-b407-s039-reuse';
 import {createWatchNeighbourhood} from './watch-neighbourhood.mjs?v=p21-b407-s039-reuse';
 import {createShoplaneGround} from './shoplane-ground-v3.mjs?v=p21-shoplane-west-blend';
 import {shadeNight,campaignClock,initializeCityClock} from './city-clock.mjs?v=game-time';
-import {createBakedLighting} from './city-baked-lighting.mjs?v=p21-b520-night-pan-gpu1-clip1';
+import {createBakedLighting} from './city-baked-lighting.mjs?v=p21-b520-night-pan-gpu1-tileclip1';
 import {createCourtSurface} from './e045-court-surface.mjs?v=p21-b478-e045-court-turn';
 import {createNeighbourhoodStreets} from './city-neighbourhood-streets.mjs?v=p21-b534-shades-footway';
 import {createE045Riverfront} from './city-e045-riverfront.mjs?v=p21-b407-s039-reuse';
@@ -901,7 +901,7 @@ if(e025SaveRecovery)savedNavigation=e025SaveRecovery.record;
 const smallGodsSaveRecovery=recoverSmallGodsPatrol({receiver:smallGods,world,ground:openGround,store:campaign,Chase:window.CWChase});
 if(smallGodsSaveRecovery)savedNavigation=smallGodsSaveRecovery.record;
 const sceneryIndex=createSceneryIndex(sceneryObjects);
-if(TILE_MODE)sceneTiles=createSceneTiles({query:(bounds,margin)=>sceneryIndex.query(bounds,margin),ready:o=>cityImageDensity.ready(o.im)&&cityImageDensity.ready(o.nightEmission),order:compareSceneDepth,paint:(g,objects)=>windowLighting.unclipped(()=>{sceneCtx=g;try{for(const o of objects)drawLitScenery(o,1);}finally{sceneCtx=null;}})});
+if(TILE_MODE)sceneTiles=createSceneTiles({query:(bounds,margin)=>sceneryIndex.query(bounds,margin),ready:o=>cityImageDensity.ready(o.im)&&cityImageDensity.ready(o.nightEmission),order:compareSceneDepth,paint:(g,objects,bounds)=>{sceneCtx=g;try{windowLighting.withSceneryClip(bounds,()=>{for(const o of objects)drawLitScenery(o,1);});}finally{sceneCtx=null;}}});
 let lastSceneryTrim=-Infinity;
 const sceneryInside=([x,y,w,h],b,m)=>x<=b[2]+m&&x+w>=b[0]-m&&y<=b[3]+m&&y+h>=b[1]-m;
 function nearbyScenery(bounds,margin){return sceneryIndex.query(bounds,margin).filter(o=>sceneryInside(o.bounds,bounds,margin));}
