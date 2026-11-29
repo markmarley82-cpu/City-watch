@@ -8,6 +8,21 @@ export function createCityImageDensity({load,loadSource=load,enabled=false,facto
   Object.defineProperties(canvas,{cwDensity:{value:width/sourceWidth},cwSourceWidth:{value:sourceWidth},cwSourceHeight:{value:sourceHeight},cwPath:{value:path},cwReady:{value:ready,writable:true},cwDeferred:{value:!ready}});
   return canvas;
  }
+ // Mark 29 Nov 2026: shrinking a full-size painting onto its canvas in one drawImage was a
+ // 0.5-1.5 s 'browser' stall on iPhone while walking. Shrink with createImageBitmap (done by the
+ // browser in the background), then copy the small result in, at most one painting per 60 ms.
+ // ?bitmapshrink=0 restores the direct draw.
+ const bitmapShrink=typeof createImageBitmap==='function'&&!(typeof location!=='undefined'&&/[?&]bitmapshrink=0(&|$)/.test(location.search));
+ let commitChain=Promise.resolve(),lastCommit=0,shrunk=0,shrinkFallbacks=0;
+ const pause=ms=>new Promise(r=>setTimeout(r,ms));
+ async function shrinkInto(canvas,source,width,height){
+  let bitmap=null;
+  if(bitmapShrink){try{bitmap=await createImageBitmap(source,{resizeWidth:width,resizeHeight:height,resizeQuality:'high'});}catch{bitmap=null;shrinkFallbacks++;}}
+  const turn=commitChain.then(async()=>{const wait=60-(now()-lastCommit);if(wait>0)await pause(wait);
+   if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+   const g=canvas.getContext('2d');if(bitmap){g.drawImage(bitmap,0,0);bitmap.close?.();shrunk++;}else g.drawImage(source,0,0,width,height);lastCommit=now();});
+  commitChain=turn.catch(()=>{});return turn;
+ }
  function remember(path,canvas){if(canvas.cwReady)residentPixels+=canvas.width*canvas.height;cache.set(path,canvas);return canvas;}
  async function image(path){
   if(!enabled)return load(path);
@@ -18,7 +33,7 @@ export function createCityImageDensity({load,loadSource=load,enabled=false,facto
     const sourceWidth=source.cwFullWidth||source.naturalWidth||source.width,sourceHeight=source.cwFullHeight||source.naturalHeight||source.height;
     if(!(sourceWidth>0&&sourceHeight>0))throw Error('City painting has no decoded dimensions: '+path);
     const canvas=reducedCanvas(path,sourceWidth,sourceHeight,true);
-    canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+    await shrinkInto(canvas,source,canvas.width,canvas.height);
     sourcePixels+=sourceWidth*sourceHeight;reduced++;return remember(path,canvas);
    }finally{release(path,source);}})();
   pending.set(path,work);try{return await work;}finally{pending.delete(path);}
@@ -37,9 +52,7 @@ export function createCityImageDensity({load,loadSource=load,enabled=false,facto
   const work=(async()=>{let source=null;try{source=await loadSource(path);const sourceWidth=source.cwFullWidth||source.naturalWidth||source.width,sourceHeight=source.cwFullHeight||source.naturalHeight||source.height;
     if(sourceWidth!==canvas.cwSourceWidth||sourceHeight!==canvas.cwSourceHeight)throw Error('Streamed city painting dimensions differ: '+path);
     const width=Math.max(1,Math.round(sourceWidth*factor)),height=Math.max(1,Math.round(sourceHeight*factor));
-    if(canvas.width!==width)canvas.width=width;
-    if(canvas.height!==height)canvas.height=height;
-    canvas.getContext('2d').drawImage(source,0,0,width,height);
+    await shrinkInto(canvas,source,width,height);
     canvas.cwReady=true;residentPixels+=width*height;streamedPixels+=width*height;streamed.set(path,now());
     sourcePixels+=sourceWidth*sourceHeight;reduced++;loadedDeferred++;errors.delete(path);retries.delete(path);return canvas;
    }catch(error){errors.set(path,String(error?.message||error));const attempts=(retries.get(path)?.attempts||0)+1;retries.set(path,{attempts,at:now()+Math.min(60000,5000*2**Math.min(attempts-1,4))});throw error;}finally{if(source)release(path,source);}})();
@@ -90,5 +103,5 @@ export function createCityImageDensity({load,loadSource=load,enabled=false,facto
  }
  function sprite(row){const im=row[1],density=im?.cwDensity||1;if(density===1)return row;const copy=row.slice(),anchor=copy[3];copy[3]=[anchor[0]*density,anchor[1]*density];copy[4]=(copy[4]??1)/density;return copy;}
  function annotateCopy(source,target){const density=source?.cwDensity||1;if(density===1)return target;Object.defineProperties(target,{cwDensity:{value:density},cwSourceWidth:{value:source.cwSourceWidth||source.width/density},cwSourceHeight:{value:source.cwSourceHeight||source.height/density}});return target;}
- return Object.freeze({image,deferredImage,prefetch,trim,ready:im=>im?.cwReady!==false,sprite,annotateCopy,sourceSize:im=>[im?.cwSourceWidth||im?.width||0,im?.cwSourceHeight||im?.height||0],report:()=>({enabled,factor,reduced,deferred,loadedDeferred,waitingDeferred:deferred-streamed.size,streamedMiB:streamedPixels*4/1048576,streamedRetained:streamed.size,evicted,catalogMiB:catalogPixels*4/1048576,sourceMiB:sourcePixels*4/1048576,residentMiB:residentPixels*4/1048576,pending:pending.size,cached:cache.size,errors:[...errors],retries:[...retries].map(([path,retry])=>({path,attempts:retry.attempts,afterMs:Math.max(0,retry.at-now())}))})});
+ return Object.freeze({image,deferredImage,prefetch,trim,ready:im=>im?.cwReady!==false,sprite,annotateCopy,sourceSize:im=>[im?.cwSourceWidth||im?.width||0,im?.cwSourceHeight||im?.height||0],report:()=>({bitmapShrink,shrunk,shrinkFallbacks,enabled,factor,reduced,deferred,loadedDeferred,waitingDeferred:deferred-streamed.size,streamedMiB:streamedPixels*4/1048576,streamedRetained:streamed.size,evicted,catalogMiB:catalogPixels*4/1048576,sourceMiB:sourcePixels*4/1048576,residentMiB:residentPixels*4/1048576,pending:pending.size,cached:cache.size,errors:[...errors],retries:[...retries].map(([path,retry])=>({path,attempts:retry.attempts,afterMs:Math.max(0,retry.at-now())}))})});
 }
