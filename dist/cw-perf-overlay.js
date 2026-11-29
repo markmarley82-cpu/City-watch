@@ -43,6 +43,19 @@
       let w = wrapped.get(fn); if (!w) { w = timed(fn, label(fn, 'on' + type)); wrapped.set(fn, w); }
       return add.call(this, type, w, opt);
     };
+    // Time every canvas drawing call; name the slow ones by what was drawn and who drew it.
+    const C2D = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+    const caller = () => { try { const line = (new Error().stack || '').split('\n').slice(2).find(x => /\.m?js/.test(x) && !/cw-perf-overlay|city-image-diagnostics/.test(x)) || ''; const m = line.match(/([\w.-]+\.m?js)[^:]*:(\d+)/); return m ? m[1] + ':' + m[2] : '?'; } catch (e) { return '?'; } };
+    const kind = im => { if (!im) return '?'; const n = im.constructor && im.constructor.name || 'img'; const w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0; return (n === 'HTMLImageElement' ? 'img' : n === 'HTMLCanvasElement' ? 'canvas' : n === 'ImageBitmap' ? 'bitmap' : n === 'OffscreenCanvas' ? 'offscreen' : n) + ' ' + w + 'x' + h; };
+    if (C2D) for (const name of ['drawImage', 'getImageData', 'putImageData', 'fill', 'stroke', 'fillRect']) {
+      const orig = C2D[name];
+      if (typeof orig !== 'function') continue;
+      C2D[name] = function () {
+        const t0 = performance.now();
+        try { return orig.apply(this, arguments); }
+        finally { const d = performance.now() - t0; if (d > 15) slow.push([t0, d, name + ' ' + (name === 'drawImage' ? kind(arguments[0]) + ' ' : '') + '@' + caller()]); }
+      };
+    }
     const remove = EventTarget.prototype.removeEventListener;
     EventTarget.prototype.removeEventListener = function (type, fn, opt) { return remove.call(this, type, (typeof fn === 'function' && wrapped.get(fn)) || fn, opt); };
   }
@@ -89,7 +102,7 @@
     while (slow.length && now - slow[0][0] > 5000) slow.shift();
     const top = {};
     for (const [, d, l] of slow) top[l] = Math.max(top[l] || 0, d);
-    const rows = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([l, d]) => Math.round(d) + ' ms ' + l.slice(0, 48));
+    const rows = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([l, d]) => Math.round(d) + ' ms ' + l.slice(0, 52));
     const g = now - worstGap[0] < 5000 ? '\nlast big stall ' + Math.round(worstGap[1]) + ' ms: code ' + Math.round(worstGap[2]) + ' ms, browser ' + Math.round(worstGap[1] - worstGap[2]) + ' ms' : '';
     return g + (rows.length ? '\n' + rows.join('\n') : '\nno slow code');
   }
