@@ -2,7 +2,7 @@
 import './cw-recruit-preview.js?v=p21-b407-s039-reuse';
 import './cw-action-frames.js?v=p21-b407-s039-reuse-density1';
 import './cw-action-rigs-data.js?v=p21-b407-s039-reuse';
-if(!window.CWCharacters)await import('./cw-character-runtime.js?v=source-hd-1-cast2-sheet12-d28-nc1');
+if(!window.CWCharacters)await import('./cw-character-runtime.js?v=source-hd-1-cast2-sheet12-d28-nc1-bmp1');
 if(!window.CWClothing)await import('./cw-clothing.js?v=p21-b407-s039-reuse');
 if(!window.CWHeads)await import('./cw-heads.js?v=p21-b407-s039-reuse');
 if(!window.CWRecruitChoices)await import('./cw-recruit-choices.js?v=p21-b407-s039-reuse');
