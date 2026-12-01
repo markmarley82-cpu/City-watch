@@ -105,6 +105,7 @@ func build(city_name: String, start_door := "watch") -> void:
 			if dst[3] > 70:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3])])
 
+	_add_lights()
 	_add_player(_door_cell(start_door))
 	for c in data["walk"]:
 		walk_cells.append(Vector2i(c[0], c[1]))
@@ -234,6 +235,7 @@ func _add_player(cell: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_clock(delta)
 	var start := player.position
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
@@ -417,6 +419,102 @@ func _update_assignment() -> void:
 		var edge := centre + dir * minf((view.x / 2.0 - 70) / maxf(0.001, absf(dir.x)), (view.y / 2.0 - 90) / maxf(0.001, absf(dir.y)))
 		arrow.position = edge
 		arrow.rotation = dir.angle()
+
+
+# ---------------------------------------------------------------- day and night
+
+var shade: CanvasModulate
+var glow_layer: CanvasLayer
+var clock_shown := -1
+const MINUTES_PER_SECOND := 1.0   # a whole day in 24 minutes of walking
+
+
+func _clock() -> float:
+	var g = _game()
+	return float(g.state.get("clock", 480.0)) if g != null else 480.0
+
+
+func night_amount() -> float:
+	## 0 by day, 1 at night, easing through dusk (18-21) and dawn (5-7).
+	var h := fmod(_clock() / 60.0, 24.0)
+	if h >= 7.0 and h < 18.0:
+		return 0.0
+	if h >= 18.0 and h < 21.0:
+		return smoothstep(18.0, 21.0, h)
+	if h >= 5.0 and h < 7.0:
+		return 1.0 - smoothstep(5.0, 7.0, h)
+	return 1.0
+
+
+func _add_lights() -> void:
+	shade = CanvasModulate.new()
+	add_child(shade)
+	glow_layer = CanvasLayer.new()
+	glow_layer.layer = 1
+	glow_layer.follow_viewport_enabled = true
+	add_child(glow_layer)
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.85, 0.55, 0.6))
+	grad.set_color(1, Color(1.0, 0.6, 0.25, 0.0))
+	grad.add_point(0.12, Color(1.0, 0.78, 0.45, 0.3))
+	grad.add_point(0.5, Color(1.0, 0.7, 0.35, 0.08))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for p in data.get("lights", []):
+		var pool := Sprite2D.new()   # the pool of light on the cobbles
+		pool.texture = tex
+		pool.material = add
+		pool.position = Vector2(p[0], p[1] + 64)
+		pool.scale = Vector2(0.95, 0.48)
+		glow_layer.add_child(pool)
+		var lamp := Sprite2D.new()   # the lantern itself
+		lamp.texture = tex
+		lamp.material = add
+		lamp.position = Vector2(p[0], p[1])
+		lamp.scale = Vector2(0.16, 0.16)
+		glow_layer.add_child(lamp)
+	_apply_light()
+	if night_amount() > 0.6:
+		var a = get_tree().root.get_node_or_null("Audio")
+		if a != null:
+			a.scene("night")
+
+
+func _apply_light() -> void:
+	var n := night_amount()
+	var dusk := Color(1.0, 0.8, 0.66)
+	var night := Color(0.36, 0.4, 0.6)
+	shade.color = Color.WHITE.lerp(dusk, minf(n * 2.0, 1.0)).lerp(night, maxf(n * 2.0 - 1.0, 0.0))
+	glow_layer.visible = n > 0.02
+	for c in glow_layer.get_children():
+		(c as CanvasItem).modulate.a = n
+
+
+func _tick_clock(delta: float) -> void:
+	var g = _game()
+	if g == null:
+		return
+	var before := night_amount()
+	g.state["clock"] = fmod(_clock() + delta * MINUTES_PER_SECOND, 1440.0)
+	var minute := int(_clock())
+	if minute != clock_shown:
+		clock_shown = minute
+		if place_label != null:
+			place_label.text = "%s · %02d:%02d" % [AREA_NAMES.get(area, area), minute / 60, minute % 60]
+		_apply_light()
+		var after := night_amount()
+		var a = get_tree().root.get_node_or_null("Audio")
+		if a != null and before <= 0.6 and after > 0.6:
+			a.scene("night")
+		elif a != null and before >= 0.4 and after < 0.4:
+			a.scene("patrol")
 
 
 # ---------------------------------------------------------------- city cases on the map
@@ -855,7 +953,9 @@ func _add_people() -> void:
 	var pool: Array = P.PEOPLE.duplicate()
 	pool.shuffle()
 	var here := to_cell(player.position)
-	for i in mini(PEOPLE_COUNT, pool.size()):
+	# Fewer folk about after dark.
+	var count := PEOPLE_COUNT if night_amount() < 0.6 else PEOPLE_COUNT / 2
+	for i in mini(count, pool.size()):
 		var info: Dictionary = pool[i]
 		# Start somewhere near the player, but not on top of them.
 		var cell: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
@@ -943,6 +1043,7 @@ func _talk(p: Dictionary) -> void:
 func _build_ui() -> void:
 	var UI = load("res://scripts/ui.gd")
 	ui = CanvasLayer.new()
+	ui.layer = 2
 	add_child(ui)
 	var root := Control.new()
 	root.theme = UI.theme()

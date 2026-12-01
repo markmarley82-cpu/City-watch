@@ -34,6 +34,17 @@ for a, b in LINKS:
     ia = max(i for i, c in enumerate(p) if c in sets[a]); ib = min(i for i, c in enumerate(p) if c in sets[b])
     maps[a]['exits'].append({'to': b, 'name': 'Walk to ' + LABEL[b], 'cell': list(p[max(0, ia - 2)]), 'arrive': list(p[max(0, ia - 8)])})
     maps[b]['exits'].append({'to': a, 'name': 'Walk back to ' + LABEL[a], 'cell': list(p[min(len(p) - 1, ib + 2)]), 'arrive': list(p[min(len(p) - 1, ib + 8)])})
+# Street-lamp light points (for night): the iron post fixture, plain or mirrored.
+for n, m in maps.items():
+    lights = []
+    for sp in m['sprites']:
+        sx, sy, sw, sh = sp['src']; dx, dy, dw, dh = sp['dst']
+        if (sw, sh) == (68, 102):
+            lx = 23.5 if 'canvas-55a355c2161d' in sp['tex'] else 44.5
+            lights.append([round(dx + lx * dw / 68, 1), round(dy + 32 * dh / 102, 1)])
+        elif 'lantern' in sp['tex'] or 'lamp' in sp['tex']:
+            lights.append([round(dx + dw / 2, 1), round(dy + dh * 0.18, 1)])
+    m['lights'] = lights
 for n, m in maps.items():
     json.dump(m, open(f'{godot}/data/city-{n}.json', 'w'))
     print(n, len(m['doors']), 'doors', [e['to'] for e in m['exits']])
