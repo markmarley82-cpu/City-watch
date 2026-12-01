@@ -39,6 +39,8 @@ var dialogue_title: Label
 var dialogue_text: Label
 var dialogue_face: TextureRect
 var talking := false
+var use_button: Button
+var near_spot = null
 
 
 # ---------------------------------------------------------------- setup
@@ -352,6 +354,10 @@ func _process(delta: float) -> void:
 		prompt.text = "[E]  Leave"
 	else:
 		prompt.text = "[E]  " + str(near["title"])
+	near_spot = near
+	if use_button != null:
+		use_button.visible = near != null and near["kind"] != "exit"
+		use_button.text = "Talk" if near != null and near["kind"] == "talk" else "Look"
 	if Input.is_action_just_pressed("interact") and near != null:
 		_use(near)
 
@@ -450,6 +456,28 @@ func _build_ui(title_text: String) -> void:
 	title.add_theme_color_override("font_color", Color("f3e6c4"))
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	ui.add_child(title)
+
+	# Buttons for mouse and touch screens (the same as E and Esc).
+	var UI = load("res://scripts/ui.gd")
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 14)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	bar.offset_left = -420
+	bar.offset_right = -24
+	bar.offset_top = 16
+	bar.alignment = BoxContainer.ALIGNMENT_END
+	ui.add_child(bar)
+	use_button = UI.leather_button("Talk", func():
+		if not talking and near_spot != null:
+			_use(near_spot), 26)
+	use_button.custom_minimum_size = Vector2(170, 64)
+	use_button.focus_mode = Control.FOCUS_NONE
+	use_button.visible = false
+	bar.add_child(use_button)
+	var leave_button: Button = UI.leather_button("Leave", func(): exited.emit(), 26)
+	leave_button.custom_minimum_size = Vector2(170, 64)
+	leave_button.focus_mode = Control.FOCUS_NONE
+	bar.add_child(leave_button)
 
 	prompt = Label.new()
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)

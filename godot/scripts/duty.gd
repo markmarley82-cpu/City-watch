@@ -517,7 +517,9 @@ func show_signup() -> void:
 	var t := _browser_oath()
 	if t != "":
 		oath = "“" + t + "”"
-	_say(oath)
+	var oath_label := _label(oath, 27, INK)
+	if t == "" and OS.has_feature("web"):
+		_fetch_web_oath(oath_label)
 	_gap()
 	var b := UI.link_button("Sign the oath", _sign)
 	b.custom_minimum_size = Vector2(TEXT_W, 0)
@@ -539,6 +541,24 @@ func _browser_oath() -> String:
 	re.compile("const oath = \"((?:[^\"\\\\]|\\\\.)*)\";")
 	var m := re.search(FileAccess.get_file_as_string(path))
 	return m.get_string(1).replace("\\'", "'") if m != null else ""
+
+
+func _fetch_web_oath(target: Label) -> void:
+	## On the web build, read the oath from the browser game's file on the same site.
+	var here := str(JavaScriptBridge.eval("location.href", true))
+	var url := here.get_base_dir().get_base_dir() + "/watch-oath/watch-oath.js"
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(func(result, code, _headers, body):
+		http.queue_free()
+		if result != HTTPRequest.RESULT_SUCCESS or code != 200 or not is_instance_valid(target):
+			return
+		var re := RegEx.new()
+		re.compile("const oath = \"((?:[^\"\\\\]|\\\\.)*)\";")
+		var m := re.search(body.get_string_from_utf8())
+		if m != null:
+			target.text = "“" + m.get_string(1).replace("\\'", "'") + "”")
+	http.request(url)
 
 
 func _look_card(id: String) -> Control:

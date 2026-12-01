@@ -25,11 +25,19 @@ static var _theme: Theme
 
 
 static func serif() -> Font:
+	## Crimson Text (SIL Open Font Licence, assets/fonts/OFL.txt), bundled so the
+	## game looks the same on every PC and in the browser.
 	if _serif == null:
-		var f := SystemFont.new()
-		f.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Book Antiqua", "Cambria", "Times New Roman", "DejaVu Serif", "Liberation Serif", "serif"])
-		_serif = f
+		_serif = load("res://assets/fonts/CrimsonText-Regular.ttf")
 	return _serif
+
+
+static func serif_bold() -> Font:
+	return load("res://assets/fonts/CrimsonText-Bold.ttf")
+
+
+static func serif_italic() -> Font:
+	return load("res://assets/fonts/CrimsonText-Italic.ttf")
 
 
 static func theme() -> Theme:
