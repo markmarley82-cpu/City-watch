@@ -91,6 +91,7 @@ func _ready() -> void:
 
 
 func show_papers() -> void:
+	Audio.play("page")
 	var paper = load("res://scripts/newspaper.gd").new()
 	add_child(paper)
 	Footnotes.show(paper, Footnotes.for_event(Game, "newspaper"), Game)
@@ -189,6 +190,7 @@ func _info(text: String) -> void:
 
 func _note(text: String) -> void:
 	_label("✎  Noted: " + text, 24, CLUE)
+	Audio.play("clue", 0.8)
 
 
 func _gap() -> void:
@@ -219,6 +221,7 @@ func _promotion_due() -> bool:
 
 
 func show_home() -> void:
+	Audio.scene("interior")
 	if not Game.state.has("recruit"):
 		show_signup()
 		return
@@ -366,6 +369,7 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 	if r["coins"] > 0:
 		pay.append("+%d coins" % r["coins"])
 	Footnotes.show(self, Footnotes.for_event(Game, "merit"), Game)
+	Audio.play("case-closed" if r["outcome"] == "full" else "reward")
 	var lead_in := "Case closed. " if r["outcome"] == "full" else "Report filed: an honest account of what you established. "
 	_label(lead_in + ", ".join(pay) + ("." if not pay.is_empty() else ""), 24, CLUE)
 	_button("City cases", show_board)
@@ -585,6 +589,7 @@ func after_fight(kind: String, result: String) -> void:
 func show_beat() -> void:
 	if _promotion_due():
 		return
+	Audio.scene("patrol")
 	_clear()
 	var a = incidents.active()
 	if a != null:
@@ -640,6 +645,7 @@ func _incident_result(r: Dictionary) -> void:
 	if r["pay"] != "":
 		_label(r["pay"] + ".", 24, CLUE)
 		Footnotes.show(self, Footnotes.for_event(Game, "merit"), Game)
+		Audio.play("reward")
 	_gap()
 	_button("Walk on", _walk)
 	_button("Back to the Watch House", show_home)
@@ -649,6 +655,7 @@ func _incident_result(r: Dictionary) -> void:
 
 func show_promotion() -> void:
 	var lvl: int = int(Game.state.get("rank_seen", 0)) + 1
+	Audio.play("case-closed")
 	var r: Dictionary = Partners.RANKS[lvl]
 	Game.state["rank_seen"] = lvl
 	Game.save_game()

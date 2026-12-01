@@ -26,6 +26,14 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   Carrot makes Talk / Arrest work far more often, Angua stops anyone running,
   Detritus hits enormously but misses a lot, Cheery patches you up.
   `scripts/partners.gd`.
+- **Music and sound**: the browser game's own music (all CC0, credits in
+  `assets/audio/*/CREDITS*.txt`), changing with the scene: a town theme on the
+  title, patrol tunes on the beat, quiet indoor pieces at the Watch House and in
+  shops, and a chase tune in fights, crossfading between them. Fight sounds
+  (truncheon, punches, misses, guards, falls, cuffs), page turns, the pencil for
+  clues, bells for rewards, doors in shops. `scripts/audio.gd`.
+- **Settings** (title screen): fullscreen (or F11 anywhere), music on/off, music
+  and effects volume. Saved in `user://settings.cfg`.
 - **Narrator footnotes**: dry asides with an asterisk that slide in at the
   bottom (at the top during fights): about places the first and second time you
   go there, and about fights, arrests, chases, merit and the papers. No repeats

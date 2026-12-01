@@ -1,0 +1,12 @@
+City Watch (Godot) - sound effects in this folder
+All CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Copied from dist/assets/echo-all-v012 (see sfx.json there) and dist/assets/echo-effects-v2 (see CREDITS.txt).
+
+F10-01.mp3: Pencil writing — NachtmahrTV; edited by AntumDeluge. https://opengameart.org/content/pencil-sounds. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+F10-07.mp3: Chain movement 2 — rubberduck. https://opengameart.org/content/80-cc0-rpg-sfx. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+F10-08.mp3: Chain movement 3 — rubberduck. https://opengameart.org/content/80-cc0-rpg-sfx. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+F11-08.mp3: Bell 1 — rubberduck. https://opengameart.org/content/100-cc0-sfx. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+F11-10.mp3: Bell 3 — rubberduck. https://opengameart.org/content/100-cc0-sfx. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+F11-20.mp3: Referee whistle — public preview — Rosa-Orenes256. https://freesound.org/people/Rosa-Orenes256/sounds/538422/. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+B03_paper-01.mp3: Paper handling: Julie Damsgaard / Spring Spring / Spring Enterprises (CC0).
+B03_door-01.mp3: Door recordings: Iwan Gabovitch (qubodup), CC0.
+B03_door-02.mp3: Door recordings: Iwan Gabovitch (qubodup), CC0.

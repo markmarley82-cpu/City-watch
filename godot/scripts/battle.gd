@@ -476,9 +476,38 @@ func _act(events: Array) -> void:
 		_start_player_turn()
 
 
+func _sound(e: Dictionary) -> void:
+	match e["type"]:
+		"hit":
+			var by: String = e.get("by", "")
+			if e.get("down", false):
+				Audio.play("fall")
+			if by == "you":
+				Audio.play("club")
+			elif by == "partner" and logic.partner_id == "detritus":
+				Audio.play("heavy")
+			else:
+				Audio.play("punch")
+		"miss":
+			Audio.play("swish")
+		"guard":
+			Audio.play("guard")
+		"heal", "item":
+			Audio.play("bandage")
+		"stun":
+			Audio.play("shove")
+		"arrest":
+			Audio.play("arrest")
+		"lost":
+			Audio.play("fall")
+		"escape", "run":
+			Audio.play("whistle", 0.6)
+
+
 func _play(events: Array) -> void:
 	for e in events:
 		message.text = e["text"]
+		_sound(e)
 		var by: String = e.get("by", "")
 		var target: String = e.get("target", "")
 		match e["type"]:

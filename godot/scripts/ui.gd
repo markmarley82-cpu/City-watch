@@ -79,6 +79,13 @@ static func leather_style() -> StyleBoxTexture:
 	return s
 
 
+static func click() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var a = tree.root.get_node_or_null("Audio") if tree != null else null
+	if a != null:
+		a.play("ui", 0.6)
+
+
 static func link_button(text: String, action: Callable, size := 26) -> Button:
 	## A choice written on the page, like the browser game's "›" lines.
 	var b := Button.new()
@@ -108,6 +115,7 @@ static func link_button(text: String, action: Callable, size := 26) -> Button:
 	for key in ["font_color", "font_focus_color", "font_pressed_color"]:
 		b.add_theme_color_override(key, INK)
 	b.add_theme_color_override("font_hover_color", Color("1d1208"))
+	b.pressed.connect(click)
 	b.pressed.connect(action)
 	return b
 
@@ -127,6 +135,7 @@ static func leather_button(text: String, action: Callable, size := 28) -> Button
 	b.add_theme_stylebox_override("pressed", pressed)
 	for key in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		b.add_theme_color_override(key, BRASS)
+	b.pressed.connect(click)
 	b.pressed.connect(action)
 	return b
 

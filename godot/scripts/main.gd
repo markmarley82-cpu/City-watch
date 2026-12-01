@@ -102,12 +102,14 @@ func _close_menu() -> void:
 
 func _show_title() -> void:
 	_close_menu()
+	Audio.scene("title")
 	var box := _screen(true)
 	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
 	_menu_button(box, "Walk the shops", _show_menu)
 	_menu_button(box, "Read the morning papers", _open_papers)
 	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
+	_menu_button(box, "Settings", _show_settings)
 	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
 	_menu_button(box, "Quit", func(): get_tree().quit())
 	first.grab_focus()
@@ -127,6 +129,7 @@ func _confirm_reset() -> void:
 
 func _open_duty() -> void:
 	_close_menu()
+	Audio.scene("interior")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	duty = DutyScreen.new()
@@ -141,6 +144,7 @@ func _open_duty() -> void:
 func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 	## A fight that's part of a case: hide the duty screen, fight, then report back.
 	duty_layer.visible = false
+	Audio.scene("pursuit")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var fight = BattleScreen.new()
@@ -154,6 +158,7 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 			_open_story_fight(kind, duty_layer)
 		else:
 			duty_layer.visible = true
+			Audio.scene("patrol" if kind in ["thief", "brawl"] else "interior")
 			duty.after_fight(kind, result))
 
 
@@ -171,6 +176,7 @@ func _open_papers() -> void:
 
 func _open_battle() -> void:
 	_close_menu()
+	Audio.scene("pursuit")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var fight = BattleScreen.new()
@@ -183,6 +189,46 @@ func _open_battle() -> void:
 			_open_battle()
 		else:
 			_show_title())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		Audio.set_fullscreen(not Audio.fullscreen)
+		get_viewport().set_input_as_handled()
+
+
+func _show_settings() -> void:
+	_close_menu()
+	var box := _screen()
+	_title_label(box, "Settings", 48, Color("f3e6c4"))
+	var full := CheckButton.new()
+	full.text = "Fullscreen (F11)"
+	full.button_pressed = Audio.fullscreen
+	full.add_theme_font_size_override("font_size", 26)
+	full.toggled.connect(Audio.set_fullscreen)
+	box.add_child(full)
+	var music := CheckButton.new()
+	music.text = "Music"
+	music.button_pressed = Audio.music_on
+	music.add_theme_font_size_override("font_size", 26)
+	music.toggled.connect(Audio.set_music_on)
+	box.add_child(music)
+	for row in [["Music volume", Audio.music_volume, Audio.set_music_volume], ["Sound effects volume", Audio.effects_volume, Audio.set_effects_volume]]:
+		var l := Label.new()
+		l.text = row[0]
+		l.add_theme_font_size_override("font_size", 24)
+		l.add_theme_color_override("font_color", Color("e2c98f"))
+		box.add_child(l)
+		var s := HSlider.new()
+		s.min_value = 0
+		s.max_value = 1
+		s.step = 0.05
+		s.value = row[1]
+		s.custom_minimum_size = Vector2(480, 32)
+		s.value_changed.connect(row[2])
+		box.add_child(s)
+	var back := _menu_button(box, "Back", _show_title)
+	back.grab_focus()
 
 
 func _show_menu() -> void:
@@ -254,6 +300,8 @@ func _show_menu() -> void:
 
 func _open_room(data: Dictionary) -> void:
 	_close_menu()
+	Audio.scene("interior")
+	Audio.play("door-open")
 	room = RoomScene.new()
 	add_child(room)
 	room.build(data)
@@ -261,6 +309,7 @@ func _open_room(data: Dictionary) -> void:
 
 
 func _on_room_exited() -> void:
+	Audio.play("door-close")
 	room.queue_free()
 	room = null
 	_show_menu()
