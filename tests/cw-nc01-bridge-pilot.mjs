@@ -78,7 +78,10 @@ console.log(JSON.stringify({routes:distances,provedBranches:2,partialBranches:2,
  assert.equal(startPrologue(r,'WATCH-04'),null);
  r=go(r,'alarm',STOPS.watch).next;assert.equal(r.state.flags[FLAG].stage,'robbery');
  assert.equal(apply(r,{id:'carter',mentor:'WATCH-04',position:STOPS.watch}),null);
- const t=go(r,'carter',STOPS.bridge);assert.equal(t.chase,true);r=t.next;
+ r=go(r,'carter',STOPS.bridge).next;assert.equal(r.state.flags[FLAG].stage,'spot');
+ const miss=go(r,'spot-student',STOPS.bridge);assert.equal(miss.chase,undefined);assert.equal(miss.next.state.flags[FLAG].stage,'spot');assert.equal(miss.next.state.flags[FLAG].spotWrong,1);
+ assert.equal(apply(r,{id:'spot-lad',mentor:'WATCH-04',position:STOPS.watch}),null);
+ const t=go(miss.next,'spot-lad',STOPS.bridge);assert.equal(t.chase,true);r=t.next;assert.equal(r.state.flags[FLAG].stage,'chase');
  r=corner(r,STOPS.alley);assert.equal(r.state.flags[FLAG].stage,'cornered');
  const f=go(r,'collar',STOPS.alley);assert.equal(f.fight,'opening-lookout');r=f.next;
  assert.equal(observe(r),null);

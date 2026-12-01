@@ -137,10 +137,15 @@ function bridgePeople(record){
  if(c.status==='prologue'){
   const at=q=>nearest(q),list=[];
   if(c.stage==='alarm')list.push({id:'bridge-runner',name:'Breathless runner',key:'urchin',p:at([124,135]),stop:'watch'});
-  if(c.stage==='robbery'||c.stage==='chase')list.push({id:'bridge-trader',name:'Street trader',key:'fish-vendor',p:at([131,145]),stop:'bridge'});
+  if(c.stage==='robbery'||c.stage==='spot'||c.stage==='chase')list.push({id:'bridge-trader',name:'Street trader',key:'fish-vendor',p:at([131,145]),stop:'bridge'});
   if(c.stage!=='alarm')list.push({id:'bridge-carter',name:'Robbed carter',key:'dockworker',p:at([134,161]),stop:'bridge'});
   if(c.stage==='robbery'&&!bridgeLookout.p)bridgeLookout.p=at([135,163]);
-  if(c.stage==='robbery')bridgeLookout.p=at([135,163]);
+  if(c.stage==='robbery'||c.stage==='spot')bridgeLookout.p=at([135,163]);
+  bridgeLookout.name=c.stage==='spot'?'Lad by the rail':'Lad in a flat cap';
+  // Jam “The Point”: the onlookers you pick the thief from.
+  if(c.stage==='spot')list.push({id:'bridge-onlooker-eels',name:'Woman with a basket of eels',key:'townswoman',p:at([132,162]),stop:'bridge'},
+   {id:'bridge-onlooker-student',name:'Student wizard',key:'scholar',p:at([136,165]),stop:'bridge'},
+   {id:'bridge-onlooker-matches',name:'Match-seller',key:'urchin',p:at([131,164]),stop:'bridge'});
   if(['cornered','collar','fought'].includes(c.stage))bridgeLookout.p=at([120,158]);
   if(c.stage!=='alarm'&&!(c.stage==='fought'&&c.lookoutResult==='escaped'))list.push(bridgeLookout);
   return list;
@@ -170,7 +175,7 @@ function tickBridgeChase(){
   const st=window.CWP21State.create(localStorage),latest=st.read(),next=bridgeGuideMod.corner(latest,nearest(me));
   if(next&&st.replaceRecord(next,latest.revision)){city.stop();city.tell('You’ve run him into a yard with no way out.');refresh();openBridgeCase();}
  }
- if(!bridgeTraderSpoke&&distance(me,[131,145])<=3.5){bridgeTraderSpoke=true;city.tell('Street trader: “Thief? He went that way, towards the bridge!”');}
+ if(!bridgeTraderSpoke&&distance(me,[131,145])<=3.5){bridgeTraderSpoke=true;city.tell(state().state.flags.bridgeClosurePilot?.stage==='spot'?'Street trader: “The carter’s been shouting about a lad in a flat cap. Look along the rail.”':'Street trader: “Thief? He went that way, towards the bridge!”');}
 }
 function streetPathFor(a,b){try{return bridgeStreetPath?.(city.world,a,b.slice(0,2),b[2])||null;}catch{return null;}}
 function bridgeObserve(record){
@@ -189,7 +194,7 @@ function syncBridgeActors(record){
 }
 function bridgeContactClick(p){
  const a=bridgeActors.find(a=>a.p&&distance(p,a.p)<=1.1);if(!a)return false;
- if(a.id==='bridge-trader'&&a.key==='fish-vendor'){bridgeTraderSpoke=true;city.tell('Street trader: “Thief? He went that way, towards the bridge!”');return true;}
+ if(a.id==='bridge-trader'&&a.key==='fish-vendor'){bridgeTraderSpoke=true;city.tell(state().state.flags.bridgeClosurePilot?.stage==='spot'?'Street trader: “The carter’s been shouting about a lad in a flat cap. Look along the rail.”':'Street trader: “Thief? He went that way, towards the bridge!”');return true;}
  if(a.id==='bridge-lookout'&&state().state.flags.bridgeClosurePilot?.stage==='chase'){city.nav(a.p.slice(0,2),a.p[2]);return true;}
  const stop={bridge:[133,163,'E011'],clerk:[125,164,'APRON:outpost'],watch:[121,134,'RC1'],alley:a.p}[a.stop],me=city.footPosition?.()||city.position();
  if(distance(me,stop)<=1.6||distance(me,a.p)<=1.8){city.stop();openBridgeCase();}
@@ -317,7 +322,7 @@ function refresh(){const v=state(),s=v.state;syncIndoorActors(v);patrolDuty?.obs
   const inCustody=window.CWP21Game.patrolDuty.escortActive(v);
   if(inCustody&&detainee.stoodDown){detainee.p=city.position().slice();detaineeTrail=[detainee.p];}
   detainee.stoodDown=!inCustody;
- }$('p21-objective').textContent=quests[Math.min(s.chapter,2)][Math.min(s.stage,quests[Math.min(s.chapter,2)].length-1)];{const bc=s.flags.bridgeClosurePilot;if(bc&&bc.status!=='filed'&&!s.flags.p21PatrolRounds?.active)$('p21-objective').textContent=bc.status==='prologue'?{alarm:'Answer the alarm',robbery:'Get to Brass Bridge',chase:'Catch the lookout',cornered:'Collar the lookout',collar:'Collar the lookout',fought:'Find out who paid him'}[bc.stage]||'Thief on Brass Bridge':bc.confront==='faced'||bc.confront==='fighting'?'Deal with Mr Hobb':bc.lineup?'Point the finger':'Who shut Brass Bridge?';}const binding=encounterBinding(v);$('p21-encounter').disabled=!binding&&!v.pending;$('p21-encounter').textContent=v.pending?'Resume encounter':binding==='taproom'?'Mended Drum brawl':binding?'Approach incident':'No nearby incident';if(v.pending?.chase){const c=v.pending.chase;$('p21-objective').textContent=(c.status==='search'?'Search · last seen: ':c.status==='surrendered'?'Surrendered · ':c.status==='caught'?'Caught up · ':'Pursuit · ')+c.name;if(!patrolLoop)$('p21-track').textContent=c.status==='search'?'Go to last sighting':'Follow suspect';$('p21-encounter').textContent=['caught','surrendered'].includes(c.status)?'Approach suspect':'Pursuit options';}else if(!patrolLoop)$('p21-track').textContent='Walk to assignment';const assigned=assignmentContact(v),n=assigned||npcNear();if(n)$('city-use').textContent='Talk to '+n.name;const seller=newspaperSellers.nearby();if(seller&&!assigned)$('city-use').textContent=(newspaperSellers.owns(seller.paper,s)?'Read ':'Buy ')+(seller.paper==='times'?'Times':'Inquirer');const action=assignmentAction(v,binding,assigned);if(!patrolLoop)$('p21-track').textContent=action.label;$('p21-encounter').hidden=!binding||!!v.pending;newspaperSellers.refresh();const dutyView=patrolDuty?.view(v)??null;if(dibbler.nearby()&&!assigned&&!seller)$('city-use').textContent='Talk to Dibbler';if(v.pending?.chase)$('city-use').textContent=['caught','surrendered'].includes(v.pending.chase.status)?'Approach suspect':'Pursuit options';else{const d=city.nearDoor();if(d?.shop_key||d?.lodging_grade!==undefined||(d?.game_id==='university'&&!assigned&&!seller))$('city-use').textContent='Enter '+d.name;if(!assigned&&binding&&binding!=='taproom'&&!d?.shop_key&&d?.lodging_grade===undefined)$('city-use').textContent=$('p21-encounter').textContent;if(!v.pending&&!assigned&&(!binding||binding==='taproom')&&!d?.shop_key&&d?.lodging_grade===undefined&&['inspect','report','book'].includes(dutyView?.action))$('city-use').textContent=dutyView.label;}const deskDuty=dutyDeskAction(v,assigned,dutyView), marketDuty=dutyView;if(marketDuty?.marketCase&&marketDuty.action==='inspect')$('city-use').textContent=marketDuty.marketRole?'Talk to '+(marketDuty.marketRole==='visitor'?'Visitor':'Guide'):marketDuty.label;if(deskDuty)$('city-use').textContent=deskDuty.label;
+ }$('p21-objective').textContent=quests[Math.min(s.chapter,2)][Math.min(s.stage,quests[Math.min(s.chapter,2)].length-1)];{const bc=s.flags.bridgeClosurePilot;if(bc&&bc.status!=='filed'&&!s.flags.p21PatrolRounds?.active)$('p21-objective').textContent=bc.status==='prologue'?{alarm:'Answer the alarm',robbery:'Get to Brass Bridge',spot:'Point out the thief',chase:'Catch the lookout',cornered:'Collar the lookout',collar:'Collar the lookout',fought:'Find out who paid him'}[bc.stage]||'Thief on Brass Bridge':bc.confront==='faced'||bc.confront==='fighting'?'Deal with Mr Hobb':bc.lineup?'Point the finger':'Who shut Brass Bridge?';}const binding=encounterBinding(v);$('p21-encounter').disabled=!binding&&!v.pending;$('p21-encounter').textContent=v.pending?'Resume encounter':binding==='taproom'?'Mended Drum brawl':binding?'Approach incident':'No nearby incident';if(v.pending?.chase){const c=v.pending.chase;$('p21-objective').textContent=(c.status==='search'?'Search · last seen: ':c.status==='surrendered'?'Surrendered · ':c.status==='caught'?'Caught up · ':'Pursuit · ')+c.name;if(!patrolLoop)$('p21-track').textContent=c.status==='search'?'Go to last sighting':'Follow suspect';$('p21-encounter').textContent=['caught','surrendered'].includes(c.status)?'Approach suspect':'Pursuit options';}else if(!patrolLoop)$('p21-track').textContent='Walk to assignment';const assigned=assignmentContact(v),n=assigned||npcNear();if(n)$('city-use').textContent='Talk to '+n.name;const seller=newspaperSellers.nearby();if(seller&&!assigned)$('city-use').textContent=(newspaperSellers.owns(seller.paper,s)?'Read ':'Buy ')+(seller.paper==='times'?'Times':'Inquirer');const action=assignmentAction(v,binding,assigned);if(!patrolLoop)$('p21-track').textContent=action.label;$('p21-encounter').hidden=!binding||!!v.pending;newspaperSellers.refresh();const dutyView=patrolDuty?.view(v)??null;if(dibbler.nearby()&&!assigned&&!seller)$('city-use').textContent='Talk to Dibbler';if(v.pending?.chase)$('city-use').textContent=['caught','surrendered'].includes(v.pending.chase.status)?'Approach suspect':'Pursuit options';else{const d=city.nearDoor();if(d?.shop_key||d?.lodging_grade!==undefined||(d?.game_id==='university'&&!assigned&&!seller))$('city-use').textContent='Enter '+d.name;if(!assigned&&binding&&binding!=='taproom'&&!d?.shop_key&&d?.lodging_grade===undefined)$('city-use').textContent=$('p21-encounter').textContent;if(!v.pending&&!assigned&&(!binding||binding==='taproom')&&!d?.shop_key&&d?.lodging_grade===undefined&&['inspect','report','book'].includes(dutyView?.action))$('city-use').textContent=dutyView.label;}const deskDuty=dutyDeskAction(v,assigned,dutyView), marketDuty=dutyView;if(marketDuty?.marketCase&&marketDuty.action==='inspect')$('city-use').textContent=marketDuty.marketRole?'Talk to '+(marketDuty.marketRole==='visitor'?'Visitor':'Guide'):marketDuty.label;if(deskDuty)$('city-use').textContent=deskDuty.label;
  if(marketDuty?.firstCase&&marketDuty.action==='inspect')$('city-use').textContent=marketDuty.label;
  const followup=patrolDuty?.dimwellFollowup(v);
  if(marketDuty?.delivery&&['inspect','report'].includes(marketDuty.action))$('city-use').textContent=marketDuty.label;
@@ -362,6 +367,7 @@ function bridgeGuide(record){
  if(c.status==='prologue'){
   if(c.stage==='chase'&&bridgeLookout.p)return {at:bridgeLookout.p.slice(),name:'The lookout'};
   if(c.stage==='robbery')return {at:[133,163,'E011'],name:'Brass Bridge'};
+  if(c.stage==='spot')return null;
   return null;
  }
  const M=bridgeGuideMod,mentor=Partner.assignment(record.state,record.pending).mentorId,opts=M.options(record,mentor,city.position()).filter(a=>a.id!=='stand-down');

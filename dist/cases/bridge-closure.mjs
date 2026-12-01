@@ -66,6 +66,20 @@ const DODGE=Object.freeze({
   collector:'“You saw some fellow take a few coins. Did you see my face? No.”',
   public:'“So the bridge is open. Lovely. Nothing to do with me.”',
   lookout:'“A man in a carrier’s coat? Look around you. Half the bridge is wearing one.”'});
+// The first point (jam): the carter describes the thief and you point him out at the rail.
+export const ONLOOKERS=Object.freeze([
+  Object.freeze({id:'eels',name:'Woman with a basket of eels',key:'townswoman',
+    look:'Shouting prices at every cart that passes. Both hands full of eels.',
+    rebuttal:'She looks at your finger, then offers you an eel. Nobby takes it.'}),
+  Object.freeze({id:'lad',name:'Lad by the rail',key:'opening-lookout',thief:true,
+    look:'Flat cap pulled low, hands in his pockets. He isn’t looking at the river.'}),
+  Object.freeze({id:'student',name:'Student wizard',key:'scholar',
+    look:'Reading a book as he walks. He has walked into the rail twice.',
+    rebuttal:'“I beg your pardon? I am a student of the Unseen University. I have never stolen anything. I have never even noticed anything.”'}),
+  Object.freeze({id:'matches',name:'Match-seller',key:'urchin',
+    look:'Bare-headed, freckled, with a tray of matches. Has sold none.',
+    rebuttal:'“Weren’t me, mister! I been here all morning. Want some matches? Ha’penny a box.”'})
+]);
 const sigh=mentor=>mentor==='WATCH-03'?' Sergeant Colon coughs politely into his hand.':' Nobby sucks his teeth.';
 const there=(p,s)=>standsAt(p,STOPS[s]);
 const action=(id,label,stop)=>({id,label,stop});
@@ -78,6 +92,7 @@ export function options(record,mentor,position){
     const p=c.stage;
     const out=p==='alarm'?[action('alarm','Run for Brass Bridge','watch')]:
       p==='robbery'?[action('carter','Talk to the robbed carter','bridge')]:
+      p==='spot'?ONLOOKERS.map(o=>action('spot-'+o.id,'Point at the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),'bridge')):
       p==='cornered'||p==='collar'?[action('collar','Collar the lookout','alley')]:
       p==='fought'?[action('paid','Ask him what he was doing on the bridge','alley')]:[];
     // The alarm is answered wherever you stand; everything else at its stop.
@@ -155,7 +170,13 @@ export function apply(record,{id,mentor,position}){
   }
   const c=flags[FLAG];
   if(id==='alarm'){c.stage='robbery';return {next,message:'Nobby falls in beside you, grumbling about his tea. Follow the arrow to Brass Bridge.'};}
-  if(id==='carter'){c.stage='chase';return {next,chase:true,message:'“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!'};}
+  if(id==='carter'){c.stage='spot';c.spotWrong=0;return {next,message:'“Young lad, flat cap, been watching every cart that came over. Then he had my purse! He’s still here somewhere, bold as brass.” Point him out.'};}
+  if(id.startsWith('spot-')){
+    const o=ONLOOKERS.find(x=>'spot-'+x.id===id);
+    if(!o.thief){c.spotWrong=(c.spotWrong||0)+1;return {next,message:o.rebuttal+' The carter shakes his head. “Flat cap, I said!”'};}
+    c.stage='chase';
+    return {next,chase:true,message:'You point. “Oi! You!” The lad in the flat cap bolts west into the yards. After him!'};
+  }
   if(id==='collar'){c.stage='collar';c.encounterStart=next.encounters?.length||0;return {next,fight:'opening-lookout',message:'The lad turns, fists up. “Come on then, copper!”'};}
   if(id==='paid'){
     const won=c.lookoutResult!=='escaped';
@@ -239,10 +260,12 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
     if(c?.status==='prologue'){
       const say={alarm:'A runner bursts through the Watch House door, out of breath. “Thief! On Brass Bridge! A carter’s just been robbed!” Sergeant Colon jerks a thumb at you. “Well, don’t stand there, recruit. Take Nobby.”',
         robbery:'Follow the arrow to Brass Bridge and find the carter who was robbed.',
+        spot:'The carter says: young lad, flat cap, watching every cart. Point him out.',
         chase:'The lookout is running. Keep him in sight and follow him into the yards.',
         cornered:'You’ve run him into a yard with no way out.',collar:'The lad is squaring up. Collar him.',
         fought:c.lookoutResult==='escaped'?'He slipped away, but something fell from his pocket.':'The lad is caught. Ask him what he was really doing on the bridge.'}[c.stage];
       line('p',say||'');
+      if(c.stage==='spot'){const list=doc.createElement('ul');for(const o of ONLOOKERS){const item=doc.createElement('li'),b=doc.createElement('b');b.textContent=o.name+'. ';item.append(b,o.look);list.append(item);}box.append(list);}
     }
     else if(!c)line('p','Drivers say the Watch has diverted them away from Brass Bridge. The Watch has no closure on record. Try the bridge notice or the dispatch clerk on Lower Broad Way first.');
     else if(c.status==='filed'){
