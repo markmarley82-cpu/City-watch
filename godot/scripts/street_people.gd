@@ -1,0 +1,55 @@
+extends RefCounted
+## Townspeople for the streets: the browser game's own street figures
+## (dist/assets/characters-drawn-v1, 6×9 sheets, rows idle/walk/...), each with
+## a few things to say if you stop them. Lines are game-original.
+
+const PEOPLE := [
+	{"id": "farmer", "name": "Farmer in from the country", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 58.0,
+		"lines": ["“Cabbages. Two cartloads. Don't ask me what the third cart's for.”", "“Is it always this noisy? Back home the loudest thing's the cows.”"]},
+	{"id": "townswoman", "name": "Townswoman", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 79.0, "height": 55.0,
+		"lines": ["“If you're looking for trouble, officer, try the Shades. If you're looking for a bargain, also the Shades, but bring a friend.”", "“My husband says the Watch never does anything. I tell him at least they do it in uniform.”"]},
+	{"id": "fish-vendor", "name": "Fish seller", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 86.0, "height": 56.0,
+		"lines": ["“Fresh this morning! Well. Fresh this week.”", "“You lot moved me on twice yesterday. I've moved back. Saves us all the walk.”"]},
+	{"id": "produce-vendor", "name": "Market porter", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 88.0, "height": 57.0,
+		"lines": ["“Mind your back, officer, mind your back! No, the other back.”", "“Somebody's been nicking turnips off the barrows. I'm not saying who. I'm saying it's not me.”"]},
+	{"id": "scholar", "name": "Wandering scholar", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 92.0, "height": 57.0,
+		"lines": ["“I'm told this square is three hundred years old. Parts of the pavement certainly feel it.”", "“Fascinating. Every street in this city leads somewhere you didn't mean to go.”"]},
+	{"id": "urchin", "name": "Street urchin", "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 68.0, "height": 40.0,
+		"lines": ["“Wasn't me.” You hadn't asked.", "“Carry your message for a penny, guv? Two pennies and I'll even deliver it.”"]},
+	{"id": "dwarf", "name": "Dwarf on an errand", "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 61.0, "height": 42.0,
+		"lines": ["“Busy. Sorry. Very busy. Got a very important nothing to get to.”", "“You want to stop someone, try the tall ones. They're easier to find.”"]},
+	{"id": "troll", "name": "Troll labourer", "cell": Vector2i(160, 192), "foot": Vector2(80, 184), "visible": 125.0, "height": 78.0,
+		"lines": ["“Hello, officer. I am being very law-abiding today. Ask anyone. Ask dem quick.”", "“Is cold. Is good for thinking. I am thinking about lunch.”"]},
+	{"id": "young-citizen", "name": "Apprentice on a delivery", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 54.0,
+		"lines": ["“Can't stop, I'm late. I'm always late. My master says it's the only thing I'm reliable at.”"]},
+	{"id": "tavern-worker", "name": "Pot-boy from the tavern", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 92.0, "height": 56.0,
+		"lines": ["“Fetching ice. Don't ask what for. Nobody ever tells me what for.”"]},
+	{"id": "p3_human_01", "name": "Passer-by", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 92.0, "height": 58.0,
+		"lines": ["“Lovely day for it.” For what, they don't say.", "“Is that the new Watch uniform? It's very... issued.”"]},
+	{"id": "p3_human_02", "name": "Woman with a basket", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 86.0, "height": 55.0,
+		"lines": ["“Eggs. Mind the eggs. I've carried them halfway across the city and they've only broken twice.”"]},
+	{"id": "goblin", "name": "Goblin rag-and-bone man", "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 62.0, "height": 38.0,
+		"lines": ["“Anything you don't want, officer? Anything at all? I collect it professionally.”"]},
+	{"id": "igor", "name": "Polite stranger", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 94.0, "height": 55.0,
+		"lines": ["“Good afternoon. If you ever need a spare anything, I know a man. The man is me.”"]},
+	{"id": "opening-trader", "name": "Pie seller", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 56.0,
+		"lines": ["“Pies! Hot pies! Meat in every one, mostly!”", "“You look like a man who's missed his breakfast. Everyone in the Watch does.”"]},
+	{"id": "opening-clerk", "name": "Fussy clerk", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 57.0,
+		"lines": ["“I count the carts, officer. Somebody has to. Seventeen this hour, and one of them was a wheelbarrow, which I counted under protest.”"]},
+]
+
+
+static func frames_for(p: Dictionary) -> SpriteFrames:
+	var tex: Texture2D = load("res://assets/people/" + str(p["id"]) + ".webp")
+	var frames := SpriteFrames.new()
+	var cell: Vector2i = p["cell"]
+	for anim in [["idle", 0, 5.0], ["walk", 1, 9.0]]:
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], true)
+		for c in 6:
+			var a := AtlasTexture.new()
+			a.atlas = tex
+			a.region = Rect2(c * cell.x, anim[1] * cell.y, cell.x, cell.y)
+			frames.add_frame(anim[0], a)
+	return frames

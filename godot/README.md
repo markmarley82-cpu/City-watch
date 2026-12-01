@@ -14,7 +14,11 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   game's renderer with `tools/capture-city.cjs` and converted by
   `tools/godot-city-convert.py` into `assets/city/watch-square/` and
   `data/city-watch-square.json` (ground, buildings, walkable squares, doors).
-  `scripts/city.gd`.
+  Townspeople from the browser game's street figures (and the new opening
+  cast's pie seller and clerk) wander the square; walk up and press E to hear
+  what they think. Street incidents now happen as you walk (pickpocket, brawl,
+  cart, lost child), and their fights bring you back to the same spot.
+  `scripts/city.gd`, `scripts/street_people.gd`.
 - **Sign-up**: choose your recruit (three human looks, a dwarf or a troll, from
   the browser game's HD recruit sheets), write your name and sign the oath. The
   oath is read at runtime from the browser game's own file

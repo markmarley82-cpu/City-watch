@@ -10,8 +10,18 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 5: await process_frame
 	main._open_city("watch")
-	for i in 30: await process_frame
+	for i in 240: await process_frame
 	_save("city-1")
+	var cc = main.city
+	var nearest = null
+	var nd := 1e9
+	for p in cc.people:
+		var dd: float = p["node"].position.distance_to(cc.player.position)
+		if dd < nd: nd = dd; nearest = p
+	print("people ", cc.people.size(), " nearest ", nd)
+	cc._talk(nearest)
+	for i in 30: await process_frame
+	_save("city-talk")
 	var c = main.city
 	print("walkable ", c.walkable.size(), " player cell ", c.to_cell(c.player.position), " can stand ", c.can_stand(c.player.position))
 	# Walk towards the smithy.

@@ -345,11 +345,38 @@ func _open_city(at_door: String) -> void:
 	add_child(city)
 	city.build("watch-square", at_door)
 	city.enter_door.connect(_on_city_door)
+	city.fight_requested.connect(_city_fight)
 	city.leave_city.connect(func():
 		city.queue_free()
 		city = null
 		city_door = ""
 		_show_title())
+
+
+func _city_fight(kind: String) -> void:
+	## A street incident turned into a fight: fight, then back to the same spot.
+	city.visible = false
+	city.set_process(false)
+	city.ui.visible = false
+	Audio.scene("pursuit")
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var fight = BattleScreen.new()
+	fight.logic = {"thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[kind].call()
+	fight.logic.equip(Game.partner(), Game.rank_level())
+	fight.story = true
+	layer.add_child(fight)
+	fight.finished.connect(func(result: String):
+		layer.queue_free()
+		if result == "again":
+			_city_fight(kind)
+			return
+		city.visible = true
+		city.set_process(true)
+		city.ui.visible = true
+		city.camera.make_current()
+		Audio.scene("patrol")
+		city.after_fight(result))
 
 
 func _on_city_door(id: String, door_name: String) -> void:

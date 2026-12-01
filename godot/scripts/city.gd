@@ -6,6 +6,7 @@ extends Node2D
 
 signal enter_door(id: String, name: String)
 signal leave_city
+signal fight_requested(kind: String)
 
 const CELL_W := 28.0
 const CELL_H := 14.0
@@ -26,6 +27,15 @@ var enter_button: Button
 var place_label: Label
 var near_door = null
 var tall: Array = []   # [sprite, holder] for buildings that can hide the player
+var people: Array = []   # {node, sprite, info, route, wait, home}
+var near_person = null
+var walk_cells: Array = []
+const PEOPLE_COUNT := 12
+var walked := 0.0
+var since_incident := 0.0
+var panel: PanelContainer
+var panel_box: VBoxContainer
+var incidents
 
 
 func build(city_name: String, start_door := "watch") -> void:
@@ -80,6 +90,9 @@ func build(city_name: String, start_door := "watch") -> void:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3])])
 
 	_add_player(_door_cell(start_door))
+	for c in data["walk"]:
+		walk_cells.append(Vector2i(c[0], c[1]))
+	_add_people()
 	camera = Camera2D.new()
 	# Closer in on small screens (phones), so people are big enough to see.
 	var small := DisplayServer.screen_get_size().x < 1200 or OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
@@ -203,7 +216,15 @@ func _process(delta: float) -> void:
 			route.pop_front()
 		else:
 			player.position += to_go.normalized() * SPEED * delta
+	if panel != null and panel.visible:
+		player.position = start
+		route.clear()
 	var moved := player.position - start
+	walked += moved.length()
+	since_incident += delta
+	# Every so often, between cases, something happens on your beat.
+	if walked > 900.0 and since_incident > 45.0 and (panel == null or not panel.visible):
+		_maybe_incident()
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
 			player_sprite.flip_h = moved.x > 0
@@ -220,6 +241,8 @@ func _process(delta: float) -> void:
 		var want := 0.35 if in_front else 1.0
 		spr.modulate.a = move_toward(spr.modulate.a, want, delta * 4.0)
 
+	_move_people(delta)
+
 	# The nearest door within reach.
 	near_door = null
 	var here := to_cell(player.position)
@@ -229,19 +252,37 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
+	near_person = null
+	if near_door == null:
+		var pd := 46.0
+		for p in people:
+			var dd: float = (p["node"] as Node2D).position.distance_to(player.position)
+			if dd < pd:
+				pd = dd
+				near_person = p
 	if near_door != null:
 		prompt.text = "[E]  Enter " + str(near_door["name"])
 		enter_button.text = "Enter " + str(near_door["name"])
+	elif near_person != null:
+		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
+		enter_button.text = "Talk"
 	else:
 		prompt.text = "WASD or click to walk.   Esc for the menu."
-	enter_button.visible = near_door != null
-	if Input.is_action_just_pressed("interact") and near_door != null:
+	enter_button.visible = near_door != null or near_person != null
+	if panel != null and panel.visible:
+		enter_button.visible = false
+		prompt.text = ""
+		return
+	if Input.is_action_just_pressed("interact") and (near_door != null or near_person != null):
 		_enter()
 	if Input.is_action_just_pressed("leave"):
 		leave_city.emit()
 
 
 func _enter() -> void:
+	if near_door == null and near_person != null:
+		_talk(near_person)
+		return
 	if near_door != null:
 		route.clear()
 		enter_door.emit(str(near_door["id"]), str(near_door["name"]))
@@ -260,6 +301,199 @@ func _unhandled_input(event: InputEvent) -> void:
 						best = Vector2(d, e).length()
 						goal = c
 		route = pathfind(to_cell(player.position), goal)
+
+
+# ---------------------------------------------------------------- incidents on the beat
+
+func _maybe_incident() -> void:
+	walked = 0.0
+	since_incident = 0.0
+	var g = get_tree().root.get_node_or_null("Game")
+	if g == null:
+		return
+	var b = g.state.get("bridge")
+	if b != null and b["status"] == "prologue":
+		return
+	if incidents == null:
+		incidents = load("res://scripts/incidents.gd").new(g)
+	var r: Dictionary = incidents.walk()
+	if not r["found"]:
+		incidents.walk()
+		r = incidents.walk()
+		if not r["found"]:
+			return
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null:
+		a.play("whistle", 0.5)
+	show_incident()
+
+
+func show_incident() -> void:
+	var a = incidents.active()
+	var t: Dictionary = incidents.TYPES[a["type"]]
+	_panel_clear(t["title"])
+	_panel_text(t["alert"], 24, Color("7a3b12"))
+	_panel_text((t["speaker"] + ": " if t["speaker"] != "" else "") + t["intro"], 22, Color("3a2a16"))
+	if a["stage"] == "fight":
+		_panel_button("Get stuck in (fight)", func(): fight_requested.emit("thief" if a["type"] == "pickpocket" else "brawl"))
+		return
+	for o in t["options"]:
+		_panel_button(o[1], _incident_choose.bind(o[0]))
+
+
+func _incident_choose(id: String) -> void:
+	var r: Dictionary = incidents.choose(id)
+	if r.has("fight"):
+		panel.visible = false
+		fight_requested.emit(r["fight"])
+		return
+	incident_result(r)
+
+
+func incident_result(r: Dictionary) -> void:
+	_panel_clear(r["title"])
+	_panel_text(r["text"], 22, Color("3a2a16"))
+	if r["pay"] != "":
+		_panel_text(r["pay"] + ".", 22, Color("7a3b12"))
+		var a = get_tree().root.get_node_or_null("Audio")
+		if a != null:
+			a.play("reward")
+	_panel_button("Carry on", func(): panel.visible = false)
+
+
+func after_fight(result: String) -> void:
+	if incidents == null:
+		incidents = load("res://scripts/incidents.gd").new(get_tree().root.get_node("Game"))
+	incident_result(incidents.fight_over(result))
+
+
+func _panel_clear(title: String) -> void:
+	var UI = load("res://scripts/ui.gd")
+	if panel == null:
+		panel = PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", UI.parchment_style())
+		panel.custom_minimum_size = Vector2(760, 0)
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+		ui.get_child(0).add_child(panel)
+		panel_box = VBoxContainer.new()
+		panel_box.add_theme_constant_override("separation", 10)
+		panel.add_child(panel_box)
+	for c in panel_box.get_children():
+		c.queue_free()
+	panel.visible = true
+	_panel_text(title, 34, Color("3a2a16"))
+
+
+func _panel_text(text: String, size: int, colour: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(620, 0)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	panel_box.add_child(l)
+
+
+func _panel_button(text: String, action: Callable) -> void:
+	var b: Button = load("res://scripts/ui.gd").link_button(text, action, 24)
+	b.custom_minimum_size = Vector2(620, 0)
+	panel_box.add_child(b)
+	if panel_box.get_child_count() <= 4:
+		b.call_deferred("grab_focus")
+
+
+# ---------------------------------------------------------------- townspeople
+
+func _add_people() -> void:
+	var P = load("res://scripts/street_people.gd")
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var pool: Array = P.PEOPLE.duplicate()
+	pool.shuffle()
+	var here := to_cell(player.position)
+	for i in mini(PEOPLE_COUNT, pool.size()):
+		var info: Dictionary = pool[i]
+		# Start somewhere near the player, but not on top of them.
+		var cell: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
+		for tries in 40:
+			var c: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
+			var d := Vector2(c - here).length()
+			if d > 4 and d < 26:
+				cell = c
+				break
+		var spr := AnimatedSprite2D.new()
+		spr.sprite_frames = P.frames_for(info)
+		spr.centered = false
+		spr.offset = -(info["foot"] as Vector2)
+		var k: float = info["height"] / info["visible"]
+		spr.scale = Vector2(k, k)
+		spr.play("idle")
+		spr.frame = rng.randi() % 6
+		var node := Node2D.new()
+		node.position = to_world(cell)
+		var shadow := Polygon2D.new()
+		var pts := PackedVector2Array()
+		for j in 16:
+			var t := TAU * j / 16.0
+			pts.append(Vector2(cos(t) * 11, sin(t) * 4))
+		shadow.polygon = pts
+		shadow.color = Color(0, 0, 0, 0.25)
+		node.add_child(shadow)
+		node.add_child(spr)
+		actors.add_child(node)
+		people.append({"node": node, "sprite": spr, "info": info, "route": [], "wait": rng.randf_range(0.5, 4.0),
+			"speed": rng.randf_range(55.0, 85.0), "home": cell, "line": 0})
+
+
+func _move_people(delta: float) -> void:
+	for p in people:
+		var node: Node2D = p["node"]
+		var spr: AnimatedSprite2D = p["sprite"]
+		if p.get("talking", 0.0) > 0.0:
+			p["talking"] -= delta
+			spr.play("idle")
+			continue
+		if (p["route"] as Array).is_empty():
+			p["wait"] -= delta
+			if spr.animation != "idle":
+				spr.play("idle")
+			if p["wait"] <= 0.0:
+				# Wander to somewhere within a dozen squares of home.
+				var home: Vector2i = p["home"]
+				var goal: Vector2i = home
+				for tries in 12:
+					var c: Vector2i = home + Vector2i(randi_range(-12, 12), randi_range(-12, 12))
+					if walkable.has(c):
+						goal = c
+						break
+				p["route"] = pathfind(to_cell(node.position), goal)
+				p["wait"] = randf_range(2.0, 7.0)
+			continue
+		var target: Vector2 = p["route"][0]
+		var to_go := target - node.position
+		var step: float = p["speed"] * delta
+		if to_go.length() <= step:
+			node.position = target
+			(p["route"] as Array).pop_front()
+		else:
+			node.position += to_go.normalized() * step
+			if absf(to_go.x) > 0.5:
+				spr.flip_h = to_go.x > 0
+		if spr.animation != "walk":
+			spr.play("walk")
+
+
+func _talk(p: Dictionary) -> void:
+	var lines: Array = p["info"]["lines"]
+	var line: String = lines[int(p["line"]) % lines.size()]
+	p["line"] = int(p["line"]) + 1
+	p["talking"] = 6.0
+	p["route"] = []
+	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
+	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
+	load("res://scripts/footnotes.gd").show(ui.get_child(0), str(p["info"]["name"]) + ": " + line, null)
 
 
 # ---------------------------------------------------------------- on screen
