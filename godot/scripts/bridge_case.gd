@@ -17,6 +17,16 @@ const LEADS := {
 	"order": "When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.",
 }
 
+## Where each step happens on the streets (cells, from dist/cases/bridge-closure.mjs STOPS).
+const STOPS := {"watch": Vector2i(121, 134), "bridge": Vector2i(133, 163), "clerk": Vector2i(125, 164),
+	"alley": Vector2i(121, 158), "copy": Vector2i(107, 162)}
+const STOP_NAMES := {"watch": "Watch Square", "bridge": "Brass Bridge", "clerk": "the dispatch clerk on Lower Broad Way",
+	"alley": "the yard where the lookout ran", "copy": "Contract Bridge approach"}
+const ACTION_STOP := {"alarm": "", "carter": "bridge", "chase": "bridge", "collar": "alley", "paid": "",
+	"notice": "bridge", "tally": "clerk", "clear": "bridge", "observe": "bridge", "collector": "bridge", "order": "bridge",
+	"reopen": "bridge", "confront": "bridge", "arrest": "bridge", "repay": "bridge",
+	"file-relief": "*", "file-proved": "*", "stand-down": "watch"}
+
 var game
 
 
@@ -218,3 +228,40 @@ func fight_over(kind: String, result: String) -> Dictionary:
 		r["text"] = TRADER + " is under arrest for posing as the Watch." if won else TRADER + " got away. You still have the signed order and the tally."
 	game.save_game()
 	return r
+
+
+func stop_of(action_id: String) -> String:
+	## "" = anywhere; "*" = any of the Watch, the bridge or the clerk.
+	return ACTION_STOP.get(action_id, "")
+
+
+func actions_at(cell: Vector2i, reach := 2.6) -> Array:
+	## The steps you can take standing here.
+	var out: Array = []
+	if not in_progress():
+		return out
+	for a in page()["actions"]:
+		var st := stop_of(a[0])
+		if st == "":
+			out.append(a)
+		elif st == "*":
+			for k in ["watch", "bridge", "clerk"]:
+				if Vector2(cell - STOPS[k]).length() <= reach:
+					out.append(a)
+					break
+		elif Vector2(cell - STOPS[st]).length() <= reach:
+			out.append(a)
+	return out
+
+
+func next_stop() -> String:
+	## Where the arrow should point: the first step that has a place.
+	if not in_progress():
+		return ""
+	for a in page()["actions"]:
+		var st := stop_of(a[0])
+		if st == "*":
+			return "watch"
+		if st != "" and a[0] != "stand-down":
+			return st
+	return ""

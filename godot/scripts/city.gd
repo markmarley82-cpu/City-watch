@@ -36,6 +36,14 @@ var since_incident := 0.0
 var panel: PanelContainer
 var panel_box: VBoxContainer
 var incidents
+var bridge
+var marker: Node2D
+var arrow: Polygon2D
+var task_label: Label
+var runner: Node2D = null
+var runner_route: Array = []
+var partner: Node2D
+var partner_sprite: AnimatedSprite2D
 
 
 func build(city_name: String, start_door := "watch") -> void:
@@ -93,6 +101,24 @@ func build(city_name: String, start_door := "watch") -> void:
 	for c in data["walk"]:
 		walk_cells.append(Vector2i(c[0], c[1]))
 	_add_people()
+	_add_partner()
+	bridge = load("res://scripts/bridge_case.gd").new(get_tree().root.get_node("Game"))
+	marker = Node2D.new()
+	marker.z_index = 200
+	var gem := Polygon2D.new()
+	gem.polygon = PackedVector2Array([Vector2(0, -16), Vector2(11, 0), Vector2(0, 16), Vector2(-11, 0)])
+	gem.color = Color(1.0, 0.82, 0.35, 0.95)
+	gem.position = Vector2(0, -86)
+	marker.add_child(gem)
+	var ring := Polygon2D.new()
+	var rp := PackedVector2Array()
+	for i in 24:
+		var t := TAU * i / 24.0
+		rp.append(Vector2(cos(t) * 30, sin(t) * 12))
+	ring.polygon = rp
+	ring.color = Color(1.0, 0.8, 0.3, 0.28)
+	marker.add_child(ring)
+	add_child(marker)
 	camera = Camera2D.new()
 	# Closer in on small screens (phones), so people are big enough to see.
 	var small := DisplayServer.screen_get_size().x < 1200 or OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
@@ -242,6 +268,9 @@ func _process(delta: float) -> void:
 		spr.modulate.a = move_toward(spr.modulate.a, want, delta * 4.0)
 
 	_move_people(delta)
+	_move_partner(delta)
+	_move_runner(delta)
+	_update_assignment()
 
 	# The nearest door within reach.
 	near_door = null
@@ -252,14 +281,23 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
+	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null else []
+	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	near_person = null
-	if near_door == null:
+	if near_door == null and here_actions.is_empty():
 		var pd := 46.0
 		for p in people:
 			var dd: float = (p["node"] as Node2D).position.distance_to(player.position)
 			if dd < pd:
 				pd = dd
 				near_person = p
+	if not here_actions.is_empty() and (panel == null or not panel.visible):
+		prompt.text = "[E]  " + str(here_actions[0][1])
+		enter_button.text = str(here_actions[0][1])
+		enter_button.visible = true
+		if Input.is_action_just_pressed("interact"):
+			show_case_here()
+		return
 	if near_door != null:
 		prompt.text = "[E]  Enter " + str(near_door["name"])
 		enter_button.text = "Enter " + str(near_door["name"])
@@ -280,6 +318,9 @@ func _process(delta: float) -> void:
 
 
 func _enter() -> void:
+	if bridge != null and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
+		show_case_here()
+		return
 	if near_door == null and near_person != null:
 		_talk(near_person)
 		return
@@ -303,6 +344,185 @@ func _unhandled_input(event: InputEvent) -> void:
 		route = pathfind(to_cell(player.position), goal)
 
 
+# ---------------------------------------------------------------- the Bridge case in the streets
+
+func _update_assignment() -> void:
+	var st: String = bridge.next_stop() if bridge != null else ""
+	if bridge == null or not bridge.in_progress():
+		marker.visible = false
+		arrow.visible = false
+		task_label.get_parent().visible = false
+		return
+	var p: Dictionary = bridge.page()
+	var first: String = p["actions"][0][1] if not p["actions"].is_empty() else ""
+	task_label.get_parent().visible = true
+	if st == "":
+		task_label.text = "Assignment: " + first
+		marker.visible = false
+		arrow.visible = false
+		return
+	var cell: Vector2i = bridge.STOPS[st]
+	if runner != null and st == "alley":
+		task_label.text = "Assignment: after the lad in the flat cap!"
+	else:
+		var label: String = first
+		for a in p["actions"]:
+			if bridge.stop_of(a[0]) == st or (st == "watch" and bridge.stop_of(a[0]) == "*"):
+				label = a[1]
+				break
+		task_label.text = "Assignment: %s — %s" % [label, bridge.STOP_NAMES[st]]
+	marker.visible = true
+	marker.position = to_world(cell)
+	(marker.get_child(0) as Node2D).position.y = -86 + sin(Time.get_ticks_msec() / 250.0) * 6
+	# An arrow at the edge of the screen when the place is out of sight.
+	var view := get_viewport_rect().size
+	var screen_pos := get_viewport().get_canvas_transform() * marker.position
+	var on_screen := Rect2(Vector2(60, 90), view - Vector2(120, 180)).has_point(screen_pos)
+	arrow.visible = not on_screen
+	if not on_screen:
+		var centre := view / 2.0
+		var dir := (screen_pos - centre).normalized()
+		var edge := centre + dir * minf((view.x / 2.0 - 70) / maxf(0.001, absf(dir.x)), (view.y / 2.0 - 90) / maxf(0.001, absf(dir.y)))
+		arrow.position = edge
+		arrow.rotation = dir.angle()
+
+
+func show_case_here() -> void:
+	var here := to_cell(player.position)
+	var acts: Array = bridge.actions_at(here)
+	var p: Dictionary = bridge.page()
+	_panel_clear(p["title"])
+	_panel_text(p["text"], 22, Color("3a2a16"))
+	for a in acts:
+		if a[0] != "alarm":
+			_panel_button(a[1], _case_act.bind(a[0]))
+	_panel_button("Not yet", func(): panel.visible = false)
+
+
+func _case_act(id: String) -> void:
+	var r: Dictionary = bridge.act(id)
+	var a = get_tree().root.get_node_or_null("Audio")
+	if r.has("fight"):
+		panel.visible = false
+		fight_requested.emit(r["fight"])
+		return
+	if id == "chase":
+		panel.visible = false
+		_start_chase()
+		var F = load("res://scripts/footnotes.gd")
+		F.show(ui.get_child(0), F.for_event(get_tree().root.get_node("Game"), "chase", true), null)
+		return
+	if a != null and r.get("text", "") != "":
+		a.play("clue", 0.7)
+	_case_result(r)
+
+
+func _case_result(r: Dictionary) -> void:
+	_panel_clear(r.get("title", bridge.TITLE))
+	_panel_text(((r["speaker"] + ": ") if r.get("speaker", "") != "" else "") + r.get("text", ""), 22, Color("3a2a16"))
+	var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
+	for x in here_acts:
+		_panel_button(x[1], _case_act.bind(x[0]))
+	_panel_button("Carry on", func(): panel.visible = false)
+
+
+func _start_chase() -> void:
+	## The lookout bolts from the bridge to a dead-end yard; follow him.
+	var P = load("res://scripts/street_people.gd")
+	var info := {"id": "opening-lookout", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 56.0}
+	var tex_path := "res://assets/fighters/opening-lookout.webp"
+	var frames := SpriteFrames.new()
+	var tex: Texture2D = load(tex_path)
+	for anim in [["idle", 0, 5.0], ["walk", 1, 14.0]]:
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], true)
+		for c in 6:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(c * 128, anim[1] * 160, 128, 160)
+			frames.add_frame(anim[0], at)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	spr.centered = false
+	spr.offset = -Vector2(64, 152)
+	spr.scale = Vector2.ONE * (56.0 / 103.0)
+	spr.play("walk")
+	runner = Node2D.new()
+	runner.add_child(spr)
+	runner.position = to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1))
+	actors.add_child(runner)
+	runner_route = pathfind(to_cell(runner.position), bridge.STOPS["alley"])
+
+
+func _move_runner(delta: float) -> void:
+	if runner == null:
+		return
+	var spr: AnimatedSprite2D = runner.get_child(0)
+	if runner_route.is_empty():
+		spr.play("idle")
+		spr.flip_h = player.position.x > runner.position.x
+		return
+	# He keeps a few squares ahead of you, waiting if you fall behind.
+	var gap := runner.position.distance_to(player.position)
+	if gap > 420:
+		spr.play("idle")
+		return
+	var target: Vector2 = runner_route[0]
+	var to_go := target - runner.position
+	var step := 175.0 * delta
+	if to_go.length() <= step:
+		runner.position = target
+		runner_route.pop_front()
+	else:
+		runner.position += to_go.normalized() * step
+		spr.flip_h = to_go.x > 0
+	spr.play("walk")
+
+
+func _add_partner() -> void:
+	## Your partner follows you about.
+	var g = get_tree().root.get_node_or_null("Game")
+	var id: String = g.partner() if g != null else "nobby"
+	var info: Dictionary = load("res://scripts/partners.gd").LIST[id]
+	var frames := SpriteFrames.new()
+	var tex: Texture2D = load(info["sheet"])
+	var cell: Vector2i = info["cell"]
+	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], true)
+		for c in 6:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(c * cell.x, anim[1] * cell.y, cell.x, cell.y)
+			frames.add_frame(anim[0], at)
+	partner_sprite = AnimatedSprite2D.new()
+	partner_sprite.sprite_frames = frames
+	partner_sprite.centered = false
+	partner_sprite.offset = -(info["foot"] as Vector2)
+	partner_sprite.scale = Vector2.ONE * (HUMAN * float(info["scale"]) / float(info["visible"]))
+	partner_sprite.play("idle")
+	partner = Node2D.new()
+	partner.add_child(partner_sprite)
+	partner.position = player.position + Vector2(-30, -10)
+	actors.add_child(partner)
+
+
+func _move_partner(delta: float) -> void:
+	var to_go := player.position + Vector2(-34, -12) - partner.position
+	if to_go.length() > 30:
+		var step := minf(to_go.length() - 20, SPEED * 1.15 * delta)
+		var next := partner.position + to_go.normalized() * step
+		partner.position = next if can_stand(next) or to_go.length() > 140 else partner.position + to_go.normalized() * step
+		if to_go.length() > 260:
+			partner.position = player.position + Vector2(-34, -12)
+		partner_sprite.flip_h = to_go.x > 0
+		partner_sprite.play("walk")
+	else:
+		partner_sprite.play("idle")
+
+
 # ---------------------------------------------------------------- incidents on the beat
 
 func _maybe_incident() -> void:
@@ -312,7 +532,7 @@ func _maybe_incident() -> void:
 	if g == null:
 		return
 	var b = g.state.get("bridge")
-	if b != null and b["status"] == "prologue":
+	if b != null and b["status"] != "filed":
 		return
 	if incidents == null:
 		incidents = load("res://scripts/incidents.gd").new(g)
@@ -361,7 +581,14 @@ func incident_result(r: Dictionary) -> void:
 	_panel_button("Carry on", func(): panel.visible = false)
 
 
-func after_fight(result: String) -> void:
+func after_fight(kind: String, result: String) -> void:
+	if kind in ["lookout", "hobb"]:
+		var r: Dictionary = bridge.fight_over(kind, result)
+		if kind == "lookout" and runner != null:
+			runner.queue_free()
+			runner = null
+		_case_result(r)
+		return
 	if incidents == null:
 		incidents = load("res://scripts/incidents.gd").new(get_tree().root.get_node("Game"))
 	incident_result(incidents.fight_over(result))
@@ -534,6 +761,23 @@ func _build_ui() -> void:
 	menu.custom_minimum_size = Vector2(140, 60)
 	menu.focus_mode = Control.FOCUS_NONE
 	bar.add_child(menu)
+
+	var task_plate := PanelContainer.new()
+	var ts := StyleBoxFlat.new()
+	ts.bg_color = Color(0.1, 0.07, 0.04, 0.8)
+	ts.set_corner_radius_all(6)
+	ts.set_content_margin_all(10)
+	task_plate.add_theme_stylebox_override("panel", ts)
+	task_plate.position = Vector2(24, 90)
+	root.add_child(task_plate)
+	task_label = Label.new()
+	task_label.add_theme_font_size_override("font_size", 22)
+	task_label.add_theme_color_override("font_color", Color("ffe3a0"))
+	task_plate.add_child(task_label)
+	arrow = Polygon2D.new()
+	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-14, -18), Vector2(-6, 0), Vector2(-14, 18)])
+	arrow.color = Color(1.0, 0.82, 0.35, 0.95)
+	root.add_child(arrow)
 
 	prompt = Label.new()
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

@@ -362,7 +362,7 @@ func _city_fight(kind: String) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var fight = BattleScreen.new()
-	fight.logic = {"thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[kind].call()
+	fight.logic = {"thief": Logic.incident_thief, "brawl": Logic.incident_brawl, "lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb}[kind].call()
 	fight.logic.equip(Game.partner(), Game.rank_level())
 	fight.story = true
 	layer.add_child(fight)
@@ -376,7 +376,7 @@ func _city_fight(kind: String) -> void:
 		city.ui.visible = true
 		city.camera.make_current()
 		Audio.scene("patrol")
-		city.after_fight(result))
+		city.after_fight(kind, result))
 
 
 func _on_city_door(id: String, door_name: String) -> void:

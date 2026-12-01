@@ -652,6 +652,10 @@ func show_bridge(result: Dictionary = {}) -> void:
 
 func _bridge_act(id: String) -> void:
 	var r: Dictionary = bridge.act(id)
+	if id == "alarm":
+		# Out into the streets: the arrow shows the way to Brass Bridge.
+		go_outside.emit()
+		return
 	var note := ""
 	match id:
 		"alarm", "carter", "notice", "observe":
