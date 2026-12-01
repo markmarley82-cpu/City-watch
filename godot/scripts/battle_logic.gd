@@ -58,8 +58,8 @@ static func bridge_lookout(seed_value := -1) -> RefCounted:
 	b.actors[0]["sta"] = 20
 	b.order = ["you", "lookout", "partner"]
 	b.scene = {
-		"backdrop": "res://assets/battle/bridge.webp",
-		"intro": "A lad in a flat cap squares up to you on Brass Bridge. Nobby looks for somewhere to stand that isn't near the fighting.",
+		"backdrop": backdrop("yard", "shades"),
+		"intro": "Cornered in a dead-end yard, the lad in a flat cap squares up to you. Nobby looks for somewhere to stand that isn't near the fighting.",
 		"foes": [{"id": "lookout", "sheet": "res://assets/fighters/opening-lookout.webp", "x": 0.68, "y": 0.69}],
 		"results": {
 			"won": ["Arrested!", "Lad in a flat cap: “All right, all right! I was only watching the carts. A bloke in a carrier's coat paid me a shilling to whistle if the Watch turned up.”", "✎  Noted: someone paid the lookout to watch the carts on Brass Bridge.", "Nobby: “Told you we had him.”"],
@@ -110,7 +110,7 @@ static func incident_thief(seed_value := -1) -> RefCounted:
 	b.flee_below = 0.4
 	b.order = ["you", "thief", "partner"]
 	b.scene = {
-		"backdrop": "res://assets/battle/street.webp",
+		"backdrop": "res://assets/battle/market.webp",
 		"intro": "The pickpocket drops the purse and squares up, eyes flicking for a gap in the crowd.",
 		"foes": [{"id": "thief", "sheet": "res://assets/fighters/cutpurse.webp", "x": 0.68, "y": 0.69, "visible": 110.0}],
 		"results": {
@@ -437,3 +437,9 @@ func hint() -> String:
 	if round_no == 2:
 		return "Skills cost stamina but hit harder. A shield bash makes him miss his turn."
 	return "Wear him down, then Talk / Arrest."
+
+
+## The wanted backdrop if the art has arrived, otherwise a stand-in.
+static func backdrop(want: String, stand_in: String) -> String:
+	var p := "res://assets/battle/%s.webp" % want
+	return p if ResourceLoader.exists(p) else "res://assets/battle/%s.webp" % stand_in

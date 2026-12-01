@@ -263,16 +263,32 @@ const INQUIRER_PARTIAL := [
 ]
 
 
+## Case engravings by subject (issue #44); the Watch House until they arrive.
+const CASE_PICTURES := {"clock": "clock", "bell": "clock", "chime": "clock", "river": "river", "fish": "river",
+	"forged": "forgery", "permit": "forgery", "tax": "forgery", "fine": "forgery", "pie": "food", "bread": "food",
+	"phantom": "ghost", "disappearing": "ghost", "portrait": "portrait", "bookseller": "portrait"}
+
+
+static func case_picture(title: String) -> String:
+	var t := title.to_lower()
+	for k in CASE_PICTURES:
+		if t.contains(k):
+			var f: String = "story-case-%s.webp" % CASE_PICTURES[k]
+			if ResourceLoader.exists("res://assets/news/" + f):
+				return f
+	return "story-watch-house.webp"
+
+
 func _case_story(id: String, rec: Dictionary, paper: String) -> Dictionary:
 	var summary := str(rec.get("summary", "")).strip_edges()
 	var full: bool = rec.get("outcome") == "full"
 	if paper == "times":
 		var body := "The City Watch reports: " + summary
 		body += (" The matter is now closed." if full else " The Watch says enquiries continue.")
-		return {"headline": str(rec["title"]), "body": body, "picture": "story-watch-house.webp", "watch": true, "weight": 0,
+		return {"headline": str(rec["title"]), "body": body, "picture": case_picture(str(rec["title"])), "watch": true, "weight": 0,
 			"brief": str(rec["title"]) + ". " + summary}
 	var pool: Array = INQUIRER_FULL if full else INQUIRER_PARTIAL
 	var pick: Array = pool[abs(hash(id)) % pool.size()]
 	var title := str(rec["title"]).to_upper()
-	return {"headline": title + ": " + pick[0], "body": summary + " " + pick[1], "picture": "", "watch": true, "weight": 0,
+	return {"headline": title + ": " + pick[0], "body": summary + " " + pick[1], "picture": case_picture(str(rec["title"])), "watch": true, "weight": 0,
 		"brief": pick[0] + " " + summary}
