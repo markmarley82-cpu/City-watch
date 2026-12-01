@@ -144,7 +144,7 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var fight = BattleScreen.new()
-	fight.logic = Logic.bridge_lookout() if kind == "lookout" else Logic.bridge_hobb()
+	fight.logic = {"lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb, "thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[kind].call()
 	fight.story = true
 	layer.add_child(fight)
 	fight.finished.connect(func(result: String):

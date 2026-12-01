@@ -1,0 +1,45 @@
+extends SceneTree
+## Walks the beat through every street incident and choice, and checks the papers pick them up.
+
+var fails := 0
+
+func _initialize() -> void:
+	await process_frame
+	var game = root.get_node("Game")
+	game.save_path = "user://test-save.json"
+	game.reset()
+	var Inc = load("res://scripts/incidents.gd")
+	var inc = Inc.new(game)
+	var News = load("res://scripts/news.gd")
+	var news = News.new(game)
+	var picks := {"pickpocket": ["shout", "fight-won", "fight-lost"], "brawl": ["talk", "fight-won"], "cart": ["push", "ticket"], "lost": ["shawl", "house"]}
+	var expected_merit := 0
+	for round in 3:
+		for type in Inc.ORDER:
+			var r: Dictionary = inc.walk()
+			while not r["found"]:
+				r = inc.walk()
+			if inc.active()["type"] != type:
+				_fail("expected %s, got %s" % [type, inc.active()["type"]])
+			var choice: String = picks[type][round % picks[type].size()]
+			if choice.begins_with("fight"):
+				var res: Dictionary = inc.choose("grab" if type == "pickpocket" else "break")
+				if not res.has("fight"): _fail(type + " fight not started")
+				res = inc.fight_over("won" if choice == "fight-won" else "lost")
+				expected_merit += 2 if choice == "fight-won" else 0
+			else:
+				var res2: Dictionary = inc.choose(choice)
+				expected_merit += Inc.OUTCOMES[choice][0]
+			var e: Dictionary = news.edition("times")
+			var on_page: bool = not e["brief"].is_empty() or [e["lead"], e["second"], e["side"]].any(func(x): return x.get("watch", false))
+			if not on_page: _fail("not in the paper after " + type + "/" + choice)
+	if game.merit() != expected_merit:
+		_fail("merit %d, expected %d" % [game.merit(), expected_merit])
+	print("merit ", game.merit(), "  brief: ", news.edition("inquirer")["brief"].map(func(x): return x["brief"]))
+	game.reset()
+	print("FAILS ", fails)
+	quit(1 if fails else 0)
+
+func _fail(t: String) -> void:
+	fails += 1
+	print("FAIL ", t)

@@ -19,6 +19,14 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   notice, the dispatch clerk's tally, watching the collector, the signed order,
   and Mr Hobb, who fights alongside his collector unless you make him pay the
   carters back. Every route files a report for merit. `scripts/bridge_case.gd`.
+- **Walking your beat** between cases (duty screen → "Walk your beat"): street
+  incidents ported from `dist/cases/street-incidents.mjs`, taken in turn: a
+  pickpocket, a brawl, a cart in the road and a lost child. Each is a choice;
+  grabbing the pickpocket or breaking up the brawl (a docker and a dwarf) starts
+  a fight. Each pays a little merit, and the papers report the latest one using
+  the browser game's copy. `scripts/incidents.gd`.
+- **Shopkeeper faces**: the new portraits from PR #36 show beside the shopkeeper
+  when you talk to them in the shops.
 - **Fights**: a side-on, turn-based fight screen (title screen → "Test fight:
   the bridge lookout"). You and Nobby against the lad in a flat cap on Brass
   Bridge. Attack, Skill (truncheon smash, shield bash, guard), Item (Dibbler's
@@ -65,6 +73,8 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   its full finding (uses its own save file).
 - `godot --headless --script res://tests/battle.gd`: plays the lookout fight
   1,000 times each with a sensible player, an attack-only player and a random one.
+- `godot --headless --script res://tests/incidents.gd`: walks the beat through
+  every incident and choice and checks the papers report them.
 - `godot --headless --script res://tests/bridge.gd`: plays every route through
   the Bridge case.
 - `tests/shots.gd`, `tests/battle_shots.gd`, `tests/bridge_shots.gd`, `tests/news_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,

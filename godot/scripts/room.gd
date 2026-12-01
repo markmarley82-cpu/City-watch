@@ -40,6 +40,7 @@ var prompt: Label
 var dialogue: PanelContainer
 var dialogue_title: Label
 var dialogue_text: Label
+var dialogue_face: TextureRect
 var talking := false
 
 
@@ -409,8 +410,15 @@ func _use(spot: Dictionary) -> void:
 		exited.emit()
 		return
 	var npc_x := _px(data["npc"]["position"]).x
+	dialogue_face.texture = null
 	if spot["kind"] == "talk":
 		player_sprite.flip_h = npc_x > player.position.x
+		# The shopkeeper's face, when there's a portrait for them.
+		var id := str(data["npc"]["actorId"]).replace("shop-smithy", "shop-smith")
+		var path := "res://assets/portraits/" + id + ".webp"
+		if ResourceLoader.exists(path):
+			dialogue_face.texture = load(path)
+	dialogue_face.visible = dialogue_face.texture != null
 	_open_dialogue(str(spot["title"]), str(spot["text"]))
 
 
@@ -474,9 +482,18 @@ func _build_ui(title_text: String) -> void:
 	style.set_corner_radius_all(6)
 	style.set_content_margin_all(24)
 	dialogue.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	dialogue.add_child(row)
+	dialogue_face = TextureRect.new()
+	dialogue_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dialogue_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	dialogue_face.custom_minimum_size = Vector2(170, 170)
+	dialogue_face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(dialogue_face)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	dialogue.add_child(box)
+	row.add_child(box)
 	dialogue_title = Label.new()
 	dialogue_title.add_theme_font_size_override("font_size", 30)
 	dialogue_title.add_theme_color_override("font_color", Color("3a2a16"))

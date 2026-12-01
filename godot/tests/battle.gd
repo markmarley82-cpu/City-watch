@@ -5,7 +5,7 @@ extends SceneTree
 const Logic := preload("res://scripts/battle_logic.gd")
 
 func _initialize() -> void:
-	for fight in ["lookout", "hobb"]:
+	for fight in ["lookout", "hobb", "thief", "brawl"]:
 		for style in ["sensible", "attack only", "random"]:
 			_run(fight, style)
 	quit()
@@ -15,7 +15,7 @@ func _run(fight: String, style: String) -> void:
 		var tally := {}
 		var rounds := 0
 		for i in 1000:
-			var b = Logic.bridge_lookout(i) if fight == "lookout" else Logic.bridge_hobb(i)
+			var b = {"lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb, "thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[fight].call(i)
 			var steps := 0
 			while b.result == "" and steps < 200:
 				steps += 1

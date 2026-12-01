@@ -97,6 +97,58 @@ static func bridge_hobb(seed_value := -1) -> RefCounted:
 	return b
 
 
+static func incident_thief(seed_value := -1) -> RefCounted:
+	## A pickpocket in the street: one quick lad who'll run if he can.
+	var b = _new(seed_value)
+	b.actors = [
+		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
+		b._actor("thief", "Pickpocket", "foe", 18, 0, Vector2i(1, 3), true),
+		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+	]
+	b.flee_below = 0.4
+	b.order = ["you", "thief", "nobby"]
+	b.scene = {
+		"backdrop": "res://assets/battle/street.webp",
+		"intro": "The pickpocket drops the purse and squares up, eyes flicking for a gap in the crowd.",
+		"foes": [{"id": "thief", "sheet": "res://assets/fighters/cutpurse.webp", "x": 0.68, "y": 0.69, "visible": 110.0}],
+		"results": {
+			"won": ["Arrested!", "The purse goes back to its owner, who counts every coin twice and then, grudgingly, thanks you.", "Nobby: “Nice bit of policing, that. I'll put it in my report. If I write one.”"],
+			"escaped": ["He got away", "He's off through the crowd before you can stop him. At least he dropped the purse."],
+			"fled": ["You let him go", "He's gone, and so is the purse."],
+			"lost": ["Knocked down", "You're picking yourself up off the cobbles while he legs it.", "Tip: a shield bash stops him running for a turn."],
+		},
+	}
+	return b
+
+
+static func incident_brawl(seed_value := -1) -> RefCounted:
+	## Two brawlers outside a tavern: a docker and a dwarf, both cross.
+	var b = _new(seed_value)
+	b.actors = [
+		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
+		b._actor("docker", "Docker with a grudge", "foe", 18, 0, Vector2i(2, 4)),
+		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("dwarf", "Dwarf with a bigger grudge", "foe", 14, 0, Vector2i(2, 3)),
+	]
+	b.items = {"sausage": 2, "bandage": 2}
+	b.order = ["you", "docker", "nobby", "dwarf"]
+	b.scene = {
+		"backdrop": "res://assets/battle/tavern.webp",
+		"intro": "The docker and the dwarf stop hitting each other and, as one, turn round to hit you.",
+		"foes": [
+			{"id": "docker", "sheet": "res://assets/fighters/dockworker-combat-painted.webp", "x": 0.66, "y": 0.71, "visible": 92.0},
+			{"id": "dwarf", "sheet": "res://assets/fighters/p3_dwarf_01.webp", "x": 0.80, "y": 0.66, "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 67.8, "scale": 0.72},
+		],
+		"results": {
+			"won": ["Both arrested", "Two sore heads, one lesson learned. The street gives you a smattering of applause.", "Nobby: “I softened them up for you.” He did not."],
+			"escaped": ["They got away", "They both legged it while you were picking yourself up."],
+			"fled": ["You backed off", "You leave them to it. By the sound of it, they're friends again."],
+			"lost": ["Knocked down", "The docker and the dwarf help you up, then go back to arguing.", "Tip: take the dwarf down first, he's quicker to beat."],
+		},
+	}
+	return b
+
+
 func get_actor(id: String) -> Dictionary:
 	for a in actors:
 		if a["id"] == id:

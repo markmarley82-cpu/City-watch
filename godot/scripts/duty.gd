@@ -8,6 +8,7 @@ signal fight_requested(kind: String)
 
 const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
+const Incidents := preload("res://scripts/incidents.gd")
 const INK := UI.INK
 const INK_SOFT := UI.INK_SOFT
 const CLUE := UI.CLUE
@@ -18,12 +19,14 @@ var page: VBoxContainer
 var scroll: ScrollContainer
 var first_button: Button
 var bridge
+var incidents
 var name_edit: LineEdit
 
 
 func _ready() -> void:
 	theme = UI.theme()
 	bridge = BridgeCase.new(Game)
+	incidents = Incidents.new(Game)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(UI.cover("res://assets/ui/watch-desk.webp"))
 	var shade := ColorRect.new()
@@ -217,6 +220,7 @@ func show_home() -> void:
 		_say("Sergeant Colon and Captain Carrot both have work going. Take a case from City cases.")
 		_info("%d cases waiting, %d filed." % [Game.available_cases().size(), Game.state["completed"].size()])
 		_gap()
+		_button("Walk your beat", show_beat)
 		_button("City cases", show_board)
 		_button("Notebook", show_notebook)
 		return
@@ -528,4 +532,69 @@ func _bridge_act(id: String) -> void:
 
 
 func after_fight(kind: String, result: String) -> void:
+	if kind in ["thief", "brawl"]:
+		_incident_result(incidents.fight_over(result))
+		return
 	show_bridge(bridge.fight_over(kind, result))
+
+
+# ---------------------------------------------------------------- walking the beat
+
+func show_beat() -> void:
+	_clear()
+	var a = incidents.active()
+	if a != null:
+		_show_incident(Incidents.TYPES[a["type"]], a)
+		return
+	_heading("Walking your beat")
+	_say("Between cases, a Watchman walks. Things happen to Watchmen who walk.")
+	_info("Street incidents handled: %d." % int(incidents.data()["done"]))
+	_gap()
+	_button("Walk on", _walk)
+	_button("Back to the Watch House", show_home)
+
+
+func _walk() -> void:
+	var r: Dictionary = incidents.walk()
+	_clear()
+	if not r["found"]:
+		_heading("Walking your beat")
+		_say(r["text"])
+		_gap()
+		_button("Walk on", _walk)
+		_button("Back to the Watch House", show_home)
+		return
+	_show_incident(Incidents.TYPES[incidents.active()["type"]], incidents.active())
+
+
+func _show_incident(t: Dictionary, a: Dictionary) -> void:
+	_clear()
+	_heading(t["title"])
+	_label(t["alert"], 26, CLUE)
+	_speech(t["speaker"], t["intro"])
+	_gap()
+	if a["stage"] == "fight":
+		var kind := "thief" if a["type"] == "pickpocket" else "brawl"
+		_button("Get stuck in (fight)", func(): fight_requested.emit(kind))
+		return
+	for o in t["options"]:
+		_button(o[1], _incident_choose.bind(o[0]))
+
+
+func _incident_choose(id: String) -> void:
+	var r: Dictionary = incidents.choose(id)
+	if r.has("fight"):
+		fight_requested.emit(r["fight"])
+		return
+	_incident_result(r)
+
+
+func _incident_result(r: Dictionary) -> void:
+	_clear()
+	_heading(r["title"])
+	_say(r["text"])
+	if r["pay"] != "":
+		_label(r["pay"] + ".", 24, CLUE)
+	_gap()
+	_button("Walk on", _walk)
+	_button("Back to the Watch House", show_home)

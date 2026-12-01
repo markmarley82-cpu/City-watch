@@ -109,6 +109,13 @@ func watch_stories(paper: String) -> Array:
 	for id in game.state["completed"]:
 		var rec: Dictionary = game.state["completed"][id]
 		items.append({"at": float(rec.get("at", 0)), "story": _case_story(id, rec, paper)})
+	var inc = game.state.get("incidents")
+	if inc != null and not inc["log"].is_empty():
+		var last: Dictionary = inc["log"][-1]
+		var copy = INCIDENT.get(last["type"], {}).get(last["how"], {}).get(paper)
+		if copy != null:
+			var lead_in: String = copy[1].get_slice(".", 0)
+			items.append({"at": float(last["at"]), "story": {"headline": copy[0], "body": copy[1], "picture": "", "watch": true, "weight": 0, "brief": copy[0].capitalize() + ". " + lead_in + "."}})
 	items.sort_custom(func(x, y): return x["at"] > y["at"])
 	var out: Array = []
 	for it in items.slice(0, 4):
@@ -136,6 +143,119 @@ func _bridge_story(c: Dictionary, paper: String) -> Dictionary:
 	var copy: Array = i if paper == "inquirer" else t
 	return {"headline": copy[0], "body": copy[1], "picture": "story-river.webp", "watch": true, "weight": 1,
 		"brief": copy[0] + ". " + copy[1].get_slice(".", 0) + "."}
+
+
+## Street incident copy, from dist/newspapers/watch-news.mjs.
+const INCIDENT := {
+	"pickpocket": {
+		"won": {
+			"times": [
+				"PURSE RETURNED IN STREET ARREST",
+				"A pickpocket was detained by a Watch officer yesterday after a brief struggle. The purse was returned to its owner, who declined to comment beyond “about time”."
+			],
+			"inquirer": [
+				"COPPER COLLARS CUTPURSE!",
+				"“He went down like a sack of turnips,” says delighted eyewitness. Thief now enjoying the Watch House’s famous hospitality. Is the tide turning? (Probably not.)"
+			]
+		},
+		"lost": {
+			"times": [
+				"THIEF ESCAPES WATCH OFFICER",
+				"A pickpocket escaped a Watch officer yesterday. The Watch says enquiries continue."
+			],
+			"inquirer": [
+				"WATCH FUMBLE: THIEF STROLLS OFF",
+				"Our reader saw a Watchman fall over his own feet while a cutpurse waved goodbye. Your taxes at work."
+			]
+		},
+		"shout": {
+			"times": [
+				"PICKPOCKET EVADES PURSUIT",
+				"A shouted challenge from a Watch officer failed to stop a pickpocket yesterday."
+			],
+			"inquirer": [
+				"“USELESS!” SAYS PURSE VICTIM",
+				"Woman robbed in broad daylight while Watchman “shouted at him a bit”. Is shouting the new policing?"
+			]
+		}
+	},
+	"brawl": {
+		"won": {
+			"times": [
+				"STREET BRAWL ENDED BY WATCH",
+				"Two men were separated by a Watch officer after a dispute over a bar bill. Both were later released with advice."
+			],
+			"inquirer": [
+				"ONE COPPER, TWO SORE HEADS",
+				"Docker and dwarf both flattened in single bout! “I’ve paid for worse shows,” says passer-by."
+			]
+		},
+		"lost": {
+			"times": [
+				"BRAWLERS LEAVE BEFORE ARREST",
+				"A street fight ended before the Watch could make an arrest."
+			],
+			"inquirer": [
+				"BRAWLERS BEAT WATCHMAN, THEN GO FOR A PINT",
+				"Witnesses report both men “were still arguing about who’d buy”."
+			]
+		},
+		"talk": {
+			"times": [
+				"WORDS, NOT FISTS",
+				"A Watch officer calmed a street argument yesterday without anyone needing a doctor."
+			],
+			"inquirer": [
+				"WATCHMAN TALKS BRAWLERS INTO HUG",
+				"Is this the softest copper in the city? We investigate. (He was very polite.)"
+			]
+		}
+	},
+	"cart": {
+		"push": {
+			"times": [
+				"TRAFFIC MOVING AGAIN",
+				"A Watch officer helped clear a broken cart from a busy street."
+			],
+			"inquirer": [
+				"COPPER PUTS HIS BACK INTO IT",
+				"Watchman spotted doing actual work. Horse unimpressed."
+			]
+		},
+		"ticket": {
+			"times": [
+				"CARTER FINED FOR OBSTRUCTION",
+				"A carter was fined for blocking a public street. He has written to us. At length."
+			],
+			"inquirer": [
+				"WATCH SQUEEZES HONEST CARTER",
+				"Wheel falls off, Watch hands him a bill. “Typical,” says everybody."
+			]
+		}
+	},
+	"lost": {
+		"shawl": {
+			"times": [
+				"CHILD RETURNED TO MOTHER",
+				"A Watch officer reunited a lost boy with his mother. She was heard some distance away."
+			],
+			"inquirer": [
+				"TEARS AS LOST LAD FOUND",
+				"“She’s got a voice on her,” says Watchman, rubbing ears."
+			]
+		},
+		"house": {
+			"times": [
+				"LOST BOY SAFE AT WATCH HOUSE",
+				"A lost child was looked after at the Watch House until his mother arrived."
+			],
+			"inquirer": [
+				"BOY GETS BISCUIT FROM SERGEANT",
+				"Sergeant’s secret biscuit supply revealed! Where does he keep them? We demand answers."
+			]
+		}
+	}
+}
 
 
 const INQUIRER_FULL := [
