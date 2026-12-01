@@ -7,9 +7,9 @@ from collections import deque
 world, godot = sys.argv[1], sys.argv[2]
 w = json.load(open(world))
 walk = set(tuple(map(int, k.split(','))) for k in w['walk'])
-CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66)}
-LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park'}
-LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark')]
+CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66), 'shades': (62, 250)}
+LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park', 'shades': 'the Shades'}
+LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark'), ('centre', 'shades')]
 maps = {n: json.load(open(f'{godot}/data/city-{n}.json')) for n in CENTRES}
 sets = {n: set(map(tuple, m['walk'])) for n, m in maps.items()}
 for n, m in maps.items():
@@ -26,11 +26,14 @@ def bfs(a, b):
     p = []; c = b
     while c: p.append(c); c = prev[c]
     return p[::-1]
+def snap(n):
+    cx, cy = CENTRES[n]
+    return min(sets[n], key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
 for a, b in LINKS:
-    p = bfs(CENTRES[a], CENTRES[b])
+    p = bfs(snap(a), snap(b))
     ia = max(i for i, c in enumerate(p) if c in sets[a]); ib = min(i for i, c in enumerate(p) if c in sets[b])
-    maps[a]['exits'].append({'to': b, 'name': 'Walk to ' + LABEL[b], 'cell': list(p[max(0, ia - 2)]), 'arrive': list(p[max(0, ia - 6)])})
-    maps[b]['exits'].append({'to': a, 'name': 'Walk back to ' + LABEL[a], 'cell': list(p[min(len(p) - 1, ib + 2)]), 'arrive': list(p[min(len(p) - 1, ib + 6)])})
+    maps[a]['exits'].append({'to': b, 'name': 'Walk to ' + LABEL[b], 'cell': list(p[max(0, ia - 2)]), 'arrive': list(p[max(0, ia - 8)])})
+    maps[b]['exits'].append({'to': a, 'name': 'Walk back to ' + LABEL[a], 'cell': list(p[min(len(p) - 1, ib + 2)]), 'arrive': list(p[min(len(p) - 1, ib + 8)])})
 for n, m in maps.items():
     json.dump(m, open(f'{godot}/data/city-{n}.json', 'w'))
     print(n, len(m['doors']), 'doors', [e['to'] for e in m['exits']])

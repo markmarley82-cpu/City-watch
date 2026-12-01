@@ -129,3 +129,14 @@ its web export templates); it writes `dist/godot/`.
   the Bridge case.
 - `tests/shots.gd`, `tests/battle_shots.gd`, `tests/bridge_shots.gd`, `tests/news_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
   set `SHOTS_DIR`).
+
+## The city: four districts, cases on the map
+
+Watch Square, the city centre (over Brass Bridge), Hide Park (north) and the
+Shades with the Market and quay (west of the centre) are captured from the
+browser city (`tools/capture-city.cjs`, `tools/godot-city-convert.py`) and
+joined by walk-on exits (`tools/godot-city-link.py`). A city case in hand shows
+its next lead on the map with a marker, or the way to the district it's in;
+the duty desk still works for places not yet on the streets (Temple, bakers,
+butchers, Old Crypt, Lantern Row, the bookshop). Test: `tests/city_cases.gd`.
+The web .pck is about 85 MB; GitHub Pages files must stay under 100 MB.

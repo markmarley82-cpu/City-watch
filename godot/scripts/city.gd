@@ -1,4 +1,6 @@
 extends Node2D
+
+const Districts = preload("res://scripts/districts.gd")
 ## Walk the city streets. The scenery is the browser game's own, recorded from
 ## its renderer (tools/godot-city-convert.py): ground tiles, buildings, lamps
 ## and bridges at the same world pixels, with the same walkable squares and doors.
@@ -18,7 +20,7 @@ var walkable := {}
 var doors: Array = []
 var area := "watch-square"
 const AREA_NAMES := {"watch-square": "Pseudopolis Yard · Watch Square", "centre": "The city centre · around the Palace",
-	"hidepark": "Hide Park · the north streets"}
+	"hidepark": "Hide Park · the north streets", "shades": "The Shades · Market and quay"}
 var actors: Node2D
 var player: Node2D
 var player_sprite: AnimatedSprite2D
@@ -285,6 +287,8 @@ func _process(delta: float) -> void:
 	var best := 3.5
 	for d in doors:
 		var dist := Vector2(here - Vector2i(d["cell"][0], d["cell"][1])).length()
+		if d.get("exit", false):
+			dist -= 1.5   # the way onward wins over a shop door beside it
 		if dist < best:
 			best = dist
 			near_door = d
@@ -298,6 +302,15 @@ func _process(delta: float) -> void:
 			if dd < pd:
 				pd = dd
 				near_person = p
+	var case_place := _case_place_here() if here_actions.is_empty() else ""
+	if case_place != "" and (panel == null or not panel.visible):
+		var first: Dictionary = _case_leads_at(case_place)[0]
+		prompt.text = "[E]  " + str(first["label"])
+		enter_button.text = str(first["label"])
+		enter_button.visible = true
+		if Input.is_action_just_pressed("interact"):
+			show_case_lead(case_place)
+		return
 	if not here_actions.is_empty() and (panel == null or not panel.visible):
 		prompt.text = "[E]  " + str(here_actions[0][1])
 		enter_button.text = str(here_actions[0][1])
@@ -326,6 +339,10 @@ func _process(delta: float) -> void:
 
 
 func _enter() -> void:
+	var cp := _case_place_here()
+	if cp != "":
+		show_case_lead(cp)
+		return
 	if bridge != null and area == "watch-square" and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
 		show_case_here()
 		return
@@ -356,6 +373,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_assignment() -> void:
 	var st: String = bridge.next_stop() if bridge != null else ""
+	if (bridge == null or not bridge.in_progress()) and _case_assignment():
+		return
 	if bridge == null or not bridge.in_progress():
 		marker.visible = false
 		arrow.visible = false
@@ -398,6 +417,189 @@ func _update_assignment() -> void:
 		var edge := centre + dir * minf((view.x / 2.0 - 70) / maxf(0.001, absf(dir.x)), (view.y / 2.0 - 90) / maxf(0.001, absf(dir.y)))
 		arrow.position = edge
 		arrow.rotation = dir.angle()
+
+
+# ---------------------------------------------------------------- city cases on the map
+
+func _game():
+	return get_tree().root.get_node_or_null("Game")
+
+
+func _case_cell(place: String) -> Variant:
+	## Where a case place is in this district (null if elsewhere).
+	var g = _game()
+	var p = g.cases_data["places"].get(place)
+	if p == null:
+		return null
+	if place == "desk":
+		return null if area != "watch-square" else _door_cell("watch")
+	return Districts.spot_in(area, Vector2i(p["at"][0], p["at"][1]))
+
+
+func _case_leads_at(place: String) -> Array:
+	var g = _game()
+	var c = g.active_case()
+	if c == null:
+		return []
+	return g.open_leads(c, g.active()).filter(func(l): return l["place"] == place)
+
+
+func _case_place_here() -> String:
+	var g = _game()
+	if g == null or g.active_case() == null:
+		return ""
+	var here := to_cell(player.position)
+	for lead in g.open_leads(g.active_case(), g.active()):
+		if lead["place"] == "desk":
+			continue
+		var cell = _case_cell(lead["place"])
+		if cell != null and Vector2(here - cell).length() <= 2.6:
+			return lead["place"]
+	return ""
+
+
+func _case_assignment() -> bool:
+	## Show the next lead of the case in hand: a marker here, or the way to it.
+	var g = _game()
+	if g == null or g.active_case() == null:
+		return false
+	var c: Dictionary = g.active_case()
+	var leads: Array = g.open_leads(c, g.active())
+	if leads.is_empty():
+		return false
+	var here := to_cell(player.position)
+	var best = null
+	var best_lead: Dictionary = leads[0]
+	var bd := 1e9
+	for lead in leads:
+		var cell = _case_cell(lead["place"])
+		if cell != null and Vector2(here - cell).length() < bd:
+			bd = Vector2(here - cell).length()
+			best = cell
+			best_lead = lead
+	var where: String = g.place_name(best_lead["place"])
+	task_label.get_parent().visible = true
+	if best == null:
+		# The lead is in another part of the city: point at the way there.
+		var p = g.cases_data["places"].get(best_lead["place"])
+		var target := Districts.area_of(Vector2i(p["at"][0], p["at"][1])) if p != null else ""
+		var hop := Districts.next_hop(area, target) if target != "" else ""
+		for d in doors:
+			if hop != "" and d["id"] == "exit:" + hop:
+				best = Vector2i(d["cell"][0], d["cell"][1])
+		if best == null:
+			task_label.text = "%s: %s — %s (not on the streets yet: use the duty desk)" % [c["title"], best_lead["label"], where]
+			marker.visible = false
+			arrow.visible = false
+			return true
+		task_label.text = "%s: %s — %s, via %s" % [c["title"], best_lead["label"], where, Districts.NAMES[hop]]
+	else:
+		task_label.text = "%s: %s — %s" % [c["title"], best_lead["label"], where]
+	_point_marker(best)
+	return true
+
+
+func _point_marker(cell: Vector2i) -> void:
+	marker.visible = true
+	marker.position = to_world(cell)
+	(marker.get_child(0) as Node2D).position.y = -86 + sin(Time.get_ticks_msec() / 250.0) * 6
+	var view := get_viewport_rect().size
+	var screen_pos := get_viewport().get_canvas_transform() * marker.position
+	var on_screen := Rect2(Vector2(60, 90), view - Vector2(120, 180)).has_point(screen_pos)
+	arrow.visible = not on_screen
+	if not on_screen:
+		var centre := view / 2.0
+		var dir := (screen_pos - centre).normalized()
+		arrow.position = centre + dir * minf((view.x / 2.0 - 70) / maxf(0.001, absf(dir.x)), (view.y / 2.0 - 90) / maxf(0.001, absf(dir.y)))
+		arrow.rotation = dir.angle()
+
+
+func show_case_lead(place: String) -> void:
+	var g = _game()
+	var name: String = g.place_name(place)
+	_panel_clear(name.substr(0, 1).to_upper() + name.substr(1))
+	var leads := _case_leads_at(place)
+	if leads.is_empty():
+		_panel_text("Nothing more for you here just now.", 22, Color("3a2a16"))
+	for lead in leads:
+		if lead.has("file"):
+			_panel_button(lead["label"], _show_file.bind(""))
+		else:
+			_panel_button(lead["label"], _run_scene.bind(lead["scene"], place))
+	_panel_button("Not yet", func(): panel.visible = false)
+
+
+func _run_scene(s: Dictionary, place: String) -> void:
+	var g = _game()
+	var c: Dictionary = g.active_case()
+	if s.has("choice"):
+		_panel_clear(s["title"])
+		_panel_text(((str(s["speaker"]) + ": ") if s.get("speaker", "") != "" else "") + str(s["text"]), 22, Color("3a2a16"))
+		_panel_text(s["choice"]["prompt"], 20, Color("5a4426"))
+		for o in s["choice"]["options"]:
+			var label: String = o["label"] + ((" — " + o["tradeoff"]) if o.has("tradeoff") else "")
+			_panel_button(label, _choose.bind(s, o, place))
+		_panel_button("Decide later", func(): panel.visible = false)
+		return
+	var r: Dictionary = g.play_scene(c, s)
+	_step_result(r, place)
+
+
+func _choose(s: Dictionary, o: Dictionary, place: String) -> void:
+	var g = _game()
+	var r: Dictionary = g.choose(g.active_case(), s, o)
+	_step_result(r, place)
+
+
+func _step_result(r: Dictionary, place: String) -> void:
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null and not r.get("notes", []).is_empty():
+		a.play("clue", 0.7)
+	_panel_clear(r["title"])
+	_panel_text(((str(r["speaker"]) + ": ") if str(r.get("speaker", "")) != "" else "") + str(r["text"]), 22, Color("3a2a16"))
+	for n in r.get("notes", []):
+		_panel_text("Notebook: " + str(n), 20, Color("7a3b12"))
+	for lead in _case_leads_at(place):
+		if lead.has("file"):
+			_panel_button(lead["label"], _show_file.bind(""))
+		else:
+			_panel_button(lead["label"], _run_scene.bind(lead["scene"], place))
+	_panel_button("Carry on", func(): panel.visible = false)
+
+
+func _show_file(message: String) -> void:
+	var g = _game()
+	var c: Dictionary = g.active_case()
+	var f: Dictionary = c["file"]
+	_panel_clear(f["title"])
+	_panel_text(str(f["officer"]) + ": " + str(f["prompt"]), 22, Color("3a2a16"))
+	if message != "":
+		_panel_text(message, 20, Color("7a3b12"))
+	_panel_text("What did you establish?", 20, Color("5a4426"))
+	for finding in f["findings"]:
+		_panel_button(finding["label"], _submit.bind(finding))
+	_panel_button("Not yet — keep investigating", func(): panel.visible = false)
+
+
+func _submit(finding: Dictionary) -> void:
+	var g = _game()
+	var c: Dictionary = g.active_case()
+	var r: Dictionary = g.submit(c, finding)
+	if not r["ok"]:
+		_show_file(r["reject"])
+		return
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null:
+		a.play("case-closed" if r["outcome"] == "full" else "reward")
+	_panel_clear("Report filed · " + str(c["title"]))
+	_panel_text(str(c["file"]["officer"]) + ": " + str(r["reply"]), 22, Color("3a2a16"))
+	var pay: Array = []
+	if r["merit"] > 0:
+		pay.append("+%d merit" % r["merit"])
+	if r["coins"] > 0:
+		pay.append("+%d coins" % r["coins"])
+	_panel_text(("Case closed. " if r["outcome"] == "full" else "Report filed. ") + ", ".join(pay), 22, Color("7a3b12"))
+	_panel_button("Carry on", func(): panel.visible = false)
 
 
 func show_case_here() -> void:
