@@ -33,6 +33,12 @@ func _ready() -> void:
 		return
 	rooms = parsed["rooms"]
 	_show_title()
+	# Web address shortcut for testing a district: index.html?area=centre
+	if OS.has_feature("web"):
+		var want = JavaScriptBridge.eval("new URLSearchParams(location.search).get('area') || ''")
+		if str(want) != "" and FileAccess.file_exists("res://data/city-%s.json" % want):
+			city_area = str(want)
+			_open_city("exit:watch-square" if want != "watch-square" else "watch")
 
 
 func _setup_input() -> void:
@@ -342,10 +348,60 @@ func _on_room_exited() -> void:
 
 # ---------------------------------------------------------------- the streets
 
+var loaded_packs := {"watch-square": true}
+
+
+func _district_ready(area: String) -> bool:
+	## On the web each district's pictures come as their own download.
+	if not OS.has_feature("web") or loaded_packs.has(area):
+		return true
+	return false
+
+
+func _fetch_district(area: String, at_door: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0.05, 0.04, 0.03)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+	var label := Label.new()
+	label.text = "Walking to " + load("res://scripts/districts.gd").NAMES.get(area, area) + "…"
+	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", Color("e8d2a0"))
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(label)
+	var http := HTTPRequest.new()
+	add_child(http)
+	var base := str(JavaScriptBridge.eval("location.href.replace(/[^/]*([?#].*)?$/, '')"))
+	var file := "user://city-%s.pck" % area
+	http.download_file = file
+	http.request_completed.connect(func(result: int, code: int, _h, _b):
+		http.queue_free()
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200 and ProjectSettings.load_resource_pack(file):
+			loaded_packs[area] = true
+			layer.queue_free()
+			_open_city(at_door)
+		else:
+			label.text = "Couldn't reach that part of the city (no connection?). Back to Watch Square."
+			await get_tree().create_timer(2.5).timeout
+			layer.queue_free()
+			city_area = "watch-square"
+			_open_city("watch"))
+	http.request(base + "city-%s.pck" % area)
+
+
 func _open_city(at_door: String) -> void:
 	_close_menu()
 	if city != null:
 		city.queue_free()
+		city = null
+	if not _district_ready(city_area):
+		_fetch_district(city_area, at_door)
+		return
 	Audio.scene("patrol")
 	city = load("res://scripts/city.gd").new()
 	add_child(city)
