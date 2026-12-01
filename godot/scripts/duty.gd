@@ -473,7 +473,7 @@ func _sign() -> void:
 	bridge.start()
 	_clear()
 	_heading("Welcome to the Watch")
-	_speech("The desk sergeant", "“Lance-Constable %s, is it? Recruit, for now. Here's your badge. Try not to lose it, it comes out of your wages.”" % n)
+	_speech("The desk sergeant", "“Recruit %s, is it? Here's your badge. Try not to lose it, it comes out of your wages.”" % n)
 	_info("You pin on badge No. %d. It's slightly bent." % (100 + (n.hash() % 800 + 800) % 800))
 	_gap()
 	_button("Carry on", show_bridge)

@@ -13,6 +13,10 @@ const PORTRAITS := {
 	"dibbler": "dibbler", "palm": "mrs-palm", "stallholder": "stallholder", "porter": "porter",
 	"baker": "baker", "net-mender": "net-mender", "netmender": "net-mender", "dock clerk": "dock-clerk",
 	"clerk": "dock-clerk", "carter": "carter",
+	"desk officer": "desk-officer", "desk sergeant": "desk-officer", "bell-ringer": "bell-ringer",
+	"apprentice": "apprentice", "regular": "regular", "resident": "resident", "neighbour": "neighbour",
+	"dealer": "dealer", "driver": "driver", "river worker": "river-worker", "doorman": "doorman",
+	"boat hand": "boat-hand", "pigment": "pigment-seller", "collector": "collector",
 }
 
 static var _serif: Font
