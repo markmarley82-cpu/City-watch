@@ -514,15 +514,31 @@ func show_signup() -> void:
 	# The oath is read from data/oath.txt when it's there (Mark wants it the same as
 	# the browser game's). Otherwise a stand-in is shown.
 	var oath := "“I promise to keep the peace of this city as far as it will let me; to treat every citizen as innocent until the paperwork says otherwise; to chase wrongdoers at a sensible pace and catch them anyway; and to bring the truncheon back at the end of every shift.”"
-	if FileAccess.file_exists("res://data/oath.txt"):
-		var t := FileAccess.get_file_as_string("res://data/oath.txt").strip_edges()
-		if t != "":
-			oath = t
+	var t := _browser_oath()
+	if t != "":
+		oath = "“" + t + "”"
 	_say(oath)
 	_gap()
 	var b := UI.link_button("Sign the oath", _sign)
 	b.custom_minimum_size = Vector2(TEXT_W, 0)
 	page.add_child(b)
+
+
+func _browser_oath() -> String:
+	## The oath from data/oath.txt, or else straight from the browser game's own
+	## file in the same repository (dist/watch-oath/watch-oath.js), read at runtime
+	## so both versions always show the same words.
+	if FileAccess.file_exists("res://data/oath.txt"):
+		var t := FileAccess.get_file_as_string("res://data/oath.txt").strip_edges()
+		if t != "":
+			return t
+	var path := ProjectSettings.globalize_path("res://").path_join("../dist/watch-oath/watch-oath.js").simplify_path()
+	if not FileAccess.file_exists(path):
+		return ""
+	var re := RegEx.new()
+	re.compile("const oath = \"((?:[^\"\\\\]|\\\\.)*)\";")
+	var m := re.search(FileAccess.get_file_as_string(path))
+	return m.get_string(1).replace("\\'", "'") if m != null else ""
 
 
 func _look_card(id: String) -> Control:

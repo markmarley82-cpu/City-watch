@@ -7,8 +7,10 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 
 - **Sign-up**: choose your recruit (three human looks, a dwarf or a troll, from
   the browser game's HD recruit sheets), write your name and sign the oath. The
-  oath text is read from `data/oath.txt` if that file exists, so it can match
-  the browser game word for word; without it a stand-in is shown. Your look is
+  oath is read at runtime from the browser game's own file
+  (`../dist/watch-oath/watch-oath.js`), so open this project from inside the
+  full repository and both versions show the same oath (or put it in
+  `data/oath.txt`). Without either, a stand-in is shown. Your look is
   used in fights and in the shops. `scripts/looks.gd`.
 - **Watch duty**: all 19 City cases from the browser game, read from the same
   data (`data/city-cases.json`, a copy of `dist/cases/city-cases.json`): take a
