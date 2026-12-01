@@ -1,0 +1,2 @@
+Human recruit 2x pilot — REVIEW ONLY.
+Body: 2304×768, 6 columns × 2 rows, 384×384 cells, idle and walk. Generated repaint and registered review candidate; anatomical foot alignment and exact match to original pose/style are not independently verified. Breastplate is an unfitted review candidate, NOT a registered equipment layer. Do not integrate until fit and motion are approved. No game code or runtime files changed. Other recruits and portraits deferred per pilot instruction.
