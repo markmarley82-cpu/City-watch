@@ -5770,9 +5770,35 @@
      "text": "Brass scales, polished where thumbs have pressed them. The weights look honest. You check anyway. They are.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "street-provision-shop-talk",
+     "title": "Speak with the shopkeeper",
+     "stand": [
+      0.46172,
+      0.63151
+     ],
+     "text": "“Eggs, flour, lamp oil, string. If it isn't here, you don't need it. If you think you need it, I'll order it.” She licks her pencil. “Shopping, or asking?”",
+     "kind": "talk",
+     "radius": 0.05
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-corner-provision-shop",
+    "name": "The shopkeeper",
+    "position": [
+     0.5638,
+     0.58326
+    ],
+    "image": "res://assets/shopkeepers/corner-provision-shop.webp",
+    "width": 206,
+    "height": 524,
+    "visibleHeight": 511,
+    "footX": 103.0,
+    "footY": 517,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -5873,9 +5899,35 @@
      "text": "Saws, chisels and planes hung on pegs, each with its outline painted behind it. One outline is empty. Someone is in trouble.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "street-timber-workshop-talk",
+     "title": "Speak with the carpenter",
+     "stand": [
+      0.49362,
+      0.66616
+     ],
+     "text": "“Mending chairs, doors, carts, the odd coffin. Wood's honest. Tells you where it's going to split, if you listen.” He brushes sawdust off his beard. “Who's broken what?”",
+     "kind": "talk",
+     "radius": 0.05
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-timber-repair-workshop",
+    "name": "The carpenter",
+    "position": [
+     0.5957,
+     0.61791
+    ],
+    "image": "res://assets/shopkeepers/timber-repair-workshop.webp",
+    "width": 239,
+    "height": 524,
+    "visibleHeight": 511,
+    "footX": 119.5,
+    "footY": 516,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -5976,9 +6028,35 @@
      "text": "A small screw press for stamping seals and letterheads. Forged notices have to be printed somewhere. Not here, by the look of the dust.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "street-stationer-talk",
+     "title": "Speak with the stationer",
+     "stand": [
+      0.4681,
+      0.63648
+     ],
+     "text": "“Paper, ink, sealing wax, and a great deal of opinion.” He peers over his spectacles. “Every forged notice in this city starts as honest paper, officer. I sell the paper. I don't sell the forgery.”",
+     "kind": "talk",
+     "radius": 0.05
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-upper-room-stationer",
+    "name": "The stationer",
+    "position": [
+     0.57018,
+     0.58823
+    ],
+    "image": "res://assets/shopkeepers/upper-room-stationer.webp",
+    "width": 190,
+    "height": 524,
+    "visibleHeight": 511,
+    "footX": 95.0,
+    "footY": 516,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -6079,9 +6157,35 @@
      "text": "A day book, a lamp and a mug gone cold. The last entry reads: ‘Quiet. Suspiciously.’",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "street-watch-outpost-talk",
+     "title": "Speak with the duty constable",
+     "stand": [
+      0.51276,
+      0.67124
+     ],
+     "text": "“Evening. Kettle's on, cell's empty, book's up to date. That's a good night, that is.” He raises the mug. “Anything for the book, or just warming your hands?”",
+     "kind": "talk",
+     "radius": 0.05
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-watch-outpost",
+    "name": "The duty constable",
+    "position": [
+     0.61484,
+     0.62299
+    ],
+    "image": "res://assets/shopkeepers/watch-outpost.webp",
+    "width": 207,
+    "height": 524,
+    "visibleHeight": 512,
+    "footX": 103.5,
+    "footY": 517,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
    "humanHeight": 218,
    "foreground": []
   }
