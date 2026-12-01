@@ -11,11 +11,8 @@ const GRID_COLS := 144
 const GRID_ROWS := 96
 const MARGIN := 0.008
 const EXIT_RADIUS := 0.05
-const RECRUIT_BODY := "res://assets/recruit/watch-recruit-body.webp"
-const RECRUIT_PLATE := "res://assets/recruit/watch-recruit-watch-breastplate.webp"
 const CELL := 192
 const FOOT := Vector2(96, 184)
-const RECRUIT_VISIBLE_HEIGHT := 117.0
 
 var data: Dictionary
 var floor_poly := PackedVector2Array()
@@ -122,7 +119,8 @@ func _add_player(at: Vector2) -> void:
 	player_sprite.sprite_frames = frames
 	player_sprite.centered = false
 	player_sprite.offset = -FOOT
-	var k := human_height / RECRUIT_VISIBLE_HEIGHT
+	var look := _look()
+	var k: float = human_height * float(look["size"]) / float(look["visible"])
 	player_sprite.scale = Vector2(k, k)
 	player_sprite.play("idle")
 	player = Node2D.new()
@@ -133,17 +131,12 @@ func _add_player(at: Vector2) -> void:
 
 
 func _recruit_texture() -> Texture2D:
-	# The body sheet with the Watch breastplate painted over it.
-	var img: Image = (load(RECRUIT_BODY) as Texture2D).get_image()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
-	var plate: Image = (load(RECRUIT_PLATE) as Texture2D).get_image()
-	if plate.is_compressed():
-		plate.decompress()
-	plate.convert(Image.FORMAT_RGBA8)
-	img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
-	return ImageTexture.create_from_image(img)
+	return load("res://scripts/looks.gd").room_sheet(_look())
+
+
+func _look() -> Dictionary:
+	var g = get_tree().root.get_node_or_null("Game")
+	return load("res://scripts/looks.gd").current(g) if g != null else load("res://scripts/looks.gd").LIST["human"]
 
 
 func _shadow() -> Polygon2D:
