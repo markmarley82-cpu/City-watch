@@ -108,7 +108,7 @@ func watch_stories(paper: String) -> Array:
 		var copy = INCIDENT.get(last["type"], {}).get(last["how"], {}).get(paper)
 		if copy != null:
 			var lead_in: String = copy[1].get_slice(".", 0)
-			items.append({"at": float(last["at"]), "story": {"headline": copy[0], "body": copy[1], "picture": "", "watch": true, "weight": 0, "brief": copy[0].capitalize() + ". " + lead_in + "."}})
+			items.append({"at": float(last["at"]), "story": {"headline": copy[0], "body": copy[1], "picture": {"pickpocket": "story-watch-pickpocket.webp", "brawl": "story-watch-brawl.webp", "cart": "story-watch-cart.webp", "lost": "story-watch-lost-child.webp"}.get(last["type"], ""), "watch": true, "weight": 0, "brief": copy[0].capitalize() + ". " + lead_in + "."}})
 	items.sort_custom(func(x, y): return x["at"] > y["at"])
 	var out: Array = []
 	for it in items.slice(0, 4):
@@ -134,7 +134,7 @@ func _bridge_story(c: Dictionary, paper: String) -> Dictionary:
 			t = ["Brass Bridge Open Again", "The Watch removed a forged notice that had closed Brass Bridge to carts."]
 			i = ["BRIDGE OPEN, QUESTIONS REMAIN", "Who printed the notice? Who stamped it upside down? Why won’t anyone tell the Inquirer?"]
 	var copy: Array = i if paper == "inquirer" else t
-	return {"headline": copy[0], "body": copy[1], "picture": "story-river.webp", "watch": true, "weight": 1,
+	return {"headline": copy[0], "body": copy[1], "picture": "story-watch-bridge-arrest.webp" if how == "arrested" else "story-watch-house.webp", "watch": true, "weight": 1,
 		"brief": copy[0] + ". " + copy[1].get_slice(".", 0) + "."}
 
 
@@ -269,7 +269,7 @@ func _case_story(id: String, rec: Dictionary, paper: String) -> Dictionary:
 	if paper == "times":
 		var body := "The City Watch reports: " + summary
 		body += (" The matter is now closed." if full else " The Watch says enquiries continue.")
-		return {"headline": str(rec["title"]), "body": body, "picture": "", "watch": true, "weight": 0,
+		return {"headline": str(rec["title"]), "body": body, "picture": "story-watch-house.webp", "watch": true, "weight": 0,
 			"brief": str(rec["title"]) + ". " + summary}
 	var pool: Array = INQUIRER_FULL if full else INQUIRER_PARTIAL
 	var pick: Array = pool[abs(hash(id)) % pool.size()]

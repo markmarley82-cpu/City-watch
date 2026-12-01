@@ -67,7 +67,8 @@ func build(room: Dictionary) -> void:
 	actors.y_sort_enabled = true
 	add_child(actors)
 
-	_add_npc(room["npc"])
+	if room.get("npc") != null:
+		_add_npc(room["npc"])
 	_add_player(_px(room["entry"]))
 	_add_foregrounds(room.get("foreground", []))
 	_add_hotspots(room["hotspots"])
@@ -408,7 +409,7 @@ func _use(spot: Dictionary) -> void:
 	if spot["kind"] == "exit":
 		exited.emit()
 		return
-	var npc_x := _px(data["npc"]["position"]).x
+	var npc_x := _px(data["npc"]["position"]).x if data.get("npc") != null else 0.0
 	dialogue_face.texture = null
 	if spot["kind"] == "talk":
 		player_sprite.flip_h = npc_x > player.position.x

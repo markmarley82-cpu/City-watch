@@ -1,0 +1,20 @@
+extends SceneTree
+func _initialize() -> void:
+	await process_frame
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 5: await process_frame
+	for id in ["street-provision-shop", "street-timber-workshop", "street-stationer", "street-watch-outpost"]:
+		for r in main.rooms:
+			if r["id"] == id:
+				main._open_room(r)
+		for i in 20: await process_frame
+		var rm = main.room
+		var spot = rm.hotspots[1]
+		rm._walk_to(rm._px(spot["stand"]), spot)
+		for i in 200: await process_frame
+		print(id, " hotspots reachable: ", rm.hotspots.map(func(h): return rm.can_stand(rm._px(h["stand"]))))
+		root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR").path_join(id + ".png"))
+		rm.exited.emit()
+		for i in 5: await process_frame
+	quit()

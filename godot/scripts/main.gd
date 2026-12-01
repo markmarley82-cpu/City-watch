@@ -18,7 +18,9 @@ const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "stree
 	"new-butcher": "street-butcher", "new-cooper-workshop": "street-cooper-workshop", "new-pawnbroker": "street-pawnbroker",
 	"new-lodging": "street-lodging", "new-quay-lodging": "street-quay-lodging", "new-cobbler": "street-cobbler",
 	"new-ship-chandler": "street-ship-chandler", "new-bonded-warehouse": "street-bonded-warehouse",
-	"new-rope-maker": "street-rope-maker", "new-cooper": "street-cooper"}
+	"new-rope-maker": "street-rope-maker", "new-cooper": "street-cooper",
+	"outpost": "street-watch-outpost", "service:shop:hide-park-north-0003": "street-timber-workshop",
+	"service:shop:hide-park-north-0004": "street-stationer", "service:shop:hide-park-north-0005": "street-provision-shop"}
 
 
 func _ready() -> void:
@@ -393,7 +395,7 @@ func _on_city_door(id: String, door_name: String) -> void:
 					_open_room(r)
 					return
 		return
-	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now. Try the Watch House, the smithy, the cobbler or the ship chandler.", null)
+	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now.", null)
 
 
 func _city_ui() -> Control:
