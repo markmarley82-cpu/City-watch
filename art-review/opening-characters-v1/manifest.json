@@ -1,0 +1,22 @@
+[
+  {
+    "id": "opening-hobb",
+    "file": "opening-hobb.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "shove",
+      "restrain",
+      "surrender",
+      "down"
+    ]
+  },
+  {
+    "id": "opening-hobb",
+    "file": "opening-hobb-portrait.webp",
+    "realRows": []
+  }
+]
