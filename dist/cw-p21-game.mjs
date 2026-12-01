@@ -143,7 +143,7 @@ function bridgePeople(record){
   if(c.stage==='robbery'||c.stage==='spot')bridgeLookout.p=at([135,163]);
   bridgeLookout.name=c.stage==='spot'?'Lad by the rail':'Lad in a flat cap';
   // Jam “The Point”: the onlookers you pick the thief from.
-  if(c.stage==='spot')list.push({id:'bridge-onlooker-eels',name:'Woman with a basket of eels',key:'townswoman',p:at([132,162]),stop:'bridge'},
+  if(c.stage==='spot')list.push({id:'bridge-onlooker-eels',name:'Woman with a basket of eels',key:'fish-vendor',p:at([132,162]),stop:'bridge'},
    {id:'bridge-onlooker-student',name:'Student wizard',key:'scholar',p:at([136,165]),stop:'bridge'},
    {id:'bridge-onlooker-matches',name:'Match-seller',key:'urchin',p:at([131,164]),stop:'bridge'});
   if(['cornered','collar','fought'].includes(c.stage))bridgeLookout.p=at([120,158]);
@@ -157,7 +157,7 @@ function bridgePeople(record){
  else list.push({id:'bridge-driver-1',name:'Carter, now on his way',key:'scholar',p:at([134,166]),stop:'bridge'});
  // The trader once confronted: by the notice, then held beside the lamp after an arrest.
  // Jam “The Point”: the three carriers lined up by the rail while you point out the culprit.
- if(c.lineup&&!c.confront)list.push({id:'bridge-suspect-trubb',name:'Mrs Agnes Trubb, greengrocer',key:'townswoman',p:at([134,164]),stop:'bridge'},
+ if(c.lineup&&!c.confront)list.push({id:'bridge-suspect-trubb',name:'Mrs Agnes Trubb, greengrocer',key:'produce-vendor',p:at([134,164]),stop:'bridge'},
   {id:'bridge-trader',name:'Mr Ernest Hobb, carrier',key:'opening-hobb',p:at([136,163]),stop:'bridge'},
   {id:'bridge-suspect-bluntrock',name:'Bluntrock, troll haulier',key:'troll',p:at([137,161]),stop:'bridge'});
  if(c.confront)list.push({id:'bridge-trader',name:c.confront==='arrested'?'Mr Hobb, under arrest':'Mr Ernest Hobb, carrier',key:'opening-hobb',p:at(c.confront==='arrested'?[131,162]:[136,163]),stop:'bridge'});
@@ -360,7 +360,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point1'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point2'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -579,7 +579,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point1'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point2'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});

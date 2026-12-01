@@ -46,13 +46,13 @@ export const evidenceText=id=>LEADS[id];
 // Jam theme “The Point” (Mark, 1 Dec 2026): you line up the carriers, point the finger at one,
 // then point to the evidence that proves it. Wrong points cost the clean-point merit, nothing else.
 export const SUSPECTS=Object.freeze([
-  Object.freeze({id:'trubb',name:'Mrs Agnes Trubb, greengrocer',key:'townswoman',
+  Object.freeze({id:'trubb',name:'Mrs Agnes Trubb, greengrocer',key:'produce-vendor',
     look:'Turned away from the bridge twice this week and furious about it. Her cart says TRUBB & DAUGHTERS in letters a foot high.',
     rebuttal:'“Me? I lost two days of cabbages to that notice! Point that finger somewhere useful, constable.”'}),
   Object.freeze({id:'hobb',name:'Mr Ernest Hobb, carrier',key:'opening-hobb',guilty:true,
-    look:'Carrier’s coat, clean boots, and a crooked H painted on his tailboard. He keeps checking his pocket watch.'}),
+    look:'Carrier’s coat, a ledger under his arm, and a crooked H painted on his tailboard. He keeps checking his pocket watch.'}),
   Object.freeze({id:'bluntrock',name:'Bluntrock, troll haulier',key:'troll',
-    look:'Hauls stone from the quarries. No carrier’s coat ever sewn would go round him. His cart has no mark, just dents.',
+    look:'Hauls stone from the quarries. His cart has no mark painted on it anywhere, just dents.',
     rebuttal:'Bluntrock looks at your finger for a long, slow time. “Dat a finger?” he asks. You lower it.'})
 ]);
 const SHORT=Object.freeze({notice:'the closure notice',tally:'the clerk’s tally',collector:'what you saw the collector do',
@@ -68,16 +68,16 @@ const DODGE=Object.freeze({
   lookout:'“A man in a carrier’s coat? Look around you. Half the bridge is wearing one.”'});
 // The first point (jam): the carter describes the thief and you point him out at the rail.
 export const ONLOOKERS=Object.freeze([
-  Object.freeze({id:'eels',name:'Woman with a basket of eels',key:'townswoman',
-    look:'Shouting prices at every cart that passes. Both hands full of eels.',
+  Object.freeze({id:'eels',name:'Woman with a basket of eels',key:'fish-vendor',
+    look:'Red headscarf, sharp eyes. Shouting prices at every cart that passes, both hands full of eels.',
     rebuttal:'She looks at your finger, then offers you an eel. Nobby takes it.'}),
   Object.freeze({id:'lad',name:'Lad by the rail',key:'opening-lookout',thief:true,
-    look:'Flat cap pulled low, hands in his pockets. He isn’t looking at the river.'}),
+    look:'Checked flat cap, green jacket, hands in his pockets. He isn’t looking at the river.'}),
   Object.freeze({id:'student',name:'Student wizard',key:'scholar',
-    look:'Reading a book as he walks. He has walked into the rail twice.',
+    look:'Spectacles, a book open in one hand. He has walked into the rail twice.',
     rebuttal:'“I beg your pardon? I am a student of the Unseen University. I have never stolen anything. I have never even noticed anything.”'}),
   Object.freeze({id:'matches',name:'Match-seller',key:'urchin',
-    look:'Bare-headed, freckled, with a tray of matches. Has sold none.',
+    look:'Patched cap, red scarf, a tray of matches. Has sold none.',
     rebuttal:'“Weren’t me, mister! I been here all morning. Want some matches? Ha’penny a box.”'})
 ]);
 const sigh=mentor=>mentor==='WATCH-03'?' Sergeant Colon coughs politely into his hand.':' Nobby sucks his teeth.';
@@ -170,10 +170,10 @@ export function apply(record,{id,mentor,position}){
   }
   const c=flags[FLAG];
   if(id==='alarm'){c.stage='robbery';return {next,message:'Nobby falls in beside you, grumbling about his tea. Follow the arrow to Brass Bridge.'};}
-  if(id==='carter'){c.stage='spot';c.spotWrong=0;return {next,message:'“Young lad, flat cap, been watching every cart that came over. Then he had my purse! He’s still here somewhere, bold as brass.” Point him out.'};}
+  if(id==='carter'){c.stage='spot';c.spotWrong=0;return {next,message:'“Young lad, checked flat cap, green jacket. Been watching every cart that came over, then he had my purse! He’s still here, bold as brass.” Point him out.'};}
   if(id.startsWith('spot-')){
     const o=ONLOOKERS.find(x=>'spot-'+x.id===id);
-    if(!o.thief){c.spotWrong=(c.spotWrong||0)+1;return {next,message:o.rebuttal+' The carter shakes his head. “Flat cap, I said!”'};}
+    if(!o.thief){c.spotWrong=(c.spotWrong||0)+1;c.spotTried=[...(c.spotTried||[]),o.id];return {next,message:o.rebuttal+' The carter shakes his head. “Checked cap, I said! Green jacket!”'};}
     c.stage='chase';
     return {next,chase:true,message:'You point. “Oi! You!” The lad in the flat cap bolts west into the yards. After him!'};
   }
@@ -202,13 +202,13 @@ export function apply(record,{id,mentor,position}){
   }
   if(id.startsWith('point-')){
     const s=SUSPECTS.find(x=>'point-'+x.id===id);
-    if(!s.guilty){c.lineup.wrong++;return {next,message:s.rebuttal+sigh(mentor)};}
+    if(!s.guilty){c.lineup.wrong++;c.lineup.tried=[...(c.lineup.tried||[]),s.id];return {next,message:s.rebuttal+sigh(mentor)};}
     c.lineup.pick=s.id;
     return {next,message:'“Me?” Mr Hobb laughs, a little too loudly. “On what grounds? Go on, constable. Prove it.” Point to the evidence.'};
   }
   if(id.startsWith('prove-')){
     const key=id.slice(6);
-    if(!PROOF[key]){c.lineup.wrong++;return {next,message:(DODGE[key]||'“That proves nothing.”')+sigh(mentor)+' Try another piece of evidence.'};}
+    if(!PROOF[key]){c.lineup.wrong++;c.lineup.triedEvidence=[...(c.lineup.triedEvidence||[]),key];return {next,message:(DODGE[key]||'“That proves nothing.”')+sigh(mentor)+' Try another piece of evidence.'};}
     c.confront='faced';c.pointedWith=key;if(c.prologue)c.fightHobb=true;
     return {next,message:PROOF[key]+' The queue goes quiet. “A misunderstanding,” Hobb says, and looks for the nearest alley.'};
   }
@@ -250,22 +250,95 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
     if(!routes){city.tell('The bridge enquiry is unavailable: a public route could not be verified.');return false;}
     render();return true;
   }
-  function render(){
+  // Jam “The Point”: the lineup screen. Portraits side by side; tap one to see them, then point.
+  function lineupStyle(){
+    if(doc.getElementById('cw-point-style'))return;
+    const st=doc.createElement('style');st.id='cw-point-style';
+    st.textContent=`
+.cw-said{margin:6px 0 12px;padding:10px 14px;background:#2b2016;color:#f6e9c8!important;opacity:1!important;border-left:4px solid #c79a3e;border-radius:4px;font-style:italic;line-height:1.4;animation:cwSaid .35s ease-out}
+@keyframes cwSaid{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cw-lineup{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px}
+.cw-pick{position:relative;width:92px;min-height:136px;padding:6px 4px 6px;box-sizing:border-box;border:2px solid #8a6a35;border-radius:8px;
+ background:radial-gradient(ellipse at 50% 35%,#5a4430 0%,#2a1e13 75%);color:#f1e2bf;font:600 13px/1.25 Georgia,serif;text-align:center;
+ cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.cw-pick:hover,.cw-pick:focus-visible{transform:translateY(-3px);border-color:#e0b860;outline:none}
+.cw-pick.chosen{border-color:#f2cf73;box-shadow:0 0 0 3px rgba(242,207,115,.45),0 6px 14px rgba(0,0,0,.45);transform:translateY(-4px)}
+.cw-pick img{display:block;width:84px;height:98px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.cw-pick.slip{width:180px;min-height:0;background:#f3e6c6;color:#3a2a17;border-color:#b0894a;font-weight:normal;text-align:left;padding:10px}
+.cw-pick.slip b{display:block;margin-bottom:4px;font-size:14px}
+.cw-pick.cleared{cursor:default;transform:none}
+.cw-pick.cleared>img,.cw-pick.cleared>div:not(.cw-stamp),.cw-pick.cleared>b{opacity:.4;filter:grayscale(.85)}
+.cw-stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 8px;border:3px solid #a3241c;color:#a3241c;
+ background:rgba(255,240,220,.85);font:900 15px/1.1 Georgia,serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;border-radius:3px}
+.cw-stamp.right{border-color:#1f6b2a;color:#1f6b2a}
+.cw-stamp.new{animation:cwStamp .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cwStamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+.cw-hand{position:absolute;top:-30px;left:50%;font-size:34px;line-height:1;transform:translateX(-50%);pointer-events:none;animation:cwHand .55s ease-out forwards;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+@keyframes cwHand{0%{transform:translate(-50%,-40px) scale(1.4);opacity:0}60%{opacity:1}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.cw-look{min-height:2.6em;margin:6px 4px 4px;padding:8px 10px;border:1px dashed #b0894a;border-radius:6px;background:rgba(255,248,230,.55)}
+button.cw-point-now{display:block;margin:8px auto 4px;padding:10px 20px;font:700 17px Georgia,serif;color:#fff4dc;background:#7a2a1c;border:2px solid #d9a64a;border-radius:8px;cursor:pointer}
+button.cw-point-now:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){.cw-said,.cw-stamp.new,.cw-hand,.cw-pick{animation:none;transition:none}}`;
+    doc.head.append(st);
+  }
+  function lineup(people,{prompt,onPoint,stampNew}){
+    lineupStyle();
+    const row=doc.createElement('div');row.className='cw-lineup';row.setAttribute('role','list');
+    const look=doc.createElement('p');look.className='cw-look';look.textContent=prompt;
+    const go=doc.createElement('button');go.type='button';go.className='cw-point-now';go.textContent='☛ Point';go.disabled=true;
+    let chosen=null,busy=false;
+    const choose=(p,el)=>{if(busy||p.cleared)return;for(const x of row.children)x.classList.remove('chosen');el.classList.add('chosen');chosen={p,el};
+      look.textContent=(p.name?p.name+'. ':'')+(p.look||'');go.disabled=false;go.textContent='☛ Point at '+(p.short||p.name);};
+    for(const p of people){
+      const el=doc.createElement('div');el.className='cw-pick'+(p.key?'':' slip')+(p.cleared?' cleared':'');el.setAttribute('role','listitem');el.tabIndex=p.cleared?-1:0;
+      if(p.key){const img=doc.createElement('img');img.alt=p.name;img.src='assets/characters-drawn-v1/'+p.key+'-portrait.webp';el.append(img);
+        const n=doc.createElement('div');n.textContent=p.label||p.name;el.append(n);}
+      else{const b=doc.createElement('b');b.textContent=p.name;el.append(b,p.look);}
+      if(p.cleared){const stamp=doc.createElement('div');stamp.className='cw-stamp'+(p.id===stampNew?' new':'');stamp.textContent=p.key?'Not them':'No good';el.append(stamp);}
+      el.onclick=()=>choose(p,el);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p,el);}};
+      el.onmouseenter=()=>{if(!chosen&&!p.cleared)look.textContent=(p.name?p.name+'. ':'')+(p.look||'');};
+      row.append(el);
+    }
+    go.onclick=()=>{if(!chosen||busy)return;busy=true;go.disabled=true;
+      const hand=doc.createElement('div');hand.className='cw-hand';hand.textContent='☟';chosen.el.append(hand);
+      const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(()=>onPoint(chosen.p),reduced?0:520);};
+    box.append(row,look,go);
+  }
+  function act(a,render){
+    const current=makeStore(), latest=current.read();
+    const result=apply(latest,{id:a.id,mentor:partner(latest),position:city.footPosition?.()||city.position()});
+    if(!result||!current.replaceRecord(result.next,latest.revision)){city.tell('Your patrol changed. Reopen Duty and try again.');render();return;}
+    onChange(result.message);
+    if(result.fight){dialog.close();onFight(result.fight);return;}
+    if(result.chase){dialog.close();onChase();return;}
+    if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
+    render(result.message,a.id);
+  }
+  function render(said,lastAct){
     const store=makeStore(), record=store.read(), mentor=partner(record), c=find(record), pos=city.footPosition?.()||city.position();
     box.replaceChildren();
     const line=(tag,value)=>{const el=doc.createElement(tag);el.textContent=value;box.append(el);};
     const button=(label,handler)=>{const el=doc.createElement('button');el.type='button';el.textContent=label;el.onclick=handler;box.append(el);};
     const pointing=c?.status==='active'&&c.lineup&&!c.confront;
-    line('h3',c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
+    line('h3',c?.status==='prologue'&&c.stage==='spot'?'Point out the thief':c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
+    // What was just said goes at the top, where it is seen.
+    if(said){const el=doc.createElement('p');el.className='cw-said';el.textContent=said;lineupStyle();box.append(el);}
+    for(let n=box;n;n=n.parentElement)if(n.scrollTop)n.scrollTop=0;
+    const opts=options(record,mentor,pos);
+    const here=a=>a.here??standsAt(pos,STOPS[a.stop]);
+    const pointActs=new Map(opts.filter(a=>/^(spot|point|prove)-/.test(a.id)&&here(a)).map(a=>[a.id,a]));
+    const stampNew=lastAct&&/^(spot|point|prove)-/.test(lastAct)?lastAct.replace(/^(spot|point|prove)-/,''):null;
     if(c?.status==='prologue'){
       const say={alarm:'A runner bursts through the Watch House door, out of breath. “Thief! On Brass Bridge! A carter’s just been robbed!” Sergeant Colon jerks a thumb at you. “Well, don’t stand there, recruit. Take Nobby.”',
         robbery:'Follow the arrow to Brass Bridge and find the carter who was robbed.',
-        spot:'The carter says: young lad, flat cap, watching every cart. Point him out.',
+        spot:'The carter says: young lad, checked flat cap, green jacket. Point him out.',
         chase:'The lookout is running. Keep him in sight and follow him into the yards.',
         cornered:'You’ve run him into a yard with no way out.',collar:'The lad is squaring up. Collar him.',
         fought:c.lookoutResult==='escaped'?'He slipped away, but something fell from his pocket.':'The lad is caught. Ask him what he was really doing on the bridge.'}[c.stage];
       line('p',say||'');
-      if(c.stage==='spot'){const list=doc.createElement('ul');for(const o of ONLOOKERS){const item=doc.createElement('li'),b=doc.createElement('b');b.textContent=o.name+'. ';item.append(b,o.look);list.append(item);}box.append(list);}
+      if(c.stage==='spot'&&pointActs.size)lineup(ONLOOKERS.map(o=>({id:o.id,name:o.name,key:o.key,look:o.look,short:'the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),cleared:(c.spotTried||[]).includes(o.id)})),
+        {prompt:'Tap someone to take a closer look.',stampNew,onPoint:p=>act(pointActs.get('spot-'+p.id),render)});
     }
     else if(!c)line('p','Drivers say the Watch has diverted them away from Brass Bridge. The Watch has no closure on record. Try the bridge notice or the dispatch clerk on Lower Broad Way first.');
     else if(c.status==='filed'){
@@ -274,33 +347,33 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
       else if(record.state.night>c.publicReport?.night)line('p','A driver heard that a second notice appeared by Contract Bridge. The Inquirer is asking questions too. You can check it without buying a paper.');
     }
     else {
-      line('p',roster[c.partner]+' · '+(c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
-      if(pointing){
-        line('p',c.lineup.pick?'Mr Hobb is waiting, arms folded. Point to the evidence that proves it was him.':'Three carriers wait by the rail. Which one shut the bridge?');
-        if(!c.lineup.pick){const list=doc.createElement('ul');for(const s of SUSPECTS){const item=doc.createElement('li'),b=doc.createElement('b');b.textContent=s.name+'. ';item.append(b,s.look);list.append(item);}box.append(list);}
+      if(pointing&&pointActs.size){
+        if(!c.lineup.pick){
+          line('p','Three carriers wait by the rail to collect the morning’s takings. One of them shut this bridge. Which one?');
+          lineup(SUSPECTS.map(x=>({id:x.id,name:x.name,label:x.name.split(',')[0],key:x.key,look:x.look,short:x.name.split(',')[0],cleared:(c.lineup.tried||[]).includes(x.id)})),
+            {prompt:'Tap a carrier to take a closer look. Your evidence is in your Notebook.',stampNew,onPoint:p=>act(pointActs.get('point-'+p.id),render)});
+        } else {
+          line('p','Mr Hobb folds his arms. “Prove it.” Point to the evidence.');
+          lineup(c.evidence.filter(k=>SHORT[k]).map(k=>({id:k,name:SHORT[k].replace(/^the /,'').replace(/^./,x=>x.toUpperCase()),look:evidenceText(k),short:SHORT[k],cleared:(c.lineup.triedEvidence||[]).includes(k)})),
+            {prompt:'Tap a piece of evidence to read it.',stampNew,onPoint:p=>act(pointActs.get('prove-'+p.id),render)});
+        }
+      } else {
+        line('p',roster[c.partner]+' · '+(c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
+        if(c.evidence.length){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
       }
-      if(c.evidence.length){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
       if(record.pending||record.state.flags.p21PatrolRounds?.active)line('p','Finish or stand down the current patrol before returning to this enquiry.');
       else if(c.partner!==mentor)line('p','Return with '+roster[c.partner]+', or stand down the enquiry at Watch Square.');
     }
-    for(const a of options(record,mentor,pos)){
-      if(!(a.here??standsAt(pos,STOPS[a.stop]))){
+    for(const a of opts){
+      if(pointActs.has(a.id))continue;
+      if(!here(a)){
         const place=a.stop==='watch'?'Watch Square':a.stop==='bridge'?'Brass Bridge approach':a.stop==='copy'?'Contract Bridge approach':'Lower Broad Way dispatch contact';
         if(box.querySelector('[data-case-stop="'+a.stop+'"]'))continue;
         button('Walk to '+place,()=>{
           dialog.close();if(!city.nav(STOPS[a.stop].slice(0,2),STOPS[a.stop][2]))city.tell('The route is blocked. Try from nearby public ground.');else city.tell('On arrival, tap the ✦ button, or open Duty → '+TITLE+'.');
         });box.lastElementChild.dataset.caseStop=a.stop;continue;
       }
-      button(a.label,()=>{
-        const current=makeStore(), latest=current.read();
-        const result=apply(latest,{id:a.id,mentor:partner(latest),position:city.footPosition?.()||city.position()});
-        if(!result||!current.replaceRecord(result.next,latest.revision)){city.tell('Your patrol changed. Reopen Duty and try again.');render();return;}
-        onChange(result.message);
-        if(result.fight){dialog.close();onFight(result.fight);return;}
-        if(result.chase){dialog.close();onChase();return;}
-        if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
-        render();line('p',result.message);
-      });
+      button(a.label,()=>act(a,render));
     }
     button('Back to Duty',showDuty);
     if(!dialog.open)dialog.showModal();
