@@ -38,5 +38,26 @@
     "file": "opening-lookout-portrait.webp",
     "realRows": [],
     "reviewOnly": true
+  },
+  {
+    "id": "opening-collector",
+    "file": "opening-collector.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "surrender",
+      "down"
+    ],
+    "reviewOnly": true,
+    "notes": "54 populated cells; shove and restrain use substitute gestures. Borrowed Watch sash and belt moneybag absent. Some combat poses face front/right; verify orientation and animation continuity before integration."
+  },
+  {
+    "id": "opening-collector",
+    "file": "opening-collector-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
   }
 ]
