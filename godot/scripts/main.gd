@@ -3,10 +3,12 @@ extends Node2D
 ## Picks a room from a list, then hands over to room.gd.
 
 const RoomScene := preload("res://scripts/room.gd")
+const DutyScreen := preload("res://scripts/duty.gd")
 
 var rooms: Array = []
 var menu_layer: CanvasLayer
 var room  # room.gd instance
+var duty  # duty.gd instance
 
 
 func _ready() -> void:
@@ -17,7 +19,7 @@ func _ready() -> void:
 		push_error("Could not read data/rooms.json")
 		return
 	rooms = parsed["rooms"]
-	_show_menu()
+	_show_title()
 
 
 func _setup_input() -> void:
@@ -39,7 +41,86 @@ func _setup_input() -> void:
 			InputMap.action_add_event(action, ev)
 
 
+func _screen() -> VBoxContainer:
+	menu_layer = CanvasLayer.new()
+	add_child(menu_layer)
+	var bg := ColorRect.new()
+	bg.color = Color("1a140d")
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_layer.add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_layer.add_child(center)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	center.add_child(box)
+	return box
+
+
+func _title_label(box: VBoxContainer, text: String, size: int, colour: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(l)
+
+
+func _menu_button(box: VBoxContainer, text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(460, 60)
+	b.add_theme_font_size_override("font_size", 26)
+	b.pressed.connect(action)
+	box.add_child(b)
+	return b
+
+
+func _close_menu() -> void:
+	if menu_layer:
+		menu_layer.queue_free()
+		menu_layer = null
+
+
+func _show_title() -> void:
+	_close_menu()
+	var box := _screen()
+	_title_label(box, "City Watch", 72, Color("f3e6c4"))
+	_title_label(box, "The Lantern Files", 34, Color("c9b58a"))
+	_title_label(box, "%s  ·  %d merit" % [Game.rank_name(), Game.merit()], 22, Color("a8987a"))
+	var first := _menu_button(box, "Go on duty", _open_duty)
+	_menu_button(box, "Walk the shops", _show_menu)
+	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
+	_menu_button(box, "Quit", func(): get_tree().quit())
+	first.grab_focus()
+
+
+func _confirm_reset() -> void:
+	_close_menu()
+	var box := _screen()
+	_title_label(box, "Start again?", 48, Color("f3e6c4"))
+	_title_label(box, "Your merit, coins and filed cases will be wiped.", 24, Color("c9b58a"))
+	var no := _menu_button(box, "No, keep my save", _show_title)
+	_menu_button(box, "Yes, start again", func():
+		Game.reset()
+		_show_title())
+	no.grab_focus()
+
+
+func _open_duty() -> void:
+	_close_menu()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	duty = DutyScreen.new()
+	layer.add_child(duty)
+	duty.closed.connect(func():
+		layer.queue_free()
+		duty = null
+		_show_title())
+
+
 func _show_menu() -> void:
+	_close_menu()
 	menu_layer = CanvasLayer.new()
 	add_child(menu_layer)
 
@@ -87,6 +168,13 @@ func _show_menu() -> void:
 		if first == null:
 			first = b
 
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(320, 56)
+	back.add_theme_font_size_override("font_size", 22)
+	back.pressed.connect(_show_title)
+	box.add_child(back)
+
 	var help := Label.new()
 	help.text = "WASD or arrows to walk, or click where to go.   E to look / talk.   Esc to leave."
 	help.add_theme_font_size_override("font_size", 18)
@@ -99,8 +187,7 @@ func _show_menu() -> void:
 
 
 func _open_room(data: Dictionary) -> void:
-	menu_layer.queue_free()
-	menu_layer = null
+	_close_menu()
 	room = RoomScene.new()
 	add_child(room)
 	room.build(data)

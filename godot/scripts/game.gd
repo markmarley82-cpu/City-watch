@@ -1,0 +1,289 @@
+extends Node
+## "Game" autoload: saved progress and the City cases engine.
+## The case rules are ported from the browser game's dist/cw-cases.js and read the
+## same data file (data/city-cases.json, copied from dist/cases/city-cases.json),
+## so a case written once plays in both versions.
+
+signal changed
+
+var save_path := "user://save.json"  # tests use their own file
+const SCHEMA := 1
+
+var cases_data: Dictionary = {}
+var state: Dictionary = {}
+
+
+func _ready() -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/city-cases.json"))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		cases_data = parsed
+	else:
+		push_error("Could not read data/city-cases.json")
+		cases_data = {"places": {}, "cases": []}
+	load_game()
+
+
+# ---------------------------------------------------------------- saving
+
+func new_state() -> Dictionary:
+	return {"schema": SCHEMA, "merit": 0, "coins": 5, "active": null, "completed": {}}
+
+
+func load_game() -> void:
+	state = new_state()
+	if not FileAccess.file_exists(save_path):
+		return
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if typeof(saved) == TYPE_DICTIONARY and int(saved.get("schema", 0)) == SCHEMA:
+		for key in saved:
+			state[key] = saved[key]
+	else:
+		push_warning("Save file not recognised; starting fresh (the old file is left alone).")
+
+
+func save_game() -> bool:
+	var tmp := save_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_error("Could not save the game")
+		return false
+	f.store_string(JSON.stringify(state, "\t"))
+	f.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
+	changed.emit()
+	return true
+
+
+func reset() -> void:
+	state = new_state()
+	save_game()
+
+
+func merit() -> int:
+	return int(state["merit"])
+
+
+func coins() -> int:
+	return int(state["coins"])
+
+
+func rank_name() -> String:
+	# Same thresholds as the gameplay plan: the Shades open at Constable (8 merit).
+	var m := merit()
+	if m >= 40:
+		return "Corporal"
+	if m >= 22:
+		return "Constable"
+	if m >= 8:
+		return "Lance-Constable"
+	return "Recruit"
+
+
+# ---------------------------------------------------------------- case data
+
+func all_cases() -> Array:
+	return cases_data["cases"]
+
+
+func case_by_id(id: String):
+	for c in cases_data["cases"]:
+		if c["id"] == id:
+			return c
+	return null
+
+
+func place_name(key: String) -> String:
+	var p = cases_data["places"].get(key)
+	return str(p["name"]) if p != null else key
+
+
+func active():
+	return state["active"]
+
+
+func active_case():
+	var a = state["active"]
+	return case_by_id(a["id"]) if a != null else null
+
+
+func is_completed(c: Dictionary) -> bool:
+	return state["completed"].has(c["id"])
+
+
+func available_cases() -> Array:
+	var out: Array = []
+	for c in all_cases():
+		if not is_completed(c):
+			out.append(c)
+	return out
+
+
+func clue_text(c: Dictionary, clue: String) -> String:
+	return str(c["clues"].get(clue, ""))
+
+
+# ---------------------------------------------------------------- case rules (cw-cases.js)
+
+func has_all(a: Dictionary, list) -> bool:
+	if list == null:
+		return true
+	for x in list:
+		if not a["clues"].has(x):
+			return false
+	return true
+
+
+func choice_ok(a: Dictionary, need) -> bool:
+	if need == null:
+		return true
+	for k in need:
+		if a["choices"].get(k) != need[k]:
+			return false
+	return true
+
+
+func pick(obj, a: Dictionary):
+	# Partner-specific variant of a line, if this case has one for your partner.
+	var partner = a.get("partner")
+	if obj is Dictionary and partner != null and obj.has(partner):
+		return obj[partner]
+	return null
+
+
+func scene_open(a: Dictionary, s: Dictionary) -> bool:
+	if a["done"].has(s["id"]):
+		return false
+	if not has_all(a, s.get("requires")) or not choice_ok(a, s.get("requiresChoice")):
+		return false
+	return not s.has("requiresPartner") or s["requiresPartner"] == a.get("partner")
+
+
+func file_ready(c: Dictionary, a: Dictionary) -> bool:
+	for f in c["file"]["findings"]:
+		if f.has("outcome") and has_all(a, f.get("requires")):
+			return true
+	return false
+
+
+func open_leads(c: Dictionary, a: Dictionary) -> Array:
+	## Every lead you can follow now, in order. Each: {scene?, file?, place, label, hint}.
+	var leads: Array = []
+	var mandatory := false
+	for s in c["scenes"]:
+		if scene_open(a, s):
+			leads.append({"scene": s, "place": s["place"], "label": s["label"], "hint": s.get("hint", "")})
+			if not s.get("optional", false):
+				mandatory = true
+	if leads.is_empty() or (file_ready(c, a) and not mandatory):
+		var f: Dictionary = c["file"]
+		leads.append({"file": true, "place": f["place"], "label": f["label"], "hint": f.get("hint", "")})
+	return leads
+
+
+func _derive(c: Dictionary, a: Dictionary) -> Array:
+	# Some facts only follow from two clues together.
+	var added: Array = []
+	var more := true
+	while more:
+		more = false
+		for d in c.get("derive", []):
+			if has_all(a, d["when"]) and not a["clues"].has(d["gives"]):
+				a["clues"].append(d["gives"])
+				added.append(d["gives"])
+				more = true
+	return added
+
+
+func _add_clues(c: Dictionary, a: Dictionary, gives: Array) -> Array:
+	## Records clues and returns the notebook lines for the new ones.
+	var new_ids: Array = []
+	for g in gives:
+		if not a["clues"].has(g):
+			a["clues"].append(g)
+			new_ids.append(g)
+	new_ids.append_array(_derive(c, a))
+	var notes: Array = []
+	for g in new_ids:
+		var t := clue_text(c, g)
+		if t != "":
+			notes.append(t)
+	return notes
+
+
+func accept(c: Dictionary) -> bool:
+	if state["active"] != null or is_completed(c):
+		return false
+	var partner = null
+	if c.has("partners"):
+		partner = "nobby" if c["partners"].has("nobby") else c["partners"][0]
+	state["active"] = {"id": c["id"], "title": c["title"], "clues": [], "done": [], "choices": {}, "partner": partner, "startedAt": Time.get_unix_time_from_system()}
+	return save_game()
+
+
+func abandon() -> void:
+	state["active"] = null
+	save_game()
+
+
+func play_scene(c: Dictionary, s: Dictionary) -> Dictionary:
+	## A scene without a choice: returns {title, speaker, text, notes}.
+	var a: Dictionary = state["active"]
+	var gives = pick(s.get("givesByPartner"), a)
+	if gives == null:
+		gives = s.get("gives", [])
+	a["done"].append(s["id"])
+	var notes := _add_clues(c, a, gives)
+	save_game()
+	var speaker = pick(s.get("speakerByPartner"), a)
+	var text = pick(s.get("textByPartner"), a)
+	return {
+		"title": s["title"],
+		"speaker": speaker if speaker != null else s.get("speaker", ""),
+		"text": text if text != null else s["text"],
+		"notes": notes,
+	}
+
+
+func choose(c: Dictionary, s: Dictionary, o: Dictionary) -> Dictionary:
+	## Picks one option of a scene's choice: returns {title, text, notes}.
+	var a: Dictionary = state["active"]
+	var v: Dictionary = {}
+	if o.has("byPartner") and a.get("partner") != null and o["byPartner"].has(a["partner"]):
+		v = o["byPartner"][a["partner"]]
+	var gives = v.get("gives", o.get("gives", []))
+	a["done"].append(s["id"])
+	a["choices"][s["id"]] = o["id"]
+	var notes := _add_clues(c, a, gives)
+	save_game()
+	return {"title": s["title"], "text": v.get("text", o["text"]), "notes": notes}
+
+
+func submit(c: Dictionary, f: Dictionary) -> Dictionary:
+	## Files a report. Wrong or unproven findings come back with {ok: false, reject}.
+	var a: Dictionary = state["active"]
+	if not f.has("outcome") or not has_all(a, f.get("requires")):
+		return {"ok": false, "reject": f.get("reject", c["file"].get("reject", "Not that. Have another look."))}
+	var choice_key = null
+	for k in a["choices"]:
+		choice_key = a["choices"][k]
+		break
+	var reply = f.get("reply", "")
+	var replies = f.get("replies")
+	if replies is Dictionary:
+		var partner = a.get("partner") if a.get("partner") != null else ""
+		for key in [str(partner) + "+" + str(choice_key), str(choice_key), str(partner)]:
+			if replies.has(key):
+				reply = replies[key]
+				break
+	var paid_merit := int(f.get("merit", 0))
+	var paid_coins := int(f.get("coins", 0))
+	state["completed"][c["id"]] = {
+		"title": c["title"], "finding": f["id"], "outcome": f["outcome"], "choice": choice_key,
+		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
+		"at": Time.get_unix_time_from_system(),
+	}
+	state["merit"] = merit() + paid_merit
+	state["coins"] = coins() + paid_coins
+	state["active"] = null
+	save_game()
+	return {"ok": true, "reply": reply, "outcome": f["outcome"], "merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", "")}

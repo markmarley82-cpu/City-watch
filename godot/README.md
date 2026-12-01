@@ -5,6 +5,14 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 
 ## What's in it so far (1 Dec 2026)
 
+- **Watch duty**: all 19 City cases from the browser game, read from the same
+  data (`data/city-cases.json`, a copy of `dist/cases/city-cases.json`): take a
+  case, follow leads, question people, make choices, collect clues in the
+  Notebook and file your report for merit and coins. Rank follows merit.
+  Until the streets exist, "Go to" takes you straight to a place.
+- **Saving**: progress saves itself after every step (`user://save.json`).
+  "Start again" on the title screen wipes it.
+
 - The 13 street shops from the browser game, with their paintings, shopkeepers,
   things to look at and walls you can't walk through (`data/rooms.json`, copied
   from `dist/guild-interiors/rooms.json`).
@@ -24,4 +32,7 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 
 - `godot --headless --script res://tests/smoke.gd`: every room opens, and every
   shopkeeper and thing to look at can be reached from the door.
-- `tests/shots.gd` saves screenshots (needs a display).
+- `godot --headless --script res://tests/cases.gd`: plays every City case to
+  its full finding (uses its own save file).
+- `tests/shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
+  set `SHOTS_DIR`).
