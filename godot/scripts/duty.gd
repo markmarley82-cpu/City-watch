@@ -10,6 +10,7 @@ const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
 const Incidents := preload("res://scripts/incidents.gd")
 const Partners := preload("res://scripts/partners.gd")
+const Footnotes := preload("res://scripts/footnotes.gd")
 const INK := UI.INK
 const INK_SOFT := UI.INK_SOFT
 const CLUE := UI.CLUE
@@ -92,6 +93,7 @@ func _ready() -> void:
 func show_papers() -> void:
 	var paper = load("res://scripts/newspaper.gd").new()
 	add_child(paper)
+	Footnotes.show(paper, Footnotes.for_event(Game, "newspaper"), Game)
 	paper.closed.connect(paper.queue_free)
 
 
@@ -263,6 +265,7 @@ func show_place(place: String) -> void:
 		return
 	var name := Game.place_name(place)
 	_heading(name.substr(0, 1).to_upper() + name.substr(1))
+	Footnotes.show(self, Footnotes.for_place(Game, name), Game)
 	var here := _leads_at(c, place)
 	if here.is_empty():
 		_say("Nothing more for you here just now.")
@@ -362,6 +365,7 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 		pay.append("+%d merit" % r["merit"])
 	if r["coins"] > 0:
 		pay.append("+%d coins" % r["coins"])
+	Footnotes.show(self, Footnotes.for_event(Game, "merit"), Game)
 	var lead_in := "Case closed. " if r["outcome"] == "full" else "Report filed: an honest account of what you established. "
 	_label(lead_in + ", ".join(pay) + ("." if not pay.is_empty() else ""), 24, CLUE)
 	_button("City cases", show_board)
@@ -541,6 +545,16 @@ func show_bridge(result: Dictionary = {}) -> void:
 
 func _bridge_act(id: String) -> void:
 	var r: Dictionary = bridge.act(id)
+	var note := ""
+	match id:
+		"alarm", "carter", "notice", "observe":
+			note = Footnotes.for_place(Game, "Brass Bridge")
+		"chase":
+			note = Footnotes.for_event(Game, "chase", true)
+		"collar":
+			note = ""
+	if note != "":
+		call_deferred("_footnote", note)
 	if r.has("fight"):
 		fight_requested.emit(r["fight"])
 		return
@@ -553,7 +567,13 @@ func _bridge_act(id: String) -> void:
 	show_bridge(r)
 
 
+func _footnote(text: String) -> void:
+	Footnotes.show(self, text, Game)
+
+
 func after_fight(kind: String, result: String) -> void:
+	if result == "won":
+		call_deferred("_footnote", Footnotes.for_event(Game, "arrest"))
 	if kind in ["thief", "brawl"]:
 		_incident_result(incidents.fight_over(result))
 		return
@@ -619,6 +639,7 @@ func _incident_result(r: Dictionary) -> void:
 	_say(r["text"])
 	if r["pay"] != "":
 		_label(r["pay"] + ".", 24, CLUE)
+		Footnotes.show(self, Footnotes.for_event(Game, "merit"), Game)
 	_gap()
 	_button("Walk on", _walk)
 	_button("Back to the Watch House", show_home)

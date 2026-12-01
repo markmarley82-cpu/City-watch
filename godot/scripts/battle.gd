@@ -8,6 +8,7 @@ signal finished(result: String)
 
 const Logic := preload("res://scripts/battle_logic.gd")
 const UI := preload("res://scripts/ui.gd")
+const Footnotes := preload("res://scripts/footnotes.gd")
 
 const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "surrender", "down"]
 const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
@@ -75,6 +76,7 @@ func _ready() -> void:
 	message.text = logic.scene["intro"]
 	_refresh()
 	_start_player_turn()
+	Footnotes.show(self, Footnotes.for_event(Game, "fight_start", true), Game, true)
 
 
 # ---------------------------------------------------------------- fighters
@@ -578,12 +580,15 @@ func _refresh() -> void:
 	tw2.tween_property(death, "modulate:a", 0.5 if near_death else 0.0, 0.8)
 	if near_death and not death_seen:
 		death_seen = true
+		Footnotes.show(self, Footnotes.for_event(Game, "near_death", true), Game, true)
 		message.text += "\nAt the end of the bridge, a tall figure in black checks an hourglass."
 
 
 # ---------------------------------------------------------------- the end
 
 func _show_result() -> void:
+	if logic.result in ["won", "lost"]:
+		Footnotes.show(self, Footnotes.for_event(Game, "fight_won" if logic.result == "won" else "fight_lost", true), Game, true)
 	banner.text = {"won": "Arrested!", "lost": "Knocked down", "escaped": "He got away", "fled": "You let him go"}.get(logic.result, "")
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.45)

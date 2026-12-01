@@ -26,6 +26,12 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   Carrot makes Talk / Arrest work far more often, Angua stops anyone running,
   Detritus hits enormously but misses a lot, Cheery patches you up.
   `scripts/partners.gd`.
+- **Narrator footnotes**: dry asides with an asterisk that slide in at the
+  bottom (at the top during fights): about places the first and second time you
+  go there, and about fights, arrests, chases, merit and the papers. No repeats
+  until every line has been used, with a cooldown between them, remembered in
+  your save. Lines from `dist/cw-footnotes.js` (`data/footnotes.json`).
+  `scripts/footnotes.gd`.
 - **Walking your beat** between cases (duty screen → "Walk your beat"): street
   incidents ported from `dist/cases/street-incidents.mjs`, taken in turn: a
   pickpocket, a brawl, a cart in the road and a lost child. Each is a choice;

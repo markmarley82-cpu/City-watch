@@ -1,0 +1,253 @@
+{
+ "note": "Narrator footnotes from dist/cw-footnotes.js (game-original lines).",
+ "places": {
+  "brass_bridge": {
+   "match": "Brass Bridge",
+   "lines": [
+    "Brass Bridge: built to impress visitors. Mostly they were impressed by how much it cost to cross.",
+    "The bridge's brass is polished daily by the boots of people who have somewhere better to be."
+   ]
+  },
+  "the_shades": {
+   "match": "\\bShades\\b",
+   "lines": [
+    "The Shades: Watchmen go in in pairs and come out in whatever state the Shades decides.",
+    "You're back in the Shades. The Shades noticed. The Shades always notices."
+   ]
+  },
+  "treacle_mine_road": {
+   "match": "Treacle Mine",
+   "lines": [
+    "Treacle Mine Road: nobody has mined treacle here in living memory. Nobody has been brave enough to check whether anyone ever did.",
+    "Still no treacle. The road remains confident it's coming."
+   ]
+  },
+  "watch_house": {
+   "match": "Pseudopolis Yard|Watch House",
+   "lines": [
+    "Pseudopolis Yard: the Watch House has a front door, a back door and a side door everyone pretends is a window.",
+    "Home. Or as near to home as a building that smells of boiled cabbage and old boots can be."
+   ]
+  },
+  "isle_of_gods": {
+   "match": "Isle of Gods",
+   "lines": [
+    "Isle of Gods: named after the gods, who have so far declined to visit.",
+    "Still no gods. Rumour says one came once, looked around, and pretended it had the wrong address."
+   ]
+  },
+  "mended_drum": {
+   "match": "Mended Drum",
+   "lines": [
+    "The Mended Drum: the furniture is replaced weekly. The customers, less often.",
+    "The barman recognises you. This is either a good sign or a reason to keep your back to the wall."
+   ]
+  },
+  "cunning_artificers": {
+   "match": "Cunning Artificers",
+   "lines": [
+    "Street of Cunning Artificers: everything sold here works perfectly, as long as you don't ask it to do what it was sold for.",
+    "A shop here is selling a device for finding lost things. It has been lost twice this week."
+   ]
+  },
+  "unseen_university": {
+   "match": "University",
+   "lines": [
+    "Unseen University: the walls are there to protect the city from the University, not the other way round.",
+    "Something purple just went over the wall. The Watch's official position is that it didn't."
+   ]
+  },
+  "river_ankh": {
+   "match": "Morpork docks|Wharfinger",
+   "lines": [
+    "The Ankh: locals judge the river's mood by its colour. Today's colour doesn't have a name yet.",
+    "The river has moved slightly since you were last here. Not along. Just... moved."
+   ]
+  },
+  "dolly_sisters": {
+   "match": "Dolly Sisters",
+   "lines": [
+    "Dolly Sisters: famous for gossip, which moves faster than the Watch and is usually better informed.",
+    "Three people here already know where you're going next. One of them is wrong, but only slightly."
+   ]
+  },
+  "sator_square": {
+   "match": "Sator",
+   "lines": [
+    "Sator Square: the pigeons here have seen everything and been impressed by none of it.",
+    "One of the pigeons is watching you. It has the look of a bird that knows your name."
+   ]
+  },
+  "patricians_palace": {
+   "match": "Palace",
+   "lines": [
+    "The Patrician's Palace: the Patrician is always in. Whether he's in for you is another matter.",
+    "The guards at the gate nod at you. They nod at everyone. It's the not-nodding you need to worry about."
+   ]
+  },
+  "alchemists_guild": {
+   "match": "Alchemist",
+   "lines": [
+    "Guild of Alchemists: rebuilt so many times the builders keep a set of plans ready, marked \"again\".",
+    "The building is still standing. Give it time."
+   ]
+  },
+  "assassins_guild": {
+   "match": "Assassin",
+   "lines": [
+    "Guild of Assassins: they don't accept walk-ins. They do accept walk-outs, briefly.",
+    "A curtain twitched as you passed. Assassins don't twitch curtains. So who did?"
+   ]
+  },
+  "fools_guild": {
+   "match": "Fools",
+   "lines": [
+    "Fools' Guild: the saddest building in the city. It gets custard on the windows every morning to keep up appearances.",
+    "Someone inside is practising a pratfall. They've been practising it for six years."
+   ]
+  },
+  "hide_park": {
+   "match": "Hide Park",
+   "lines": [
+    "Hide Park: named for what people do in it, not for what's on the trees.",
+    "A bench here has a plaque to someone 'who loved this park'. The park has no comment."
+   ]
+  },
+  "the_tanty": {
+   "match": "Tanty",
+   "lines": [
+    "The Tanty: the city prison. The walls are thick, the food is thin, and the escapes are mostly rumours the guards start.",
+    "A prisoner waves from a window. He seems far too cheerful for someone with a view like that."
+   ]
+  },
+  "plaza_broken_moons": {
+   "match": "Broken Moons",
+   "lines": [
+    "Plaza of Broken Moons: nobody remembers which moons, or who broke them. A street trader will sell you a piece anyway.",
+    "The trader has more moon pieces than yesterday. Nobody asks where from."
+   ]
+  },
+  "misbegot_bridge": {
+   "match": "Misbegot",
+   "lines": [
+    "Misbegot Bridge: the name was a clerk's spelling mistake. By the time anyone noticed, it had stuck, like most things on this bridge.",
+    "Something under the bridge is singing. It's best not to request anything."
+   ]
+  },
+  "small_gods": {
+   "match": "Small Gods",
+   "lines": [
+    "Small Gods: a home for gods who have lost their followers. They are very keen to meet new people.",
+    "A tiny voice asks if you'd like to believe in something. It doesn't mind what."
+   ]
+  },
+  "bookkeepers": {
+   "match": "Bookkeepers",
+   "lines": [
+    "Street of Bookkeepers: every crime here is committed twice, once in the books and once in the copy for the auditors.",
+    "A clerk is counting the cobbles. He's on his second count and doesn't like the answer."
+   ]
+  },
+  "three_lamps": {
+   "match": "Three Lamps",
+   "lines": [
+    "Three Lamps Alley: there were three lamps once. Then there were two lamps and a very good story.",
+    "Still two lamps. The story has grown a third ending."
+   ]
+  },
+  "broad_way": {
+   "match": "Broad Way",
+   "lines": [
+    "Broad Way: wide enough for two carts to pass, and for both drivers to argue about it.",
+    "The carts are still arguing. Neither has moved since you were last here."
+   ]
+  },
+  "opera_house": {
+   "match": "Opera",
+   "lines": [
+    "The Opera House: the singing can be heard three streets away. So can the complaints.",
+    "Rehearsals are on. Somewhere inside, a high note is being held hostage."
+   ]
+  }
+ },
+ "events": {
+  "fight_start": [
+   "Most fights in Ankh-Morpork begin with someone saying \"Oi\". This one was no exception.",
+   "Watch training covers fighting in two words: \"Don't\" and, if that fails, \"Duck\".",
+   "Your opponent has the confidence of a man who has never once read the law."
+  ],
+  "fight_won": [
+   "The suspect has decided to have a quiet lie down on the cobbles. It's been a long day for everyone.",
+   "Victory. Somewhere, a sergeant will claim he taught you that."
+  ],
+  "fight_lost": [
+   "You've been knocked down. In this city, that counts as a warm welcome.",
+   "The cobbles are cold, but at least they're familiar."
+  ],
+  "near_death": [
+   "Death would like you to know he isn't here for you. He's just early.",
+   "A tall figure at the edge of your vision is checking an hourglass. Politely. For now."
+  ],
+  "locked_door": [
+   "In Ankh-Morpork, a locked door is less a barrier than an opening offer.",
+   "Locked. Whoever lives here either trusts nobody or owes everybody."
+  ],
+  "washing_line": [
+   "Washing here is hung out to dry and brought back in wetter and noticeably dirtier."
+  ],
+  "rain": [
+   "The rain makes the streets cleaner, briefly, before the streets make the rain dirtier."
+  ],
+  "nightfall": [
+   "Night is when honest folk sleep and the Thieves' Guild starts its regular shift."
+  ],
+  "fog": [
+   "Ankh-Morpork fog is so thick that people have been arrested for loitering in it without knowing."
+  ],
+  "arrest": [
+   "The suspect came quietly, mostly because Nobby was talking and he wanted it to stop.",
+   "The cells under the Watch House are cosy, damp and fully booked most Saturdays."
+  ],
+  "dead_end": [
+   "This alley goes nowhere. Several criminals have found this out the hard way."
+  ],
+  "barrel": [
+   "Contents unknown. The barrel would like to keep it that way."
+  ],
+  "trader": [
+   "He's selling it at a loss. He sells everything at a loss, and somehow he owns three houses."
+  ],
+  "dibbler": [
+   "Dibbler's sausages definitely contain meat. Which meat is between Dibbler and his conscience, and they haven't spoken in years."
+  ],
+  "statue": [
+   "A great hero of the city. Nobody can remember what he did, but the pigeons are fond of him."
+  ],
+  "chase": [
+   "The thief knows these streets better than you. Unfortunately for him, he knows them in the wrong order."
+  ],
+  "merit": [
+   "Merit noted. Somewhere in the Watch House a form has been filled in, which is as close to fame as most Watchmen get."
+  ],
+  "newspaper": [
+   "The news is printed fresh every morning and believed by lunchtime."
+  ],
+  "tavern": [
+   "The tavern goes quiet when a Watchman walks in. It isn't respect. It's everyone deciding which window to use."
+  ]
+ },
+ "ambient": [
+  "Watch regulations run to forty pages. Sergeant Colon has read the first one twice.",
+  "A lantern has two jobs: lighting your way, and warning criminals you're coming so everyone can avoid an awkward scene.",
+  "The badge is copper. This is considered funny mainly by people who aren't wearing one.",
+  "Nobby carries a certificate proving he's human. Nobody has ever asked to see it, which he finds suspicious.",
+  "Recruits are issued a helmet, a sword and a strong suggestion not to use either.",
+  "A Watchman's boots let them feel every cobble. Old hands can tell which street they're on with their eyes closed. New hands just fall over.",
+  "Watch-house tea is brewed once a week and topped up as needed.",
+  "Night shift has one advantage: the criminals are tired too.",
+  "A good Watchman knows every alley. A great one knows which alleys are only alleys on Tuesdays.",
+  "Nobby has been on the Watch longer than anyone can prove, which is how he likes it.",
+  "The duty sergeant has a desk, a ledger and a look that has made grown trolls apologise.",
+  "Ankh side and Morpork side are each sure the other half of the city smells. Both are right."
+ ]
+}

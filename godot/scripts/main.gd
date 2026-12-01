@@ -166,6 +166,7 @@ func _open_papers() -> void:
 	paper.closed.connect(func():
 		layer.queue_free()
 		_show_title())
+	load("res://scripts/footnotes.gd").show(paper, load("res://scripts/footnotes.gd").for_event(Game, "newspaper"), Game)
 
 
 func _open_battle() -> void:
