@@ -9,6 +9,7 @@ signal finished(result: String)
 const Logic := preload("res://scripts/battle_logic.gd")
 const UI := preload("res://scripts/ui.gd")
 const Footnotes := preload("res://scripts/footnotes.gd")
+const Looks := preload("res://scripts/looks.gd")
 
 const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "surrender", "down"]
 const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
@@ -66,7 +67,8 @@ func _ready() -> void:
 	var human := view.y * 0.28
 	var pi: Dictionary = logic.partner_info
 	_add_fighter("partner", _atlas_frames(pi["sheet"], pi["cell"], pi["foot"]), pi["visible"], human * pi["scale"], Vector2(view.x * 0.17, view.y * 0.64), true)
-	_add_fighter("you", _recruit_frames(), 117.0, human, Vector2(view.x * 0.32, view.y * 0.70), true)
+	var look: Dictionary = Looks.current(Game)
+	_add_fighter("you", _recruit_frames(), look["visible"], human * look["size"], Vector2(view.x * 0.32, view.y * 0.70), true)
 	for f in logic.scene["foes"]:
 		var cell: Vector2i = f.get("cell", Vector2i(128, 160))
 		var foot: Vector2 = f.get("foot", Vector2(64, 152))
@@ -82,20 +84,10 @@ func _ready() -> void:
 # ---------------------------------------------------------------- fighters
 
 func _recruit_frames() -> SpriteFrames:
+	var look: Dictionary = Looks.current(Game)
 	var frames := SpriteFrames.new()
 	for anim in RECRUIT_FOLDERS:
-		var folder: String = "res://assets/recruit-hd/" + RECRUIT_FOLDERS[anim] + "/"
-		var img: Image = (load(folder + "watch-recruit-body.webp") as Texture2D).get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		var plate: Image = (load(folder + "watch-recruit-watch-breastplate.webp") as Texture2D).get_image()
-		if plate.is_compressed():
-			plate.decompress()
-		plate.convert(Image.FORMAT_RGBA8)
-		img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
-		var tex := ImageTexture.create_from_image(img)
-		_add_anim(frames, anim, tex, 0, Vector2i(256, 192))
+		_add_anim(frames, anim, Looks.fight_sheet(look, RECRUIT_FOLDERS[anim]), 0, Vector2i(256, 192))
 	frames.set_meta("foot", Vector2(128, 184))
 	return frames
 

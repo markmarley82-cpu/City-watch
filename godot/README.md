@@ -5,6 +5,13 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 
 ## What's in it so far (1 Dec 2026)
 
+- **Sign-up**: choose your recruit (three human looks, a dwarf or a troll, from
+  the browser game's HD recruit sheets), write your name and sign the oath. The
+  oath is read at runtime from the browser game's own file
+  (`../dist/watch-oath/watch-oath.js`), so open this project from inside the
+  full repository and both versions show the same oath (or put it in
+  `data/oath.txt`). Without either, a stand-in is shown. Your look is
+  used in fights and in the shops. `scripts/looks.gd`.
 - **Watch duty**: all 19 City cases from the browser game, read from the same
   data (`data/city-cases.json`, a copy of `dist/cases/city-cases.json`): take a
   case, follow leads, question people, make choices, collect clues in the
@@ -46,6 +53,7 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   grabbing the pickpocket or breaking up the brawl (a docker and a dwarf) starts
   a fight. Each pays a little merit, and the papers report the latest one using
   the browser game's copy. `scripts/incidents.gd`.
+- **Shops on touch screens**: Talk/Look and Leave buttons in the corner (same as E and Esc).
 - **Shopkeeper faces**: the new portraits from PR #36 show beside the shopkeeper
   when you talk to them in the shops.
 - **Fights**: a side-on, turn-based fight screen (title screen → "Test fight:
@@ -78,6 +86,13 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 - Keyboard and mouse: WASD or the arrow keys to walk, click to walk somewhere,
   E (or Space) to look or talk, Esc to leave the room.
 - You can walk behind door frames and counters.
+
+## Playing it in a browser (phones too)
+
+A web build is published with the browser game at
+https://markmarley82-cpu.github.io/City-watch/godot/ . Turn a phone sideways.
+Rebuild it with `tools/build-godot-web.sh /path/to/godot` (needs Godot 4.3 and
+its web export templates); it writes `dist/godot/`.
 
 ## Opening it
 

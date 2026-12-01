@@ -11,6 +11,7 @@ const BridgeCase := preload("res://scripts/bridge_case.gd")
 const Incidents := preload("res://scripts/incidents.gd")
 const Partners := preload("res://scripts/partners.gd")
 const Footnotes := preload("res://scripts/footnotes.gd")
+const Looks := preload("res://scripts/looks.gd")
 const INK := UI.INK
 const INK_SOFT := UI.INK_SOFT
 const CLUE := UI.CLUE
@@ -473,10 +474,23 @@ func show_notebook() -> void:
 
 # ---------------------------------------------------------------- sign-up and the Bridge case
 
+var signup_look := "human"
+var look_cards := {}
+
+
 func show_signup() -> void:
 	_clear()
 	_heading("Ankh-Morpork City Watch · Recruitment")
-	_speech("The desk sergeant", "“Name? Speak up. And sign here. No, here. That's the bit that says you won't nick anything. Much.”")
+	_speech("The desk sergeant", "“Right. Stand where I can see you. Name? Speak up. And sign here. No, here. That's the bit that says you won't nick anything. Much.”")
+	_gap()
+	_info("Who's signing up? (Click to choose.)")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	page.add_child(row)
+	look_cards.clear()
+	for id in Looks.ORDER:
+		row.add_child(_look_card(id))
+	_select_look(signup_look)
 	_gap()
 	_info("Your name, as it'll go on the roll:")
 	name_edit = LineEdit.new()
@@ -496,20 +510,107 @@ func show_signup() -> void:
 	page.add_child(name_edit)
 	name_edit.call_deferred("grab_focus")
 	_gap()
-	# An original oath (not the one from the books).
-	_say("“I promise to keep the peace of this city as far as it will let me; to treat every citizen as innocent until the paperwork says otherwise; to chase wrongdoers at a sensible pace and catch them anyway; and to bring the truncheon back at the end of every shift.”")
-	_info("(Recruit looks, the dwarf and the troll come later; for now you're the standard human recruit.)")
+	_label("The oath", 26, INK)
+	# The oath is read from data/oath.txt when it's there (Mark wants it the same as
+	# the browser game's). Otherwise a stand-in is shown.
+	var oath := "“I promise to keep the peace of this city as far as it will let me; to treat every citizen as innocent until the paperwork says otherwise; to chase wrongdoers at a sensible pace and catch them anyway; and to bring the truncheon back at the end of every shift.”"
+	var t := _browser_oath()
+	if t != "":
+		oath = "“" + t + "”"
+	var oath_label := _label(oath, 27, INK)
+	if t == "" and OS.has_feature("web"):
+		_fetch_web_oath(oath_label)
 	_gap()
 	var b := UI.link_button("Sign the oath", _sign)
 	b.custom_minimum_size = Vector2(TEXT_W, 0)
 	page.add_child(b)
 
 
+func _browser_oath() -> String:
+	## The oath from data/oath.txt, or else straight from the browser game's own
+	## file in the same repository (dist/watch-oath/watch-oath.js), read at runtime
+	## so both versions always show the same words.
+	if FileAccess.file_exists("res://data/oath.txt"):
+		var t := FileAccess.get_file_as_string("res://data/oath.txt").strip_edges()
+		if t != "":
+			return t
+	var path := ProjectSettings.globalize_path("res://").path_join("../dist/watch-oath/watch-oath.js").simplify_path()
+	if not FileAccess.file_exists(path):
+		return ""
+	var re := RegEx.new()
+	re.compile("const oath = \"((?:[^\"\\\\]|\\\\.)*)\";")
+	var m := re.search(FileAccess.get_file_as_string(path))
+	return m.get_string(1).replace("\\'", "'") if m != null else ""
+
+
+func _fetch_web_oath(target: Label) -> void:
+	## On the web build, read the oath from the browser game's file on the same site.
+	var here := str(JavaScriptBridge.eval("location.href", true))
+	var url := here.get_base_dir().get_base_dir() + "/watch-oath/watch-oath.js"
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(func(result, code, _headers, body):
+		http.queue_free()
+		if result != HTTPRequest.RESULT_SUCCESS or code != 200 or not is_instance_valid(target):
+			return
+		var re := RegEx.new()
+		re.compile("const oath = \"((?:[^\"\\\\]|\\\\.)*)\";")
+		var m := re.search(body.get_string_from_utf8())
+		if m != null:
+			target.text = "“" + m.get_string(1).replace("\\'", "'") + "”")
+	http.request(url)
+
+
+func _look_card(id: String) -> Control:
+	var look: Dictionary = Looks.LIST[id]
+	var card := Button.new()
+	card.custom_minimum_size = Vector2(170, 250)
+	card.focus_mode = Control.FOCUS_ALL
+	card.pressed.connect(_select_look.bind(id))
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(box)
+	var a := AtlasTexture.new()
+	a.atlas = Looks.fight_sheet(look, "idle")
+	a.region = Rect2(52, 20, 152, 168)  # just the figure, feet at the bottom
+	var pic := TextureRect.new()
+	pic.texture = a
+	pic.flip_h = true
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.custom_minimum_size = Vector2(160, 190)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(pic)
+	var l := Label.new()
+	l.text = look["name"]
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", INK)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(l)
+	look_cards[id] = card
+	return card
+
+
+func _select_look(id: String) -> void:
+	signup_look = id
+	for k in look_cards:
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(6)
+		sb.bg_color = Color(0.55, 0.38, 0.18, 0.28) if k == id else Color(1, 1, 1, 0.12)
+		sb.border_color = Color("8a5a22") if k == id else Color(UI.RULE, 0.6)
+		sb.set_border_width_all(3 if k == id else 1)
+		for state in ["normal", "hover", "pressed", "focus"]:
+			look_cards[k].add_theme_stylebox_override(state, sb)
+	Audio.play("ui", 0.5)
+
+
 func _sign() -> void:
 	var n := name_edit.text.strip_edges()
 	if n == "":
 		n = "Recruit"
-	Game.state["recruit"] = {"name": n}
+	Game.state["recruit"] = {"name": n, "look": signup_look}
 	Game.save_game()
 	bridge.start()
 	_clear()

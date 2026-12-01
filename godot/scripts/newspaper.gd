@@ -38,14 +38,8 @@ func _ready() -> void:
 	news = News.new(Game)
 	anton = load("res://assets/news/anton-latin-400-normal.woff2")
 	serif = UI.serif()
-	var b := SystemFont.new()
-	b.font_names = (serif as SystemFont).font_names
-	b.font_weight = 700
-	bold = b
-	var it := SystemFont.new()
-	it.font_names = (serif as SystemFont).font_names
-	it.font_italic = true
-	italic = it
+	bold = UI.serif_bold()
+	italic = UI.serif_italic()
 	spaced = FontVariation.new()
 	spaced.base_font = serif
 	spaced.spacing_glyph = 2
