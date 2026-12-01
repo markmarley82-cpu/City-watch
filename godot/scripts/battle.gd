@@ -1,0 +1,599 @@
+extends Control
+## Side-on, turn-based fight screen (in the spirit of FF7 and Pokémon).
+## Your recruit and Nobby on the left, the opponent on the right. Menu: Attack,
+## Skill, Item, Talk / Arrest, Run. Mouse, or keys 1–5 / arrows / Enter / Esc.
+## Rules live in battle_logic.gd; this file only shows them.
+
+signal finished(result: String)
+
+const Logic := preload("res://scripts/battle_logic.gd")
+const UI := preload("res://scripts/ui.gd")
+
+const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "surrender", "down"]
+const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
+const RECRUIT_FOLDERS := {"idle": "idle", "walk": "walk", "attack": "truncheon", "guard": "guard", "hit": "hit", "down": "down", "restrain": "restrain"}
+
+var logic
+var view := Vector2(1920, 1080)
+var stage: Node2D
+var holders := {}
+var sprites := {}
+var heights := {}
+var home := {}
+var hp_bars := {}
+var sta_bar: ProgressBar
+var banner: Label
+var message: Label
+var hint_label: Label
+var menu: VBoxContainer
+var menu_panel: PanelContainer
+var death: TextureRect
+var death_seen := false
+var busy := false
+var submenu := ""
+
+
+func _ready() -> void:
+	theme = UI.theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view = get_viewport_rect().size
+	logic = Logic.bridge_lookout()
+
+	var bg := UI.cover("res://assets/battle/bridge.webp")
+	add_child(bg)
+	var shade := ColorRect.new()
+	shade.color = Color(0.05, 0.04, 0.03, 0.25)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+
+	death = TextureRect.new()
+	death.texture = load("res://assets/battle/death.png")
+	death.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	death.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	death.size = Vector2(view.y * 0.24, view.y * 0.34)
+	death.position = Vector2(view.x - death.size.x - view.x * 0.02, view.y * 0.30)
+	death.modulate = Color(1, 1, 1, 0)
+	death.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(death)
+
+	stage = Node2D.new()
+	stage.y_sort_enabled = true
+	add_child(stage)
+	var human := view.y * 0.28
+	_add_fighter("nobby", _atlas_frames("res://assets/fighters/mentor-nobby-painted-v2.webp", Vector2i(192, 168), Vector2(96, 158)), 102.0, human * 0.9, Vector2(view.x * 0.17, view.y * 0.64), true)
+	_add_fighter("you", _recruit_frames(), 117.0, human, Vector2(view.x * 0.32, view.y * 0.70), true)
+	_add_fighter("lookout", _atlas_frames("res://assets/fighters/opening-lookout.webp", Vector2i(128, 160), Vector2(64, 152)), 102.0, human, Vector2(view.x * 0.68, view.y * 0.69), false)
+
+	_build_hud()
+	message.text = "A lad in a flat cap squares up to you on Brass Bridge. Nobby looks for somewhere to stand that isn't near the fighting."
+	_refresh()
+	_start_player_turn()
+
+
+# ---------------------------------------------------------------- fighters
+
+func _recruit_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	for anim in RECRUIT_FOLDERS:
+		var folder: String = "res://assets/recruit-hd/" + RECRUIT_FOLDERS[anim] + "/"
+		var img: Image = (load(folder + "watch-recruit-body.webp") as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		var plate: Image = (load(folder + "watch-recruit-watch-breastplate.webp") as Texture2D).get_image()
+		if plate.is_compressed():
+			plate.decompress()
+		plate.convert(Image.FORMAT_RGBA8)
+		img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
+		var tex := ImageTexture.create_from_image(img)
+		_add_anim(frames, anim, tex, 0, Vector2i(256, 192))
+	frames.set_meta("foot", Vector2(128, 184))
+	return frames
+
+
+func _atlas_frames(path: String, cell: Vector2i, foot: Vector2) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	var tex: Texture2D = load(path)
+	for row in ROWS.size():
+		_add_anim(frames, ROWS[row], tex, row, cell)
+	frames.set_meta("foot", foot)
+	return frames
+
+
+func _add_anim(frames: SpriteFrames, anim: String, tex: Texture2D, row: int, cell: Vector2i) -> void:
+	if not frames.has_animation(anim):
+		frames.add_animation(anim)
+	frames.set_animation_speed(anim, FPS.get(anim, 10.0))
+	frames.set_animation_loop(anim, anim == "idle" or anim == "walk")
+	for c in 6:
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = Rect2(c * cell.x, row * cell.y, cell.x, cell.y)
+		frames.add_frame(anim, a)
+
+
+func _add_fighter(id: String, frames: SpriteFrames, visible_height: float, height: float, at: Vector2, faces_right: bool) -> void:
+	var holder := Node2D.new()
+	holder.position = at
+	var shadow := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 24:
+		var t := TAU * i / 24.0
+		pts.append(Vector2(cos(t) * height * 0.22, sin(t) * height * 0.06))
+	shadow.polygon = pts
+	shadow.color = Color(0, 0, 0, 0.35)
+	holder.add_child(shadow)
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = frames
+	s.centered = false
+	s.offset = -(frames.get_meta("foot") as Vector2)
+	var k := height / visible_height
+	s.scale = Vector2(k, k)
+	s.flip_h = faces_right   # the sheets are painted facing left
+	s.play("idle")
+	s.animation_finished.connect(func():
+		if s.animation in ["attack", "hit", "shove"]:
+			s.play("idle"))
+	holder.add_child(s)
+	stage.add_child(holder)
+	holders[id] = holder
+	sprites[id] = s
+	heights[id] = height
+	home[id] = at
+
+
+func _play_anim(id: String, anim: String) -> void:
+	var s: AnimatedSprite2D = sprites[id]
+	if s.sprite_frames.has_animation(anim):
+		s.play(anim)
+	elif anim == "surrender" and s.sprite_frames.has_animation("down"):
+		s.play("down")
+
+
+# ---------------------------------------------------------------- HUD
+
+func _panel(style: StyleBox) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", style)
+	return p
+
+
+func _dark_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.11, 0.08, 0.05, 0.88)
+	s.border_color = Color("8a6b3f")
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(6)
+	s.set_content_margin_all(16)
+	return s
+
+
+func _bar(colour: Color, width: float) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(width, 18)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0, 0, 0, 0.55)
+	back.set_corner_radius_all(4)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = colour
+	fill.set_corner_radius_all(4)
+	b.add_theme_stylebox_override("background", back)
+	b.add_theme_stylebox_override("fill", fill)
+	return b
+
+
+func _status_box(id: String, with_stamina: bool) -> PanelContainer:
+	var a: Dictionary = logic.get_actor(id)
+	var p := _panel(_dark_style())
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	p.add_child(box)
+	var who := Label.new()
+	who.text = "You (Recruit)" if id == "you" else a["name"]
+	who.add_theme_font_size_override("font_size", 24)
+	who.add_theme_color_override("font_color", UI.BRASS)
+	box.add_child(who)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var tag := Label.new()
+	tag.text = "Health"
+	tag.custom_minimum_size = Vector2(90, 0)
+	tag.add_theme_font_size_override("font_size", 18)
+	tag.add_theme_color_override("font_color", Color("c9b58a"))
+	row.add_child(tag)
+	var hp := _bar(Color("5fa043"), 240)
+	hp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(hp)
+	var num := Label.new()
+	num.custom_minimum_size = Vector2(80, 0)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	num.add_theme_font_size_override("font_size", 18)
+	num.add_theme_color_override("font_color", UI.BRASS)
+	row.add_child(num)
+	hp_bars[id] = {"bar": hp, "label": num}
+	if with_stamina:
+		var row2 := HBoxContainer.new()
+		box.add_child(row2)
+		var tag2: Label = tag.duplicate()
+		tag2.text = "Stamina"
+		row2.add_child(tag2)
+		sta_bar = _bar(Color("d1a23c"), 240)
+		sta_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row2.add_child(sta_bar)
+		var num2: Label = num.duplicate()
+		row2.add_child(num2)
+		sta_bar.set_meta("label", num2)
+	return p
+
+
+func _build_hud() -> void:
+	# Whose turn it is, top centre.
+	var top := _panel(UI.leather_style())
+	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	top.offset_top = 24
+	add_child(top)
+	banner = Label.new()
+	banner.add_theme_font_size_override("font_size", 32)
+	banner.add_theme_color_override("font_color", UI.BRASS)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.custom_minimum_size = Vector2(420, 0)
+	top.add_child(banner)
+
+	# The opponent's health, over on his side.
+	var foe_box := _status_box("lookout", false)
+	foe_box.position = Vector2(view.x * 0.60, view.y * 0.12)
+	add_child(foe_box)
+
+	# Your side's health, above the menu on the left.
+	var ours := VBoxContainer.new()
+	ours.add_theme_constant_override("separation", 10)
+	ours.position = Vector2(view.x * 0.03, view.y * 0.10)
+	add_child(ours)
+	ours.add_child(_status_box("you", true))
+	ours.add_child(_status_box("nobby", false))
+
+	# Bottom: what's happening on the left, the commands on the right.
+	var bottom := HBoxContainer.new()
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_left = 30
+	bottom.offset_right = -30
+	bottom.offset_bottom = -24
+	bottom.offset_top = -250
+	bottom.add_theme_constant_override("separation", 20)
+	add_child(bottom)
+
+	var msg_panel := _panel(UI.parchment_style())
+	msg_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var parch: StyleBoxTexture = msg_panel.get_theme_stylebox("panel")
+	parch.content_margin_top = 30
+	parch.content_margin_bottom = 30
+	parch.content_margin_left = 48
+	parch.content_margin_right = 48
+	bottom.add_child(msg_panel)
+	var msg_box := VBoxContainer.new()
+	msg_box.add_theme_constant_override("separation", 10)
+	msg_panel.add_child(msg_box)
+	message = Label.new()
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message.add_theme_font_size_override("font_size", 28)
+	message.add_theme_color_override("font_color", UI.INK)
+	msg_box.add_child(message)
+	hint_label = Label.new()
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_label.add_theme_font_size_override("font_size", 22)
+	hint_label.add_theme_color_override("font_color", UI.CLUE)
+	msg_box.add_child(hint_label)
+
+	menu_panel = _panel(_dark_style())
+	menu_panel.custom_minimum_size = Vector2(420, 0)
+	bottom.add_child(menu_panel)
+	menu = VBoxContainer.new()
+	menu.add_theme_constant_override("separation", 4)
+	menu_panel.add_child(menu)
+
+
+func _cmd_button(text: String, action: Callable, help := "", enabled := true) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.disabled = not enabled
+	b.add_theme_font_size_override("font_size", 26)
+	for state in [["normal", Color(0, 0, 0, 0)], ["hover", Color(0.55, 0.4, 0.2, 0.45)], ["focus", Color(0.55, 0.4, 0.2, 0.45)], ["pressed", Color(0.35, 0.25, 0.12, 0.6)], ["disabled", Color(0, 0, 0, 0)]]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = state[1]
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 14
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 4
+		b.add_theme_stylebox_override(state[0], sb)
+	b.add_theme_color_override("font_color", UI.BRASS)
+	b.add_theme_color_override("font_hover_color", Color("fff3cf"))
+	b.add_theme_color_override("font_focus_color", Color("fff3cf"))
+	b.add_theme_color_override("font_disabled_color", Color(0.6, 0.55, 0.45, 0.5))
+	b.pressed.connect(action)
+	if help != "":
+		b.mouse_entered.connect(func(): hint_label.text = help)
+		b.focus_entered.connect(func(): hint_label.text = help)
+	menu.add_child(b)
+	return b
+
+
+func _clear_menu() -> void:
+	for c in menu.get_children():
+		c.queue_free()
+
+
+func _show_commands() -> void:
+	submenu = ""
+	_clear_menu()
+	var t: Dictionary = logic.target()
+	var talk := "Arrest" if logic.arrest_ready(t) else "Talk / Arrest"
+	var first := _cmd_button("1   Attack", _on_attack, "Swing your truncheon. 3–5 damage.")
+	_cmd_button("2   Skill  ›", _open_skills, "Special moves that cost stamina.")
+	_cmd_button("3   Item  ›", _open_items, "Dibbler's sausages and bandages.")
+	_cmd_button("4   " + talk, _on_talk, "Talk him into giving up, or cuff him once he's beaten.")
+	_cmd_button("5   Run", _on_run, "Back off and let him go.")
+	first.call_deferred("grab_focus")
+	# Keep the teaching hint showing until the player moves off the first command.
+	hint_label.set_deferred("text", logic.hint())
+
+
+func _open_skills() -> void:
+	submenu = "skill"
+	_clear_menu()
+	var first: Button = null
+	for id in Logic.SKILLS:
+		var s: Dictionary = Logic.SKILLS[id]
+		var cost := "" if s["stamina"] == 0 else "   (%d stamina)" % s["stamina"]
+		var b := _cmd_button(s["name"] + cost, _on_skill.bind(id), s["text"], logic.can_use_skill(id))
+		if first == null and not b.disabled:
+			first = b
+	var back := _cmd_button("‹  Back", _show_commands, "Back to the main commands. (Esc)")
+	(first if first != null else back).call_deferred("grab_focus")
+
+
+func _open_items() -> void:
+	submenu = "item"
+	_clear_menu()
+	var first: Button = null
+	for id in Logic.ITEMS:
+		var it: Dictionary = Logic.ITEMS[id]
+		var why: String = logic.can_use_item(id)
+		var b := _cmd_button("%s  ×%d" % [it["name"], int(logic.items.get(id, 0))], _on_item.bind(id), it["text"] if why == "" else why, why == "")
+		if first == null and not b.disabled:
+			first = b
+	var back := _cmd_button("‹  Back", _show_commands, "Back to the main commands. (Esc)")
+	(first if first != null else back).call_deferred("grab_focus")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if busy or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.physical_keycode == KEY_ESCAPE and submenu != "":
+		_show_commands()
+		get_viewport().set_input_as_handled()
+		return
+	if submenu != "":
+		return
+	match event.physical_keycode:
+		KEY_1: _on_attack()
+		KEY_2: _open_skills()
+		KEY_3: _open_items()
+		KEY_4: _on_talk()
+		KEY_5: _on_run()
+		_: return
+	get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- turns
+
+func _on_attack() -> void:
+	_act(logic.player_attack())
+
+
+func _on_skill(id: String) -> void:
+	_act(logic.player_skill(id))
+
+
+func _on_item(id: String) -> void:
+	_act(logic.player_item(id))
+
+
+func _on_talk() -> void:
+	_act(logic.player_talk())
+
+
+func _on_run() -> void:
+	_act(logic.player_run())
+
+
+func _start_player_turn() -> void:
+	busy = false
+	banner.text = "Your turn"
+	if logic.get_actor("you")["status"] == "ok":
+		_play_anim("you", "idle")
+	hint_label.text = logic.hint()
+	menu_panel.modulate = Color.WHITE
+	_show_commands()
+
+
+func _act(events: Array) -> void:
+	if busy:
+		return
+	busy = true
+	_clear_menu()
+	menu_panel.modulate = Color(1, 1, 1, 0.4)
+	hint_label.text = ""
+	await _play(events)
+	while logic.result == "" and not logic.is_players_turn():
+		var who: Dictionary = logic.current()
+		banner.text = ("%s's turn" % who["name"]) if who["id"] != "nobby" else "Nobby's turn"
+		await get_tree().create_timer(0.45).timeout
+		await _play(logic.ai_turn())
+	if logic.result != "":
+		await get_tree().create_timer(0.6).timeout
+		_show_result()
+	else:
+		_start_player_turn()
+
+
+func _play(events: Array) -> void:
+	for e in events:
+		message.text = e["text"]
+		var by: String = e.get("by", "")
+		var target: String = e.get("target", "")
+		match e["type"]:
+			"hit", "miss":
+				await _lunge(by, target)
+				if e["type"] == "hit":
+					_play_anim(target, "down" if e.get("down", false) else "hit")
+					_flash(target)
+					_pop(target, "−%d" % e["amount"], Color("ff6b5a"))
+				else:
+					_pop(target, "Miss", Color("e8e0c8"))
+			"stun":
+				_play_anim(target, "hit")
+				_pop(target, "Stunned!", Color("ffd36b"))
+			"guard":
+				_play_anim("you", "guard")
+				_pop("you", "Guard", Color("9fd0ff"))
+			"item":
+				_pop("you", "+%d stamina" % e["amount"], Color("ffd36b"))
+				_flash("you")
+			"heal":
+				_pop("you", "+%d health" % e["amount"], Color("8fe07a"))
+			"arrest":
+				if by != "":
+					await _lunge(by, target, "restrain")
+				_play_anim(target, "surrender")
+				_pop(target, "Arrested!", Color("ffd36b"))
+			"escape":
+				var tw := create_tween()
+				tw.tween_property(holders[by], "position:x", view.x + 300, 0.8)
+				await tw.finished
+			"run":
+				var tw2 := create_tween()
+				tw2.tween_property(holders["you"], "position:x", -300.0, 0.8)
+				tw2.parallel().tween_property(holders["nobby"], "position:x", -300.0, 0.8)
+				await tw2.finished
+			"lost":
+				_play_anim("you", "down")
+		_refresh()
+		await get_tree().create_timer(1.1).timeout
+
+
+func _lunge(by: String, target: String, anim := "attack") -> void:
+	if not holders.has(by) or not holders.has(target):
+		return
+	var from: Vector2 = home[by]
+	var dir := signf(holders[target].position.x - from.x)
+	var tw := create_tween()
+	tw.tween_property(holders[by], "position", from + Vector2(dir * view.x * 0.12, 0), 0.18)
+	await tw.finished
+	_play_anim(by, anim)
+	await get_tree().create_timer(0.35).timeout
+	var back := create_tween()
+	back.tween_property(holders[by], "position", from, 0.22)
+
+
+func _flash(id: String) -> void:
+	var s: AnimatedSprite2D = sprites[id]
+	var tw := create_tween()
+	tw.tween_property(s, "modulate", Color(1.6, 0.6, 0.6), 0.08)
+	tw.tween_property(s, "modulate", Color.WHITE, 0.25)
+
+
+func _pop(id: String, text: String, colour: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 46)
+	l.add_theme_color_override("font_color", colour)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 10)
+	l.z_index = 50
+	add_child(l)
+	var at: Vector2 = holders[id].position - Vector2(0, heights[id] + 30)
+	l.position = at - Vector2(l.get_minimum_size().x / 2.0, 0)
+	var tw := create_tween()
+	tw.tween_property(l, "position:y", at.y - 70, 1.0)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.4)
+	tw.finished.connect(l.queue_free)
+
+
+func _refresh() -> void:
+	for id in hp_bars:
+		var a: Dictionary = logic.get_actor(id)
+		var b: ProgressBar = hp_bars[id]["bar"]
+		b.max_value = a["max_hp"]
+		var tw := create_tween()
+		tw.tween_property(b, "value", float(a["hp"]), 0.3)
+		var share: float = float(a["hp"]) / a["max_hp"]
+		var fill: StyleBoxFlat = b.get_theme_stylebox("fill")
+		fill.bg_color = Color("5fa043") if share > 0.5 else (Color("d1a23c") if share > 0.25 else Color("c8452f"))
+		hp_bars[id]["label"].text = "%d/%d" % [a["hp"], a["max_hp"]]
+	var you: Dictionary = logic.get_actor("you")
+	sta_bar.max_value = you["max_sta"]
+	sta_bar.value = you["sta"]
+	sta_bar.get_meta("label").text = "%d/%d" % [you["sta"], you["max_sta"]]
+	# Death drops by to watch when you're nearly done for, as in the browser game.
+	var near_death: bool = you["hp"] > 0 and you["hp"] <= ceili(you["max_hp"] * 0.25) and logic.result == ""
+	var tw2 := create_tween()
+	tw2.tween_property(death, "modulate:a", 0.5 if near_death else 0.0, 0.8)
+	if near_death and not death_seen:
+		death_seen = true
+		message.text += "\nAt the end of the bridge, a tall figure in black checks an hourglass."
+
+
+# ---------------------------------------------------------------- the end
+
+func _show_result() -> void:
+	banner.text = {"won": "Arrested!", "lost": "Knocked down", "escaped": "He got away", "fled": "You let him go"}.get(logic.result, "")
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.45)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var sheet := _panel(UI.parchment_style())
+	sheet.custom_minimum_size = Vector2(980, 0)
+	center.add_child(sheet)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	sheet.add_child(box)
+	var lines: Array = []
+	match logic.result:
+		"won":
+			lines = ["Arrested!",
+				"Lad in a flat cap: “All right, all right! I was only watching the carts. A bloke in a carrier's coat paid me a shilling to whistle if the Watch turned up.”",
+				"✎  Noted: someone paid the lookout to watch the carts on Brass Bridge.",
+				"Nobby: “Told you we had him.”"]
+		"escaped":
+			lines = ["He got away",
+				"The lad vanishes into the crowd on the far bank.",
+				"Nobby: “Never mind. His sort always turns up again. Usually somewhere expensive.”"]
+		"fled":
+			lines = ["You let him go",
+				"Sometimes the better part of valour is standing well back. The lad is long gone.",
+				"Nobby: “Very wise. That's what I always do.”"]
+		_:
+			lines = ["Knocked down",
+				"Nobby hauls you back onto your feet. “Happens to the best of us. Mostly to me.”",
+				"Tip: Guard when you're hurt, use a bandage from Item, and choose Talk / Arrest once he's worn down."]
+	for i in lines.size():
+		var l := Label.new()
+		l.text = lines[i]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(840, 0)
+		l.add_theme_font_size_override("font_size", 42 if i == 0 else 26)
+		l.add_theme_color_override("font_color", UI.CLUE if lines[i].begins_with("✎") else UI.INK)
+		box.add_child(l)
+	var again := UI.link_button("Fight again", func(): finished.emit("again"))
+	box.add_child(again)
+	box.add_child(UI.link_button("Back to the title screen", func(): finished.emit(logic.result)))
+	again.call_deferred("grab_focus")

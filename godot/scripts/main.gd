@@ -5,6 +5,7 @@ extends Node2D
 const RoomScene := preload("res://scripts/room.gd")
 const DutyScreen := preload("res://scripts/duty.gd")
 const UI := preload("res://scripts/ui.gd")
+const BattleScreen := preload("res://scripts/battle.gd")
 
 var rooms: Array = []
 var menu_layer: CanvasLayer
@@ -104,6 +105,7 @@ func _show_title() -> void:
 	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
 	_menu_button(box, "Walk the shops", _show_menu)
+	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
 	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
 	_menu_button(box, "Quit", func(): get_tree().quit())
 	first.grab_focus()
@@ -131,6 +133,20 @@ func _open_duty() -> void:
 		layer.queue_free()
 		duty = null
 		_show_title())
+
+
+func _open_battle() -> void:
+	_close_menu()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var fight = BattleScreen.new()
+	layer.add_child(fight)
+	fight.finished.connect(func(result: String):
+		layer.queue_free()
+		if result == "again":
+			_open_battle()
+		else:
+			_show_title())
 
 
 func _show_menu() -> void:

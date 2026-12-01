@@ -10,6 +10,14 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   case, follow leads, question people, make choices, collect clues in the
   Notebook and file your report for merit and coins. Rank follows merit.
   Until the streets exist, "Go to" takes you straight to a place.
+- **Fights**: a side-on, turn-based fight screen (title screen → "Test fight:
+  the bridge lookout"). You and Nobby against the lad in a flat cap on Brass
+  Bridge. Attack, Skill (truncheon smash, shield bash, guard), Item (Dibbler's
+  sausages: +20 stamina, −10 health, not at 10 health or less; bandages),
+  Talk / Arrest and Run. Health and stamina bars, a "whose turn" banner, hints
+  that teach the controls, and Death watching from the side when you're nearly
+  done for. Mouse, or keys 1–5, arrows, Enter and Esc. Rules in
+  `scripts/battle_logic.gd`, screen in `scripts/battle.gd`.
 - **Saving**: progress saves itself after every step (`user://save.json`).
   "Start again" on the title screen wipes it.
 
@@ -34,5 +42,7 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   shopkeeper and thing to look at can be reached from the door.
 - `godot --headless --script res://tests/cases.gd`: plays every City case to
   its full finding (uses its own save file).
-- `tests/shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
+- `godot --headless --script res://tests/battle.gd`: plays the lookout fight
+  1,000 times each with a sensible player, an attack-only player and a random one.
+- `tests/shots.gd`, `tests/battle_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
   set `SHOTS_DIR`).
