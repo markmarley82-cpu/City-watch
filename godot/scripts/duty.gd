@@ -5,10 +5,11 @@ extends Control
 
 signal closed
 
-const INK := Color("3a2a16")
-const INK_SOFT := Color("6b5434")
-const CLUE := Color("7a3b12")
-const BRASS := Color("f3e6c4")
+const UI := preload("res://scripts/ui.gd")
+const INK := UI.INK
+const INK_SOFT := UI.INK_SOFT
+const CLUE := UI.CLUE
+const TEXT_W := 900
 
 var status: Label
 var page: VBoxContainer
@@ -17,62 +18,60 @@ var first_button: Button
 
 
 func _ready() -> void:
+	theme = UI.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color("1a140d")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	add_child(UI.cover("res://assets/ui/watch-desk.webp"))
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.25)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
 
-	var outer := VBoxContainer.new()
-	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
-	outer.offset_left = 40
-	outer.offset_right = -40
-	outer.offset_top = 24
-	outer.offset_bottom = -24
-	outer.add_theme_constant_override("separation", 16)
-	add_child(outer)
-
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 12)
-	outer.add_child(bar)
-	var title := Label.new()
-	title.text = "Watch duty"
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", BRASS)
-	bar.add_child(title)
+	# Left: rank, merit and coins on a leather plate.
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", UI.leather_style())
+	plate.position = Vector2(36, 32)
+	add_child(plate)
+	var plate_box := VBoxContainer.new()
+	plate.add_child(plate_box)
+	var who := Label.new()
+	who.text = "Watch duty"
+	who.add_theme_font_size_override("font_size", 34)
+	who.add_theme_color_override("font_color", UI.BRASS)
+	plate_box.add_child(who)
 	status = Label.new()
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.add_theme_font_size_override("font_size", 24)
-	status.add_theme_color_override("font_color", Color("c9b58a"))
-	bar.add_child(status)
-	for b in [["Current case", show_home], ["City cases", show_board], ["Notebook", show_notebook], ["Main menu", func(): closed.emit()]]:
-		var btn := Button.new()
-		btn.text = b[0]
-		btn.add_theme_font_size_override("font_size", 22)
-		btn.custom_minimum_size = Vector2(0, 48)
-		btn.pressed.connect(b[1])
-		bar.add_child(btn)
+	status.add_theme_font_size_override("font_size", 22)
+	status.add_theme_color_override("font_color", Color("e2c98f"))
+	plate_box.add_child(status)
 
+	# Right: the kit, as in the browser game.
+	var kit := VBoxContainer.new()
+	kit.add_theme_constant_override("separation", 18)
+	kit.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	kit.offset_left = -170
+	kit.offset_right = -40
+	kit.offset_top = 32
+	add_child(kit)
+	kit.add_child(UI.icon_button("res://assets/ui/duty.webp", "Current case", show_home))
+	kit.add_child(UI.icon_button("res://assets/ui/notebook.webp", "Notebook", show_notebook))
+	kit.add_child(UI.icon_button("res://assets/ui/map.webp", "City cases", show_board))
+	kit.add_child(UI.leather_button("Leave", func(): closed.emit(), 22))
+
+	# Middle: the parchment sheet on the desk.
 	var center := CenterContainer.new()
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
 	var sheet := PanelContainer.new()
-	sheet.custom_minimum_size = Vector2(1100, 820)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("efe3c2")
-	style.border_color = Color("6b4f2c")
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(36)
-	sheet.add_theme_stylebox_override("panel", style)
+	sheet.custom_minimum_size = Vector2(1060, 960)
+	sheet.add_theme_stylebox_override("panel", UI.parchment_style())
 	center.add_child(sheet)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sheet.add_child(scroll)
 	page = VBoxContainer.new()
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.add_theme_constant_override("separation", 14)
+	page.add_theme_constant_override("separation", 12)
 	scroll.add_child(page)
 
 	Game.changed.connect(_update_status)
@@ -95,7 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_status() -> void:
-	status.text = "%s   ·   %d merit   ·   %d coins" % [Game.rank_name(), Game.merit(), Game.coins()]
+	status.text = "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()]
 
 
 # ---------------------------------------------------------------- page building
@@ -107,68 +106,80 @@ func _clear() -> void:
 	scroll.scroll_vertical = 0
 
 
-func _label(text: String, size: int, colour: Color) -> Label:
+func _label(text: String, size: int, colour: Color, parent: Container = null, width := TEXT_W) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(1000, 0)
+	l.custom_minimum_size = Vector2(width, 0)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", colour)
-	page.add_child(l)
+	(parent if parent != null else page).add_child(l)
 	return l
 
 
 func _heading(text: String) -> void:
-	_label(text, 36, INK)
+	_label(text, 40, INK)
 	var line := ColorRect.new()
-	line.color = Color("a88a5c")
-	line.custom_minimum_size = Vector2(1000, 2)
+	line.color = UI.RULE
+	line.custom_minimum_size = Vector2(TEXT_W, 2)
 	page.add_child(line)
 
 
-func _speaker(text: String) -> void:
-	if text != "":
-		_label(text, 22, INK_SOFT)
+func _speech(speaker: String, text: String) -> void:
+	## Who's talking, with their portrait when we have one, then what they say.
+	var face: Texture2D = UI.portrait_for(speaker) if speaker != "" else null
+	if face == null:
+		if speaker != "":
+			_label(speaker, 22, INK_SOFT).add_theme_font_override("font", UI.serif())
+		_say(text)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	page.add_child(row)
+	var frame := PanelContainer.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color("2b1d10")
+	fs.border_color = Color("8a6b3f")
+	fs.set_border_width_all(3)
+	fs.set_corner_radius_all(4)
+	fs.set_content_margin_all(3)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(frame)
+	var pic := TextureRect.new()
+	pic.texture = face
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = Vector2(150, 150)
+	frame.add_child(pic)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	row.add_child(col)
+	_label(speaker, 22, INK_SOFT, col, TEXT_W - 180)
+	_label(text, 27, INK, col, TEXT_W - 180)
 
 
 func _say(text: String) -> void:
-	_label(text, 26, INK)
+	_label(text, 27, INK)
 
 
 func _info(text: String) -> void:
-	_label(text, 22, INK_SOFT)
+	_label(text, 23, INK_SOFT)
 
 
 func _note(text: String) -> void:
-	_label("✎  Noted: " + text, 23, CLUE)
+	_label("✎  Noted: " + text, 24, CLUE)
 
 
 func _gap() -> void:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, 6)
+	c.custom_minimum_size = Vector2(0, 8)
 	page.add_child(c)
 
 
 func _button(text: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = "›  " + text
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(1000, 52)
-	b.add_theme_font_size_override("font_size", 24)
-	for state in [["normal", "5a4128"], ["hover", "7a5833"], ["pressed", "3e2c1a"], ["focus", "7a5833"]]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(state[1])
-		sb.set_corner_radius_all(4)
-		sb.set_content_margin_all(10)
-		if state[0] == "focus":
-			sb.draw_center = false
-			sb.border_color = Color("e8c77a")
-			sb.set_border_width_all(2)
-		b.add_theme_stylebox_override(state[0], sb)
-	b.add_theme_color_override("font_color", Color("f3e6c4"))
-	b.add_theme_color_override("font_hover_color", Color("fff6dc"))
-	b.add_theme_color_override("font_focus_color", Color("fff6dc"))
-	b.pressed.connect(action)
+	var b := UI.link_button(text, action)
+	b.custom_minimum_size = Vector2(TEXT_W, 0)
 	page.add_child(b)
 	if first_button == null:
 		first_button = b
@@ -240,8 +251,7 @@ func run_scene(c: Dictionary, s: Dictionary, place: String) -> void:
 	_clear()
 	if s.has("choice"):
 		_heading(s["title"])
-		_speaker(str(s.get("speaker", "")))
-		_say(s["text"])
+		_speech(str(s.get("speaker", "")), s["text"])
 		_gap()
 		_info(s["choice"]["prompt"])
 		for o in s["choice"]["options"]:
@@ -253,8 +263,7 @@ func run_scene(c: Dictionary, s: Dictionary, place: String) -> void:
 		return
 	var r: Dictionary = Game.play_scene(c, s)
 	_heading(r["title"])
-	_speaker(r["speaker"])
-	_say(r["text"])
+	_speech(str(r["speaker"]), r["text"])
 	for n in r["notes"]:
 		_note(n)
 	_after_step(c, place)
@@ -291,8 +300,7 @@ func show_file(c: Dictionary, message := "") -> void:
 	_clear()
 	var f: Dictionary = c["file"]
 	_heading(f["title"])
-	_speaker(f["officer"])
-	_say(f["prompt"])
+	_speech(str(f["officer"]), f["prompt"])
 	if message != "":
 		_label(message, 24, CLUE)
 	_gap()
@@ -309,8 +317,7 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 		return
 	_clear()
 	_heading("Report filed · " + c["title"])
-	_speaker(c["file"]["officer"])
-	_say(r["reply"])
+	_speech(str(c["file"]["officer"]), r["reply"])
 	_gap()
 	var pay: Array = []
 	if r["merit"] > 0:
@@ -347,7 +354,12 @@ func _abandon() -> void:
 func show_briefing(c: Dictionary) -> void:
 	_clear()
 	_heading(c["title"])
-	_say(c["giverLine"])
+	var giver := str(c["giverLine"])
+	var split := giver.find(":")
+	if split > 0 and split < 40:
+		_speech(giver.substr(0, split), giver.substr(split + 1).strip_edges())
+	else:
+		_say(giver)
 	_gap()
 	_info(c["brief"])
 	_gap()

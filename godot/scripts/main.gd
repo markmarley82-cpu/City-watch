@@ -4,6 +4,7 @@ extends Node2D
 
 const RoomScene := preload("res://scripts/room.gd")
 const DutyScreen := preload("res://scripts/duty.gd")
+const UI := preload("res://scripts/ui.gd")
 
 var rooms: Array = []
 var menu_layer: CanvasLayer
@@ -41,19 +42,35 @@ func _setup_input() -> void:
 			InputMap.action_add_event(action, ev)
 
 
-func _screen() -> VBoxContainer:
+func _screen(poster := false) -> VBoxContainer:
 	menu_layer = CanvasLayer.new()
 	add_child(menu_layer)
-	var bg := ColorRect.new()
-	bg.color = Color("1a140d")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu_layer.add_child(bg)
+	var root_ui := Control.new()
+	root_ui.theme = UI.theme()
+	root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	menu_layer.add_child(root_ui)
+	root_ui.add_child(UI.cover("res://assets/ui/watch-desk.webp"))
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.35)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_ui.add_child(shade)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	menu_layer.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_ui.add_child(center)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 80)
+	center.add_child(row)
+	if poster:
+		var pic := TextureRect.new()
+		pic.texture = load("res://assets/ui/title-poster.webp")
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		pic.custom_minimum_size = Vector2(520, 920)
+		row.add_child(pic)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
+	box.add_theme_constant_override("separation", 16)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(box)
 	return box
 
 
@@ -63,15 +80,14 @@ func _title_label(box: VBoxContainer, text: String, size: int, colour: Color) ->
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", colour)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("shadow_offset_y", 2)
 	box.add_child(l)
 
 
 func _menu_button(box: VBoxContainer, text: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(460, 60)
-	b.add_theme_font_size_override("font_size", 26)
-	b.pressed.connect(action)
+	var b := UI.leather_button(text, action, 28)
+	b.custom_minimum_size = Vector2(480, 76)
 	box.add_child(b)
 	return b
 
@@ -84,10 +100,8 @@ func _close_menu() -> void:
 
 func _show_title() -> void:
 	_close_menu()
-	var box := _screen()
-	_title_label(box, "City Watch", 72, Color("f3e6c4"))
-	_title_label(box, "The Lantern Files", 34, Color("c9b58a"))
-	_title_label(box, "%s  ·  %d merit" % [Game.rank_name(), Game.merit()], 22, Color("a8987a"))
+	var box := _screen(true)
+	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
 	_menu_button(box, "Walk the shops", _show_menu)
 	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
