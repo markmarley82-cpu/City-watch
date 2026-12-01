@@ -60,8 +60,8 @@ function run(partner,steps,outcome){
  assert.deepEqual(articles(store().read().state),printed);
  assert.deepEqual([...data.keys()],[State.KEY]);
 }
-run('WATCH-04',[['tally','clerk'],['notice','bridge'],['observe','bridge'],['collector','bridge'],['order','bridge'],['reopen','bridge'],['lineup','bridge'],['point-trubb','bridge'],['point-hobb','bridge'],['prove-notice','bridge'],['prove-order','bridge'],['arrest','bridge'],['file-proved','watch']],'organiser-proved');
-run('WATCH-03',[['notice','bridge'],['clear','bridge'],['tally','clerk'],['declaration','clerk'],['lineup','bridge'],['point-hobb','bridge'],['prove-tally','bridge'],['repay','bridge'],['file-proved','bridge']],'organiser-proved');
+run('WATCH-04',[['tally','clerk'],['notice','bridge'],['observe','bridge'],['collector','bridge'],['order','bridge'],['reopen','bridge'],['confront','bridge'],['arrest','bridge'],['file-proved','watch']],'organiser-proved');
+run('WATCH-03',[['notice','bridge'],['clear','bridge'],['tally','clerk'],['declaration','clerk'],['confront','bridge'],['repay','bridge'],['file-proved','bridge']],'organiser-proved');
 run('WATCH-03',[['notice','bridge'],['clear','bridge'],['file-relief','watch']],'passage-reopened');
 run('WATCH-04',[['notice','bridge'],['observe','bridge'],['collector','bridge'],['reopen','bridge'],['file-relief','watch']],'collector-observed');
 const {store}=setup();
@@ -87,24 +87,3 @@ console.log(JSON.stringify({routes:distances,provedBranches:2,partialBranches:2,
  assert.ok(options(r,'WATCH-04',STOPS.bridge).some(a=>a.id==='notice'));
 }
 console.log('opening prologue ok');
-
-// Jam “The Point”: point the finger, then point to the proof. Clean points earn one extra merit.
-{
- const {store}=setup();const go=(rec,id,at=STOPS.bridge)=>{const t=apply(rec,{id,mentor:'WATCH-04',position:at});assert.ok(t,id);return t;};
- let r=go(store().read(),'accept',STOPS.watch).next;
- for(const [id,at] of [['tally',STOPS.clerk],['notice'],['observe'],['collector'],['order'],['reopen']])r=go(r,id,at).next;
- assert.ok(!options(r,'WATCH-04',STOPS.bridge).some(a=>a.id==='confront'));
- r=go(r,'lineup').next;
- assert.deepEqual(options(r,'WATCH-04',STOPS.bridge).filter(a=>a.id.startsWith('point-')).map(a=>a.id),['point-trubb','point-hobb','point-bluntrock']);
- assert.equal(apply(r,{id:'point-hobb',mentor:'WATCH-04',position:STOPS.watch}),null);
- r=go(r,'point-hobb').next;assert.equal(r.state.flags[FLAG].lineup.pick,'hobb');
- assert.deepEqual(options(r,'WATCH-04',STOPS.bridge).filter(a=>a.id.startsWith('prove-')).map(a=>a.id),['prove-tally','prove-notice','prove-collector','prove-order']);
- r=go(r,'prove-tally').next;assert.equal(r.state.flags[FLAG].confront,'faced');
- r=go(r,'arrest').next;const t=go(r,'file-proved',STOPS.watch);
- assert.equal(t.next.state.flags[FLAG].merit,6);assert.match(t.message,/Clean point/);
- let w=go(store().read(),'accept',STOPS.watch).next;
- for(const [id,at] of [['tally',STOPS.clerk],['notice'],['observe'],['collector'],['order'],['reopen'],['lineup'],['point-bluntrock'],['point-hobb'],['prove-collector'],['prove-order'],['arrest']])w=go(w,id,at).next;
- assert.equal(w.state.flags[FLAG].lineup.wrong,2);
- const tw=go(w,'file-proved',STOPS.watch);assert.equal(tw.next.state.flags[FLAG].merit,5);assert.doesNotMatch(tw.message,/Clean point/);
-}
-console.log('point the finger ok');

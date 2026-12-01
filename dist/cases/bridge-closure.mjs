@@ -34,39 +34,15 @@ export function resolveStops(world,path){
 }
 const LEADS=Object.freeze({
   notice:'The notice carries an upside-down Watch stamp. It diverts carts but names no officer or end time.',
-  tally:'The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted. The clerk marked them by the sign on their tailboards: a crooked H.',
+  tally:'The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted.',
   collector:'You saw the collector take money for directions. The payer’s identity was not visible.',
-  order:'When the collector returned, they handed back a signed route order. Its trader’s mark, a crooked H, matches the tally.',
+  order:'When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.',
   public:'The waiting drivers confirm that the passage is open and that the notice was removed.',
-  declaration:'A driver who saw Colon reopen the passage returned with a written order carrying the trader’s mark, a crooked H. The clerk matched it to the tally.',
+  declaration:'A driver who saw Colon reopen the passage returned with a written order carrying the trader’s mark. The clerk matched it to the tally.',
   lookout:'The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.',
   copy:'The crease across the stamp is printed in ink. This notice is a copy of another sheet, not evidence that the same person hung it.'
 });
 export const evidenceText=id=>LEADS[id];
-// Jam theme “The Point” (Mark, 1 Dec 2026): you line up the carriers, point the finger at one,
-// then point to the evidence that proves it. Wrong points cost the clean-point merit, nothing else.
-export const SUSPECTS=Object.freeze([
-  Object.freeze({id:'trubb',name:'Mrs Agnes Trubb, greengrocer',key:'townswoman',
-    look:'Turned away from the bridge twice this week and furious about it. Her cart says TRUBB & DAUGHTERS in letters a foot high.',
-    rebuttal:'“Me? I lost two days of cabbages to that notice! Point that finger somewhere useful, constable.”'}),
-  Object.freeze({id:'hobb',name:'Mr Ernest Hobb, carrier',key:'opening-hobb',guilty:true,
-    look:'Carrier’s coat, clean boots, and a crooked H painted on his tailboard. He keeps checking his pocket watch.'}),
-  Object.freeze({id:'bluntrock',name:'Bluntrock, troll haulier',key:'troll',
-    look:'Hauls stone from the quarries. No carrier’s coat ever sewn would go round him. His cart has no mark, just dents.',
-    rebuttal:'Bluntrock looks at your finger for a long, slow time. “Dat a finger?” he asks. You lower it.'})
-]);
-const SHORT=Object.freeze({notice:'the closure notice',tally:'the clerk’s tally',collector:'what you saw the collector do',
-  order:'the signed route order',public:'the drivers’ word',declaration:'the driver’s written order',lookout:'what the lookout told you'});
-const PROOF=Object.freeze({
-  tally:'You hold up the clerk’s tally. Every early cart is marked with a crooked H. You point at the crooked H on Hobb’s tailboard.',
-  order:'You hold up the signed route order and point at the mark at the bottom: a crooked H, the same one painted on Hobb’s tailboard.',
-  declaration:'You hold up the driver’s written order and point at the mark: a crooked H, the same one painted on Hobb’s tailboard.'});
-const DODGE=Object.freeze({
-  notice:'“Anyone can nail up a notice, constable. Where’s my name on it?”',
-  collector:'“You saw some fellow take a few coins. Did you see my face? No.”',
-  public:'“So the bridge is open. Lovely. Nothing to do with me.”',
-  lookout:'“A man in a carrier’s coat? Look around you. Half the bridge is wearing one.”'});
-const sigh=mentor=>mentor==='WATCH-03'?' Sergeant Colon coughs politely into his hand.':' Nobby sucks his teeth.';
 const there=(p,s)=>standsAt(p,STOPS[s]);
 const action=(id,label,stop)=>({id,label,stop});
 export function options(record,mentor,position){
@@ -102,11 +78,7 @@ export function options(record,mentor,position){
     result.push(action('declaration','Take the driver’s declaration with Colon','clerk'));
   const proof=c.evidence.includes('tally')&&['order','declaration'].some(key=>c.evidence.includes(key));
   // Testers 26 Nov wanted a payoff: with proof in hand you face the trader himself.
-  if(c.reopened&&proof&&!c.confront){
-    if(!c.lineup)result.push(action('lineup','Line up the carriers and point out who did it','bridge'));
-    else if(!c.lineup.pick)for(const s of SUSPECTS)result.push(action('point-'+s.id,'Point at '+s.name,'bridge'));
-    else for(const key of c.evidence)if(SHORT[key])result.push(action('prove-'+key,'Point to '+SHORT[key],'bridge'));
-  }
+  if(c.reopened&&proof&&!c.confront)result.push(action('confront','Confront the trader who signed the order','bridge'));
   if(c.confront==='fighting')result.push(action('arrest','Go after '+TRADER,'bridge'));
   if(c.confront==='faced'){
     result.push(action('arrest','Arrest him for posing as the Watch','bridge'));
@@ -175,21 +147,9 @@ export function apply(record,{id,mentor,position}){
     if(id==='clear'&&mentor==='WATCH-03')c.evidence.push('public');
     return {next,message:'The notice is down and the waiting drivers can pass. Report to the Watch when ready.'};
   }
-  if(id==='lineup'){
-    c.lineup={pick:null,wrong:0};
-    return {next,message:'Three carriers are waiting by the rail to collect the morning’s takings. One of them shut this bridge. Point him out.'};
-  }
-  if(id.startsWith('point-')){
-    const s=SUSPECTS.find(x=>'point-'+x.id===id);
-    if(!s.guilty){c.lineup.wrong++;return {next,message:s.rebuttal+sigh(mentor)};}
-    c.lineup.pick=s.id;
-    return {next,message:'“Me?” Mr Hobb laughs, a little too loudly. “On what grounds? Go on, constable. Prove it.” Point to the evidence.'};
-  }
-  if(id.startsWith('prove-')){
-    const key=id.slice(6);
-    if(!PROOF[key]){c.lineup.wrong++;return {next,message:(DODGE[key]||'“That proves nothing.”')+sigh(mentor)+' Try another piece of evidence.'};}
-    c.confront='faced';c.pointedWith=key;if(c.prologue)c.fightHobb=true;
-    return {next,message:PROOF[key]+' The queue goes quiet. “A misunderstanding,” Hobb says, and looks for the nearest alley.'};
+  if(id==='confront'){
+    c.confront='faced';if(c.prologue)c.fightHobb=true;
+    return {next,message:'Mr Ernest Hobb, carrier, comes to collect the morning’s takings and finds you holding his signed order. “A misunderstanding,” he says, and looks for the nearest alley.'};
   }
   if(id==='arrest'&&c.confront==='fighting'){c.encounterStart=next.encounters?.length||0;return {next,fight:'bridge-hobb',message:TRADER+' is still squaring up by the rail.'};}
   if(id==='arrest'&&c.fightHobb){
@@ -213,13 +173,10 @@ export function apply(record,{id,mentor,position}){
   c.status='filed';c.filedAt=Date.now();c.outcome=proved?'organiser-proved':c.evidence.includes('collector')?'collector-observed':'passage-reopened';
   c.merit=proved?5:2;
   if(c.prologue&&c.lookoutResult&&c.lookoutResult!=='escaped')c.merit+=1;
-  // Pointed at the right man with the right evidence first time.
-  if(proved&&c.lineup&&!c.lineup.wrong)c.merit+=1;
   next.state.merit+=c.merit;
   // A future Inquirer edition can rely on these facts alone; no private evidence or name.
   c.publicReport={caseId:'CW-NC-01',passageReopened:true,watchObserved:c.choice==='observe',night:next.state.night};
-  const clean=proved&&c.lineup&&!c.lineup.wrong?' Clean point: the right man and the right evidence, first time (+1 merit).':'';
-  return {next,message:(proved?(c.confront==='arrested'?'Report filed: '+TRADER+' is charged with posing as the Watch; the signed order and tally prove it. '+c.merit+' merit.':c.confront==='escaped'?'Report filed: '+TRADER+' fled, but the signed order and tally prove he ran the diversion. A warrant is out. '+c.merit+' merit.':'Report filed: '+TRADER+' has repaid the carters; the signed order and tally prove who ran the diversion. '+c.merit+' merit.'):(c.outcome==='collector-observed'?'Report filed: the passage is open and the collection was witnessed. The organiser remains unproved. 2 merit.':'Report filed: the passage is open. The organiser remains unproved. 2 merit.'))+clean};
+  return {next,message:proved?(c.confront==='arrested'?'Report filed: '+TRADER+' is charged with posing as the Watch; the signed order and tally prove it. '+c.merit+' merit.':c.confront==='escaped'?'Report filed: '+TRADER+' fled, but the signed order and tally prove he ran the diversion. A warrant is out. '+c.merit+' merit.':'Report filed: '+TRADER+' has repaid the carters; the signed order and tally prove who ran the diversion. '+c.merit+' merit.'):(c.outcome==='collector-observed'?'Report filed: the passage is open and the collection was witnessed. The organiser remains unproved. 2 merit.':'Report filed: the passage is open. The organiser remains unproved. 2 merit.')};
 }
 
 export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,onChange,showDuty,onFight=()=>{},onChase=()=>{},doc=document}){
@@ -234,8 +191,7 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
     box.replaceChildren();
     const line=(tag,value)=>{const el=doc.createElement(tag);el.textContent=value;box.append(el);};
     const button=(label,handler)=>{const el=doc.createElement('button');el.type='button';el.textContent=label;el.onclick=handler;box.append(el);};
-    const pointing=c?.status==='active'&&c.lineup&&!c.confront;
-    line('h3',c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
+    line('h3',c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':TITLE);
     if(c?.status==='prologue'){
       const say={alarm:'A runner bursts through the Watch House door, out of breath. “Thief! On Brass Bridge! A carter’s just been robbed!” Sergeant Colon jerks a thumb at you. “Well, don’t stand there, recruit. Take Nobby.”',
         robbery:'Follow the arrow to Brass Bridge and find the carter who was robbed.',
@@ -252,10 +208,6 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
     }
     else {
       line('p',roster[c.partner]+' · '+(c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
-      if(pointing){
-        line('p',c.lineup.pick?'Mr Hobb is waiting, arms folded. Point to the evidence that proves it was him.':'Three carriers wait by the rail. Which one shut the bridge?');
-        if(!c.lineup.pick){const list=doc.createElement('ul');for(const s of SUSPECTS){const item=doc.createElement('li'),b=doc.createElement('b');b.textContent=s.name+'. ';item.append(b,s.look);list.append(item);}box.append(list);}
-      }
       if(c.evidence.length){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
       if(record.pending||record.state.flags.p21PatrolRounds?.active)line('p','Finish or stand down the current patrol before returning to this enquiry.');
       else if(c.partner!==mentor)line('p','Return with '+roster[c.partner]+', or stand down the enquiry at Watch Square.');
