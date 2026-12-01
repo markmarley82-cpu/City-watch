@@ -12,6 +12,7 @@ const PORTRAITS := {
 	"colon": "colon", "carrot": "carrot", "nobby": "nobby", "nobbs": "nobby", "vimes": "vimes",
 	"dibbler": "dibbler", "palm": "mrs-palm", "stallholder": "stallholder", "porter": "porter",
 	"baker": "baker", "net-mender": "net-mender", "netmender": "net-mender", "dock clerk": "dock-clerk",
+	"the dispatch clerk": "opening-clerk", "the carter": "opening-carter", "flat cap": "opening-lookout",
 	"clerk": "dock-clerk", "carter": "carter",
 	"commander vimes": "vimes", "angua": "angua", "detritus": "detritus", "littlebottom": "cheery", "cheery": "cheery",
 	"desk officer": "desk-officer", "desk sergeant": "desk-officer", "bell-ringer": "bell-ringer",
