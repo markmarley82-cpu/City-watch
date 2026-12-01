@@ -1,0 +1,39 @@
+name: Godot PC build
+
+# Builds the Godot version for Windows and publishes it as the
+# "godot-pc-latest" release: download CityWatch-windows.zip from there.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["godot/**", ".github/workflows/godot-pc.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: godot-pc
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot 4.3 and the Windows export template
+        run: |
+          set -e
+          cd /tmp
+          curl -sSLo godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          curl -sSLo t.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q -j t.tpz templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe templates/version.txt -d ~/.local/share/godot/export_templates/4.3.stable
+      - name: Build
+        run: sh tools/build-godot-windows.sh /tmp/Godot_v4.3-stable_linux.x86_64
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete godot-pc-latest --yes --cleanup-tag || true
+          gh release create godot-pc-latest build/CityWatch-windows.zip --title "City Watch for Windows (latest)" --notes "Unzip, keep CityWatch.exe and CityWatch.pck together, and double-click CityWatch.exe. If Windows says it protected your PC, click More info, then Run anyway. F11 fullscreen, WASD or click to walk, E to interact, Esc for the menu. Built from ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
