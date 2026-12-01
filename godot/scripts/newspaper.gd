@@ -154,26 +154,10 @@ func show_paper(which: String) -> void:
 	var e: Dictionary = news.edition(paper)
 	var p: Dictionary = News.PAPERS[paper]
 
-	# Masthead.
-	if paper == "inquirer":
-		var band := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = RED
-		sb.content_margin_top = 6
-		sb.content_margin_bottom = 4
-		band.add_theme_stylebox_override("panel", sb)
-		front.add_child(band)
-		var masthead := Label.new()
-		masthead.text = p["name"].to_upper()
-		masthead.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		masthead.custom_minimum_size = Vector2(COL, 0)
-		masthead.add_theme_font_override("font", anton)
-		masthead.add_theme_font_size_override("font_size", 50)
-		masthead.add_theme_color_override("font_color", Color("fff6e6"))
-		band.add_child(masthead)
-	else:
-		_text(front, p["name"], 54, INK, null, HORIZONTAL_ALIGNMENT_CENTER)
-		_text(front, p["motto"], 15, INK, null, HORIZONTAL_ALIGNMENT_CENTER)
+	# Masthead: the browser game's own nameplates.
+	_masthead(front, 150.0 if paper == "inquirer" else 170.0)
+	if paper == "times":
+		_text(front, "“" + p["motto"] + "”", 15, INK, null, HORIZONTAL_ALIGNMENT_CENTER)
 	_rule(front, 2)
 	_text(front, "No. %s   ·   Morning edition   ·   %s" % [_thousands(e["number"]), p["price"]], 16, INK, null, HORIZONTAL_ALIGNMENT_CENTER)
 	_rule(front, 1)
@@ -185,7 +169,7 @@ func show_paper(which: String) -> void:
 	_story(front, stories[1], false, stories[0].get("picture", "") == "" and not stories[0].has("illustration"))
 
 	# Inside page.
-	_text(inside, p["name"].to_upper() if paper == "inquirer" else p["name"], 16, INK, anton if paper == "inquirer" else null, HORIZONTAL_ALIGNMENT_CENTER)
+	_masthead(inside, 56.0)
 	_rule(inside, 2)
 	_story(inside, stories[2], false, true)
 	_rule(inside)
@@ -214,6 +198,20 @@ func show_paper(which: String) -> void:
 		pic.custom_minimum_size = Vector2(COL, 220)
 		inside.add_child(pic)
 		_text(inside, v["body"], 17, Color("3b3127"))
+
+
+func _masthead(box: VBoxContainer, height: float) -> void:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/news/masthead-" + paper + (".png" if paper == "times" else ".webp"))
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(COL, height)
+	if paper == "times":
+		# The Times nameplate is printed ink on white: multiply it onto the newsprint.
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		t.material = m
+	box.add_child(t)
 
 
 func _thousands(n: int) -> String:
