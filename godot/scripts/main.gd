@@ -13,6 +13,7 @@ var menu_layer: CanvasLayer
 var room  # room.gd instance
 var duty  # duty.gd instance
 var city  # city.gd instance
+var city_area := "watch-square"
 var city_door := ""  # where to come back out when leaving a building
 const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "street-smithy", "new-curry-house": "street-curry-house",
 	"new-butcher": "street-butcher", "new-cooper-workshop": "street-cooper-workshop", "new-pawnbroker": "street-pawnbroker",
@@ -115,7 +116,9 @@ func _show_title() -> void:
 	var box := _screen(true)
 	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
-	_menu_button(box, "Walk Watch Square", func(): _open_city("watch"))
+	_menu_button(box, "Walk Watch Square", func():
+		city_area = "watch-square"
+		_open_city("watch"))
 	_menu_button(box, "Walk the shops", _show_menu)
 	_menu_button(box, "Read the morning papers", _open_papers)
 	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
@@ -149,6 +152,7 @@ func _open_duty() -> void:
 		layer.queue_free()
 		duty = null
 		Audio.play("door-close")
+		city_area = "watch-square"
 		_open_city("watch"))
 	duty.closed.connect(func():
 		layer.queue_free()
@@ -345,7 +349,7 @@ func _open_city(at_door: String) -> void:
 	Audio.scene("patrol")
 	city = load("res://scripts/city.gd").new()
 	add_child(city)
-	city.build("watch-square", at_door)
+	city.build(city_area, at_door)
 	city.enter_door.connect(_on_city_door)
 	city.fight_requested.connect(_city_fight)
 	city.leave_city.connect(func():
@@ -382,6 +386,12 @@ func _city_fight(kind: String) -> void:
 
 
 func _on_city_door(id: String, door_name: String) -> void:
+	if id.begins_with("exit:"):
+		# Walk on into the next part of the city.
+		var from := city_area
+		city_area = id.substr(5)
+		_open_city("exit:" + from)
+		return
 	if id == "watch" or SHOP_DOORS.has(id):
 		city_door = id
 		city.queue_free()

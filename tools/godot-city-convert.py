@@ -62,7 +62,11 @@ for (key, dst, src), d in sprites.items():
             if not os.path.exists(srcpath): continue
             ext = os.path.splitext(rel)[1]
             fn = 'u-' + hashlib.sha1(rel.encode()).hexdigest()[:12] + ext
-            shutil.copy(srcpath, os.path.join(out_assets, fn))
+            if ext == '.avif':   # Godot can't load AVIF: convert to lossless WebP
+                fn = fn[:-5] + '.webp'
+                Image.open(srcpath).save(os.path.join(out_assets, fn), lossless=True)
+            else:
+                shutil.copy(srcpath, os.path.join(out_assets, fn))
         else:
             fn = os.path.basename(files[key]['file'])
             shutil.copy(os.path.join(cap, files[key]['file']), os.path.join(out_assets, fn))

@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""After godot-city-convert: keep only doors you can reach, and join the
+districts with walk-on exits along the browser city's real streets.
+  python3 tools/godot-city-link.py <capture>/world.json godot"""
+import json, sys
+from collections import deque
+world, godot = sys.argv[1], sys.argv[2]
+w = json.load(open(world))
+walk = set(tuple(map(int, k.split(','))) for k in w['walk'])
+CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66)}
+LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park'}
+LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark')]
+maps = {n: json.load(open(f'{godot}/data/city-{n}.json')) for n in CENTRES}
+sets = {n: set(map(tuple, m['walk'])) for n, m in maps.items()}
+for n, m in maps.items():
+    m['doors'] = [d for d in m['doors'] if any((d['cell'][0] + dx, d['cell'][1] + dy) in sets[n] for dx in range(-3, 4) for dy in range(-3, 4))]
+    m['exits'] = []
+def bfs(a, b):
+    prev = {a: None}; q = deque([a])
+    while q:
+        c = q.popleft()
+        if c == b: break
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + dx, c[1] + dy)
+            if n in walk and n not in prev: prev[n] = c; q.append(n)
+    p = []; c = b
+    while c: p.append(c); c = prev[c]
+    return p[::-1]
+for a, b in LINKS:
+    p = bfs(CENTRES[a], CENTRES[b])
+    ia = max(i for i, c in enumerate(p) if c in sets[a]); ib = min(i for i, c in enumerate(p) if c in sets[b])
+    maps[a]['exits'].append({'to': b, 'name': 'Walk to ' + LABEL[b], 'cell': list(p[max(0, ia - 2)]), 'arrive': list(p[max(0, ia - 6)])})
+    maps[b]['exits'].append({'to': a, 'name': 'Walk back to ' + LABEL[a], 'cell': list(p[min(len(p) - 1, ib + 2)]), 'arrive': list(p[min(len(p) - 1, ib + 6)])})
+for n, m in maps.items():
+    json.dump(m, open(f'{godot}/data/city-{n}.json', 'w'))
+    print(n, len(m['doors']), 'doors', [e['to'] for e in m['exits']])

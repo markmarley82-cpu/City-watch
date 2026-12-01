@@ -16,6 +16,9 @@ const SPEED := 150.0       # city pixels per second
 var data: Dictionary
 var walkable := {}
 var doors: Array = []
+var area := "watch-square"
+const AREA_NAMES := {"watch-square": "Pseudopolis Yard · Watch Square", "centre": "The city centre · around the Palace",
+	"hidepark": "Hide Park · the north streets"}
 var actors: Node2D
 var player: Node2D
 var player_sprite: AnimatedSprite2D
@@ -50,7 +53,10 @@ func build(city_name: String, start_door := "watch") -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/city-" + city_name + ".json"))
 	for c in data["walk"]:
 		walkable[Vector2i(c[0], c[1])] = true
+	area = city_name
 	doors = data["doors"]
+	for e in data.get("exits", []):
+		doors.append({"id": "exit:" + str(e["to"]), "name": e["name"], "cell": e["cell"], "arrive": e["arrive"], "exit": true})
 
 	for t in data["ground"]:
 		var s := Sprite2D.new()
@@ -154,7 +160,8 @@ func can_stand(p: Vector2) -> bool:
 func _door_cell(id: String) -> Vector2i:
 	for d in doors:
 		if d["id"] == id:
-			return Vector2i(d["cell"][0], d["cell"][1])
+			var c: Array = d.get("arrive", d["cell"])
+			return Vector2i(c[0], c[1])
 	return Vector2i(data["walk"][0][0], data["walk"][0][1])
 
 
@@ -281,7 +288,7 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
-	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null else []
+	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null and area == "watch-square" else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	near_person = null
 	if near_door == null and here_actions.is_empty():
@@ -299,8 +306,9 @@ func _process(delta: float) -> void:
 			show_case_here()
 		return
 	if near_door != null:
-		prompt.text = "[E]  Enter " + str(near_door["name"])
-		enter_button.text = "Enter " + str(near_door["name"])
+		var verb := "" if near_door.get("exit", false) else "Enter "
+		prompt.text = "[E]  " + verb + str(near_door["name"])
+		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
 		enter_button.text = "Talk"
@@ -318,7 +326,7 @@ func _process(delta: float) -> void:
 
 
 func _enter() -> void:
-	if bridge != null and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
+	if bridge != null and area == "watch-square" and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
 		show_case_here()
 		return
 	if near_door == null and near_person != null:
@@ -362,6 +370,11 @@ func _update_assignment() -> void:
 		arrow.visible = false
 		return
 	var cell: Vector2i = bridge.STOPS[st]
+	if area != "watch-square":
+		# Out of the district: point the way back to Watch Square.
+		for d in doors:
+			if d["id"] == "exit:watch-square":
+				cell = Vector2i(d["cell"][0], d["cell"][1])
 	if runner != null and st == "alley":
 		task_label.text = "Assignment: after the lad in the flat cap!"
 	else:
@@ -739,7 +752,7 @@ func _build_ui() -> void:
 	plate.position = Vector2(24, 20)
 	root.add_child(plate)
 	place_label = Label.new()
-	place_label.text = "Pseudopolis Yard · Watch Square"
+	place_label.text = AREA_NAMES.get(area, area)
 	place_label.add_theme_font_size_override("font_size", 26)
 	place_label.add_theme_color_override("font_color", UI.BRASS)
 	plate.add_child(place_label)
