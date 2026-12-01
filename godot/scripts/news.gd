@@ -28,21 +28,50 @@ func edition_key() -> int:
 	return n
 
 
+func rank_level() -> int:
+	var m: int = game.merit()
+	if m >= 40:
+		return 3
+	if m >= 22:
+		return 2
+	if m >= 8:
+		return 1
+	return 0
+
+
 func edition(paper: String) -> Dictionary:
+	## The front page: the city's news leads, and your doings take a place that
+	## grows with your rank. Small cases start as a line "In Brief"; the bigger
+	## the case and the higher your rank, the further up the page it goes.
 	var key := edition_key()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%s" % [key, paper])
 	var news: Array = editorial["news"][paper].duplicate()
 	_shuffle(news, rng)
-	# Put pictures where they'll be seen: at least two illustrated stories in the four.
 	var pictured := news.filter(func(x): return x.has("illustration"))
 	var plain := news.filter(func(x): return not x.has("illustration"))
-	var picked: Array = pictured.slice(0, 2) + plain.slice(0, 2)
+	# Slots on the page: lead (3), second (2), side story (1). Anything else is "In Brief" (0).
+	var slots := {3: pictured[0], 2: plain[0], 1: pictured[1]}
+	var taken := {}
+	var brief: Array = []
+	var level := rank_level()
+	for w in watch_stories(paper):
+		var place: int = clampi(int(w["weight"]) + level, 0, 3)
+		while place > 0 and taken.has(place):
+			place -= 1
+		if place == 0:
+			if brief.size() < 3:
+				brief.append(w)
+			continue
+		taken[place] = true
+		slots[place] = w
 	var out := {
 		"paper": paper,
 		"number": 1000 + key,
-		"watch": watch_stories(paper),
-		"news": picked,
+		"lead": slots[3],
+		"second": slots[2],
+		"side": slots[1],
+		"brief": brief,
 		"letters": _pick(editorial["letters"], 1, rng),
 		"notices": _pick(editorial["notices"], 2, rng),
 		"classifieds": _pick(editorial["classifieds"], 5, rng),
@@ -70,7 +99,7 @@ func _pick(rows: Array, count: int, rng: RandomNumberGenerator) -> Array:
 # ---------------------------------------------------------------- what you did
 
 func watch_stories(paper: String) -> Array:
-	## Newest first, at most two, so the paper still has room for the rest of the city.
+	## Newest first, at most four. Each has a weight: 0 for a small case, 1 for a big one.
 	var items: Array = []
 	var b = game.state.get("bridge")
 	if b != null and b["status"] == "filed":
@@ -80,7 +109,7 @@ func watch_stories(paper: String) -> Array:
 		items.append({"at": float(rec.get("at", 0)), "story": _case_story(id, rec, paper)})
 	items.sort_custom(func(x, y): return x["at"] > y["at"])
 	var out: Array = []
-	for it in items.slice(0, 2):
+	for it in items.slice(0, 4):
 		out.append(it["story"])
 	return out
 
@@ -103,7 +132,8 @@ func _bridge_story(c: Dictionary, paper: String) -> Dictionary:
 			t = ["Brass Bridge Open Again", "The Watch removed a forged notice that had closed Brass Bridge to carts."]
 			i = ["BRIDGE OPEN, QUESTIONS REMAIN", "Who printed the notice? Who stamped it upside down? Why won’t anyone tell the Inquirer?"]
 	var copy: Array = i if paper == "inquirer" else t
-	return {"headline": copy[0], "body": copy[1], "picture": "story-river.webp", "watch": true}
+	return {"headline": copy[0], "body": copy[1], "picture": "story-river.webp", "watch": true, "weight": 1,
+		"brief": copy[0] + ". " + copy[1].get_slice(".", 0) + "."}
 
 
 const INQUIRER_FULL := [
@@ -124,8 +154,10 @@ func _case_story(id: String, rec: Dictionary, paper: String) -> Dictionary:
 	if paper == "times":
 		var body := "The City Watch reports: " + summary
 		body += (" The matter is now closed." if full else " The Watch says enquiries continue.")
-		return {"headline": str(rec["title"]), "body": body, "picture": "", "watch": true}
+		return {"headline": str(rec["title"]), "body": body, "picture": "", "watch": true, "weight": 0,
+			"brief": str(rec["title"]) + ". " + summary}
 	var pool: Array = INQUIRER_FULL if full else INQUIRER_PARTIAL
 	var pick: Array = pool[abs(hash(id)) % pool.size()]
 	var title := str(rec["title"]).to_upper()
-	return {"headline": title + ": " + pick[0], "body": summary + " " + pick[1], "picture": "", "watch": true}
+	return {"headline": title + ": " + pick[0], "body": summary + " " + pick[1], "picture": "", "watch": true, "weight": 0,
+		"brief": pick[0] + " " + summary}
