@@ -13,7 +13,8 @@ const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "s
 const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
 const RECRUIT_FOLDERS := {"idle": "idle", "walk": "walk", "attack": "truncheon", "guard": "guard", "hit": "hit", "down": "down", "restrain": "restrain"}
 
-var logic
+var logic                       # set before adding to the tree; defaults to the lookout
+var story := false              # part of a case: "Carry on" instead of "Fight again"
 var view := Vector2(1920, 1080)
 var stage: Node2D
 var holders := {}
@@ -37,9 +38,10 @@ func _ready() -> void:
 	theme = UI.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view = get_viewport_rect().size
-	logic = Logic.bridge_lookout()
+	if logic == null:
+		logic = Logic.bridge_lookout()
 
-	var bg := UI.cover("res://assets/battle/bridge.webp")
+	var bg := UI.cover(logic.scene.get("backdrop", "res://assets/battle/bridge.webp"))
 	add_child(bg)
 	var shade := ColorRect.new()
 	shade.color = Color(0.05, 0.04, 0.03, 0.25)
@@ -63,10 +65,13 @@ func _ready() -> void:
 	var human := view.y * 0.28
 	_add_fighter("nobby", _atlas_frames("res://assets/fighters/mentor-nobby-painted-v2.webp", Vector2i(192, 168), Vector2(96, 158)), 102.0, human * 0.9, Vector2(view.x * 0.17, view.y * 0.64), true)
 	_add_fighter("you", _recruit_frames(), 117.0, human, Vector2(view.x * 0.32, view.y * 0.70), true)
-	_add_fighter("lookout", _atlas_frames("res://assets/fighters/opening-lookout.webp", Vector2i(128, 160), Vector2(64, 152)), 102.0, human, Vector2(view.x * 0.68, view.y * 0.69), false)
+	for f in logic.scene["foes"]:
+		var cell: Vector2i = f.get("cell", Vector2i(128, 160))
+		var foot: Vector2 = f.get("foot", Vector2(64, 152))
+		_add_fighter(f["id"], _atlas_frames(f["sheet"], cell, foot), f.get("visible", 102.0), human * f.get("scale", 1.0), Vector2(view.x * f["x"], view.y * f["y"]), false)
 
 	_build_hud()
-	message.text = "A lad in a flat cap squares up to you on Brass Bridge. Nobby looks for somewhere to stand that isn't near the fighting."
+	message.text = logic.scene["intro"]
 	_refresh()
 	_start_player_turn()
 
@@ -242,10 +247,13 @@ func _build_hud() -> void:
 	banner.custom_minimum_size = Vector2(420, 0)
 	top.add_child(banner)
 
-	# The opponent's health, over on his side.
-	var foe_box := _status_box("lookout", false)
-	foe_box.position = Vector2(view.x * 0.60, view.y * 0.12)
-	add_child(foe_box)
+	# The opponents' health, over on their side.
+	var theirs := VBoxContainer.new()
+	theirs.add_theme_constant_override("separation", 10)
+	theirs.position = Vector2(view.x * 0.60, view.y * 0.12)
+	add_child(theirs)
+	for f in logic.scene["foes"]:
+		theirs.add_child(_status_box(f["id"], false))
 
 	# Your side's health, above the menu on the left.
 	var ours := VBoxContainer.new()
@@ -331,8 +339,10 @@ func _clear_menu() -> void:
 func _show_commands() -> void:
 	submenu = ""
 	_clear_menu()
-	var t: Dictionary = logic.target()
-	var talk := "Arrest" if logic.arrest_ready(t) else "Talk / Arrest"
+	var talk := "Talk / Arrest"
+	for t in logic.foes():
+		if logic.arrest_ready(t):
+			talk = "Arrest"
 	var first := _cmd_button("1   Attack", _on_attack, "Swing your truncheon. 3–5 damage.")
 	_cmd_button("2   Skill  ›", _open_skills, "Special moves that cost stamina.")
 	_cmd_button("3   Item  ›", _open_items, "Dibbler's sausages and bandages.")
@@ -392,12 +402,33 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- turns
 
+func _pick_target(what: String, run: Callable) -> void:
+	## With one opponent, go straight ahead; with more, ask who.
+	var list: Array = logic.foes()
+	if list.size() <= 1:
+		run.call("")
+		return
+	submenu = "target"
+	_clear_menu()
+	var first: Button = null
+	for t in list:
+		var tag := "   (beaten: arrest him!)" if logic.arrest_ready(t) else "   %d/%d" % [t["hp"], t["max_hp"]]
+		var b := _cmd_button(t["name"] + tag, run.bind(t["id"]), what + " " + t["name"] + ".")
+		if first == null:
+			first = b
+	_cmd_button("‹  Back", _show_commands, "Back to the main commands. (Esc)")
+	first.call_deferred("grab_focus")
+
+
 func _on_attack() -> void:
-	_act(logic.player_attack())
+	_pick_target("Swing at", func(id: String): _act(logic.player_attack(id)))
 
 
 func _on_skill(id: String) -> void:
-	_act(logic.player_skill(id))
+	if id == "guard":
+		_act(logic.player_skill(id))
+	else:
+		_pick_target(Logic.SKILLS[id]["name"] + " on", func(t: String): _act(logic.player_skill(id, t)))
 
 
 func _on_item(id: String) -> void:
@@ -405,7 +436,7 @@ func _on_item(id: String) -> void:
 
 
 func _on_talk() -> void:
-	_act(logic.player_talk())
+	_pick_target("Talk to, or arrest,", func(id: String): _act(logic.player_talk(id)))
 
 
 func _on_run() -> void:
@@ -566,25 +597,7 @@ func _show_result() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	sheet.add_child(box)
-	var lines: Array = []
-	match logic.result:
-		"won":
-			lines = ["Arrested!",
-				"Lad in a flat cap: “All right, all right! I was only watching the carts. A bloke in a carrier's coat paid me a shilling to whistle if the Watch turned up.”",
-				"✎  Noted: someone paid the lookout to watch the carts on Brass Bridge.",
-				"Nobby: “Told you we had him.”"]
-		"escaped":
-			lines = ["He got away",
-				"The lad vanishes into the crowd on the far bank.",
-				"Nobby: “Never mind. His sort always turns up again. Usually somewhere expensive.”"]
-		"fled":
-			lines = ["You let him go",
-				"Sometimes the better part of valour is standing well back. The lad is long gone.",
-				"Nobby: “Very wise. That's what I always do.”"]
-		_:
-			lines = ["Knocked down",
-				"Nobby hauls you back onto your feet. “Happens to the best of us. Mostly to me.”",
-				"Tip: Guard when you're hurt, use a bandage from Item, and choose Talk / Arrest once he's worn down."]
+	var lines: Array = logic.scene["results"].get(logic.result, ["", ""])
 	for i in lines.size():
 		var l := Label.new()
 		l.text = lines[i]
@@ -593,7 +606,16 @@ func _show_result() -> void:
 		l.add_theme_font_size_override("font_size", 42 if i == 0 else 26)
 		l.add_theme_color_override("font_color", UI.CLUE if lines[i].begins_with("✎") else UI.INK)
 		box.add_child(l)
-	var again := UI.link_button("Fight again", func(): finished.emit("again"))
-	box.add_child(again)
-	box.add_child(UI.link_button("Back to the title screen", func(): finished.emit(logic.result)))
-	again.call_deferred("grab_focus")
+	var first: Button
+	if story and logic.result != "lost":
+		first = UI.link_button("Carry on", func(): finished.emit(logic.result))
+		box.add_child(first)
+	elif story:
+		first = UI.link_button("Try again", func(): finished.emit("again"))
+		box.add_child(first)
+		box.add_child(UI.link_button("Leave it for now", func(): finished.emit("lost")))
+	else:
+		first = UI.link_button("Fight again", func(): finished.emit("again"))
+		box.add_child(first)
+		box.add_child(UI.link_button("Back to the title screen", func(): finished.emit(logic.result)))
+	first.call_deferred("grab_focus")

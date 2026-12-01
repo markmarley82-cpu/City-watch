@@ -18,6 +18,7 @@ const ITEMS := {
 	"sausage": {"name": "Dibbler's sausage", "text": "+20 stamina, but costs 10 health. Not at 10 health or less."},
 	"bandage": {"name": "Bandage", "text": "+10 health."},
 }
+const NEEDS_TARGET := ["attack", "smash", "bash", "talk"]
 
 var actors: Array = []          # dictionaries, see _actor()
 var order: Array = []           # actor ids in turn order
@@ -26,28 +27,73 @@ var round_no := 1
 var items := {"sausage": 2, "bandage": 1}
 var result := ""                # "", "won", "lost", "escaped", "fled"
 var rng := RandomNumberGenerator.new()
-var flee_below := 0.25          # the foe may try to run below this share of health
+var flee_below := 0.25          # a foe that can flee may try below this share of health
+var scene := {}                 # how the screen should look: backdrop, sprites, words
 
 
-func _actor(id: String, name: String, team: String, hp: int, stamina: int, hit: Vector2i) -> Dictionary:
+func _actor(id: String, name: String, team: String, hp: int, stamina: int, hit: Vector2i, can_flee := false) -> Dictionary:
 	return {"id": id, "name": name, "team": team, "hp": hp, "max_hp": hp, "sta": stamina, "max_sta": stamina,
-		"hit": hit, "guarding": false, "stunned": false, "status": "ok"}
+		"hit": hit, "guarding": false, "stunned": false, "status": "ok", "can_flee": can_flee}
 
 
-static func bridge_lookout(seed_value := -1) -> RefCounted:
-	## The opening's first fight: one lad, easy, to learn the controls by doing.
+static func _new(seed_value: int) -> RefCounted:
 	var b = load("res://scripts/battle_logic.gd").new()
 	if seed_value >= 0:
 		b.rng.seed = seed_value
 	else:
 		b.rng.randomize()
+	return b
+
+
+static func bridge_lookout(seed_value := -1) -> RefCounted:
+	## The opening's first fight: one lad, easy, to learn the controls by doing.
+	var b = _new(seed_value)
 	b.actors = [
 		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
-		b._actor("lookout", "Lad in a flat cap", "foe", 24, 0, Vector2i(2, 4)),
+		b._actor("lookout", "Lad in a flat cap", "foe", 24, 0, Vector2i(2, 4), true),
 		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
 	]
 	b.actors[0]["sta"] = 20
 	b.order = ["you", "lookout", "nobby"]
+	b.scene = {
+		"backdrop": "res://assets/battle/bridge.webp",
+		"intro": "A lad in a flat cap squares up to you on Brass Bridge. Nobby looks for somewhere to stand that isn't near the fighting.",
+		"foes": [{"id": "lookout", "sheet": "res://assets/fighters/opening-lookout.webp", "x": 0.68, "y": 0.69}],
+		"results": {
+			"won": ["Arrested!", "Lad in a flat cap: “All right, all right! I was only watching the carts. A bloke in a carrier's coat paid me a shilling to whistle if the Watch turned up.”", "✎  Noted: someone paid the lookout to watch the carts on Brass Bridge.", "Nobby: “Told you we had him.”"],
+			"escaped": ["He got away", "The lad vanishes into the crowd on the far bank, but something fluttered out of his pocket.", "Nobby: “Never mind. His sort always turns up again. Usually somewhere expensive.”"],
+			"fled": ["You let him go", "Sometimes the better part of valour is standing well back. The lad is long gone.", "Nobby: “Very wise. That's what I always do.”"],
+			"lost": ["Knocked down", "Nobby hauls you back onto your feet. “Happens to the best of us. Mostly to me.”", "Tip: Guard when you're hurt, use a bandage from Item, and choose Talk / Arrest once he's worn down."],
+		},
+	}
+	return b
+
+
+static func bridge_hobb(seed_value := -1) -> RefCounted:
+	## The end of the Bridge case: Mr Hobb and his collector put up a proper fight.
+	var b = _new(seed_value)
+	b.actors = [
+		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
+		b._actor("hobb", "Mr Hobb", "foe", 28, 0, Vector2i(3, 5), true),
+		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("collector", "Hobb's collector", "foe", 14, 0, Vector2i(1, 3)),
+	]
+	b.items = {"sausage": 2, "bandage": 2}
+	b.order = ["you", "hobb", "nobby", "collector"]
+	b.scene = {
+		"backdrop": "res://assets/battle/bridge.webp",
+		"intro": "Mr Hobb drops his ledger and swings a cudgel. “No copper's taking me in!” His collector comes round the other side.",
+		"foes": [
+			{"id": "hobb", "sheet": "res://assets/fighters/opening-hobb.webp", "x": 0.66, "y": 0.72},
+			{"id": "collector", "sheet": "res://assets/fighters/opening-collector.webp", "x": 0.80, "y": 0.64},
+		],
+		"results": {
+			"won": ["Arrested!", "Mr Hobb sits on the cobbles with his hat over one eye. “A misunderstanding,” he says again, to nobody in particular.", "Mr Hobb is under arrest for posing as the Watch. His collector is cuffed beside him.", "Nobby: “Proper villain, that one. Didn't even offer us a cut.”"],
+			"escaped": ["Hobb got away", "Mr Hobb shoves past and is over the rail and onto a passing barge before anyone can stop him.", "You still have the signed order and the tally. That's enough for a warrant.", "Nobby: “He'll be back. They always come back for their ledger.”"],
+			"fled": ["You backed off", "Mr Hobb and his collector are gone by the time you've got your breath back.", "You still have the signed order and the tally. That's enough for a warrant."],
+			"lost": ["Knocked down", "Nobby gets you sitting up against the rail. Hobb is still there, looking pleased with himself.", "Tip: deal with the collector first, shield-bash Hobb to stop his big swings, and Guard when you're hurt."],
+		},
+	}
 	return b
 
 
@@ -70,7 +116,12 @@ func foes() -> Array:
 	return actors.filter(func(a): return a["team"] == "foe" and a["status"] == "ok")
 
 
-func target() -> Dictionary:
+func target(id := "") -> Dictionary:
+	## The foe you picked, or the first one still standing.
+	if id != "":
+		var a := get_actor(id)
+		if not a.is_empty() and a["status"] == "ok":
+			return a
 	var list := foes()
 	return list[0] if not list.is_empty() else {}
 
@@ -92,32 +143,32 @@ func can_use_item(id: String) -> String:
 
 
 func arrest_ready(t: Dictionary) -> bool:
-	return not t.is_empty() and (t["stunned"] or t["hp"] <= ceili(t["max_hp"] * 0.35))
+	return not t.is_empty() and t["status"] == "ok" and (t["stunned"] or t["hp"] <= ceili(t["max_hp"] * 0.35))
 
 
 # ---------------------------------------------------------------- your actions
 
-func player_attack() -> Array:
+func player_attack(target_id := "") -> Array:
 	var you := get_actor("you")
-	var t := target()
+	var t := target(target_id)
 	var ev: Array = []
 	if rng.randf() < 0.1:
-		ev.append({"type": "miss", "by": "you", "target": t["id"], "text": "You swing. He ducks. The truncheon finds only air."})
+		ev.append({"type": "miss", "by": "you", "target": t["id"], "text": "You swing at " + _them(t) + ". The truncheon finds only air."})
 	else:
-		ev.append(_hit(you, t, rng.randi_range(you["hit"].x, you["hit"].y), "You catch him with the truncheon."))
+		ev.append(_hit(you, t, rng.randi_range(you["hit"].x, you["hit"].y), "You catch " + _them(t) + " with the truncheon."))
 	return _end_turn(ev)
 
 
-func player_skill(id: String) -> Array:
+func player_skill(id: String, target_id := "") -> Array:
 	var you := get_actor("you")
-	var t := target()
+	var t := target(target_id)
 	var ev: Array = []
 	you["sta"] -= SKILLS[id]["stamina"]
 	match id:
 		"smash":
-			ev.append(_hit(you, t, rng.randi_range(6, 8), "A full swing, all shoulder. That one landed."))
+			ev.append(_hit(you, t, rng.randi_range(6, 8), "A full swing at " + _them(t) + ", all shoulder. That one landed."))
 		"bash":
-			ev.append(_hit(you, t, 2, "You barge in shield first."))
+			ev.append(_hit(you, t, 2, "You barge into " + _them(t) + " shield first."))
 			if t["status"] == "ok":
 				t["stunned"] = true
 				ev.append({"type": "stun", "target": t["id"], "text": t["name"] + " staggers and loses his footing."})
@@ -145,9 +196,9 @@ func player_item(id: String) -> Array:
 	return _end_turn(ev)
 
 
-func player_talk() -> Array:
+func player_talk(target_id := "") -> Array:
 	## Talk him down, or arrest him once he's beaten or off balance.
-	var t := target()
+	var t := target(target_id)
 	var ev: Array = []
 	if arrest_ready(t):
 		t["status"] = "arrested"
@@ -156,9 +207,9 @@ func player_talk() -> Array:
 		var chance: float = 0.1 + 0.5 * (1.0 - float(t["hp"]) / t["max_hp"])
 		if rng.randf() < chance:
 			t["status"] = "arrested"
-			ev.append({"type": "arrest", "by": "you", "target": t["id"], "text": "\"Come quietly and this goes easier.\" He weighs it up, then holds out his wrists."})
+			ev.append({"type": "arrest", "by": "you", "target": t["id"], "text": "\"Come quietly and this goes easier.\" " + t["name"] + " weighs it up, then holds out his wrists."})
 		else:
-			ev.append({"type": "talk", "by": "you", "target": t["id"], "text": "\"Come quietly, lad.\" He laughs. He's not beaten yet. Wear him down first."})
+			ev.append({"type": "talk", "by": "you", "target": t["id"], "text": "\"Come quietly.\" " + t["name"] + " laughs. He's not beaten yet. Wear him down first."})
 	return _end_turn(ev)
 
 
@@ -166,9 +217,9 @@ func player_run() -> Array:
 	var ev: Array = []
 	if rng.randf() < 0.75:
 		result = "fled"
-		ev.append({"type": "run", "by": "you", "text": "You back off. The lad doesn't wait to be asked twice, and he's gone."})
+		ev.append({"type": "run", "by": "you", "text": "You back off, and they don't wait to be asked twice."})
 		return ev
-	ev.append({"type": "run_fail", "by": "you", "text": "You try to back away, but he's right on you."})
+	ev.append({"type": "run_fail", "by": "you", "text": "You try to back away, but they're right on you."})
 	return _end_turn(ev)
 
 
@@ -184,29 +235,33 @@ func ai_turn() -> Array:
 		ev.append({"type": "stunned", "by": me["id"], "text": me["name"] + " is still finding his feet."})
 		return _end_turn(ev)
 	if me["team"] == "foe":
-		if round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.12:
+		if me["can_flee"] and round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.12:
 			me["status"] = "fled"
 			result = "escaped"
 			ev.append({"type": "escape", "by": me["id"], "text": me["name"] + " shoves past and legs it into the crowd!"})
 			return ev
 		var watch := actors.filter(func(a): return a["team"] == "watch" and a["status"] == "ok")
 		var t: Dictionary = watch[0] if rng.randf() < 0.75 or watch.size() == 1 else watch[1]
-		ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), me["name"] + " throws a punch at " + ("you" if t["id"] == "you" else t["name"]) + "."))
+		ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), me["name"] + " goes for " + ("you" if t["id"] == "you" else t["name"]) + "."))
 	else:
 		var t := target()
 		var roll := rng.randf()
 		if roll < 0.55:
-			ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Nobby gets a sly kick in."))
+			ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Nobby gets a sly kick in on " + t["name"] + "."))
 		elif roll < 0.75 and t["status"] == "ok" and not t["stunned"]:
 			t["stunned"] = true
 			ev.append({"type": "stun", "by": me["id"], "target": t["id"], "text": "Nobby sticks a foot out. " + t["name"] + " trips over it."})
 		else:
-			var lines := ["Nobby hangs back, offering advice.", "Nobby checks whether the lad dropped any money.", "\"Go on, you've got him!\" says Nobby, from a safe distance."]
+			var lines := ["Nobby hangs back, offering advice.", "Nobby checks whether anyone dropped any money.", "\"Go on, you've got him!\" says Nobby, from a safe distance."]
 			ev.append({"type": "idle", "by": me["id"], "text": lines[rng.randi() % lines.size()]})
 	return _end_turn(ev)
 
 
 # ---------------------------------------------------------------- shared
+
+func _them(t: Dictionary) -> String:
+	return "him" if foes().size() <= 1 else t["name"]
+
 
 func _hit(by: Dictionary, t: Dictionary, amount: int, text: String) -> Dictionary:
 	if t["guarding"]:
@@ -228,10 +283,10 @@ func _end_turn(ev: Array) -> Array:
 		ev.append({"type": "lost", "text": "Your knees give out. The cobbles come up to meet you."})
 		return ev
 	if foes().is_empty() and result == "":
-		var t: Dictionary = actors.filter(func(a): return a["team"] == "foe")[0]
-		if t["status"] == "down":
-			t["status"] = "arrested"
-			ev.append({"type": "arrest", "target": t["id"], "text": t["name"] + " is down and not getting up. You get the cuffs on him."})
+		for t in actors:
+			if t["team"] == "foe" and t["status"] == "down":
+				t["status"] = "arrested"
+				ev.append({"type": "arrest", "target": t["id"], "text": t["name"] + " is down and not getting up. You get the cuffs on him."})
 		result = "won"
 		return ev
 	if result != "":
@@ -250,17 +305,20 @@ func _end_turn(ev: Array) -> Array:
 
 
 func hint() -> String:
-	## A nudge for the player, so the first fight teaches by doing.
+	## A nudge for the player, so the fights teach by doing.
 	var you := get_actor("you")
-	var t := target()
-	if t.is_empty():
+	var list := foes()
+	if list.is_empty():
 		return ""
-	if arrest_ready(t):
-		return "He's beaten. Choose Talk / Arrest to put the cuffs on."
+	for t in list:
+		if arrest_ready(t):
+			return t["name"] + " is beaten. Choose Talk / Arrest to put the cuffs on."
 	if you["hp"] <= ceili(you["max_hp"] * 0.25):
 		return "You're badly hurt. Guard, or use a bandage from Item."
 	if you["sta"] < SKILLS["smash"]["stamina"]:
 		return "Low on stamina. Guard to catch your breath, or try a Dibbler's sausage (costs health)."
+	if list.size() > 1 and round_no <= 2:
+		return "Two of them. You'll be asked who to go for. The weaker one first is often wise."
 	if round_no == 1:
 		return "Your turn. Choose Attack to swing your truncheon."
 	if round_no == 2:

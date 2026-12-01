@@ -1,0 +1,219 @@
+extends RefCounted
+## "The Bridge That Was Closed" (CW-NC-01) with the opening that leads into it:
+## the alarm, the robbed carter, the chase, the fight with the lookout, then the
+## enquiry proper, ending with Mr Hobb. Ported from dist/cases/bridge-closure.mjs,
+## following the Nobby route. State lives in Game.state["bridge"].
+##
+## page() says what to show; act(id) moves the case on and returns
+## {"title", "speaker", "text", "fight"?}. The duty screen does the drawing.
+
+const TITLE := "The Bridge That Was Closed"
+const TRADER := "Mr Hobb"
+const LEADS := {
+	"lookout": "The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.",
+	"notice": "The notice carries an upside-down Watch stamp. It diverts carts but names no officer or end time.",
+	"tally": "The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted.",
+	"collector": "You saw the collector take money for directions. The payer’s identity was not visible.",
+	"order": "When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.",
+}
+
+var game
+
+
+func _init(g) -> void:
+	game = g
+
+
+func state():
+	return game.state.get("bridge")
+
+
+func started() -> bool:
+	return state() != null
+
+
+func in_progress() -> bool:
+	var c = state()
+	return c != null and c["status"] != "filed"
+
+
+func start() -> void:
+	game.state["bridge"] = {"status": "prologue", "stage": "alarm", "evidence": [], "choice": null,
+		"reopened": false, "confront": null, "lookout": null}
+	game.save_game()
+
+
+func _has(id: String) -> bool:
+	return state()["evidence"].has(id)
+
+
+func _proof() -> bool:
+	return _has("tally") and _has("order")
+
+
+# ---------------------------------------------------------------- what to show
+
+func page() -> Dictionary:
+	var c = state()
+	var out := {"title": TITLE, "speaker": "", "text": "", "actions": [], "evidence": []}
+	if c["status"] == "prologue":
+		out["title"] = "Thief on Brass Bridge!"
+		match c["stage"]:
+			"alarm":
+				out["speaker"] = "Sergeant Colon"
+				out["text"] = "A runner bursts through the Watch House door, out of breath. “Thief! On Brass Bridge! A carter’s just been robbed!” Sergeant Colon jerks a thumb at you. “Well, don’t stand there, recruit. Take Nobby.”"
+				out["actions"] = [["alarm", "Run for Brass Bridge"]]
+			"robbery":
+				out["text"] = "Nobby falls in beside you, grumbling about his tea. On Brass Bridge a carter is standing by his horse, patting his empty pockets and shouting at anyone who'll listen."
+				out["actions"] = [["carter", "Talk to the robbed carter"]]
+			"chase":
+				out["speaker"] = "The carter"
+				out["text"] = "“That lad by the rail! He was watching every cart, then he had my purse!” The lad in the flat cap bolts west into the yards."
+				out["actions"] = [["chase", "After him!"]]
+			"cornered", "collar":
+				out["text"] = "You chase him off the bridge, past the fish stalls, over a stack of barrels and into a yard with no way out. Nobby arrives some time later, out of breath. The lad turns, fists up. “Come on then, copper!”"
+				out["actions"] = [["collar", "Collar the lookout (fight)"]]
+			"fought":
+				out["text"] = "He slipped away, but something fell from his pocket." if c["lookout"] == "escaped" else "The lad is caught. Ask him what he was really doing on the bridge."
+				out["actions"] = [["paid", "Ask what he was doing on the bridge" if c["lookout"] != "escaped" else "Pick up what he dropped"]]
+		return out
+	for id in c["evidence"]:
+		out["evidence"].append(LEADS[id])
+	if c["status"] == "filed":
+		out["text"] = _filed_line()
+		return out
+	if c["choice"] == "observe" and not c["reopened"]:
+		out["text"] = "The drivers are still waiting while you watch. End the watch at the bridge before you file."
+	elif c["confront"] == "faced":
+		out["text"] = TRADER + " is at the bridge with Nobby between him and the alley. Decide what happens to him."
+	elif c["reopened"]:
+		out["text"] = "The passage is open. You can file your report."
+	else:
+		out["text"] = "Drivers say the Watch has diverted them away from Brass Bridge, but the Watch has no closure on record. Check the notice on the bridge, or the dispatch clerk who counts the carts."
+	out["actions"] = _actions()
+	return out
+
+
+func _actions() -> Array:
+	var c = state()
+	var a: Array = []
+	if not _has("notice"):
+		a.append(["notice", "Inspect the closure notice on Brass Bridge"])
+	if not _has("tally"):
+		a.append(["tally", "Ask the dispatch clerk about the diverted carts"])
+	if _has("notice") and c["choice"] == null:
+		a.append(["clear", "Take the notice down and let the drivers through"])
+		a.append(["observe", "Send Nobby to blend into the queue; keep watching"])
+	if c["choice"] == "observe" and not _has("collector"):
+		a.append(["collector", "Watch the collector come back"])
+	if c["choice"] == "observe" and _has("collector") and not _has("order"):
+		a.append(["order", "Watch for the signed route order"])
+	if c["choice"] == "observe" and not c["reopened"]:
+		a.append(["reopen", "End the watch and reopen the passage"])
+	if c["reopened"] and _proof() and c["confront"] == null:
+		a.append(["confront", "Confront the trader who signed the order"])
+	if c["confront"] == "faced":
+		a.append(["arrest", "Arrest him for posing as the Watch (fight)"])
+		a.append(["repay", "Make him pay back every carter he turned away"])
+	if c["reopened"] and c["confront"] != "faced":
+		if c["confront"] == null:
+			a.append(["file-relief", "File the reopening and the witnessed collection" if _has("collector") else "File the reopening (organiser not proved)"])
+		if _proof() and c["confront"] != null:
+			var label: String = {"arrested": "File the arrest, the signed order and the tally", "escaped": "File the signed order and the tally; Hobb fled"}.get(c["confront"], "File the repayment, the signed order and the tally")
+			a.append(["file-proved", label])
+	a.append(["stand-down", "Stand down the enquiry"])
+	return a
+
+
+func _filed_line() -> String:
+	var c = state()
+	if c["outcome"] == "organiser-proved":
+		return {"arrested": "Filed: " + TRADER + " arrested for posing as the Watch, proved by the signed order and the tally.",
+			"repaid": "Filed: " + TRADER + " repaid the carters he turned away, proved by the signed order and the tally.",
+			"escaped": "Filed: " + TRADER + " fled, but the signed order and the tally prove he ran the diversion. A warrant is out."}.get(c["confront"], "Filed.")
+	if c["outcome"] == "collector-observed":
+		return "Filed: the passage reopened and the collection was witnessed. The organiser was not proved."
+	return "Filed: the passage reopened. The organiser was not proved."
+
+
+# ---------------------------------------------------------------- moving the case on
+
+func act(id: String) -> Dictionary:
+	var c = state()
+	var r := {"title": TITLE, "speaker": "", "text": ""}
+	match id:
+		"alarm":
+			c["stage"] = "robbery"
+			r["text"] = "Nobby falls in beside you, grumbling about his tea. You run for Brass Bridge."
+		"carter":
+			c["stage"] = "chase"
+			r["speaker"] = "The carter"
+			r["text"] = "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
+		"chase":
+			c["stage"] = "cornered"
+			r["text"] = "You chase him off the bridge and into a yard with no way out."
+		"collar":
+			c["stage"] = "collar"
+			r["fight"] = "lookout"
+		"paid":
+			var won: bool = c["lookout"] != "escaped"
+			c["status"] = "active"
+			c.erase("stage")
+			c["evidence"] = ["lookout"]
+			r["speaker"] = "Lad in a flat cap" if won else ""
+			r["text"] = ("Sat on a crate, nursing his ear, the lad talks. " if won else "It's a scrap of paper with a few words scrawled on it. ") + "A man in a carrier’s coat paid him a shilling to watch which carts crossed Brass Bridge, and to tell them the Watch had shut it. The Watch never shut it. Now it’s your case."
+		"notice", "tally", "collector", "order":
+			c["evidence"].append(id)
+			r["speaker"] = "The dispatch clerk" if id == "tally" else ""
+			r["text"] = LEADS[id]
+		"clear", "reopen":
+			if id == "clear":
+				c["choice"] = "clear"
+			c["reopened"] = true
+			r["text"] = "The notice is down and the waiting drivers can pass. Report to the Watch when you're ready."
+		"observe":
+			c["choice"] = "observe"
+			r["speaker"] = "Nobby"
+			r["text"] = "Nobby joins the waiting drivers, looking more like one of them than seems fair. You can watch the collector, or call it off and reopen the crossing."
+		"confront":
+			c["confront"] = "faced"
+			r["text"] = "Mr Ernest Hobb, carrier, comes to collect the morning’s takings and finds you holding his signed order. “A misunderstanding,” he says, and looks for the nearest alley."
+		"arrest":
+			r["fight"] = "hobb"
+		"repay":
+			c["confront"] = "repaid"
+			r["text"] = TRADER + " pays back every carter he turned away, coin by coin, in front of the whole queue. The carters cheer the Watch, which makes a change."
+		"stand-down":
+			game.state.erase("bridge")
+			game.save_game()
+			return {"title": TITLE, "speaker": "", "text": "Enquiry stood down. You can take it up again from City cases.", "stood_down": true}
+		"file-relief", "file-proved":
+			var proved := id == "file-proved"
+			c["status"] = "filed"
+			c["outcome"] = "organiser-proved" if proved else ("collector-observed" if _has("collector") else "passage-reopened")
+			var merit := 5 if proved else 2
+			if c["lookout"] != null and c["lookout"] != "escaped":
+				merit += 1
+			c["merit"] = merit
+			game.state["merit"] = game.merit() + merit
+			r["title"] = "Report filed · " + TITLE
+			r["speaker"] = "Sergeant Colon"
+			r["text"] = _filed_line() + " +%d merit." % merit
+	game.save_game()
+	return r
+
+
+func fight_over(kind: String, result: String) -> Dictionary:
+	## The fight screen reports back here.
+	var c = state()
+	var won := result == "won"
+	var r := {"title": TITLE, "speaker": "", "text": ""}
+	if kind == "lookout":
+		c["stage"] = "fought"
+		c["lookout"] = "arrested" if won else "escaped"
+		r["text"] = "The lad is caught." if won else "The lad got away, but something fell from his pocket."
+	else:
+		c["confront"] = "arrested" if won else "escaped"
+		r["text"] = TRADER + " is under arrest for posing as the Watch." if won else TRADER + " got away. You still have the signed order and the tally."
+	game.save_game()
+	return r

@@ -6,6 +6,7 @@ const RoomScene := preload("res://scripts/room.gd")
 const DutyScreen := preload("res://scripts/duty.gd")
 const UI := preload("res://scripts/ui.gd")
 const BattleScreen := preload("res://scripts/battle.gd")
+const Logic := preload("res://scripts/battle_logic.gd")
 
 var rooms: Array = []
 var menu_layer: CanvasLayer
@@ -129,10 +130,29 @@ func _open_duty() -> void:
 	add_child(layer)
 	duty = DutyScreen.new()
 	layer.add_child(duty)
+	duty.fight_requested.connect(_open_story_fight.bind(layer))
 	duty.closed.connect(func():
 		layer.queue_free()
 		duty = null
 		_show_title())
+
+
+func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
+	## A fight that's part of a case: hide the duty screen, fight, then report back.
+	duty_layer.visible = false
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var fight = BattleScreen.new()
+	fight.logic = Logic.bridge_lookout() if kind == "lookout" else Logic.bridge_hobb()
+	fight.story = true
+	layer.add_child(fight)
+	fight.finished.connect(func(result: String):
+		layer.queue_free()
+		if result == "again":
+			_open_story_fight(kind, duty_layer)
+		else:
+			duty_layer.visible = true
+			duty.after_fight(kind, result))
 
 
 func _open_battle() -> void:

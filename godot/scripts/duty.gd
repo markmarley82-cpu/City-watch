@@ -4,8 +4,10 @@ extends Control
 ## Until the streets are built, "Go to" takes you straight to a place.
 
 signal closed
+signal fight_requested(kind: String)
 
 const UI := preload("res://scripts/ui.gd")
+const BridgeCase := preload("res://scripts/bridge_case.gd")
 const INK := UI.INK
 const INK_SOFT := UI.INK_SOFT
 const CLUE := UI.CLUE
@@ -15,10 +17,13 @@ var status: Label
 var page: VBoxContainer
 var scroll: ScrollContainer
 var first_button: Button
+var bridge
+var name_edit: LineEdit
 
 
 func _ready() -> void:
 	theme = UI.theme()
+	bridge = BridgeCase.new(Game)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(UI.cover("res://assets/ui/watch-desk.webp"))
 	var shade := ColorRect.new()
@@ -80,6 +85,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if event.is_action_pressed("leave"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
@@ -190,6 +197,12 @@ func _button(text: String, action: Callable) -> Button:
 # ---------------------------------------------------------------- pages
 
 func show_home() -> void:
+	if not Game.state.has("recruit"):
+		show_signup()
+		return
+	if bridge.in_progress():
+		show_bridge()
+		return
 	_clear()
 	var c = Game.active_case()
 	if c == null:
@@ -332,6 +345,12 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 func show_board() -> void:
 	_clear()
 	_heading("City cases")
+	if not bridge.started():
+		_button("Thief on Brass Bridge!   —   your first case", func():
+			bridge.start()
+			show_bridge())
+	elif bridge.in_progress():
+		_button("Back to: " + BridgeCase.TITLE, show_bridge)
 	var a = Game.active()
 	if a != null:
 		_say("You're already on " + str(a["title"]) + ". Finish it, or hand it back.")
@@ -375,6 +394,17 @@ func _accept(c: Dictionary) -> void:
 func show_notebook() -> void:
 	_clear()
 	_heading("Notebook")
+	if bridge.started():
+		var bp: Dictionary = bridge.page()
+		_label(BridgeCase.TITLE, 28, INK)
+		if bridge.in_progress():
+			if bp["evidence"].is_empty():
+				_info("No evidence yet.")
+			for e in bp["evidence"]:
+				_note(e)
+		else:
+			_info("✓  " + bridge._filed_line())
+		_gap()
 	var c = Game.active_case()
 	if c != null:
 		var a: Dictionary = Game.active()
@@ -398,3 +428,97 @@ func show_notebook() -> void:
 		_say("Nothing written yet. Take a case.")
 	_gap()
 	_button("Back", show_home)
+
+
+# ---------------------------------------------------------------- sign-up and the Bridge case
+
+func show_signup() -> void:
+	_clear()
+	_heading("Ankh-Morpork City Watch · Recruitment")
+	_speech("The desk sergeant", "“Name? Speak up. And sign here. No, here. That's the bit that says you won't nick anything. Much.”")
+	_gap()
+	_info("Your name, as it'll go on the roll:")
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "Write your name"
+	name_edit.max_length = 24
+	name_edit.custom_minimum_size = Vector2(TEXT_W, 56)
+	name_edit.add_theme_font_size_override("font_size", 28)
+	name_edit.add_theme_color_override("font_color", INK)
+	var line := StyleBoxFlat.new()
+	line.bg_color = Color(1, 1, 1, 0.25)
+	line.border_color = UI.RULE
+	line.border_width_bottom = 2
+	line.content_margin_left = 12
+	name_edit.add_theme_stylebox_override("normal", line)
+	name_edit.add_theme_stylebox_override("focus", line)
+	name_edit.text_submitted.connect(func(_t): _sign())
+	page.add_child(name_edit)
+	name_edit.call_deferred("grab_focus")
+	_gap()
+	# An original oath (not the one from the books).
+	_say("“I promise to keep the peace of this city as far as it will let me; to treat every citizen as innocent until the paperwork says otherwise; to chase wrongdoers at a sensible pace and catch them anyway; and to bring the truncheon back at the end of every shift.”")
+	_info("(Recruit looks, the dwarf and the troll come later; for now you're the standard human recruit.)")
+	_gap()
+	var b := UI.link_button("Sign the oath", _sign)
+	b.custom_minimum_size = Vector2(TEXT_W, 0)
+	page.add_child(b)
+
+
+func _sign() -> void:
+	var n := name_edit.text.strip_edges()
+	if n == "":
+		n = "Recruit"
+	Game.state["recruit"] = {"name": n}
+	Game.save_game()
+	bridge.start()
+	_clear()
+	_heading("Welcome to the Watch")
+	_speech("The desk sergeant", "“Lance-Constable %s, is it? Recruit, for now. Here's your badge. Try not to lose it, it comes out of your wages.”" % n)
+	_info("You pin on badge No. %d. It's slightly bent." % (100 + (n.hash() % 800 + 800) % 800))
+	_gap()
+	_button("Carry on", show_bridge)
+
+
+func show_bridge(result: Dictionary = {}) -> void:
+	_clear()
+	if not bridge.started():
+		show_home()
+		return
+	var p: Dictionary = bridge.page()
+	if result.is_empty():
+		_heading(p["title"])
+		_speech(p["speaker"], p["text"])
+	else:
+		_heading(result.get("title", p["title"]))
+		_speech(result.get("speaker", ""), result["text"])
+		if bridge.in_progress() and p["text"] != result["text"]:
+			_gap()
+			_info(p["text"])
+	_gap()
+	for a in p["actions"]:
+		_button(a[1], _bridge_act.bind(a[0]))
+	if not bridge.in_progress():
+		_button("City cases", show_board)
+	if not p["evidence"].is_empty():
+		_gap()
+		_label("Evidence so far", 24, INK_SOFT)
+	for e in p["evidence"]:
+		_note(e)
+
+
+func _bridge_act(id: String) -> void:
+	var r: Dictionary = bridge.act(id)
+	if r.has("fight"):
+		fight_requested.emit(r["fight"])
+		return
+	if r.get("stood_down", false):
+		_clear()
+		_heading(BridgeCase.TITLE)
+		_say(r["text"])
+		_button("City cases", show_board)
+		return
+	show_bridge(r)
+
+
+func after_fight(kind: String, result: String) -> void:
+	show_bridge(bridge.fight_over(kind, result))

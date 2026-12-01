@@ -5,11 +5,17 @@ extends SceneTree
 const Logic := preload("res://scripts/battle_logic.gd")
 
 func _initialize() -> void:
-	for style in ["sensible", "attack only", "random"]:
+	for fight in ["lookout", "hobb"]:
+		for style in ["sensible", "attack only", "random"]:
+			_run(fight, style)
+	quit()
+
+
+func _run(fight: String, style: String) -> void:
 		var tally := {}
 		var rounds := 0
 		for i in 1000:
-			var b = Logic.bridge_lookout(i)
+			var b = Logic.bridge_lookout(i) if fight == "lookout" else Logic.bridge_hobb(i)
 			var steps := 0
 			while b.result == "" and steps < 200:
 				steps += 1
@@ -19,8 +25,7 @@ func _initialize() -> void:
 					b.ai_turn()
 			tally[b.result] = tally.get(b.result, 0) + 1
 			rounds += b.round_no
-		print(style, ": ", tally, "  average rounds ", rounds / 1000.0)
-	quit()
+		print(fight, " / ", style, ": ", tally, "  average rounds ", rounds / 1000.0)
 
 func _player(b, style: String) -> void:
 	var t: Dictionary = b.target()
@@ -35,15 +40,23 @@ func _player(b, style: String) -> void:
 			1:
 				var k: String = ["smash", "bash", "guard"][b.rng.randi() % 3]
 				if b.can_use_skill(k): b.player_skill(k)
-				else: b.player_attack()
+				else: b.player_attack(t["id"])
 			2:
 				if b.can_use_item("sausage") == "": b.player_item("sausage")
-				else: b.player_attack()
+				else: b.player_attack(t["id"])
 			3: b.player_talk()
 			4: b.player_attack()
 		return
-	if b.arrest_ready(t): b.player_talk()
+	for f in b.foes():
+		if b.arrest_ready(f):
+			b.player_talk(f["id"])
+			return
+	var weakest: Dictionary = b.foes()[0]
+	for f in b.foes():
+		if f["hp"] < weakest["hp"]: weakest = f
+	t = weakest
+	if false: pass
 	elif you["hp"] <= 10 and b.can_use_item("bandage") == "": b.player_item("bandage")
-	elif b.can_use_skill("smash"): b.player_skill("smash")
+	elif b.can_use_skill("smash"): b.player_skill("smash", t["id"])
 	elif you["sta"] < 5: b.player_skill("guard")
-	else: b.player_attack()
+	else: b.player_attack(t["id"])

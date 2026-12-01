@@ -10,10 +10,21 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   case, follow leads, question people, make choices, collect clues in the
   Notebook and file your report for merit and coins. Rank follows merit.
   Until the streets exist, "Go to" takes you straight to a place.
+- **The opening and your first case**: a new game starts with the sign-up form
+  at the Watch House desk (your name and the oath; you get your badge), then
+  the alarm: a thief on Brass Bridge. Run there with Nobby, talk to the robbed
+  carter, chase the lad into a dead-end yard and fight him. He tells you a man
+  in a carrier's coat paid him, and that becomes "The Bridge That Was Closed"
+  (CW-NC-01, ported from `dist/cases/bridge-closure.mjs`, Nobby route): the
+  notice, the dispatch clerk's tally, watching the collector, the signed order,
+  and Mr Hobb, who fights alongside his collector unless you make him pay the
+  carters back. Every route files a report for merit. `scripts/bridge_case.gd`.
 - **Fights**: a side-on, turn-based fight screen (title screen → "Test fight:
   the bridge lookout"). You and Nobby against the lad in a flat cap on Brass
   Bridge. Attack, Skill (truncheon smash, shield bash, guard), Item (Dibbler's
   sausages: +20 stamina, −10 health, not at 10 health or less; bandages),
+  Talk / Arrest and Run, with a "which one?" choice when there are two
+  opponents (Hobb and his collector).
   Talk / Arrest and Run. Health and stamina bars, a "whose turn" banner, hints
   that teach the controls, and Death watching from the side when you're nearly
   done for. Mouse, or keys 1–5, arrows, Enter and Esc. Rules in
@@ -44,5 +55,7 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   its full finding (uses its own save file).
 - `godot --headless --script res://tests/battle.gd`: plays the lookout fight
   1,000 times each with a sensible player, an attack-only player and a random one.
-- `tests/shots.gd`, `tests/battle_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
+- `godot --headless --script res://tests/bridge.gd`: plays every route through
+  the Bridge case.
+- `tests/shots.gd`, `tests/battle_shots.gd`, `tests/bridge_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
   set `SHOTS_DIR`).
