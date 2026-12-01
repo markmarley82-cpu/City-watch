@@ -1,0 +1,514 @@
+extends Node2D
+## One painted room from the browser game: walk with the keyboard or the mouse,
+## look at things and talk to the shopkeeper. Coordinates are painting pixels
+## (the paintings are 1536 x 1024); rooms.json stores most points as fractions.
+
+signal exited
+
+const W := 1536.0
+const H := 1024.0
+const GRID_COLS := 144
+const GRID_ROWS := 96
+const MARGIN := 0.008
+const EXIT_RADIUS := 0.05
+const RECRUIT_BODY := "res://assets/recruit/watch-recruit-body.webp"
+const RECRUIT_PLATE := "res://assets/recruit/watch-recruit-watch-breastplate.webp"
+const CELL := 192
+const FOOT := Vector2(96, 184)
+const RECRUIT_VISIBLE_HEIGHT := 117.0
+
+var data: Dictionary
+var floor_poly := PackedVector2Array()
+var obstacles: Array = []
+var human_height := 240.0
+var speed := 260.0
+
+var painting: Texture2D
+var actors: Node2D
+var player: Node2D
+var player_sprite: AnimatedSprite2D
+var camera: Camera2D
+var hotspots: Array = []
+var foregrounds: Array = []
+var walkable := {}
+
+var route: Array = []
+var pending_spot = null
+
+var ui: CanvasLayer
+var prompt: Label
+var dialogue: PanelContainer
+var dialogue_title: Label
+var dialogue_text: Label
+var talking := false
+
+
+# ---------------------------------------------------------------- setup
+
+func build(room: Dictionary) -> void:
+	data = room
+	human_height = float(room.get("humanHeight", 240))
+	speed = human_height * 1.1
+	for v in room["floor"]:
+		floor_poly.append(Vector2(float(v[0]), float(v[1])))
+	for poly in room["obstacles"]:
+		var o := PackedVector2Array()
+		for v in poly:
+			o.append(Vector2(float(v[0]), float(v[1])))
+		obstacles.append(o)
+
+	painting = load(room["image"])
+	var bg := Sprite2D.new()
+	bg.texture = painting
+	bg.centered = false
+	add_child(bg)
+
+	actors = Node2D.new()
+	actors.y_sort_enabled = true
+	add_child(actors)
+
+	_add_npc(room["npc"])
+	_add_player(_px(room["entry"]))
+	_add_foregrounds(room.get("foreground", []))
+	_add_hotspots(room["hotspots"])
+	_build_grid()
+
+	camera = Camera2D.new()
+	add_child(camera)
+	camera.make_current()
+	_fit_camera()
+	get_viewport().size_changed.connect(_fit_camera)
+
+	_build_ui(room["name"])
+
+
+func _fit_camera() -> void:
+	# Show the whole painting, centred.
+	var view := get_viewport_rect().size
+	var z := minf(view.x / W, view.y / H)
+	camera.zoom = Vector2(z, z)
+	camera.position = Vector2(W / 2.0, H / 2.0)
+
+
+func _add_npc(npc: Dictionary) -> void:
+	var s := Sprite2D.new()
+	s.texture = load(npc["image"])
+	s.centered = false
+	s.offset = -Vector2(float(npc["footX"]), float(npc["footY"]))
+	var k := human_height * float(npc.get("relativeHeight", 1.0)) / float(npc["visibleHeight"])
+	s.scale = Vector2(k, k)
+	var holder := Node2D.new()
+	holder.position = _px(npc["position"])
+	holder.add_child(_shadow())
+	holder.add_child(s)
+	actors.add_child(holder)
+
+
+func _add_player(at: Vector2) -> void:
+	var frames := SpriteFrames.new()
+	var tex := _recruit_texture()
+	# Row 0 is the idle loop (200 ms a frame), row 1 the walk (100 ms a frame).
+	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], true)
+		for c in 6:
+			var a := AtlasTexture.new()
+			a.atlas = tex
+			a.region = Rect2(c * CELL, anim[1] * CELL, CELL, CELL)
+			frames.add_frame(anim[0], a)
+	player_sprite = AnimatedSprite2D.new()
+	player_sprite.sprite_frames = frames
+	player_sprite.centered = false
+	player_sprite.offset = -FOOT
+	var k := human_height / RECRUIT_VISIBLE_HEIGHT
+	player_sprite.scale = Vector2(k, k)
+	player_sprite.play("idle")
+	player = Node2D.new()
+	player.position = at
+	player.add_child(_shadow())
+	player.add_child(player_sprite)
+	actors.add_child(player)
+
+
+func _recruit_texture() -> Texture2D:
+	# The body sheet with the Watch breastplate painted over it.
+	var img: Image = (load(RECRUIT_BODY) as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var plate: Image = (load(RECRUIT_PLATE) as Texture2D).get_image()
+	if plate.is_compressed():
+		plate.decompress()
+	plate.convert(Image.FORMAT_RGBA8)
+	img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
+	return ImageTexture.create_from_image(img)
+
+
+func _shadow() -> Polygon2D:
+	var p := Polygon2D.new()
+	var pts := PackedVector2Array()
+	var rx := human_height * 0.12
+	var ry := human_height * 0.045
+	for i in 24:
+		var t := TAU * i / 24.0
+		pts.append(Vector2(cos(t) * rx, sin(t) * ry))
+	p.polygon = pts
+	p.color = Color(0, 0, 0, 0.3)
+	return p
+
+
+func _add_foregrounds(list: Array) -> void:
+	# Bits of the painting (door jambs, counters) cut out and drawn again on top,
+	# so you can walk behind them. Shown only while the player is behind.
+	for f in list:
+		var mask := PackedVector2Array()
+		for v in f["mask"]:
+			mask.append(Vector2(float(v[0]), float(v[1])))
+		var base := PackedVector2Array()
+		for v in f["base"]:
+			base.append(Vector2(float(v[0]), float(v[1])))
+		var p := Polygon2D.new()
+		p.texture = painting
+		p.polygon = mask
+		p.uv = mask
+		p.z_index = 5
+		p.visible = false
+		add_child(p)
+		foregrounds.append({"poly": p, "base": base})
+
+
+func _add_hotspots(list: Array) -> void:
+	for h in list:
+		hotspots.append(h)
+		var stand := _px(h["stand"])
+		var m := Node2D.new()
+		m.position = stand + Vector2(0, -human_height * 0.2)
+		m.z_index = 6
+		var d := Polygon2D.new()
+		d.polygon = PackedVector2Array([Vector2(0, -10), Vector2(10, 0), Vector2(0, 10), Vector2(-10, 0)])
+		d.color = Color("fff4d6") if h["kind"] == "talk" else Color("f0e2b6")
+		m.add_child(d)
+		add_child(m)
+
+
+# ---------------------------------------------------------------- walking rules
+# Ported from the browser game's room-core.mjs so rooms behave the same.
+
+func _px(v) -> Vector2:
+	return Vector2(float(v[0]) * W, float(v[1]) * H)
+
+
+func _inside(q: Vector2) -> bool:
+	if not Geometry2D.is_point_in_polygon(q, floor_poly):
+		return false
+	for o in obstacles:
+		if Geometry2D.is_point_in_polygon(q, o):
+			return false
+	return true
+
+
+func can_stand(p: Vector2) -> bool:
+	var q := Vector2(p.x / W, p.y / H)
+	for d in [Vector2.ZERO, Vector2(MARGIN, 0), Vector2(-MARGIN, 0), Vector2(0, MARGIN), Vector2(0, -MARGIN)]:
+		if not _inside(q + d):
+			return false
+	return true
+
+
+func _frac_dist(a: Vector2, b: Vector2) -> float:
+	return Vector2((b.x - a.x) / W, (b.y - a.y) / H).length()
+
+
+func segment_clear(a: Vector2, b: Vector2) -> bool:
+	var steps := maxi(1, ceili(_frac_dist(a, b) / 0.003))
+	for i in steps + 1:
+		if not can_stand(a.lerp(b, float(i) / steps)):
+			return false
+	return true
+
+
+func _build_grid() -> void:
+	for y in GRID_ROWS:
+		for x in GRID_COLS:
+			var p := Vector2((x + 0.5) / GRID_COLS * W, (y + 0.5) / GRID_ROWS * H)
+			if can_stand(p):
+				walkable[y * GRID_COLS + x] = p
+
+
+func _nearest_node(p: Vector2, limit: float, need_clear: bool) -> int:
+	var best := -1
+	var d := limit
+	for id in walkable:
+		var q: Vector2 = walkable[id]
+		var n := _frac_dist(p, q)
+		if n < d and (not need_clear or segment_clear(p, q)):
+			d = n
+			best = id
+	return best
+
+
+func pathfind(start: Vector2, goal: Vector2) -> Array:
+	if not can_stand(goal):
+		return []
+	if segment_clear(start, goal):
+		return [goal]
+	var from := _nearest_node(start, 0.035, true)
+	var to := _nearest_node(goal, 0.035, true)
+	if from < 0 or to < 0:
+		return []
+	var previous := {from: -1}
+	var queue: Array = [from]
+	var i := 0
+	while i < queue.size() and not previous.has(to):
+		var a: int = queue[i]
+		i += 1
+		var x := a % GRID_COLS
+		var y := a / GRID_COLS
+		for dir in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			var nx: int = x + dir.x
+			var ny: int = y + dir.y
+			if nx < 0 or nx >= GRID_COLS or ny < 0 or ny >= GRID_ROWS:
+				continue
+			var b := ny * GRID_COLS + nx
+			if not walkable.has(b) or previous.has(b):
+				continue
+			if dir.x != 0 and dir.y != 0 and (not walkable.has(y * GRID_COLS + nx) or not walkable.has(ny * GRID_COLS + x)):
+				continue
+			previous[b] = a
+			queue.append(b)
+	if not previous.has(to):
+		return []
+	var out: Array = []
+	var id: int = to
+	while id != -1:
+		out.push_front(walkable[id])
+		id = previous[id]
+	out.append(goal)
+	return _smooth(start, out)
+
+
+func _smooth(start: Vector2, points: Array) -> Array:
+	# Skip grid corners when a straight line is clear, so walking looks natural.
+	var out: Array = []
+	var from := start
+	var i := 0
+	while i < points.size():
+		var j := points.size() - 1
+		while j > i and not segment_clear(from, points[j]):
+			j -= 1
+		out.append(points[j])
+		from = points[j]
+		i = j + 1
+	return out
+
+
+# ---------------------------------------------------------------- play
+
+func _process(delta: float) -> void:
+	if talking:
+		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
+			_close_dialogue()
+		return
+	if Input.is_action_just_pressed("leave"):
+		exited.emit()
+		return
+
+	var start := player.position
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir != Vector2.ZERO:
+		route.clear()
+		pending_spot = null
+		var step := dir * speed * delta
+		for s in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
+			if s != Vector2.ZERO and segment_clear(player.position, player.position + s):
+				player.position += s
+				break
+	elif not route.is_empty():
+		var target: Vector2 = route[0]
+		var to_go := target - player.position
+		var move := speed * delta
+		if to_go.length() <= move:
+			player.position = target
+			route.pop_front()
+			if route.is_empty() and pending_spot != null:
+				var spot = pending_spot
+				pending_spot = null
+				_use(spot)
+		else:
+			player.position += to_go.normalized() * move
+	if talking:
+		return
+
+	var moved := player.position - start
+	if moved.length() > 0.01:
+		if absf(moved.x) > 0.01:
+			player_sprite.flip_h = moved.x > 0
+		if player_sprite.animation != "walk":
+			player_sprite.play("walk")
+	elif player_sprite.animation != "idle":
+		player_sprite.play("idle")
+
+	_update_foregrounds()
+
+	var near = _nearest_spot()
+	if near == null:
+		prompt.text = "WASD or click to walk.   Esc to leave."
+	elif near["kind"] == "exit":
+		prompt.text = "[E]  Leave"
+	else:
+		prompt.text = "[E]  " + str(near["title"])
+	if Input.is_action_just_pressed("interact") and near != null:
+		_use(near)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if talking:
+		_close_dialogue()
+		return
+	var at := get_global_mouse_position()
+	# Clicked on (or near) something to look at? Walk there and use it.
+	for h in hotspots:
+		var stand := _px(h["stand"])
+		if at.distance_to(stand) < 50 or at.distance_to(stand + Vector2(0, -human_height * 0.2)) < 50:
+			_walk_to(stand, h)
+			return
+	var goal := at
+	if not can_stand(goal):
+		var id := _nearest_node(goal, 10.0, false)
+		if id < 0:
+			return
+		goal = walkable[id]
+	_walk_to(goal, null)
+
+
+func _walk_to(goal: Vector2, spot) -> void:
+	route = pathfind(player.position, goal)
+	pending_spot = spot if not route.is_empty() else null
+	if route.is_empty() and spot != null and _frac_dist(player.position, goal) <= float(spot["radius"]):
+		_use(spot)
+
+
+func _nearest_spot():
+	var best = null
+	var d := INF
+	for h in hotspots:
+		var n := _frac_dist(player.position, _px(h["stand"]))
+		if n <= float(h["radius"]) and n < d:
+			d = n
+			best = h
+	if best == null and _frac_dist(player.position, _px(data["entry"])) <= EXIT_RADIUS:
+		best = {"kind": "exit", "title": "Leave"}
+	return best
+
+
+func _use(spot: Dictionary) -> void:
+	if spot["kind"] == "exit":
+		exited.emit()
+		return
+	var npc_x := _px(data["npc"]["position"]).x
+	if spot["kind"] == "talk":
+		player_sprite.flip_h = npc_x > player.position.x
+	_open_dialogue(str(spot["title"]), str(spot["text"]))
+
+
+func _update_foregrounds() -> void:
+	for f in foregrounds:
+		var base: PackedVector2Array = f["base"]
+		var left := INF
+		var right := -INF
+		for v in base:
+			left = minf(left, v.x)
+			right = maxf(right, v.x)
+		var x := clampf(player.position.x, left, right)
+		var depth := -INF
+		for i in base.size():
+			var a := base[i]
+			var b := base[(i + 1) % base.size()]
+			if x < minf(a.x, b.x) or x > maxf(a.x, b.x):
+				continue
+			if is_equal_approx(a.x, b.x):
+				depth = maxf(depth, maxf(a.y, b.y))
+			else:
+				depth = maxf(depth, a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x))
+		f["poly"].visible = depth > -INF and player.position.y < depth - 1.0
+
+
+# ---------------------------------------------------------------- on-screen text
+
+func _build_ui(title_text: String) -> void:
+	ui = CanvasLayer.new()
+	add_child(ui)
+
+	var title := Label.new()
+	title.text = title_text
+	title.position = Vector2(24, 16)
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", Color("f3e6c4"))
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	ui.add_child(title)
+
+	prompt = Label.new()
+	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	prompt.offset_bottom = -24
+	prompt.add_theme_font_size_override("font_size", 26)
+	prompt.add_theme_color_override("font_color", Color("fff4d6"))
+	prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	ui.add_child(prompt)
+
+	dialogue = PanelContainer.new()
+	dialogue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dialogue.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	dialogue.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	dialogue.offset_bottom = -80
+	dialogue.custom_minimum_size = Vector2(900, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("efe3c2")
+	style.border_color = Color("6b4f2c")
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(24)
+	dialogue.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	dialogue.add_child(box)
+	dialogue_title = Label.new()
+	dialogue_title.add_theme_font_size_override("font_size", 30)
+	dialogue_title.add_theme_color_override("font_color", Color("3a2a16"))
+	box.add_child(dialogue_title)
+	dialogue_text = Label.new()
+	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_text.custom_minimum_size = Vector2(850, 0)
+	dialogue_text.add_theme_font_size_override("font_size", 24)
+	dialogue_text.add_theme_color_override("font_color", Color("3a2a16"))
+	box.add_child(dialogue_text)
+	var hint := Label.new()
+	hint.text = "[E] or click to close"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color("7a6440"))
+	box.add_child(hint)
+	dialogue.visible = false
+	ui.add_child(dialogue)
+
+
+func _open_dialogue(title_text: String, body: String) -> void:
+	route.clear()
+	pending_spot = null
+	player_sprite.play("idle")
+	dialogue_title.text = title_text
+	dialogue_text.text = body
+	dialogue.visible = true
+	prompt.visible = false
+	talking = true
+
+
+func _close_dialogue() -> void:
+	dialogue.visible = false
+	prompt.visible = true
+	talking = false
