@@ -1,6 +1,6 @@
 extends SceneTree
-## Screenshots of the front page as a recruit (small cases "In Brief") and as a
-## corporal (your doings lead), in both papers. Needs a display; set SHOTS_DIR.
+## Screenshots of both papers, scrolled through, as a recruit and as a corporal.
+## Needs a display; set SHOTS_DIR.
 
 func _initialize() -> void:
 	await process_frame
@@ -12,23 +12,18 @@ func _initialize() -> void:
 	game.state["merit"] = 0
 	var paper = load("res://scripts/newspaper.gd").new()
 	root.add_child(paper)
-	for i in 8: await process_frame
-	_save("news-recruit-times")
-	print("RECRUIT lead=", paper.news.edition("times")["lead"]["headline"], " brief=", paper.news.edition("times")["brief"].size())
+	for which in ["times", "inquirer"]:
+		paper.show_paper(which)
+		for i in 8: await process_frame
+		for k in 3:
+			paper.scroll.scroll_vertical = k * 760
+			for i in 4: await process_frame
+			_save("news-recruit-%s-%d" % [which, k])
 	game.state["bridge"] = {"status": "filed", "confront": "arrested", "outcome": "organiser-proved", "filedAt": 2000.0, "evidence": []}
 	game.state["merit"] = 45
 	paper.show_paper("inquirer")
 	for i in 8: await process_frame
-	_save("news-corporal-inquirer")
-	paper.show_paper("times")
-	for i in 8: await process_frame
-	_save("news-corporal-times")
-	paper.show_paper("inquirer")
-	for i in 8: await process_frame
-	paper.scroll.scroll_vertical = 900
-	for i in 8: await process_frame
-	_save("news-corporal-inquirer-lower")
-	print("CORPORAL lead=", paper.news.edition("times")["lead"]["headline"], " second=", paper.news.edition("times")["second"]["headline"])
+	_save("news-corporal-inquirer-0")
 	game.reset()
 	quit()
 

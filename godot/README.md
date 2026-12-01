@@ -29,23 +29,16 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   that teach the controls, and Death watching from the side when you're nearly
   done for. Mouse, or keys 1–5, arrows, Enter and Esc. Rules in
   `scripts/battle_logic.gd`, screen in `scripts/battle.gd`.
-- **The morning papers**, each laid out like the British paper it sends up
+- **The morning papers**, matching the browser game's newspaper reader and art
   (title screen → "Read the morning papers", or "Papers" on the duty screen;
-  T / I to switch, mouse wheel to read on, Esc to put down):
-  - *The Times* is an old London broadsheet, the paper of record: nameplate with
-    ears, six narrow columns of close type, small ads and public notices filling
-    the left-hand columns as the real Times front page did until 1966, plain
-    capital column heads, one small engraving, letters "To the Editor", and your
-    doings under "Police Intelligence". No big headlines.
-  - *The Inquirer* is a red-top tabloid after the approved concept art: a huge
-    splash headline and deck over one big picture, the story in two columns, a
-    boxed side story, and a red "Inside" strip of teasers (the "puff").
-  The city's news leads; your doings rise with your rank. Small cases start as a
-  line (Police Intelligence / Copper Corner), bigger ones like the Bridge case
-  one step up, rising to a column story and finally the lead or the splash.
-  A new edition comes out with every report. Ambient copy from
-  `data/editorial.json` (the browser game's own); Bridge copy from
-  `dist/newspapers/watch-news.mjs`. `scripts/news.gd`, `scripts/newspaper.gd`.
+  T / I to switch, mouse wheel to read on, Esc to close): one tall sheet of
+  newsprint with the paper's own nameplate, the lead story with its engraving,
+  then ruled sections pairing a story and captioned picture with a column of
+  boxed classifieds, notices and letters. The Inquirer is the same sheet with
+  its red-top nameplate and capital headlines. The city's news leads; your
+  doings rise with your rank, from a boxed line ("Police intelligence" /
+  "Copper corner") to a section story to the lead. `scripts/news.gd`,
+  `scripts/newspaper.gd`.
 - **Saving**: progress saves itself after every step (`user://save.json`).
   "Start again" on the title screen wipes it.
 
