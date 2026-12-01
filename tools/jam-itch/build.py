@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Build the City Watch jam entry for itch.io from dist/.
+
+itch.io allows a browser game at most 1000 files and 500 MB unpacked, with no single
+file over 200 MB. The game is thousands of small files, so they are packed into a few
+pack files; sw.js serves them back to the game. Only dist/ is read; nothing in it changes.
+
+    python3 tools/jam-itch/build.py            -> jam-build/ and city-watch-the-point-itch.zip
+"""
+import hashlib, json, os, sys, time, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DIST = ROOT / 'dist'
+HERE = Path(__file__).resolve().parent
+OUT = ROOT / 'jam-build'
+ZIP = ROOT / 'city-watch-the-point-itch.zip'
+PACK_LIMIT = 40 * 1024 * 1024          # bytes per pack file
+# Not part of the browser game: the old Godot web test, test pages, the Drive inventory.
+SKIP_DIRS = {'godot', 'half'}
+def skip(rel):
+    parts = rel.split('/')
+    name = parts[-1]
+    return (parts[0] in SKIP_DIRS or name.startswith('play-') and name.endswith('.html')
+            or name == 'source-inventory.json' or name == '.DS_Store')
+
+# The packed copy must accept the jam loader (sw.js) as the page's service worker. The game's own
+# storage guard refuses any service worker, so the packed copy of that guard lets this one through.
+PATCHES = {
+    'cw-lab-isolation.js': [(
+        "        if (worker) {\n          if (worker.controller) throw",
+        "        const jamLoader = !!(worker && worker.controller && /\\/sw\\.js\\?b=/.test(worker.controller.scriptURL));\n"
+        "        if (worker && !jamLoader) {\n          if (worker.controller) throw")],
+}
+def patched(rel, data):
+    for old, new in PATCHES.get(rel, []):
+        text = data.decode('utf-8')
+        if text.count(old) != 1: sys.exit('Jam patch no longer matches ' + rel)
+        data = text.replace(old, new).encode('utf-8')
+    return data
+
+def main():
+    files = sorted(p for p in DIST.rglob('*') if p.is_file() and not skip(p.relative_to(DIST).as_posix()))
+    if OUT.exists():
+        for p in sorted(OUT.rglob('*'), reverse=True):
+            p.unlink() if p.is_file() else p.rmdir()
+    (OUT / 'packs').mkdir(parents=True)
+    digest = hashlib.sha1()
+    packs, index, cur, cur_size = [], {}, None, 0
+    def new_pack():
+        nonlocal cur, cur_size
+        if cur: cur.close()
+        name = 'pack-%02d.bin' % len(packs)
+        packs.append(name); cur = open(OUT / 'packs' / name, 'wb'); cur_size = 0
+    new_pack()
+    for p in files:
+        data = patched(p.relative_to(DIST).as_posix(), p.read_bytes())
+        if cur_size and cur_size + len(data) > PACK_LIMIT: new_pack()
+        index[p.relative_to(DIST).as_posix()] = [len(packs) - 1, cur_size, len(data)]
+        cur.write(data); cur_size += len(data); digest.update(data)
+    cur.close()
+    build = digest.hexdigest()[:10]
+    (OUT / 'packs' / 'index.json').write_text(json.dumps({'build': build, 'packs': packs, 'files': index}, separators=(',', ':')))
+    for name in ('index.html', 'sw.js'):
+        (OUT / name).write_text((HERE / name).read_text().replace('__BUILD__', build))
+    out_files = [p for p in OUT.rglob('*') if p.is_file()]
+    total = sum(p.stat().st_size for p in out_files)
+    biggest = max(p.stat().st_size for p in out_files)
+    if ZIP.exists(): ZIP.unlink()
+    with zipfile.ZipFile(ZIP, 'w', zipfile.ZIP_STORED) as z:
+        for p in sorted(out_files): z.write(p, p.relative_to(OUT).as_posix())
+    report = {'build': build, 'gameFiles': len(files), 'zipFiles': len(out_files), 'unpackedMB': round(total / 2**20, 1),
+              'biggestFileMB': round(biggest / 2**20, 1), 'zipMB': round(ZIP.stat().st_size / 2**20, 1)}
+    print(json.dumps(report))
+    ok = len(out_files) <= 1000 and total <= 500 * 2**20 and biggest <= 200 * 2**20
+    if not ok: sys.exit('Over the itch.io limits: ' + json.dumps(report))
+
+if __name__ == '__main__':
+    main()

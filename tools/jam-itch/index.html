@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>City Watch: The Point</title>
+<style>
+  html,body{margin:0;height:100%;background:#16110b;color:#e8d9b5;font:17px/1.45 Georgia,'Times New Roman',serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  h1{font-size:30px;margin:0 0 6px;color:#f3e2b3;letter-spacing:.02em}
+  p{max-width:34em;margin:6px 0}
+  .small{font-size:13px;opacity:.7}
+  #status{margin-top:18px;min-height:1.5em}
+  button{margin-top:14px;font:inherit;padding:10px 22px;background:#6b4a1e;color:#f6ead0;border:2px solid #b8913f;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>City Watch: The Point</h1>
+  <p>A new recruit in the Ankh-Morpork City Watch. Somebody shut Brass Bridge. Point the finger.</p>
+  <p id="status">Unpacking the city…</p>
+  <p class="small">Unofficial, non-commercial fan game. Discworld is © the Terry Pratchett estate; not affiliated with or endorsed by its owners.</p>
+</main>
+<script>
+(async () => {
+  const status = document.getElementById('status');
+  const fail = (text) => {
+    status.textContent = text;
+    const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload();
+    status.after(b);
+  };
+  if (!('serviceWorker' in navigator)) {
+    return fail('This browser blocked the game’s loader. Try opening the game in a new tab, or in Chrome, Edge, Firefox or Safari.');
+  }
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js?b=__BUILD__', { scope: './' });
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+        setTimeout(resolve, 4000);
+      });
+    }
+    // Check the loader really answers before handing over to the game.
+    const probe = await fetch('play/index.html', { cache: 'no-store' });
+    if (!probe.ok || !navigator.serviceWorker.controller && !reg.active) throw new Error('loader not answering (' + probe.status + ')');
+    location.replace('play/index.html');
+  } catch (e) {
+    fail('The city could not be unpacked: ' + e.message + '. If you are playing inside the itch.io page, try the fullscreen button or open it in a new tab.');
+  }
+})();
+</script>
+</body>
+</html>
