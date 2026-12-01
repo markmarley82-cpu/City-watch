@@ -12,6 +12,13 @@ var rooms: Array = []
 var menu_layer: CanvasLayer
 var room  # room.gd instance
 var duty  # duty.gd instance
+var city  # city.gd instance
+var city_door := ""  # where to come back out when leaving a building
+const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "street-smithy", "new-curry-house": "street-curry-house",
+	"new-butcher": "street-butcher", "new-cooper-workshop": "street-cooper-workshop", "new-pawnbroker": "street-pawnbroker",
+	"new-lodging": "street-lodging", "new-quay-lodging": "street-quay-lodging", "new-cobbler": "street-cobbler",
+	"new-ship-chandler": "street-ship-chandler", "new-bonded-warehouse": "street-bonded-warehouse",
+	"new-rope-maker": "street-rope-maker", "new-cooper": "street-cooper"}
 
 
 func _ready() -> void:
@@ -106,6 +113,7 @@ func _show_title() -> void:
 	var box := _screen(true)
 	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
+	_menu_button(box, "Walk Watch Square", func(): _open_city("watch"))
 	_menu_button(box, "Walk the shops", _show_menu)
 	_menu_button(box, "Read the morning papers", _open_papers)
 	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
@@ -135,10 +143,18 @@ func _open_duty() -> void:
 	duty = DutyScreen.new()
 	layer.add_child(duty)
 	duty.fight_requested.connect(_open_story_fight.bind(layer))
+	duty.go_outside.connect(func():
+		layer.queue_free()
+		duty = null
+		Audio.play("door-close")
+		_open_city("watch"))
 	duty.closed.connect(func():
 		layer.queue_free()
 		duty = null
-		_show_title())
+		if city_door != "":
+			_open_city(city_door)
+		else:
+			_show_title())
 
 
 func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
@@ -312,4 +328,46 @@ func _on_room_exited() -> void:
 	Audio.play("door-close")
 	room.queue_free()
 	room = null
-	_show_menu()
+	if city_door != "":
+		_open_city(city_door)
+	else:
+		_show_menu()
+
+
+# ---------------------------------------------------------------- the streets
+
+func _open_city(at_door: String) -> void:
+	_close_menu()
+	if city != null:
+		city.queue_free()
+	Audio.scene("patrol")
+	city = load("res://scripts/city.gd").new()
+	add_child(city)
+	city.build("watch-square", at_door)
+	city.enter_door.connect(_on_city_door)
+	city.leave_city.connect(func():
+		city.queue_free()
+		city = null
+		city_door = ""
+		_show_title())
+
+
+func _on_city_door(id: String, door_name: String) -> void:
+	if id == "watch" or SHOP_DOORS.has(id):
+		city_door = id
+		city.queue_free()
+		city = null
+		Audio.play("door-open")
+		if id == "watch":
+			_open_duty()
+		else:
+			for r in rooms:
+				if r["id"] == SHOP_DOORS[id]:
+					_open_room(r)
+					return
+		return
+	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now. Try the Watch House, the smithy, the cobbler or the ship chandler.", null)
+
+
+func _city_ui() -> Control:
+	return city.ui.get_child(0)

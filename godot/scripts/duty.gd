@@ -5,6 +5,7 @@ extends Control
 
 signal closed
 signal fight_requested(kind: String)
+signal go_outside
 
 const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
@@ -67,6 +68,7 @@ func _ready() -> void:
 	kit.add_child(UI.icon_button("res://assets/ui/notebook.webp", "Notebook", show_notebook))
 	kit.add_child(UI.icon_button("res://assets/ui/map.webp", "City cases", show_board))
 	kit.add_child(UI.leather_button("Papers", show_papers, 22))
+	kit.add_child(UI.leather_button("Go outside", func(): go_outside.emit(), 22))
 	kit.add_child(UI.leather_button("Leave", func(): closed.emit(), 22))
 
 	# Middle: the parchment sheet on the desk.

@@ -1,0 +1,14 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const root=require('path').resolve(__dirname,'../dist');
+const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2','.mp3':'audio/mpeg','.avif':'image/avif'};
+const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');if(!u.pathname.startsWith('/City-watch/')){res.writeHead(404);return res.end();}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(12))||'index.html');if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);return res.end();}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/City-watch/';const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+try{const page=await (await browser.newContext({viewport:{width:1280,height:800}})).newPage();
+await page.goto(base+'index.html?lighting-preview=day&lite=1',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>['ready','failed'].includes(document.body.dataset.cityBoot),null,{timeout:240000});
+const r=await page.evaluate(()=>{const c=window.CWP21City,w=c.world;
+ const walk=[...w.members.keys()];
+ const doors=[...w.doors.entries()].map(([id,d])=>({id,name:d.name,position:d.position,edge:d.edge,held:!!d.held,footprint:d.engine_footprint_polygon||null}));
+ return {projection:'world px: x=28*(cx-cy), y=14*(cx+cy)',walk,doors};});
+fs.writeFileSync((process.env.CAPTURE_DIR||'capture')+'/world.json',JSON.stringify(r));console.log(r.walk.length,r.doors.length);
+}finally{await browser.close();server.close();}})();

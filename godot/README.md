@@ -5,6 +5,16 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
 
 ## What's in it so far (1 Dec 2026)
 
+- **Watch Square streets**: walk out of the Watch House into the browser game's
+  own streets around Watch Square (title screen → "Walk Watch Square", or "Go
+  outside" on the duty screen). WASD or click to walk; buildings in front of you
+  fade so you can see yourself. Walk up to the Watch House, the smithy, the
+  cobbler or the ship chandler and press E (or the Enter button) to go in;
+  leaving puts you back on the street. The scenery is recorded from the browser
+  game's renderer with `tools/capture-city.cjs` and converted by
+  `tools/godot-city-convert.py` into `assets/city/watch-square/` and
+  `data/city-watch-square.json` (ground, buildings, walkable squares, doors).
+  `scripts/city.gd`.
 - **Sign-up**: choose your recruit (three human looks, a dwarf or a troll, from
   the browser game's HD recruit sheets), write your name and sign the oath. The
   oath is read at runtime from the browser game's own file
