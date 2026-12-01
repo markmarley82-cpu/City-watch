@@ -60,6 +60,7 @@ func _ready() -> void:
 	kit.add_child(UI.icon_button("res://assets/ui/duty.webp", "Current case", show_home))
 	kit.add_child(UI.icon_button("res://assets/ui/notebook.webp", "Notebook", show_notebook))
 	kit.add_child(UI.icon_button("res://assets/ui/map.webp", "City cases", show_board))
+	kit.add_child(UI.leather_button("Papers", show_papers, 22))
 	kit.add_child(UI.leather_button("Leave", func(): closed.emit(), 22))
 
 	# Middle: the parchment sheet on the desk.
@@ -84,8 +85,14 @@ func _ready() -> void:
 	show_home()
 
 
+func show_papers() -> void:
+	var paper = load("res://scripts/newspaper.gd").new()
+	add_child(paper)
+	paper.closed.connect(paper.queue_free)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or get_children().any(func(c): return c.has_signal("closed") and c.get_script() != null and c.get_script().resource_path.ends_with("newspaper.gd")):
 		return
 	if event.is_action_pressed("leave"):
 		closed.emit()

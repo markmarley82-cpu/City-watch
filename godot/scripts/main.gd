@@ -106,6 +106,7 @@ func _show_title() -> void:
 	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
 	var first := _menu_button(box, "Go on duty", _open_duty)
 	_menu_button(box, "Walk the shops", _show_menu)
+	_menu_button(box, "Read the morning papers", _open_papers)
 	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
 	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
 	_menu_button(box, "Quit", func(): get_tree().quit())
@@ -153,6 +154,17 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 		else:
 			duty_layer.visible = true
 			duty.after_fight(kind, result))
+
+
+func _open_papers() -> void:
+	_close_menu()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var paper = load("res://scripts/newspaper.gd").new()
+	layer.add_child(paper)
+	paper.closed.connect(func():
+		layer.queue_free()
+		_show_title())
 
 
 func _open_battle() -> void:

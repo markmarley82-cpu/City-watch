@@ -190,6 +190,7 @@ func act(id: String) -> Dictionary:
 		"file-relief", "file-proved":
 			var proved := id == "file-proved"
 			c["status"] = "filed"
+			c["filedAt"] = Time.get_unix_time_from_system()
 			c["outcome"] = "organiser-proved" if proved else ("collector-observed" if _has("collector") else "passage-reopened")
 			var merit := 5 if proved else 2
 			if c["lookout"] != null and c["lookout"] != "escaped":
