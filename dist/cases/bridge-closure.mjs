@@ -198,7 +198,7 @@ export function apply(record,{id,mentor,position}){
   }
   if(id==='lineup'){
     c.lineup={pick:null,wrong:0};
-    return {next,message:'Three carriers are waiting by the rail to collect the morning’s takings. One of them shut this bridge. Point him out.'};
+    return {next,message:mentor==='WATCH-03'?'Sergeant Colon herds the carriers waiting for the morning’s takings into a line by the rail. “Right, recruit. Your collar. Which one?”':'Nobby rounds up the carriers waiting for the morning’s takings and lines them up by the rail. “Go on then. Which one?”'};
   }
   if(id.startsWith('point-')){
     const s=SUSPECTS.find(x=>'point-'+x.id===id);
@@ -264,8 +264,8 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
 .cw-pick:hover,.cw-pick:focus-visible{transform:translateY(-3px);border-color:#e0b860;outline:none}
 .cw-pick.chosen{border-color:#f2cf73;box-shadow:0 0 0 3px rgba(242,207,115,.45),0 6px 14px rgba(0,0,0,.45);transform:translateY(-4px)}
 .cw-pick img{display:block;width:84px;height:98px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
-.cw-pick.slip{width:180px;min-height:0;background:#f3e6c6;color:#3a2a17;border-color:#b0894a;font-weight:normal;text-align:left;padding:10px}
-.cw-pick.slip b{display:block;margin-bottom:4px;font-size:14px}
+.cw-pick.slip{width:132px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f3e6c6;color:#3a2a17;border-color:#b0894a;font-weight:normal;text-align:left;padding:10px}
+.cw-pick.slip b{display:block;font-size:14px}
 .cw-pick.cleared{cursor:default;transform:none}
 .cw-pick.cleared>img,.cw-pick.cleared>div:not(.cw-stamp),.cw-pick.cleared>b{opacity:.4;filter:grayscale(.85)}
 .cw-stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-14deg);padding:2px 8px;border:3px solid #a3241c;color:#a3241c;
@@ -293,7 +293,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
       const el=doc.createElement('div');el.className='cw-pick'+(p.key?'':' slip')+(p.cleared?' cleared':'');el.setAttribute('role','listitem');el.tabIndex=p.cleared?-1:0;
       if(p.key){const img=doc.createElement('img');img.alt=p.name;img.src='assets/characters-drawn-v1/'+p.key+'-portrait.webp';el.append(img);
         const n=doc.createElement('div');n.textContent=p.label||p.name;el.append(n);}
-      else{const b=doc.createElement('b');b.textContent=p.name;el.append(b,p.look);}
+      else{const b=doc.createElement('b');b.textContent=p.name;el.append(b);}
       if(p.cleared){const stamp=doc.createElement('div');stamp.className='cw-stamp'+(p.id===stampNew?' new':'');stamp.textContent=p.key?'Not them':'No good';el.append(stamp);}
       el.onclick=()=>choose(p,el);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p,el);}};
       el.onmouseenter=()=>{if(!chosen&&!p.cleared)look.textContent=(p.name?p.name+'. ':'')+(p.look||'');};
@@ -353,13 +353,14 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
           lineup(SUSPECTS.map(x=>({id:x.id,name:x.name,label:x.name.split(',')[0],key:x.key,look:x.look,short:x.name.split(',')[0],cleared:(c.lineup.tried||[]).includes(x.id)})),
             {prompt:'Tap a carrier to take a closer look. Your evidence is in your Notebook.',stampNew,onPoint:p=>act(pointActs.get('point-'+p.id),render)});
         } else {
-          line('p','Mr Hobb folds his arms. “Prove it.” Point to the evidence.');
+          line('p','Point to the evidence that proves it was him.');
           lineup(c.evidence.filter(k=>SHORT[k]).map(k=>({id:k,name:SHORT[k].replace(/^the /,'').replace(/^./,x=>x.toUpperCase()),look:evidenceText(k),short:SHORT[k],cleared:(c.lineup.triedEvidence||[]).includes(k)})),
             {prompt:'Tap a piece of evidence to read it.',stampNew,onPoint:p=>act(pointActs.get('prove-'+p.id),render)});
         }
       } else {
         line('p',roster[c.partner]+' · '+(c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
-        if(c.evidence.length){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
+        // Once Hobb is caught the choice matters more than the list: keep the buttons on screen.
+        if(c.evidence.length&&c.confront!=='faced'&&c.confront!=='fighting'){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
       }
       if(record.pending||record.state.flags.p21PatrolRounds?.active)line('p','Finish or stand down the current patrol before returning to this enquiry.');
       else if(c.partner!==mentor)line('p','Return with '+roster[c.partner]+', or stand down the enquiry at Watch Square.');

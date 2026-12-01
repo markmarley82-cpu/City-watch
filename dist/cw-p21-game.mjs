@@ -147,7 +147,10 @@ function bridgePeople(record){
    {id:'bridge-onlooker-student',name:'Student wizard',key:'scholar',p:at([136,165]),stop:'bridge'},
    {id:'bridge-onlooker-matches',name:'Match-seller',key:'urchin',p:at([131,164]),stop:'bridge'});
   if(['cornered','collar','fought'].includes(c.stage))bridgeLookout.p=at([120,158]);
-  if(c.stage!=='alarm'&&!(c.stage==='fought'&&c.lookoutResult==='escaped'))list.push(bridgeLookout);
+  // After a reload mid-chase the lad has no position yet: start him back at the rail (a null
+  // position crashed the city's drawing and stopped the game loading).
+  if(c.stage==='chase'&&!bridgeLookout.p)bridgeLookout.p=at([135,163]);
+  if(bridgeLookout.p&&c.stage!=='alarm'&&!(c.stage==='fought'&&c.lookoutResult==='escaped'))list.push(bridgeLookout);
   return list;
  }
  const at=q=>nearest(q),list=[{id:'bridge-clerk',name:'Dispatch clerk',key:'scholar',p:at([123,165]),stop:'clerk'}];
@@ -360,7 +363,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point2'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point4'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -579,7 +582,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point2'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point4'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});
