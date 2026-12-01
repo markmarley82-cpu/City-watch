@@ -9,6 +9,7 @@ signal fight_requested(kind: String)
 const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
 const Incidents := preload("res://scripts/incidents.gd")
+const Partners := preload("res://scripts/partners.gd")
 const INK := UI.INK
 const INK_SOFT := UI.INK_SOFT
 const CLUE := UI.CLUE
@@ -206,9 +207,20 @@ func _button(text: String, action: Callable) -> Button:
 
 # ---------------------------------------------------------------- pages
 
+func _promotion_due() -> bool:
+	if not Game.state.has("recruit") or bridge.in_progress() and bridge.state()["status"] == "prologue":
+		return false
+	if int(Game.state.get("rank_seen", 0)) < Game.rank_level():
+		show_promotion()
+		return true
+	return false
+
+
 func show_home() -> void:
 	if not Game.state.has("recruit"):
 		show_signup()
+		return
+	if _promotion_due():
 		return
 	if bridge.in_progress():
 		show_bridge()
@@ -222,6 +234,8 @@ func show_home() -> void:
 		_gap()
 		_button("Walk your beat", show_beat)
 		_button("City cases", show_board)
+		if Game.rank_level() >= 3:
+			_button("Choose your partner (now: %s)" % Partners.LIST[Game.partner()]["name"], show_partners)
 		_button("Notebook", show_notebook)
 		return
 	var a: Dictionary = Game.active()
@@ -354,6 +368,8 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 
 
 func show_board() -> void:
+	if _promotion_due():
+		return
 	_clear()
 	_heading("City cases")
 	if not bridge.started():
@@ -405,6 +421,12 @@ func _accept(c: Dictionary) -> void:
 func show_notebook() -> void:
 	_clear()
 	_heading("Notebook")
+	var nxt = Partners.next_rank(Game.merit())
+	var record := "%s · %d merit · partner: %s" % [Game.rank_name(), Game.merit(), Partners.LIST[Game.partner()]["full"]]
+	if nxt != null:
+		record += " · %s at %d merit" % [nxt["name"], nxt["merit"]]
+	_info(record)
+	_gap()
 	if bridge.started():
 		var bp: Dictionary = bridge.page()
 		_label(BridgeCase.TITLE, 28, INK)
@@ -541,6 +563,8 @@ func after_fight(kind: String, result: String) -> void:
 # ---------------------------------------------------------------- walking the beat
 
 func show_beat() -> void:
+	if _promotion_due():
+		return
 	_clear()
 	var a = incidents.active()
 	if a != null:
@@ -597,4 +621,78 @@ func _incident_result(r: Dictionary) -> void:
 		_label(r["pay"] + ".", 24, CLUE)
 	_gap()
 	_button("Walk on", _walk)
+	_button("Back to the Watch House", show_home)
+
+
+# ---------------------------------------------------------------- promotion and partners
+
+func show_promotion() -> void:
+	var lvl: int = int(Game.state.get("rank_seen", 0)) + 1
+	var r: Dictionary = Partners.RANKS[lvl]
+	Game.state["rank_seen"] = lvl
+	Game.save_game()
+	_clear()
+	_heading("Promoted: " + r["name"])
+	var lines := {
+		1: "“Lance-Constable. Don't let it go to your head, there isn't room in the helmet.” He hands you a breastplate that has clearly been someone else's first.",
+		2: "“Constable, then. You've been noticed. That's usually bad news in this city, but today it isn't.” He slides an iron-bound truncheon across the desk.",
+		3: "“Corporal. You'll be wanting to pick your own partner now. Choose well. You'll be trusting them with your back, and they'll be trusting you with theirs.”",
+	}
+	_speech("Commander Vimes", lines[lvl])
+	_gap()
+	_label("✦  " + r["gift"], 24, CLUE)
+	_gap()
+	if lvl == 3:
+		_button("Choose your partner", show_partners)
+	_button("Carry on", show_home)
+
+
+func show_partners() -> void:
+	_clear()
+	_heading("Choose your partner")
+	_info("Your partner fights beside you and has their own way of doing things.")
+	for id in Partners.LIST:
+		var p: Dictionary = Partners.LIST[id]
+		_gap()
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 20)
+		page.add_child(row)
+		var frame := PanelContainer.new()
+		var fs := StyleBoxFlat.new()
+		fs.bg_color = Color("2b1d10")
+		fs.border_color = Color("8a6b3f")
+		fs.set_border_width_all(3)
+		fs.set_content_margin_all(3)
+		frame.add_theme_stylebox_override("panel", fs)
+		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(frame)
+		var pic := TextureRect.new()
+		pic.texture = load(p["portrait"])
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.custom_minimum_size = Vector2(110, 128)
+		frame.add_child(pic)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		row.add_child(col)
+		var tag := "   (your partner)" if id == Game.partner() else ""
+		_label(p["full"] + tag, 28, INK, col, TEXT_W - 140)
+		_label(p["pitch"], 22, INK_SOFT, col, TEXT_W - 140)
+		_label("In a fight: " + p["ability"], 21, CLUE, col, TEXT_W - 140)
+		var b := UI.link_button("Take " + p["name"], _pick_partner.bind(id), 22)
+		b.custom_minimum_size = Vector2(TEXT_W - 140, 0)
+		col.add_child(b)
+	_gap()
+	_button("Back", show_home)
+
+
+func _pick_partner(id: String) -> void:
+	Game.state["partner"] = id
+	Game.save_game()
+	_clear()
+	var p: Dictionary = Partners.LIST[id]
+	_heading("New partner: " + p["full"])
+	_speech(p["full"], p["pitch"])
+	_gap()
+	_button("Walk your beat", show_beat)
 	_button("Back to the Watch House", show_home)

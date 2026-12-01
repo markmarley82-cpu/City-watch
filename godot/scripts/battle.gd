@@ -1,6 +1,6 @@
 extends Control
 ## Side-on, turn-based fight screen (in the spirit of FF7 and Pokémon).
-## Your recruit and Nobby on the left, the opponent on the right. Menu: Attack,
+## Your recruit and your partner on the left, the opponent on the right. Menu: Attack,
 ## Skill, Item, Talk / Arrest, Run. Mouse, or keys 1–5 / arrows / Enter / Esc.
 ## Rules live in battle_logic.gd; this file only shows them.
 
@@ -63,7 +63,8 @@ func _ready() -> void:
 	stage.y_sort_enabled = true
 	add_child(stage)
 	var human := view.y * 0.28
-	_add_fighter("nobby", _atlas_frames("res://assets/fighters/mentor-nobby-painted-v2.webp", Vector2i(192, 168), Vector2(96, 158)), 102.0, human * 0.9, Vector2(view.x * 0.17, view.y * 0.64), true)
+	var pi: Dictionary = logic.partner_info
+	_add_fighter("partner", _atlas_frames(pi["sheet"], pi["cell"], pi["foot"]), pi["visible"], human * pi["scale"], Vector2(view.x * 0.17, view.y * 0.64), true)
 	_add_fighter("you", _recruit_frames(), 117.0, human, Vector2(view.x * 0.32, view.y * 0.70), true)
 	for f in logic.scene["foes"]:
 		var cell: Vector2i = f.get("cell", Vector2i(128, 160))
@@ -196,7 +197,7 @@ func _status_box(id: String, with_stamina: bool) -> PanelContainer:
 	box.add_theme_constant_override("separation", 4)
 	p.add_child(box)
 	var who := Label.new()
-	who.text = "You (Recruit)" if id == "you" else a["name"]
+	who.text = ("You (" + Game.rank_name() + ")") if id == "you" else a["name"]
 	who.add_theme_font_size_override("font_size", 24)
 	who.add_theme_color_override("font_color", UI.BRASS)
 	box.add_child(who)
@@ -261,7 +262,7 @@ func _build_hud() -> void:
 	ours.position = Vector2(view.x * 0.03, view.y * 0.10)
 	add_child(ours)
 	ours.add_child(_status_box("you", true))
-	ours.add_child(_status_box("nobby", false))
+	ours.add_child(_status_box("partner", false))
 
 	# Bottom: what's happening on the left, the commands on the right.
 	var bottom := HBoxContainer.new()
@@ -463,7 +464,7 @@ func _act(events: Array) -> void:
 	await _play(events)
 	while logic.result == "" and not logic.is_players_turn():
 		var who: Dictionary = logic.current()
-		banner.text = ("%s's turn" % who["name"]) if who["id"] != "nobby" else "Nobby's turn"
+		banner.text = "%s's turn" % who["name"]
 		await get_tree().create_timer(0.45).timeout
 		await _play(logic.ai_turn())
 	if logic.result != "":
@@ -510,7 +511,7 @@ func _play(events: Array) -> void:
 			"run":
 				var tw2 := create_tween()
 				tw2.tween_property(holders["you"], "position:x", -300.0, 0.8)
-				tw2.parallel().tween_property(holders["nobby"], "position:x", -300.0, 0.8)
+				tw2.parallel().tween_property(holders["partner"], "position:x", -300.0, 0.8)
 				await tw2.finished
 			"lost":
 				_play_anim("you", "down")

@@ -67,16 +67,16 @@ func coins() -> int:
 	return int(state["coins"])
 
 
+func rank_level() -> int:
+	return load("res://scripts/partners.gd").level(merit())
+
+
 func rank_name() -> String:
-	# Same thresholds as the gameplay plan: the Shades open at Constable (8 merit).
-	var m := merit()
-	if m >= 40:
-		return "Corporal"
-	if m >= 22:
-		return "Constable"
-	if m >= 8:
-		return "Lance-Constable"
-	return "Recruit"
+	return load("res://scripts/partners.gd").RANKS[rank_level()]["name"]
+
+
+func partner() -> String:
+	return str(state.get("partner", "nobby"))
 
 
 # ---------------------------------------------------------------- case data

@@ -29,6 +29,8 @@ var result := ""                # "", "won", "lost", "escaped", "fled"
 var rng := RandomNumberGenerator.new()
 var flee_below := 0.25          # a foe that can flee may try below this share of health
 var scene := {}                 # how the screen should look: backdrop, sprites, words
+var partner_id := "nobby"
+var partner_info: Dictionary = load("res://scripts/partners.gd").LIST["nobby"]
 
 
 func _actor(id: String, name: String, team: String, hp: int, stamina: int, hit: Vector2i, can_flee := false) -> Dictionary:
@@ -51,10 +53,10 @@ static func bridge_lookout(seed_value := -1) -> RefCounted:
 	b.actors = [
 		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
 		b._actor("lookout", "Lad in a flat cap", "foe", 24, 0, Vector2i(2, 4), true),
-		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("partner", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
 	]
 	b.actors[0]["sta"] = 20
-	b.order = ["you", "lookout", "nobby"]
+	b.order = ["you", "lookout", "partner"]
 	b.scene = {
 		"backdrop": "res://assets/battle/bridge.webp",
 		"intro": "A lad in a flat cap squares up to you on Brass Bridge. Nobby looks for somewhere to stand that isn't near the fighting.",
@@ -75,11 +77,11 @@ static func bridge_hobb(seed_value := -1) -> RefCounted:
 	b.actors = [
 		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
 		b._actor("hobb", "Mr Hobb", "foe", 28, 0, Vector2i(3, 5), true),
-		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("partner", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
 		b._actor("collector", "Hobb's collector", "foe", 14, 0, Vector2i(1, 3)),
 	]
 	b.items = {"sausage": 2, "bandage": 2}
-	b.order = ["you", "hobb", "nobby", "collector"]
+	b.order = ["you", "hobb", "partner", "collector"]
 	b.scene = {
 		"backdrop": "res://assets/battle/bridge.webp",
 		"intro": "Mr Hobb drops his ledger and swings a cudgel. “No copper's taking me in!” His collector comes round the other side.",
@@ -103,10 +105,10 @@ static func incident_thief(seed_value := -1) -> RefCounted:
 	b.actors = [
 		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
 		b._actor("thief", "Pickpocket", "foe", 18, 0, Vector2i(1, 3), true),
-		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("partner", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
 	]
 	b.flee_below = 0.4
-	b.order = ["you", "thief", "nobby"]
+	b.order = ["you", "thief", "partner"]
 	b.scene = {
 		"backdrop": "res://assets/battle/street.webp",
 		"intro": "The pickpocket drops the purse and squares up, eyes flicking for a gap in the crowd.",
@@ -127,11 +129,11 @@ static func incident_brawl(seed_value := -1) -> RefCounted:
 	b.actors = [
 		b._actor("you", "You", "watch", 30, 30, Vector2i(3, 5)),
 		b._actor("docker", "Docker with a grudge", "foe", 18, 0, Vector2i(2, 4)),
-		b._actor("nobby", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
+		b._actor("partner", "Nobby", "watch", 18, 0, Vector2i(1, 3)),
 		b._actor("dwarf", "Dwarf with a bigger grudge", "foe", 14, 0, Vector2i(2, 3)),
 	]
 	b.items = {"sausage": 2, "bandage": 2}
-	b.order = ["you", "docker", "nobby", "dwarf"]
+	b.order = ["you", "docker", "partner", "dwarf"]
 	b.scene = {
 		"backdrop": "res://assets/battle/tavern.webp",
 		"intro": "The docker and the dwarf stop hitting each other and, as one, turn round to hit you.",
@@ -147,6 +149,34 @@ static func incident_brawl(seed_value := -1) -> RefCounted:
 		},
 	}
 	return b
+
+
+func equip(partner: String, rank_level: int) -> void:
+	## Your partner and your kit, from your saved progress.
+	var P = load("res://scripts/partners.gd")
+	if not P.LIST.has(partner):
+		partner = "nobby"
+	partner_id = partner
+	partner_info = P.LIST[partner]
+	var p := get_actor("partner")
+	p["name"] = partner_info["name"]
+	p["hp"] = partner_info["hp"]
+	p["max_hp"] = partner_info["hp"]
+	p["hit"] = partner_info["hit"]
+	var you := get_actor("you")
+	if rank_level >= 1:
+		you["max_hp"] += 5
+		you["hp"] += 5
+	if rank_level >= 2:
+		you["hit"] += Vector2i(1, 1)
+	if partner != "nobby":
+		scene["intro"] = str(scene["intro"]).replace("Nobby", partner_info["name"])
+		for key in scene["results"]:
+			var lines: Array = scene["results"][key].filter(func(l): return not str(l).begins_with("Nobby"))
+			lines = lines.map(func(l): return str(l).replace("Nobby", partner_info["name"]))
+			if key == "won":
+				lines.append(partner_info["win"])
+			scene["results"][key] = lines
 
 
 func get_actor(id: String) -> Dictionary:
@@ -257,6 +287,8 @@ func player_talk(target_id := "") -> Array:
 		ev.append({"type": "arrest", "by": "you", "target": t["id"], "text": "\"In the name of the Watch!\" The cuffs go on. " + t["name"] + " is under arrest."})
 	else:
 		var chance: float = 0.1 + 0.5 * (1.0 - float(t["hp"]) / t["max_hp"])
+		if partner_id == "carrot" and get_actor("partner")["status"] == "ok":
+			chance = minf(0.95, chance * 2.0 + 0.15)
 		if rng.randf() < chance:
 			t["status"] = "arrested"
 			ev.append({"type": "arrest", "by": "you", "target": t["id"], "text": "\"Come quietly and this goes easier.\" " + t["name"] + " weighs it up, then holds out his wrists."})
@@ -288,6 +320,10 @@ func ai_turn() -> Array:
 		return _end_turn(ev)
 	if me["team"] == "foe":
 		if me["can_flee"] and round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.12:
+			if partner_id == "angua" and get_actor("partner")["status"] == "ok":
+				me["stunned"] = true
+				ev.append({"type": "stun", "by": "partner", "target": me["id"], "text": me["name"] + " makes a break for it. Angua is there first. He sits down again, quickly."})
+				return _end_turn(ev)
 			me["status"] = "fled"
 			result = "escaped"
 			ev.append({"type": "escape", "by": me["id"], "text": me["name"] + " shoves past and legs it into the crowd!"})
@@ -296,17 +332,42 @@ func ai_turn() -> Array:
 		var t: Dictionary = watch[0] if rng.randf() < 0.75 or watch.size() == 1 else watch[1]
 		ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), me["name"] + " goes for " + ("you" if t["id"] == "you" else t["name"]) + "."))
 	else:
-		var t := target()
-		var roll := rng.randf()
-		if roll < 0.55:
-			ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Nobby gets a sly kick in on " + t["name"] + "."))
-		elif roll < 0.75 and t["status"] == "ok" and not t["stunned"]:
-			t["stunned"] = true
-			ev.append({"type": "stun", "by": me["id"], "target": t["id"], "text": "Nobby sticks a foot out. " + t["name"] + " trips over it."})
-		else:
-			var lines := ["Nobby hangs back, offering advice.", "Nobby checks whether anyone dropped any money.", "\"Go on, you've got him!\" says Nobby, from a safe distance."]
-			ev.append({"type": "idle", "by": me["id"], "text": lines[rng.randi() % lines.size()]})
+		ev.append_array(_partner_turn(me))
 	return _end_turn(ev)
+
+
+func _partner_turn(me: Dictionary) -> Array:
+	var t := target()
+	var roll := rng.randf()
+	var n: String = me["name"]
+	var you := get_actor("you")
+	match partner_id:
+		"carrot":
+			if roll < 0.8:
+				return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Carrot lands a tidy, regulation punch on " + t["name"] + ".")]
+			return [{"type": "idle", "by": "partner", "text": "Carrot reminds " + t["name"] + " of his rights. All of them."}]
+		"angua":
+			if roll < 0.85:
+				return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Angua moves faster than seems fair and catches " + t["name"] + " clean.")]
+			return [{"type": "idle", "by": "partner", "text": "Angua circles, watching for anyone thinking of running."}]
+		"detritus":
+			if roll < 0.6:
+				return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Detritus hits " + t["name"] + ". Bits of the street fall off.")]
+			return [{"type": "miss", "by": "partner", "target": t["id"], "text": "Detritus swings and hits a wall. The wall comes off worse, but " + t["name"] + " doesn't."}]
+		"cheery":
+			if you["hp"] <= you["max_hp"] - 6 and roll < 0.6:
+				var heal := mini(6, you["max_hp"] - you["hp"])
+				you["hp"] += heal
+				return [{"type": "heal", "by": "partner", "target": "you", "amount": heal, "text": "Cheery slaps a dressing on your worst cut. (+%d health)" % heal}]
+			return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Cheery brings her little axe down on " + t["name"] + "'s foot.")]
+	# Nobby
+	if roll < 0.55:
+		return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Nobby gets a sly kick in on " + t["name"] + ".")]
+	if roll < 0.75 and t["status"] == "ok" and not t["stunned"]:
+		t["stunned"] = true
+		return [{"type": "stun", "by": "partner", "target": t["id"], "text": "Nobby sticks a foot out. " + t["name"] + " trips over it."}]
+	var lines := ["Nobby hangs back, offering advice.", "Nobby checks whether anyone dropped any money.", "\"Go on, you've got him!\" says Nobby, from a safe distance."]
+	return [{"type": "idle", "by": "partner", "text": lines[rng.randi() % lines.size()]}]
 
 
 # ---------------------------------------------------------------- shared

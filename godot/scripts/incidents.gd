@@ -59,6 +59,9 @@ func active():
 func walk() -> Dictionary:
 	## One stretch of the beat. Every other walk turns something up.
 	var d := data()
+	if d["active"] != null:
+		var t0: Dictionary = TYPES[d["active"]["type"]]
+		return {"found": true, "title": t0["title"], "alert": t0["alert"], "speaker": t0["speaker"], "text": t0["intro"], "options": t0["options"]}
 	d["walks"] = int(d.get("walks", 0)) + 1
 	if int(d["walks"]) % 2 == 1:
 		var type: String = ORDER[int(d["done"]) % ORDER.size()]

@@ -29,14 +29,7 @@ func edition_key() -> int:
 
 
 func rank_level() -> int:
-	var m: int = game.merit()
-	if m >= 40:
-		return 3
-	if m >= 22:
-		return 2
-	if m >= 8:
-		return 1
-	return 0
+	return game.rank_level()
 
 
 func edition(paper: String) -> Dictionary:

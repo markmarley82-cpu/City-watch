@@ -19,6 +19,13 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   notice, the dispatch clerk's tally, watching the collector, the signed order,
   and Mr Hobb, who fights alongside his collector unless you make him pay the
   carters back. Every route files a report for merit. `scripts/bridge_case.gd`.
+- **Promotions and partners**: merit raises your rank. Lance-Constable (8)
+  gives you a breastplate (+5 health in fights), Constable (22) an iron-bound
+  truncheon (harder hits), Corporal (40) lets you choose your partner. Vimes
+  tells you each time. Partners each fight their own way: Nobby trips people,
+  Carrot makes Talk / Arrest work far more often, Angua stops anyone running,
+  Detritus hits enormously but misses a lot, Cheery patches you up.
+  `scripts/partners.gd`.
 - **Walking your beat** between cases (duty screen → "Walk your beat"): street
   incidents ported from `dist/cases/street-incidents.mjs`, taken in turn: a
   pickpocket, a brawl, a cart in the road and a lost child. Each is a choice;
