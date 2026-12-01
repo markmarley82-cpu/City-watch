@@ -18,5 +18,25 @@
     "id": "opening-hobb",
     "file": "opening-hobb-portrait.webp",
     "realRows": []
+  },
+  {
+    "id": "opening-lookout",
+    "file": "opening-lookout.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "down"
+    ],
+    "reviewOnly": true,
+    "notes": "Shove, restrain and surrender not independently verified; placeholder/reused poses. Check facing, age and animation continuity before integration."
+  },
+  {
+    "id": "opening-lookout",
+    "file": "opening-lookout-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
   }
 ]
