@@ -29,15 +29,21 @@ The start of the PC version of City Watch, made in Godot 4. The browser game in
   that teach the controls, and Death watching from the side when you're nearly
   done for. Mouse, or keys 1–5, arrows, Enter and Esc. Rules in
   `scripts/battle_logic.gd`, screen in `scripts/battle.gd`.
-- **The morning papers**: the Times and the Inquirer laid out as a real front
-  page (title screen → "Read the morning papers", or "Papers" on the duty
-  screen; T / I to switch, Esc to put down): the papers' own nameplates, an
-  edition line, a big lead story with an engraving and its text in columns, a
-  second story, and a side column with another story, letters and small ads.
-  The city's news leads; your doings take a place that grows with your rank.
-  Small cases start as a line "In Brief", bigger ones (the Bridge case) one step
-  up, and as you rise they move to the side story, the second story and finally
-  the lead. A new edition comes out with every report. Ambient copy from
+- **The morning papers**, each laid out like the British paper it sends up
+  (title screen → "Read the morning papers", or "Papers" on the duty screen;
+  T / I to switch, mouse wheel to read on, Esc to put down):
+  - *The Times* is an old London broadsheet, the paper of record: nameplate with
+    ears, six narrow columns of close type, small ads and public notices filling
+    the left-hand columns as the real Times front page did until 1966, plain
+    capital column heads, one small engraving, letters "To the Editor", and your
+    doings under "Police Intelligence". No big headlines.
+  - *The Inquirer* is a red-top tabloid after the approved concept art: a huge
+    splash headline and deck over one big picture, the story in two columns, a
+    boxed side story, and a red "Inside" strip of teasers (the "puff").
+  The city's news leads; your doings rise with your rank. Small cases start as a
+  line (Police Intelligence / Copper Corner), bigger ones like the Bridge case
+  one step up, rising to a column story and finally the lead or the splash.
+  A new edition comes out with every report. Ambient copy from
   `data/editorial.json` (the browser game's own); Bridge copy from
   `dist/newspapers/watch-news.mjs`. `scripts/news.gd`, `scripts/newspaper.gd`.
 - **Saving**: progress saves itself after every step (`user://save.json`).

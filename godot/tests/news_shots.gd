@@ -23,6 +23,11 @@ func _initialize() -> void:
 	paper.show_paper("times")
 	for i in 8: await process_frame
 	_save("news-corporal-times")
+	paper.show_paper("inquirer")
+	for i in 8: await process_frame
+	paper.scroll.scroll_vertical = 900
+	for i in 8: await process_frame
+	_save("news-corporal-inquirer-lower")
 	print("CORPORAL lead=", paper.news.edition("times")["lead"]["headline"], " second=", paper.news.edition("times")["second"]["headline"])
 	game.reset()
 	quit()

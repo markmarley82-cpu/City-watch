@@ -72,9 +72,11 @@ func edition(paper: String) -> Dictionary:
 		"second": slots[2],
 		"side": slots[1],
 		"brief": brief,
-		"letters": _pick(editorial["letters"], 1, rng),
+		# Spare city stories for the Times' extra columns and the Inquirer's "Inside" strip.
+		"more": pictured.slice(2, 4) + plain.slice(1, 4),
+		"letters": _pick(editorial["letters"], 2, rng),
 		"notices": _pick(editorial["notices"], 2, rng),
-		"classifieds": _pick(editorial["classifieds"], 5, rng),
+		"classifieds": _pick(editorial["classifieds"], 10, rng),
 		"vegetable": null,
 	}
 	if paper == "times" and (key % 3 == 0):
