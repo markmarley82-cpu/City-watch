@@ -80,6 +80,44 @@ export const ONLOOKERS=Object.freeze([
     look:'Patched cap, red scarf, a tray of matches. Has sold none.',
     rebuttal:'“Weren’t me, mister! I been here all morning. Want some matches? Ha’penny a box.”'})
 ]);
+// Jam (2 Dec): each game draws its own lineups from a larger cast, so a replay is a fresh look.
+// The thief and Mr Hobb are always in; none of the others match the carter's description or carry
+// a crooked H. The draw is stored in the case, so a reload shows the same faces in the same order.
+const EXTRA_ONLOOKERS=Object.freeze([
+  Object.freeze({id:'apples',name:'Girl with a basket of apples',key:'townswoman',
+    look:'Red hood up against the drizzle, a basket of apples on her arm. She is counting them, twice.',
+    rebuttal:'“I’m twelve and I sell apples,” she says, with enormous dignity. “Do I look like I nick purses?”'}),
+  Object.freeze({id:'barmaid',name:'Barmaid on an errand',key:'tavern-worker',
+    look:'Sleeves rolled, hair pinned up, carrying a crate of empties back to the tavern.',
+    rebuttal:'“I’ve had four hands on me this morning and none of them were mine. Wrong girl, constable.”'}),
+  Object.freeze({id:'apprentice',name:'Apprentice in a velvet cap',key:'p3_human_02',
+    look:'Purple velvet cap, purple cloak, very pleased with both. Not a check in sight.',
+    rebuttal:'“This cap,” the apprentice says, wounded, “is velvet. Velvet. The carter said checked.”'}),
+  Object.freeze({id:'pins',name:'Gnome selling pins',key:'p3_gnome_01',
+    look:'About knee high, with a tray of pins and a nose you could hang a coat on.',
+    rebuttal:'The gnome looks up at you from roughly the level of your knee. “Do I look young? Do I look like a lad? Do I look tall enough to reach a purse?”'})
+]);
+const EXTRA_CARRIERS=Object.freeze([
+  Object.freeze({id:'barrow',name:'Mr Ned Barrow, coal carter',key:'dockworker',
+    look:'Blue knitted hat, coal dust in every line of his face. His tailboard is painted with a black diamond.',
+    rebuttal:'“My mark’s a diamond, constable. Black, like the coal. Like your future if you keep pointing at me.”'}),
+  Object.freeze({id:'grumbold',name:'Grumbold, dwarf drayman',key:'dwarf',
+    look:'Red beard, braided, and a cart of barrels. His tailboard carries a pair of crossed axes.',
+    rebuttal:'Grumbold strokes his beard for a long, offended moment. “Crossed axes. Been my mark for forty years. Look again.”'}),
+  Object.freeze({id:'silverbeard',name:'Old Silverbeard, carrier',key:'p3_dwarf_01',
+    look:'A white beard down to his belt and a helmet older than you. His cart has a horseshoe painted on the back.',
+    rebuttal:'“A horseshoe,” Silverbeard says. “For luck. Which you are not having today, lad.”'})
+]);
+const shuffle=(list,rand)=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function drawCast(fixed,extra,keep,rand=Math.random){
+  const decoys=shuffle([...fixed.filter(x=>!x.thief&&!x.guilty),...extra],rand).slice(0,keep);
+  return shuffle([...fixed.filter(x=>x.thief||x.guilty),...decoys],rand).map(x=>x.id);
+}
+const byId=list=>Object.fromEntries(list.map(x=>[x.id,x]));
+const ALL_ONLOOKERS=()=>byId([...ONLOOKERS,...EXTRA_ONLOOKERS]),ALL_CARRIERS=()=>byId([...SUSPECTS,...EXTRA_CARRIERS]);
+// The faces in this game's lineups (older saves without a draw keep the original four and three).
+export function spotCast(c){const all=ALL_ONLOOKERS();return (c?.spotCast||ONLOOKERS.map(o=>o.id)).map(id=>all[id]).filter(Boolean);}
+export function carrierCast(c){const all=ALL_CARRIERS();return (c?.lineupCast||SUSPECTS.map(x=>x.id)).map(id=>all[id]).filter(Boolean);}
 const sigh=mentor=>mentor==='WATCH-03'?' Sergeant Colon coughs politely into his hand.':' Nobby sucks his teeth.';
 const there=(p,s)=>standsAt(p,STOPS[s]);
 const action=(id,label,stop)=>({id,label,stop});
@@ -92,7 +130,7 @@ export function options(record,mentor,position){
     const p=c.stage;
     const out=p==='alarm'?[action('alarm','Run for Brass Bridge','watch')]:
       p==='robbery'?[action('carter','Talk to the robbed carter','bridge')]:
-      p==='spot'?ONLOOKERS.map(o=>action('spot-'+o.id,'Point at the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),'bridge')):
+      p==='spot'?spotCast(c).map(o=>action('spot-'+o.id,'Point at the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),'bridge')):
       p==='cornered'||p==='collar'?[action('collar','Collar the lookout','alley')]:
       p==='fought'?[action('paid','Ask him what he was doing on the bridge','alley')]:[];
     // The alarm is answered wherever you stand; everything else at its stop.
@@ -121,7 +159,7 @@ export function options(record,mentor,position){
   // Testers 26 Nov wanted a payoff: with proof in hand you face the trader himself.
   if((c.reopened||c.choice==='observe')&&proof&&!c.confront){
     if(!c.lineup)result.push(action('lineup','Line up the carriers and point out who did it','bridge'));
-    else if(!c.lineup.pick)for(const s of SUSPECTS)result.push(action('point-'+s.id,'Point at '+s.name,'bridge'));
+    else if(!c.lineup.pick)for(const s of carrierCast(c))result.push(action('point-'+s.id,'Point at '+s.name,'bridge'));
     else for(const key of c.evidence)if(SHORT[key])result.push(action('prove-'+key,'Point to '+SHORT[key],'bridge'));
   }
   if(c.confront==='fighting')result.push(action('arrest','Go after '+TRADER,'bridge'));
@@ -172,9 +210,9 @@ export function apply(record,{id,mentor,position}){
   }
   const c=flags[FLAG];
   if(id==='alarm'){c.stage='robbery';return {next,message:'Nobby falls in beside you, grumbling about his tea. Follow the arrow to Brass Bridge.'};}
-  if(id==='carter'){c.stage='spot';c.spotWrong=0;return {next,message:'“Young lad, checked flat cap, green jacket. Been watching every cart that came over, then he had my purse! He’s still here, bold as brass.” Point him out.'};}
+  if(id==='carter'){c.stage='spot';c.spotWrong=0;c.spotCast=drawCast(ONLOOKERS,EXTRA_ONLOOKERS,3);return {next,message:'“Young lad, checked flat cap, green jacket. Been watching every cart that came over, then he had my purse! He’s still here, bold as brass.” Point him out.'};}
   if(id.startsWith('spot-')){
-    const o=ONLOOKERS.find(x=>'spot-'+x.id===id);
+    const o=spotCast(c).find(x=>'spot-'+x.id===id);
     if(!o.thief){c.spotWrong=(c.spotWrong||0)+1;c.spotTried=[...(c.spotTried||[]),o.id];return {next,message:o.rebuttal+' The carter shakes his head. “Checked cap, I said! Green jacket!”'};}
     c.stage='chase';
     return {next,chase:true,message:'You point. “Oi! You!” The lad in the flat cap bolts west into the yards. After him!'};
@@ -203,11 +241,11 @@ export function apply(record,{id,mentor,position}){
     return {next,message:id==='clear'?'The notice is down and the waiting drivers roll through. One of them presses a crumpled order into your hand: “Bloke in a carrier’s coat sold me this. Said it was the only way across.” The dispatch clerk could match its mark to the tally.':'The notice is down and the waiting drivers can pass. Report to the Watch when ready.'};
   }
   if(id==='lineup'){
-    c.lineup={pick:null,wrong:0};c.reopened=true;
+    c.lineup={pick:null,wrong:0};c.reopened=true;c.lineupCast=drawCast(SUSPECTS,EXTRA_CARRIERS,2);
     return {next,message:mentor==='WATCH-03'?'Sergeant Colon herds the carriers waiting for the morning’s takings into a line by the rail. “Right, recruit. Your collar. Which one?”':'Nobby rounds up the carriers waiting for the morning’s takings and lines them up by the rail. “Go on then. Which one?”'};
   }
   if(id.startsWith('point-')){
-    const s=SUSPECTS.find(x=>'point-'+x.id===id);
+    const s=carrierCast(c).find(x=>'point-'+x.id===id);
     if(!s.guilty){c.lineup.wrong++;c.lineup.tried=[...(c.lineup.tried||[]),s.id];return {next,message:s.rebuttal+sigh(mentor)};}
     c.lineup.pick=s.id;
     return {next,message:'“Me?” Mr Hobb laughs, a little too loudly. “On what grounds? Go on, constable. Prove it.” Point to the evidence.'};
@@ -333,7 +371,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
   const sound=id=>{try{globalThis.CWTeamAudio?.cue(id);}catch{}};
   function pointSound(id){
     const key=id.replace(/^(spot|point|prove)-/,'');
-    const right=id.startsWith('spot-')?ONLOOKERS.find(o=>o.id===key)?.thief:id.startsWith('point-')?SUSPECTS.find(x=>x.id===key)?.guilty:!!PROOF[key];
+    const right=id.startsWith('spot-')?ALL_ONLOOKERS()[key]?.thief:id.startsWith('point-')?ALL_CARRIERS()[key]?.guilty:!!PROOF[key];
     sound(!right?'fight-block':id.startsWith('spot-')?'whistle':id.startsWith('point-')?'clue':'case-closed');
   }
   function act(a,render){
@@ -399,7 +437,9 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
         cornered:'You’ve run him into a yard with no way out.',collar:'The lad is squaring up. Collar him.',
         fought:c.lookoutResult==='escaped'?'He slipped away, but something fell from his pocket.':'The lad is caught. Ask him what he was really doing on the bridge.'}[c.stage];
       line('p',say||'');
-      if(c.stage==='spot'&&pointActs.size)lineup(ONLOOKERS.map(o=>({id:o.id,name:o.name,key:o.key,look:o.look,short:'the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),cleared:(c.spotTried||[]).includes(o.id)})),
+      // Jam: the controls, on the first card a new player sees.
+      if(c.stage==='alarm'&&globalThis.CWJamControls){const tip=line('p','How to play: '+globalThis.CWJamControls());tip.style.cssText='margin:10px 0;padding:8px 10px;border:1px dashed #b0894a;border-radius:6px;background:rgba(255,248,230,.55);font-size:15px';}
+      if(c.stage==='spot'&&pointActs.size)lineup(spotCast(c).map(o=>({id:o.id,name:o.name,key:o.key,look:o.look,short:'the '+o.name.replace(/^[A-Z]/,x=>x.toLowerCase()),cleared:(c.spotTried||[]).includes(o.id)})),
         {prompt:'Tap someone to take a closer look.',stampNew,onPoint:p=>act(pointActs.get('spot-'+p.id),render)});
     }
     else if(!c)line('p','Drivers say the Watch has diverted them away from Brass Bridge. The Watch has no closure on record. Try the bridge notice or the dispatch clerk on Lower Broad Way first.');
@@ -412,7 +452,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
       if(pointing&&pointActs.size){
         if(!c.lineup.pick){
           line('p','Three carriers wait by the rail to collect the morning’s takings. One of them shut this bridge. Which one?');
-          lineup(SUSPECTS.map(x=>({id:x.id,name:x.name,label:x.name.split(',')[0],key:x.key,look:x.look,short:x.name.split(',')[0],cleared:(c.lineup.tried||[]).includes(x.id)})),
+          lineup(carrierCast(c).map(x=>({id:x.id,name:x.name,label:x.name.split(',')[0],key:x.key,look:x.look,short:x.name.split(',')[0],cleared:(c.lineup.tried||[]).includes(x.id)})),
             {prompt:'Tap a carrier to take a closer look. Your evidence is in your Notebook.',stampNew,onPoint:p=>act(pointActs.get('point-'+p.id),render)});
         } else {
           line('p','Point to the evidence that proves it was him.');

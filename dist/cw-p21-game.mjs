@@ -143,9 +143,9 @@ function bridgePeople(record){
   if(c.stage==='robbery'||c.stage==='spot')bridgeLookout.p=at([135,163]);
   bridgeLookout.name=c.stage==='spot'?'Lad by the rail':'Lad in a flat cap';
   // Jam “The Point”: the onlookers you pick the thief from.
-  if(c.stage==='spot')list.push({id:'bridge-onlooker-eels',name:'Woman with a basket of eels',key:'fish-vendor',p:at([132,162]),stop:'bridge'},
-   {id:'bridge-onlooker-student',name:'Student wizard',key:'scholar',p:at([136,165]),stop:'bridge'},
-   {id:'bridge-onlooker-matches',name:'Match-seller',key:'urchin',p:at([131,164]),stop:'bridge'});
+  // This game's drawn onlookers (the lad is bridgeLookout); the defaults until the case module has loaded.
+  if(c.stage==='spot'){const cast=(bridgeCastMod()?.spotCast?.(c)||[{id:'eels',name:'Woman with a basket of eels',key:'fish-vendor'},{id:'student',name:'Student wizard',key:'scholar'},{id:'matches',name:'Match-seller',key:'urchin'}]).filter(o=>!o.thief),spots=[[132,162],[136,165],[131,164]];
+   cast.slice(0,3).forEach((o,i)=>list.push({id:'bridge-onlooker-'+o.id,name:o.name,key:o.key,p:at(spots[i]),stop:'bridge'}));}
   if(['cornered','collar','fought'].includes(c.stage))bridgeLookout.p=at([120,158]);
   // After a reload mid-chase the lad has no position yet: start him back at the rail (a null
   // position crashed the city's drawing and stopped the game loading).
@@ -160,12 +160,13 @@ function bridgePeople(record){
  else list.push({id:'bridge-driver-1',name:'Carter, now on his way',key:'scholar',p:at([134,166]),stop:'bridge'});
  // The trader once confronted: by the notice, then held beside the lamp after an arrest.
  // Jam “The Point”: the three carriers lined up by the rail while you point out the culprit.
- if(c.lineup&&!c.confront)list.push({id:'bridge-suspect-trubb',name:'Mrs Agnes Trubb, greengrocer',key:'produce-vendor',p:at([134,164]),stop:'bridge'},
-  {id:'bridge-trader',name:'Mr Ernest Hobb, carrier',key:'opening-hobb',p:at([136,163]),stop:'bridge'},
-  {id:'bridge-suspect-bluntrock',name:'Bluntrock, troll haulier',key:'troll',p:at([137,161]),stop:'bridge'});
+ if(c.lineup&&!c.confront){const cast=bridgeCastMod()?.carrierCast?.(c)||[{id:'trubb',name:'Mrs Agnes Trubb, greengrocer',key:'produce-vendor'},{id:'hobb',name:'Mr Ernest Hobb, carrier',key:'opening-hobb',guilty:true},{id:'bluntrock',name:'Bluntrock, troll haulier',key:'troll'}],spots=[[134,164],[136,163],[137,161]];
+  cast.slice(0,3).forEach((x,i)=>list.push({id:x.guilty?'bridge-trader':'bridge-suspect-'+x.id,name:x.name,key:x.key,p:at(spots[i]),stop:'bridge'}));}
  if(c.confront)list.push({id:'bridge-trader',name:c.confront==='arrested'?'Mr Hobb, under arrest':'Mr Ernest Hobb, carrier',key:'opening-hobb',p:at(c.confront==='arrested'?[131,162]:[136,163]),stop:'bridge'});
  return list;
 }
+// The case module once loaded (declared further down; read safely in case this runs first).
+function bridgeCastMod(){try{return bridgeGuideMod;}catch{return null;}}
 function tickBridgeChase(){
  const v=state(),c=v.state.flags.bridgeClosurePilot;if(c?.status!=='prologue'||c.stage!=='chase'||v.pending)return;
  const me=city.footPosition?.()||city.position(),now=performance.now();
@@ -363,7 +364,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point11'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point13'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -582,7 +583,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point11'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point13'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});
@@ -735,6 +736,24 @@ if(window.CW_JAM){let resumeTries=0;const resume=setInterval(()=>{if(++resumeTri
  if(document.body.dataset.cityBoot!=='ready'||window.CWRecruitmentPending||document.querySelector('dialog[open],.cw-oath'))return;
  clearInterval(resume);const r=state(),c=r.state.flags.bridgeClosurePilot;
  if(c&&c.status!=='filed'&&!r.pending&&!['chase'].includes(c.stage))setTimeout(()=>{if(!document.querySelector('dialog[open]'))openBridgeCase();},600);},1000);}
+// Jam (2 Dec): how to play, once, right after the oath. Not a dialog: the alarm card opens over the city as before.
+function showControlsHint(){
+ if(!window.CW_JAM||document.getElementById('cw-controls-hint'))return;
+ try{if(localStorage.getItem('cw_jam_controls_seen'))return;localStorage.setItem('cw_jam_controls_seen','1');}catch{}
+ const touch=window.matchMedia?.('(pointer: coarse)').matches;
+ const box=document.createElement('aside');box.id='cw-controls-hint';box.setAttribute('role','note');
+ box.style.cssText='position:fixed;right:12px;top:96px;z-index:9000;max-width:300px;padding:12px 14px 10px;background:rgba(32,23,14,.94);color:#f3e6c6;border:2px solid #b8913f;border-radius:10px;font:15px/1.4 Georgia,serif;box-shadow:0 6px 18px rgba(0,0,0,.45)';
+ const rows=touch?[['Walk','tap the street, or drag'],['Act','tap ✦ when it appears'],['Point','tap a face, then ☛ Point'],['Stuck','Duty shows your case']]
+  :[['Walk','WASD, arrow keys or click'],['Act','Space, or click ✦'],['Point','click a face, then ☛ Point'],['Stuck','Duty shows your case']];
+ const h=document.createElement('b');h.textContent='How to play';h.style.cssText='display:block;margin-bottom:4px;color:#f2cf73';box.append(h);
+ for(const [k,v] of rows){const r=document.createElement('div');const b=document.createElement('b');b.textContent=k+': ';r.append(b,v);box.append(r);}
+ const x=document.createElement('button');x.type='button';x.textContent='Got it';x.style.cssText='margin-top:8px;padding:4px 14px;font:700 14px Georgia,serif;color:#2a1d10;background:#e8c977;border:0;border-radius:6px;cursor:pointer';
+ const close=()=>box.remove();x.onclick=close;box.append(x);document.body.append(box);setTimeout(close,30000);
+}
+// Shown once the alarm card is closed, so it isn't dimmed behind it (the card carries the same lines).
+window.addEventListener('cw-recruit-signed',()=>{let n=0;const t=setInterval(()=>{if(++n>240){clearInterval(t);return;}if(document.querySelector('dialog[open]'))return;if(n<3)return;clearInterval(t);showControlsHint();},500);});
+window.CWJamControls=()=>window.matchMedia?.('(pointer: coarse)').matches?'Tap the street or drag to walk. Tap ✦ to act. Tap a face, then ☛ Point.':'Walk with WASD, the arrow keys or a click. Space or ✦ to act. Click a face, then ☛ Point.';
+
 window.addEventListener('cw-recruit-signed',()=>{startOpeningAlarm().then(started=>{if(!started)firstPatrolBriefing.start();});});
 // Watch for a freshly signed recruit (the oath can finish before or after the city is ready).
 {let alarmTries=0;const alarmWatch=setInterval(()=>{if(++alarmTries>600){clearInterval(alarmWatch);return;}const r=state(),f=r.state.flags;if(f.bridgeClosurePilot||r.steps>0||r.state.chapter>0||f.p21PatrolRounds?.active){clearInterval(alarmWatch);return;}if(!f.watchOathVersion||!f.recruitName||window.CWRecruitmentPending||document.body.dataset.cityBoot!=='ready'||document.querySelector('dialog[open],.cw-oath'))return;startOpeningAlarm().then(ok=>{if(ok)clearInterval(alarmWatch);});},1000);}
