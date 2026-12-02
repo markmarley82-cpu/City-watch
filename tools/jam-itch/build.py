@@ -35,7 +35,7 @@ def skip(rel):
 PATCHES = {
     'cw-lab-isolation.js': [(
         "        if (worker) {\n          if (worker.controller) throw",
-        "        const jamLoader = !!(worker && worker.controller && /\\/sw\\.js\\?b=/.test(worker.controller.scriptURL));\n"
+        "        const jamLoader = !!(worker && worker.controller && /\\/sw\\.js(\\?|$)/.test(worker.controller.scriptURL));\n"
         "        if (worker && !jamLoader) {\n          if (worker.controller) throw")],
 }
 def patched(rel, data):

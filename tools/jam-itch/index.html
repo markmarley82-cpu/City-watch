@@ -37,17 +37,25 @@
     return fail('This browser blocked the game’s loader. Try opening the game in a new tab, or in Chrome, Edge, Firefox or Safari.');
   }
   try {
-    const reg = await navigator.serviceWorker.register('sw.js?b=__BUILD__', { scope: './' });
+    const reg = await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' });
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise((resolve) => {
         navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-        setTimeout(resolve, 4000);
+        setTimeout(resolve, 12000);
       });
     }
+    // Still not in charge of this page (it can be slow inside an embedded frame): one reload fixes that,
+    // because a page loaded after the loader is installed is always handled by it.
+    if (!navigator.serviceWorker.controller) {
+      let tried = false; try { tried = sessionStorage.getItem('cw-jam-reloaded') === '1'; sessionStorage.setItem('cw-jam-reloaded', '1'); } catch (e) {}
+      if (!tried) { status.textContent = 'Nearly there…'; location.reload(); return; }
+    }
+    try { sessionStorage.removeItem('cw-jam-reloaded'); } catch (e) {}
     // Check the loader really answers before handing over to the game.
     const probe = await fetch('play/index.html', { cache: 'no-store' });
-    if (!probe.ok || !navigator.serviceWorker.controller && !reg.active) throw new Error('loader not answering (' + probe.status + ')');
+    if (!probe.ok) throw new Error('loader answered ' + probe.status + ': ' + (await probe.text()).slice(0, 300));
+    if (!navigator.serviceWorker.controller) throw new Error('loader installed but not in charge of this page (' + (reg.active ? reg.active.state : 'no active worker') + ')');
     location.replace('play/index.html');
   } catch (e) {
     fail('The city could not be unpacked: ' + e.message + '. If you are playing inside the itch.io page, try the fullscreen button or open it in a new tab.');

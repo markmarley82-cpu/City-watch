@@ -16,25 +16,41 @@ const TYPES = {
 };
 const base = new URL('./', self.location).href;
 const playBase = base + 'play/';
-let indexPromise = null;
+let indexPromise = null, rangesWork = null;
 const wholePacks = new Map();
 
+// Hosts differ: some refuse query strings or byte ranges. Try the plain ways in turn and keep what works.
+let useQuery = true;
+async function fetchFile(name, init) {
+  const tries = useQuery ? [name + '?b=' + BUILD, name] : [name];
+  let last = null;
+  for (const url of tries) {
+    try {
+      const r = await fetch(base + url, init);
+      if (r.ok) { if (url === name) useQuery = false; return r; }
+      last = new Error(url + ' answered ' + r.status);
+    } catch (e) { last = new Error(url + ': ' + (e && e.message || e)); }
+  }
+  throw last;
+}
 function loadIndex() {
-  return indexPromise ||= fetch(base + 'packs/index.json?b=' + BUILD).then(r => {
-    if (!r.ok) throw new Error('pack index ' + r.status);
-    return r.json();
-  }).catch(e => { indexPromise = null; throw e; });
+  return indexPromise ||= fetchFile('packs/index.json', { cache: 'no-cache' }).then(r => r.json())
+    .catch(e => { indexPromise = null; throw new Error('pack index: ' + e.message); });
 }
 
 async function bytesFor(entry, index) {
   const [pack, offset, length] = entry;
-  const url = base + 'packs/' + index.packs[pack] + '?b=' + BUILD;
-  if (!wholePacks.has(pack)) {
-    const r = await fetch(url, { headers: { Range: 'bytes=' + offset + '-' + (offset + length - 1) } });
-    if (r.status === 206) return r.arrayBuffer();
-    // The server ignored the range: keep the whole pack in memory and slice from it.
-    wholePacks.set(pack, r.ok ? r.arrayBuffer() : Promise.reject(new Error('pack ' + r.status)));
+  const name = 'packs/' + index.packs[pack];
+  if (!wholePacks.has(pack) && rangesWork !== false) {
+    try {
+      const r = await fetchFile(name, { headers: { Range: 'bytes=' + offset + '-' + (offset + length - 1) } });
+      if (r.status === 206) { rangesWork = true; return r.arrayBuffer(); }
+      // The server sent the whole pack instead of the part: keep it and slice from it.
+      wholePacks.set(pack, r.arrayBuffer()); rangesWork = false;
+    } catch (e) { rangesWork = false; }
   }
+  // Ranges refused: fetch the whole pack once, without a Range header.
+  if (!wholePacks.has(pack)) wholePacks.set(pack, fetchFile(name).then(r => r.arrayBuffer()));
   try { return (await wholePacks.get(pack)).slice(offset, offset + length); }
   catch (e) { wholePacks.delete(pack); throw e; }
 }
