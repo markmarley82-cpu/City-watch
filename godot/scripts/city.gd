@@ -282,6 +282,7 @@ func _process(delta: float) -> void:
 	_move_people(delta)
 	_move_partner(delta)
 	_move_runner(delta)
+	_move_lost(delta)
 	_update_assignment()
 
 	# The nearest door within reach.
@@ -837,6 +838,87 @@ func _move_partner(delta: float) -> void:
 		partner_sprite.play("idle")
 
 
+# ---------------------------------------------------------------- the lost child and his mam
+
+var lost_child: Node2D = null
+var lost_mum: Node2D = null
+var mum_route: Array = []
+
+
+func _figure(sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, height: float) -> Node2D:
+	## A street figure from a 6×9 sheet: idle (row 0) and walk (row 1).
+	var frames := SpriteFrames.new()
+	var tex: Texture2D = load(sheet)
+	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], true)
+		for c in 6:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(c * cell.x, anim[1] * cell.y, cell.x, cell.y)
+			frames.add_frame(anim[0], at)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	spr.centered = false
+	spr.offset = -foot
+	spr.scale = Vector2.ONE * (height / visible_px)
+	spr.play("idle")
+	var n := Node2D.new()
+	n.add_child(spr)
+	actors.add_child(n)
+	return n
+
+
+func _mum_comes() -> void:
+	## His mam comes bustling up the street to him.
+	lost_mum = _figure("res://assets/people/worried-mother.webp", Vector2i(128, 160), Vector2(64, 152), 98.0, 56.0)
+	var target := to_cell(lost_child.position)
+	var start := target
+	for r in [8, 7, 6, 5, 4]:
+		for d in [Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+			if walkable.has(target + d) and not pathfind(target + d, target).is_empty():
+				start = target + d
+				break
+		if start != target:
+			break
+	lost_mum.position = to_world(start)
+	mum_route = pathfind(start, target + Vector2i(1, 0) if walkable.has(target + Vector2i(1, 0)) else target)
+
+
+func _move_lost(delta: float) -> void:
+	if lost_mum == null or mum_route.is_empty():
+		return
+	var spr: AnimatedSprite2D = lost_mum.get_child(0)
+	var to_go: Vector2 = mum_route[0] - lost_mum.position
+	var step := 150.0 * delta
+	if to_go.length() <= step:
+		lost_mum.position = mum_route.pop_front()
+	else:
+		lost_mum.position += to_go.normalized() * step
+		spr.flip_h = to_go.x > 0
+	spr.play("walk")
+	if mum_route.is_empty():
+		spr.play("idle")
+		spr.flip_h = lost_child.position.x > lost_mum.position.x
+		(lost_child.get_child(0) as AnimatedSprite2D).flip_h = lost_mum.position.x > lost_child.position.x
+		_clear_lost(10.0)
+
+
+func _clear_lost(after: float) -> void:
+	var child := lost_child
+	var mum := lost_mum
+	get_tree().create_timer(after).timeout.connect(func():
+		for n in [child, mum]:
+			if n != null and is_instance_valid(n):
+				var tw: Tween = n.create_tween()
+				tw.tween_property(n, "modulate:a", 0.0, 1.0)
+				tw.tween_callback(n.queue_free)
+		if lost_child == child:
+			lost_child = null
+			lost_mum = null)
+
+
 # ---------------------------------------------------------------- incidents on the beat
 
 func _maybe_incident() -> void:
@@ -865,6 +947,10 @@ func _maybe_incident() -> void:
 func show_incident() -> void:
 	var a = incidents.active()
 	var t: Dictionary = incidents.TYPES[a["type"]]
+	if a["type"] == "lost" and lost_child == null:
+		lost_child = _figure("res://assets/people/lost-child.webp", Vector2i(96, 128), Vector2(48, 120), 64.0, 40.0)
+		var spot := to_cell(player.position) + Vector2i(1, -1)
+		lost_child.position = to_world(spot if walkable.has(spot) else to_cell(player.position))
 	_panel_clear(t["title"])
 	_panel_text(t["alert"], 24, Color("7a3b12"))
 	_panel_text((t["speaker"] + ": " if t["speaker"] != "" else "") + t["intro"], 22, Color("3a2a16"))
@@ -876,7 +962,13 @@ func show_incident() -> void:
 
 
 func _incident_choose(id: String) -> void:
+	var was_lost: bool = incidents.active() != null and incidents.active()["type"] == "lost"
 	var r: Dictionary = incidents.choose(id)
+	if was_lost and lost_child != null:
+		if id == "shawl":
+			_mum_comes()
+		else:
+			_clear_lost(6.0)
 	if r.has("fight"):
 		panel.visible = false
 		fight_requested.emit(r["fight"])

@@ -21,8 +21,8 @@ const TYPES := {
 		"options": [["push", "Help him get it clear"], ["ticket", "Write him a ticket for blocking the road"]]},
 	"lost": {"title": "Lost child", "speaker": "Lost little lad",
 		"alert": "A small boy is crying in the middle of the street.",
-		"intro": "“I’ve lost me mam,” he says. “She’s got a blue shawl and a very loud voice.”",
-		"options": [["shawl", "Ask round for a woman in a blue shawl"], ["house", "Take him to the Watch House"]]},
+		"intro": "“I’ve lost me mam,” he says. “She’s got a big brown shawl and a very loud voice.”",
+		"options": [["shawl", "Ask round for a woman in a brown shawl"], ["house", "Take him to the Watch House"]]},
 }
 const OUTCOMES := {
 	"shout": [0, 0, "He bolts round the corner and is gone. The woman says the Watch is useless, loudly, to everyone."],

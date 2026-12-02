@@ -9,7 +9,7 @@ const RULE := Color("b39a6c")
 const BRASS := Color("f3e6c4")
 
 const PORTRAITS := {
-	"colon": "colon", "carrot": "carrot", "nobby": "nobby", "nobbs": "nobby", "vimes": "vimes",
+	"lost little lad": "lost-child", "colon": "colon", "carrot": "carrot", "nobby": "nobby", "nobbs": "nobby", "vimes": "vimes",
 	"dibbler": "dibbler", "palm": "mrs-palm", "stallholder": "stallholder", "porter": "porter",
 	"baker": "baker", "net-mender": "net-mender", "netmender": "net-mender", "dock clerk": "dock-clerk",
 	"the dispatch clerk": "opening-clerk", "the carter": "opening-carter", "flat cap": "opening-lookout",
