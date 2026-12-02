@@ -349,14 +349,17 @@ func _process(delta: float) -> void:
 		return
 	if near_door != null:
 		var verb := "" if near_door.get("exit", false) else "Enter "
-		prompt.text = _e() + verb + str(near_door["name"])
+		if _is_open(near_door):
+			prompt.text = _e() + verb + str(near_door["name"])
+		else:
+			prompt.text = str(near_door["name"]) + "  ·  shut"
 		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
 		enter_button.text = "Talk"
 	else:
 		prompt.text = "%s %s %s %s or click to walk   ·   %s notebook   ·   %s map   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("notebook"), _k("map"), _k("leave")]
-	enter_button.visible = near_door != null or near_person != null
+	enter_button.visible = (near_door != null and _is_open(near_door)) or (near_door == null and near_person != null)
 	if panel != null and panel.visible:
 		enter_button.visible = false
 		prompt.text = ""
@@ -430,6 +433,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- mouse: point at doors and people
 
+var door_open := Callable()   # set by main: can this door be gone through?
+
+
+func _is_open(d: Dictionary) -> bool:
+	return d.get("exit", false) or not door_open.is_valid() or door_open.call(str(d["id"]))
+
+
 var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
 var pending = null       # what you clicked, acted on when you get there
 var hover_ring: Polygon2D
@@ -457,6 +467,8 @@ func _ring(radius: float, colour: Color) -> Polygon2D:
 func _add_door_marks() -> void:
 	## A faint ring on the cobbles at every door you can use, and a brighter one for pointing.
 	for d in doors:
+		if not _is_open(d):
+			continue
 		var mark := _ring(26.0, Color(1.0, 0.86, 0.5, 0.2) if not d.get("exit", false) else Color(0.6, 0.9, 1.0, 0.25))
 		mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
 		mark.z_index = -40
@@ -503,8 +515,8 @@ func _update_hover() -> void:
 	if hover["kind"] == "door":
 		var d: Dictionary = hover["ref"]
 		hover_ring.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
-		hover_ring.visible = true
-		text = str(d["name"]) if d.get("exit", false) else "Enter " + str(d["name"])
+		hover_ring.visible = _is_open(d)
+		text = str(d["name"]) if d.get("exit", false) else ("Enter " + str(d["name"]) if _is_open(d) else str(d["name"]) + " (shut)")
 	else:
 		hovered_sprite = hover["ref"]["sprite"]
 		hovered_sprite.modulate = Color(1.35, 1.3, 1.1)

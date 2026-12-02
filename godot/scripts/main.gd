@@ -551,6 +551,7 @@ func _open_city(at_door: String) -> void:
 	Audio.scene("patrol")
 	city = load("res://scripts/city.gd").new()
 	add_child(city)
+	city.door_open = func(id: String) -> bool: return id == "watch" or _room_for(id) != null
 	city.build(city_area, at_door)
 	city.enter_door.connect(_on_city_door)
 	city.fight_requested.connect(_city_fight)
