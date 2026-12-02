@@ -45,6 +45,30 @@ def patched(rel, data):
         data = text.replace(old, new).encode('utf-8')
     return data
 
+RENAME_EXT = {'js', 'mjs', 'json', 'html', 'css', 'txt', 'svg', 'md'}
+def rename_site():
+    """Jam only: original names in place of Discworld ones (tools/jam-itch/renames.json)."""
+    import re
+    spec = json.load(open(HERE / 'renames.json', encoding='utf-8'))
+    names = sorted(spec['names'], key=lambda p: -len(p[0]))
+    # Not inside a word, a file path or a web address (assets/Name, .org/Name); regex literals like /Name/i are renamed.
+    rx = re.compile(r'(?<![\w.])(?<![\w.]/)(' + '|'.join(re.escape(a) for a, _ in names) + r')(?![\w])')
+    to = dict(names)
+    done, changed = {pt['from'][:40]: 0 for pt in spec['patches']}, 0
+    for p in SITE.rglob('*'):
+        rel = p.relative_to(SITE).as_posix()
+        if not p.is_file() or rel.startswith('half/') or rel.rsplit('.', 1)[-1].lower() not in RENAME_EXT: continue
+        text = p.read_text(encoding='utf-8', errors='surrogateescape'); new = text
+        for pt in spec['patches']:
+            if pt['file'] in ('*', rel) and pt['from'] in new:
+                new = new.replace(pt['from'], pt['to']) if pt.get('all') or pt['file'] == '*' else new.replace(pt['from'], pt['to'], 1)
+                done[pt['from'][:40]] += 1
+        new = rx.sub(lambda m: to[m.group(1)], new)
+        if new != text: p.write_text(new, encoding='utf-8', errors='surrogateescape'); changed += 1
+    missing = [k for k, n in done.items() if not n and not any(pt['from'][:40] == k and pt.get('optional') for pt in spec['patches'])]
+    if missing: sys.exit('Jam rename patches no longer match: ' + repr(missing))
+    print('jam names: renamed in', changed, 'files')
+
 def prepare_site():
     if SITE.exists(): shutil.rmtree(SITE)
     shutil.copytree(DIST, SITE, ignore=lambda d, names: [n for n in names if skip(os.path.relpath(os.path.join(d, n), DIST).replace(os.sep, '/'))])
@@ -60,6 +84,10 @@ def prepare_site():
         if d.is_dir() and not any(d.iterdir()): d.rmdir()
     (SITE / 'half' / 'index.json').write_text(json.dumps(index, separators=(',', ':')))
     print('half-size paintings kept for the jam slice:', len(index))
+    rename_site()
+    # Jam-only replacement files (e.g. the Inquirer masthead with the city's new name painted in).
+    for f in (HERE / 'overrides').rglob('*'):
+        if f.is_file(): shutil.copyfile(f, SITE / f.relative_to(HERE / 'overrides'))
     # The startup bake needs Node Playwright; the wrapper points it at an installed Chrome when given.
     bake = os.environ.get('CW_BAKE_CMD')
     if bake:

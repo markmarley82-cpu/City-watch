@@ -2,7 +2,7 @@
 
 **Point the finger. Then prove it.**
 
-You're the newest recruit in the Ankh-Morpork City Watch. Minutes after you sign the oath, a runner bursts in: a carter has been robbed on Brass Bridge. Grab Nobby, get down there, and point out the thief among the crowd at the rail.
+You're the newest recruit in the City Watch of Murkhaven, a grubby, crowded river city. Minutes after you sign the oath, a runner bursts in: a carter has been robbed on Brass Bridge. Grab Corporal Skeets, get down there, and point out the thief among the crowd at the rail.
 
 That's only the start. Someone has been turning carts away from Brass Bridge with a forged Watch notice, and charging for "directions" round it. Follow the leads, gather the evidence, then line up the suspects and point the finger at the one who did it. Get it wrong and they'll let you know. Get it right and they'll ask you to prove it.
 
@@ -21,7 +21,7 @@ If the game doesn't load inside this page, press the fullscreen button or open i
 You point: at the thief at the rail, at the carrier who shut the bridge, and at the evidence that proves it. Then the next morning's paper points at you.
 
 ## Made for The Point jam
-City Watch is a long-running fan project. The painted city, characters and fight system existed before the jam. Made for the jam: the pointing lineups, the Bridge case reworked around them, the case-closed newspaper ending, and the jam build itself.
+City Watch is a long-running hobby project. The painted city, characters and fight system existed before the jam. Made for the jam: the pointing lineups, the Bridge case reworked around them, the case-closed newspaper ending, and the jam build itself.
 
 Made with AI help, which this jam allows: the code was written with ChatGPT and Claude, and the art was made with AI image tools under my direction.
 
@@ -46,4 +46,4 @@ Full credits are in the game files (`assets/*/CREDITS.txt`).
 
 ---
 
-Unofficial, non-commercial fan game. Discworld is © the Terry Pratchett estate. Not affiliated with or endorsed by its owners. GNU Terry Pratchett.
+A non-commercial game made for The Point game jam. Free to play.

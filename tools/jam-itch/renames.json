@@ -1,0 +1,41 @@
+{
+  "note": "Jam build only (Mark, 2 Dec 2026): the jam entry uses original names in place of Discworld ones. The map, art and characters stay. Applied by build.py to text files in jam-site/, never to dist/. 'patches' are exact replacements made first (with the original wording); 'names' are whole-word, case-sensitive renames made after, longest first.",
+  "patches": [
+    {"file": "watch-oath/watch-oath.js",
+     "from": "I, [recruit's name], do solemnly swear by [recruit's deity of choice] to uphold the Laws and Ordinances of the City of Ankh-Morpork, serve the public trust, and defend the subjects of his/her (delete whichever is inappropriate) Majesty (name of reigning monarch) without fear, favour, or thought of personal safety; to pursue evildoers and protect the innocent, laying down my life if necessary in the cause of said duty, so help me [aforesaid deity]. Gods Save the King/Queen (delete whichever is inappropriate).",
+     "to": "I, [recruit's name], do swear on whatever I hold dear to keep the peace of the City of Murkhaven; to treat every citizen fairly, whether or not they offer me a sausage; to chase villains as far as my legs allow and arrest them as politely as they let me; to point the finger only where the evidence points first; and to fill in the paperwork afterwards, in ink, legibly. So help me."},
+    {"file": "*", "from": "Unofficial, non-commercial fan game. Discworld is © the Terry Pratchett estate; not affiliated with or endorsed by its owners.", "to": "A non-commercial game made for The Point game jam."},
+    {"file": "*", "from": "Discworld is © the Terry Pratchett estate; not affiliated with or endorsed by its owners", "to": "A non-commercial game made for The Point game jam", "optional": true},
+    {"file": "cw-speaker-portraits.js", "from": "/^(sergeant\\s+)?(fred\\s+)?colon\\b/i", "to": "/^(sergeant\\s+)?((fred|alf)\\s+)?(colon|bunce)\\b/i"},
+    {"file": "cw-speaker-portraits.js", "from": "/^(corporal\\s+)?nobby(\\s+nobbs)?\\b|^corporal\\s+nobbs\\b/i", "to": "/^(corporal\\s+)?(nobby|skeets)(\\s+(nobbs|pottle))?\\b|^corporal\\s+(nobbs|pottle)\\b/i"},
+    {"file": "cw-speaker-portraits.js", "from": "/^(captain\\s+)?carrot\\b/i", "to": "/^(captain\\s+)?(carrot|lumley)\\b/i"},
+    {"file": "cw-speaker-portraits.js", "from": "/^(commander\\s+)?(sir\\s+)?(sam(uel)?\\s+)?vimes\\b/i", "to": "/^(commander\\s+)?(sir\\s+)?((sam(uel)?|tom)\\s+)?(vimes|harrow)\\b/i"},
+    {"file": "cw-speaker-portraits.js", "from": "/^(cut-me-own-throat\\s+)?(c\\.?\\s*m\\.?\\s*o\\.?\\s*t\\.?\\s+)?dibbler\\b/i", "to": "/^(cut-me-own-throat\\s+|honest\\s+)?(c\\.?\\s*m\\.?\\s*o\\.?\\s*t\\.?\\s+)?(dibbler|stubbs)\\b/i"},
+    {"file": "cw-street-hud.js", "from": "/\\bshades\\b/i", "to": "/\\b(shades|sumps)\\b/i"},
+    {"file": "cw-team-v05.js", "from": "treacle", "to": "treacle|syrup pit", "all": true},
+    {"file": "cw-team-v05.js", "from": "shades|", "to": "shades|sumps|", "all": true},
+    {"file": "cw-team-v05.js", "from": "mended drum", "to": "mended drum|cracked kettle", "all": true},
+    {"file": "cw-team-v05.js", "from": "hide park", "to": "hide park|hide green", "all": true},
+    {"file": "cw-team-v05.js", "from": "isle of gods", "to": "isle of gods|isle of saints", "all": true},
+    {"file": "cw-team-v05.js", "from": "small gods", "to": "small gods|old gods", "all": true}
+  ],
+  "names": [
+    ["Ankh-Morpork", "Murkhaven"], ["Ankh–Morpork", "Murkhaven"], ["ANKH-MORPORK", "MURKHAVEN"], ["ANKH–MORPORK", "MURKHAVEN"], ["THE SHADES", "THE SUMPS"], ["Morporkian", "Murkhavener"], ["Morpork", "Murkhaven"], ["Ankh", "Murk"],
+    ["Discworld", "Murkhaven"],
+    ["Nobby Nobbs", "Skeets Pottle"], ["Nobbs", "Pottle"], ["Nobby", "Skeets"],
+    ["Fred Colon", "Alf Bunce"], ["Colon", "Bunce"],
+    ["Samuel Vimes", "Tom Harrow"], ["Sam Vimes", "Tom Harrow"], ["Vimes", "Harrow"],
+    ["Carrot Ironfoundersson", "Hal Lumley"], ["Ironfoundersson", "Lumley"], ["Carrot", "Lumley"],
+    ["Angua von Überwald", "Vell"], ["Angua", "Vell"],
+    ["Cut-Me-Own-Throat Dibbler", "Honest Stubbs"], ["Dibbler", "Stubbs"],
+    ["Cheery Littlebottom", "Brisk Copperhand"], ["Littlebottom", "Copperhand"], ["Cheery", "Brisk"],
+    ["Detritus", "Flint"], ["Dorfl", "Clay"], ["Mrs Palm", "Mrs Velvet"], ["Gaspode", "Scruff"], ["Sybil", "Margery"],
+    ["Ridcully", "Oakes"], ["Rincewind", "Wobbleton"], ["Vetinari", "Marrow"], ["Patrician", "Provost"],
+    ["Unseen University", "Fogbound College"], ["Pseudopolis", "Puddle"], ["Mended Drum", "Cracked Kettle"],
+    ["Treacle Mine", "Syrup Pit"], ["Small Gods", "Old Gods"], ["Isle of Gods", "Isle of Saints"], ["Dolly Sisters", "Thimble Row"],
+    ["Shades", "Sumps"], ["Hide Park", "Hide Green"],
+    ["Hubward", "Inward"], ["Rimward", "Outward"], ["Turnwise", "Sunwise"],
+    ["Klatchian", "Sandmarker"], ["Klatch", "Sandmark"], ["Überwald", "Overwald"], ["Uberwald", "Overwald"], ["Quirm", "Quillon"], ["Sto Plains", "Low Plains"],
+    ["Clacks", "Semaphore"]
+  ]
+}
