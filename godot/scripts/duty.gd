@@ -492,7 +492,6 @@ func show_signup() -> void:
 	look_cards.clear()
 	for id in Looks.ORDER:
 		row.add_child(_look_card(id))
-	_select_look(signup_look)
 	_gap()
 	_info("Your name, as it'll go on the roll:")
 	name_edit = LineEdit.new()
@@ -508,24 +507,46 @@ func show_signup() -> void:
 	line.content_margin_left = 12
 	name_edit.add_theme_stylebox_override("normal", line)
 	name_edit.add_theme_stylebox_override("focus", line)
-	name_edit.text_submitted.connect(func(_t): _sign())
 	page.add_child(name_edit)
 	name_edit.call_deferred("grab_focus")
+	look_blurb = _label("", 23, INK_SOFT)
+	_select_look(signup_look)
 	_gap()
-	_label("The oath", 26, INK)
-	# The oath is read from data/oath.txt when it's there (Mark wants it the same as
-	# the browser game's). Otherwise a stand-in is shown.
-	var oath := "“I promise to keep the peace of this city as far as it will let me; to treat every citizen as innocent until the paperwork says otherwise; to chase wrongdoers at a sensible pace and catch them anyway; and to bring the truncheon back at the end of every shift.”"
+	var next := UI.link_button("Take the oath", func():
+		signup_name = name_edit.text.strip_edges()
+		show_oath())
+	next.custom_minimum_size = Vector2(TEXT_W, 0)
+	page.add_child(next)
+	name_edit.text = signup_name
+	name_edit.text_submitted.connect(func(_t):
+		signup_name = name_edit.text.strip_edges()
+		show_oath())
+
+
+var signup_name := ""
+var look_blurb: Label
+
+
+func show_oath() -> void:
+	## The oath gets a page to itself. The words come from data/oath.txt, which the
+	## build copies from the browser game's own file (Mark: it must stay the same).
+	_clear()
+	name_edit = null
+	_heading("The Watchman's Oath")
+	_speech("The desk sergeant", "“Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (signup_name if signup_name != "" else "recruit"))
+	_gap()
 	var t := _browser_oath()
-	if t != "":
-		oath = "“" + t + "”"
-	var oath_label := _label(oath, 27, INK)
+	var oath_label := _label(("“" + t + "”") if t != "" else "…", 27, INK)
 	if t == "" and OS.has_feature("web"):
 		_fetch_web_oath(oath_label)
 	_gap()
 	var b := UI.link_button("Sign the oath", _sign)
 	b.custom_minimum_size = Vector2(TEXT_W, 0)
 	page.add_child(b)
+	var back := UI.link_button("Back", show_signup)
+	back.custom_minimum_size = Vector2(TEXT_W, 0)
+	page.add_child(back)
+	b.call_deferred("grab_focus")
 
 
 func _browser_oath() -> String:
@@ -566,7 +587,7 @@ func _fetch_web_oath(target: Label) -> void:
 func _look_card(id: String) -> Control:
 	var look: Dictionary = Looks.LIST[id]
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(170, 250)
+	card.custom_minimum_size = Vector2(170, 262)
 	card.focus_mode = Control.FOCUS_ALL
 	card.pressed.connect(_select_look.bind(id))
 	var box := VBoxContainer.new()
@@ -575,17 +596,21 @@ func _look_card(id: String) -> Control:
 	card.add_child(box)
 	var a := AtlasTexture.new()
 	a.atlas = Looks.fight_sheet(look, "idle")
-	a.region = Rect2(52, 20, 152, 168)  # just the figure, feet at the bottom
+	# Just the figure, feet at the bottom: humans fill the card, the dwarf stands
+	# shorter beside them and the troll fills it his own way.
+	var tall: float = maxf(float(look["visible"]), 117.0) + 14.0
+	var wide: float = tall * 0.84
+	a.region = Rect2(128.0 - wide / 2.0, 186.0 - tall, wide, tall)
 	var pic := TextureRect.new()
 	pic.texture = a
 	pic.flip_h = true
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.custom_minimum_size = Vector2(160, 190)
+	pic.custom_minimum_size = Vector2(160, 212)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(pic)
 	var l := Label.new()
-	l.text = look["name"]
+	l.text = look.get("card", look["name"])
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 22)
 	l.add_theme_color_override("font_color", INK)
@@ -605,11 +630,13 @@ func _select_look(id: String) -> void:
 		sb.set_border_width_all(3 if k == id else 1)
 		for state in ["normal", "hover", "pressed", "focus"]:
 			look_cards[k].add_theme_stylebox_override(state, sb)
+	if look_blurb != null and is_instance_valid(look_blurb):
+		look_blurb.text = "%s. %s" % [Looks.LIST[id]["name"], Looks.LIST[id]["blurb"]]
 	Audio.play("ui", 0.5)
 
 
 func _sign() -> void:
-	var n := name_edit.text.strip_edges()
+	var n := name_edit.text.strip_edges() if name_edit != null and is_instance_valid(name_edit) else signup_name
 	if n == "":
 		n = "Recruit"
 	Game.state["recruit"] = {"name": n, "look": signup_look}

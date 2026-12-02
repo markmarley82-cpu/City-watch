@@ -8,6 +8,7 @@
 # its own city-<name>.pck, downloaded when you first walk there.
 set -e
 GODOT="${1:-godot}"
+python3 "$(dirname "$0")/godot-oath.py"
 cd "$(dirname "$0")/../godot"
 "$GODOT" --headless --import >/dev/null 2>&1 || true
 for f in $(find assets -name "*.webp.import" -o -name "*.png.import" -o -name "*.jpg.import"); do

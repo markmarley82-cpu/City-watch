@@ -4,6 +4,7 @@
 # Needs Godot 4.3 and its Windows export templates. Pictures stay lossless.
 set -e
 GODOT="${1:-godot}"
+python3 "$(dirname "$0")/godot-oath.py"
 cd "$(dirname "$0")/../godot"
 "$GODOT" --headless --import >/dev/null 2>&1 || true
 rm -rf ../build/windows && mkdir -p ../build/windows

@@ -39,7 +39,7 @@ var tall: Array = []   # [sprite, holder] for buildings that can hide the player
 var people: Array = []   # {node, sprite, info, route, wait, home}
 var near_person = null
 var walk_cells: Array = []
-const PEOPLE_COUNT := 12
+const PEOPLE_COUNT := 24
 var walked := 0.0
 var since_incident := 0.0
 var panel: PanelContainer
@@ -426,6 +426,7 @@ func _process(delta: float) -> void:
 	_move_partner(delta)
 	_move_runner(delta)
 	_move_lost(delta)
+	_case_people(delta)
 	_partner_chatter(delta)
 	_update_assignment()
 
@@ -1508,6 +1509,49 @@ func _move_partner(delta: float) -> void:
 		partner_sprite.play("idle")
 
 
+# ---------------------------------------------------------------- the people of the Bridge case
+
+var case_figs := {}
+var case_figs_timer := 0.0
+const CASE_FIGS := {
+	"carter": ["res://assets/people/opening-carter.webp", "bridge", Vector2i(1, -2), 103.0],
+	"clerk": ["res://assets/people/opening-clerk.webp", "clerk", Vector2i(1, -1), 103.0],
+	"collector": ["res://assets/fighters/opening-collector.webp", "bridge", Vector2i(-2, 1), 100.0],
+	"hobb": ["res://assets/fighters/opening-hobb.webp", "bridge", Vector2i(-3, 0), 99.0],
+}
+
+
+func _case_people(delta: float) -> void:
+	## The carter, the clerk, the collector and Hobb stand where the case puts them.
+	case_figs_timer -= delta
+	if case_figs_timer > 0.0 or bridge == null:
+		return
+	case_figs_timer = 0.5
+	var want := {}
+	if area == "watch-square" and bridge.in_progress():
+		var acts: Array = bridge.page()["actions"].map(func(a): return a[0])
+		var stage := str(_game().state["bridge"].get("stage", ""))
+		if stage != "alarm":
+			want["clerk"] = true
+		if stage != "":
+			want["carter"] = true
+		if acts.has("collector") or acts.has("order") or acts.has("confront") or acts.has("arrest"):
+			want["collector"] = true
+		if acts.has("confront") or acts.has("arrest") or acts.has("reopen") or acts.has("repay"):
+			want["hobb"] = true
+	for id in CASE_FIGS:
+		if want.has(id) and not case_figs.has(id):
+			var f: Array = CASE_FIGS[id]
+			var fig := _figure(f[0], Vector2i(128, 160), Vector2(64, 152), f[3], 57.0)
+			fig.position = to_world(_near_walkable(bridge.STOPS[f[1]] + f[2]))
+			(fig.get_child(0) as AnimatedSprite2D).flip_h = true
+			case_figs[id] = fig
+		elif not want.has(id) and case_figs.has(id):
+			if is_instance_valid(case_figs[id]):
+				case_figs[id].queue_free()
+			case_figs.erase(id)
+
+
 # ---------------------------------------------------------------- your partner talks as you walk
 
 var chatter_in := 22.0
@@ -1805,14 +1849,14 @@ func _add_people() -> void:
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
 	var count := PEOPLE_COUNT if night_amount() < 0.6 else PEOPLE_COUNT / 2
-	for i in mini(count, pool.size()):
-		var info: Dictionary = pool[i]
+	for i in count:
+		var info: Dictionary = pool[i % pool.size()]
 		# Start somewhere near the player, but not on top of them.
 		var cell: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
 		for tries in 40:
 			var c: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
 			var d := Vector2(c - here).length()
-			if d > 4 and d < 26:
+			if d > 4 and d < (14 if i < 6 else 30):
 				cell = c
 				break
 		var spr := AnimatedSprite2D.new()

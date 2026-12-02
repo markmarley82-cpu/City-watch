@@ -5,15 +5,15 @@ extends RefCounted
 ## dist/guild-interiors/assets/recruit-motion-hd (rooms, 192×192 cells).
 
 const LIST := {
-	"human": {"name": "Human", "file": "watch-recruit", "visible": 117.0, "size": 1.0,
+	"human": {"name": "Human", "card": "City lad", "file": "watch-recruit", "visible": 117.0, "size": 1.0,
 		"blurb": "The standard recruit. Fits the uniform, mostly."},
-	"human-female": {"name": "Human", "file": "watch-recruit-female", "visible": 117.0, "size": 1.0,
+	"human-female": {"name": "Human", "card": "City lass", "file": "watch-recruit-female", "visible": 117.0, "size": 1.0,
 		"blurb": "The Watch takes anyone who can walk, talk and stop a cart."},
-	"human-dark": {"name": "Human", "file": "watch-recruit-dark", "visible": 117.0, "size": 1.0,
+	"human-dark": {"name": "Human", "card": "Docks lad", "file": "watch-recruit-dark", "visible": 117.0, "size": 1.0,
 		"blurb": "Born in the city, knows which streets bite."},
-	"dwarf": {"name": "Dwarf", "file": "dwarf-recruit", "visible": 88.0, "size": 0.74,
+	"dwarf": {"name": "Dwarf", "card": "Dwarf", "file": "dwarf-recruit", "visible": 88.0, "size": 0.74,
 		"blurb": "Short, stubborn and very hard to knock over."},
-	"troll": {"name": "Troll", "file": "troll-recruit", "visible": 154.0, "size": 1.33,
+	"troll": {"name": "Troll", "card": "Troll", "file": "troll-recruit", "visible": 154.0, "size": 1.33,
 		"blurb": "Big, slow to anger, and the helmet needed a bit of work."},
 }
 const ORDER := ["human", "human-female", "human-dark", "dwarf", "troll"]
