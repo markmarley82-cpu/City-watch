@@ -192,6 +192,11 @@ func _add_hotspots(list: Array) -> void:
 # ---------------------------------------------------------------- walking rules
 # Ported from the browser game's room-core.mjs so rooms behave the same.
 
+func _e() -> String:
+	var a = get_tree().root.get_node_or_null("Audio")
+	return "[%s]  " % (a.key_name("interact") if a != null else "E")
+
+
 func _px(v) -> Vector2:
 	return Vector2(float(v[0]) * W, float(v[1]) * H)
 
@@ -352,9 +357,9 @@ func _process(delta: float) -> void:
 	if near == null:
 		prompt.text = "WASD or click to walk.   Esc to leave."
 	elif near["kind"] == "exit":
-		prompt.text = "[E]  Leave"
+		prompt.text = _e() + "Leave"
 	else:
-		prompt.text = "[E]  " + str(near["title"])
+		prompt.text = _e() + str(near["title"])
 	near_spot = near
 	if use_button != null:
 		use_button.visible = near != null and near["kind"] != "exit"
@@ -527,7 +532,7 @@ func _build_ui(title_text: String) -> void:
 	dialogue_text.add_theme_color_override("font_color", Color("3a2a16"))
 	box.add_child(dialogue_text)
 	var hint := Label.new()
-	hint.text = "[E] or click to close"
+	hint.text = _e().strip_edges() + " or click to close"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color("7a6440"))

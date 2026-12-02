@@ -6,6 +6,12 @@ const LINKS := {"watch-square": ["centre", "hidepark"], "centre": ["watch-square
 const NAMES := {"watch-square": "Watch Square", "centre": "the city centre", "hidepark": "Hide Park", "shades": "the Shades",
 	"south": "the Temple and the guild yards", "northwest": "Lantern Row and the Old Crypt", "east": "the University quarter"}
 
+## Where each district sits in the city (its middle square), for the map.
+const CENTRES := {"watch-square": Vector2i(126, 132), "centre": Vector2i(115, 245), "hidepark": Vector2i(150, 66),
+	"shades": Vector2i(62, 250), "south": Vector2i(102, 292), "northwest": Vector2i(80, 58), "east": Vector2i(172, 250)}
+const SHORT := {"watch-square": "Watch Square", "centre": "City centre", "hidepark": "Hide Park", "shades": "The Shades",
+	"south": "Small Gods", "northwest": "Lantern Row", "east": "University"}
+
 static var _walk := {}
 
 

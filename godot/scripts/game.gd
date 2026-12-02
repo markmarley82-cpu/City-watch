@@ -7,6 +7,9 @@ extends Node
 signal changed
 
 var save_path := "user://save.json"  # tests use their own file
+var slot := 1
+const SLOTS := 3
+const SLOT_FILE := "user://slot.cfg"
 const SCHEMA := 1
 
 var cases_data: Dictionary = {}
@@ -20,10 +23,49 @@ func _ready() -> void:
 	else:
 		push_error("Could not read data/city-cases.json")
 		cases_data = {"places": {}, "cases": []}
+	var c := ConfigFile.new()
+	if c.load(SLOT_FILE) == OK:
+		slot = clampi(int(c.get_value("game", "slot", 1)), 1, SLOTS)
+	save_path = slot_path(slot)
 	load_game()
 
 
 # ---------------------------------------------------------------- saving
+
+func slot_path(n: int) -> String:
+	return "user://save.json" if n == 1 else "user://save-%d.json" % n
+
+
+func slot_summary(n: int):
+	## What's in a save slot, or null if it's empty (nobody signed up there).
+	var path := slot_path(n)
+	if not FileAccess.file_exists(path):
+		return null
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(saved) != TYPE_DICTIONARY or not saved.has("recruit"):
+		return null
+	var P = load("res://scripts/partners.gd")
+	var level: int = P.level(int(saved.get("merit", 0)))
+	return {"name": str(saved["recruit"].get("name", "Recruit")), "rank": str(P.RANKS[level]["name"]),
+		"merit": int(saved.get("merit", 0)), "cases": (saved.get("completed", {}) as Dictionary).size(),
+		"saved": FileAccess.get_modified_time(path)}
+
+
+func use_slot(n: int, wipe := false) -> void:
+	slot = clampi(n, 1, SLOTS)
+	save_path = slot_path(slot)
+	var c := ConfigFile.new()
+	c.set_value("game", "slot", slot)
+	c.save(SLOT_FILE)
+	if wipe:
+		reset()
+	else:
+		load_game()
+	changed.emit()
+
+
+func has_recruit() -> bool:
+	return state.has("recruit")
 
 func new_state() -> Dictionary:
 	return {"schema": SCHEMA, "merit": 0, "coins": 5, "active": null, "completed": {}}

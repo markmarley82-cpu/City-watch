@@ -31,6 +31,21 @@ var music_volume := 0.6
 var effects_volume := 0.8
 var music_on := true
 var fullscreen := false
+var display_mode := "windowed"   # "fullscreen" (borderless), "exclusive", "windowed"
+var window_size := Vector2i(1600, 900)
+var vsync := true
+var first_run := false
+const WINDOW_SIZES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const DISPLAY_MODES := [["fullscreen", "Fullscreen"], ["exclusive", "Exclusive fullscreen"], ["windowed", "Window"]]
+
+## Keys: the first in each list is the one shown in prompts and the one you rebind.
+const DEFAULT_KEYS := {
+	"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
+	"interact": [KEY_E, KEY_SPACE, KEY_ENTER], "leave": [KEY_ESCAPE], "notebook": [KEY_N], "map": [KEY_M],
+}
+const KEY_LABELS := [["move_up", "Walk up"], ["move_down", "Walk down"], ["move_left", "Walk left"], ["move_right", "Walk right"],
+	["interact", "Talk, look, go in"], ["leave", "Menu, back"], ["notebook", "Notebook"], ["map", "City map"]]
+var keys := {}
 
 var _players: Array = []
 var _active := 0
@@ -53,28 +68,97 @@ func _ready() -> void:
 		add_child(f)
 		_fx_pool.append(f)
 	_load_settings()
+	apply_keys()
 	_apply_window()
 
 
 # ---------------------------------------------------------------- settings
 
 func _load_settings() -> void:
+	keys = DEFAULT_KEYS.duplicate(true)
 	var c := ConfigFile.new()
 	if c.load(SETTINGS) != OK:
+		# First run on a PC: start fullscreen.
+		first_run = true
+		if not OS.has_feature("web"):
+			display_mode = "fullscreen"
+			fullscreen = true
 		return
 	music_volume = c.get_value("audio", "music", music_volume)
 	effects_volume = c.get_value("audio", "effects", effects_volume)
 	music_on = c.get_value("audio", "music_on", music_on)
 	fullscreen = c.get_value("display", "fullscreen", fullscreen)
+	display_mode = c.get_value("display", "mode", "fullscreen" if fullscreen else "windowed")
+	fullscreen = display_mode != "windowed"
+	window_size = c.get_value("display", "window_size", window_size)
+	vsync = c.get_value("display", "vsync", vsync)
+	for action in DEFAULT_KEYS:
+		var saved = c.get_value("keys", action, null)
+		if typeof(saved) == TYPE_ARRAY and not saved.is_empty():
+			keys[action] = saved
 
 
 func save_settings() -> void:
 	var c := ConfigFile.new()
+	c.load(SETTINGS)   # keep anything else stored there
 	c.set_value("audio", "music", music_volume)
 	c.set_value("audio", "effects", effects_volume)
 	c.set_value("audio", "music_on", music_on)
 	c.set_value("display", "fullscreen", fullscreen)
+	c.set_value("display", "mode", display_mode)
+	c.set_value("display", "window_size", window_size)
+	c.set_value("display", "vsync", vsync)
+	for action in keys:
+		c.set_value("keys", action, keys[action])
 	c.save(SETTINGS)
+
+
+# ---------------------------------------------------------------- keys
+
+func apply_keys() -> void:
+	for action in keys:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		for code in keys[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = code
+			InputMap.action_add_event(action, ev)
+
+
+func key_name(action: String) -> String:
+	var list: Array = keys.get(action, [])
+	if list.is_empty():
+		return "?"
+	return OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(list[0]) if DisplayServer.get_name() != "headless" else list[0])
+
+
+func hint(action := "interact") -> String:
+	return "[%s]  " % key_name(action)
+
+
+func rebind(action: String, code: int) -> void:
+	## Make this the main key for an action; take it off any other action.
+	for other in keys:
+		if other != action and keys[other].has(code):
+			keys[other].erase(code)
+			if keys[other].is_empty():
+				keys[other] = [keys[action][0]]   # swap, so nothing is left without a key
+	var list: Array = keys[action]
+	list.erase(code)
+	if list.is_empty():
+		list.append(code)
+	else:
+		list[0] = code
+	keys[action] = list
+	apply_keys()
+	save_settings()
+
+
+func reset_keys() -> void:
+	keys = DEFAULT_KEYS.duplicate(true)
+	apply_keys()
+	save_settings()
 
 
 func set_music_volume(v: float) -> void:
@@ -103,15 +187,44 @@ func set_music_on(on: bool) -> void:
 
 
 func set_fullscreen(on: bool) -> void:
-	fullscreen = on
+	set_display_mode("fullscreen" if on else "windowed")
+
+
+func set_display_mode(mode: String) -> void:
+	display_mode = mode
+	fullscreen = mode != "windowed"
+	_apply_window()
+	save_settings()
+
+
+func set_window_size(size: Vector2i) -> void:
+	window_size = size
+	_apply_window()
+	save_settings()
+
+
+func set_vsync(on: bool) -> void:
+	vsync = on
 	_apply_window()
 	save_settings()
 
 
 func _apply_window() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	match display_mode:
+		"exclusive":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		"fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			var screen := DisplayServer.window_get_current_screen()
+			var area := DisplayServer.screen_get_usable_rect(screen)
+			var size := Vector2i(mini(window_size.x, area.size.x), mini(window_size.y, area.size.y))
+			DisplayServer.window_set_size(size)
+			DisplayServer.window_set_position(area.position + (area.size - size) / 2)
 
 
 func _db(v: float) -> float:

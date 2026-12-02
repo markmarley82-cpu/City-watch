@@ -106,6 +106,7 @@ func build(city_name: String, start_door := "watch") -> void:
 			if dst[3] > 70:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3])])
 
+	_add_door_marks()
 	_add_lights()
 	_add_player(_door_cell(start_door))
 	for c in data["walk"]:
@@ -162,6 +163,13 @@ func can_stand(p: Vector2) -> bool:
 
 
 func _door_cell(id: String) -> Vector2i:
+	if id.begins_with("cell:"):
+		# Carrying on from a save: the square you were standing on.
+		var xy := id.substr(5).split(",")
+		var at := Vector2i(int(xy[0]), int(xy[1]))
+		if walkable.has(at):
+			return at
+		id = "watch"
 	for d in doors:
 		if d["id"] == id:
 			var c: Array = d.get("arrive", d["cell"])
@@ -235,11 +243,27 @@ func _add_player(cell: Vector2i) -> void:
 	actors.add_child(player)
 
 
+func _k(action: String) -> String:
+	var a = get_tree().root.get_node_or_null("Audio")
+	return a.key_name(action) if a != null else action
+
+
+func _e() -> String:
+	return "[%s]  " % _k("interact")
+
+
 func _process(delta: float) -> void:
 	_tick_clock(delta)
+	_update_hover()
+	save_timer += delta
+	if save_timer > 15.0:
+		save_where()
+	if _info_keys():
+		return
 	var start := player.position
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
+		pending = null
 		route.clear()
 		var step := dir * SPEED * delta
 		for s in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
@@ -309,14 +333,14 @@ func _process(delta: float) -> void:
 	var case_place := _case_place_here() if here_actions.is_empty() else ""
 	if case_place != "" and (panel == null or not panel.visible):
 		var first: Dictionary = _case_leads_at(case_place)[0]
-		prompt.text = "[E]  " + str(first["label"])
+		prompt.text = _e() + str(first["label"])
 		enter_button.text = str(first["label"])
 		enter_button.visible = true
 		if Input.is_action_just_pressed("interact"):
 			show_case_lead(case_place)
 		return
 	if not here_actions.is_empty() and (panel == null or not panel.visible):
-		prompt.text = "[E]  " + str(here_actions[0][1])
+		prompt.text = _e() + str(here_actions[0][1])
 		enter_button.text = str(here_actions[0][1])
 		enter_button.visible = true
 		if Input.is_action_just_pressed("interact"):
@@ -324,21 +348,35 @@ func _process(delta: float) -> void:
 		return
 	if near_door != null:
 		var verb := "" if near_door.get("exit", false) else "Enter "
-		prompt.text = "[E]  " + verb + str(near_door["name"])
+		prompt.text = _e() + verb + str(near_door["name"])
 		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
 		enter_button.text = "Talk"
 	else:
-		prompt.text = "WASD or click to walk.   Esc for the menu."
+		prompt.text = "%s %s %s %s or click to walk   ·   %s notebook   ·   %s map   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("notebook"), _k("map"), _k("leave")]
 	enter_button.visible = near_door != null or near_person != null
 	if panel != null and panel.visible:
 		enter_button.visible = false
 		prompt.text = ""
 		return
+	if pending != null and route.is_empty():
+		# You clicked a door or a person: you've walked there, now do it.
+		var what: Dictionary = pending
+		pending = null
+		if what["kind"] == "door" and Vector2(to_cell(player.position) - Vector2i(what["ref"]["cell"][0], what["ref"]["cell"][1])).length() < 5.0:
+			near_door = what["ref"]
+			route.clear()
+			save_where()
+			enter_door.emit(str(near_door["id"]), str(near_door["name"]))
+			return
+		if what["kind"] == "person" and (what["ref"]["node"] as Node2D).position.distance_to(player.position) < 90.0:
+			_talk(what["ref"])
+			return
 	if Input.is_action_just_pressed("interact") and (near_door != null or near_person != null):
 		_enter()
 	if Input.is_action_just_pressed("leave"):
+		save_where()
 		leave_city.emit()
 
 
@@ -355,22 +393,255 @@ func _enter() -> void:
 		return
 	if near_door != null:
 		route.clear()
+		save_where()
 		enter_door.emit(str(near_door["id"]), str(near_door["name"]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var goal := to_cell(get_global_mouse_position())
+		if panel != null and panel.visible:
+			return
+		var goal := to_cell(_mouse())
+		pending = null
+		if not hover.is_empty():
+			# Click a door or a person: walk over and go in, or talk.
+			pending = hover.duplicate()
+			if hover["kind"] == "door":
+				goal = Vector2i(hover["ref"]["cell"][0], hover["ref"]["cell"][1])
+			else:
+				goal = to_cell((hover["ref"]["node"] as Node2D).position)
+				hover["ref"]["talking"] = 8.0   # they wait for you
+				hover["ref"]["route"] = []
 		if not walkable.has(goal):
 			# The nearest walkable square to where you clicked.
 			var best := INF
-			for d in range(-3, 4):
-				for e in range(-3, 4):
-					var c := goal + Vector2i(d, e)
+			var from := goal
+			for d in range(-4, 5):
+				for e in range(-4, 5):
+					var c := from + Vector2i(d, e)
 					if walkable.has(c) and Vector2(d, e).length() < best:
 						best = Vector2(d, e).length()
 						goal = c
 		route = pathfind(to_cell(player.position), goal)
+		if route.is_empty() and to_cell(player.position) != goal:
+			pending = null
+
+
+# ---------------------------------------------------------------- mouse: point at doors and people
+
+var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
+var pending = null       # what you clicked, acted on when you get there
+var hover_ring: Polygon2D
+var hover_label: Label
+var hovered_sprite: CanvasItem = null
+var save_timer := 0.0
+var fake_mouse = null    # tests point the mouse here (world px)
+
+
+func _mouse() -> Vector2:
+	return fake_mouse if fake_mouse != null else get_global_mouse_position()
+
+
+func _ring(radius: float, colour: Color) -> Polygon2D:
+	var ring := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 28:
+		var t := TAU * i / 28.0
+		pts.append(Vector2(cos(t) * radius, sin(t) * radius * 0.5))
+	ring.polygon = pts
+	ring.color = colour
+	return ring
+
+
+func _add_door_marks() -> void:
+	## A faint ring on the cobbles at every door you can use, and a brighter one for pointing.
+	for d in doors:
+		var mark := _ring(26.0, Color(1.0, 0.86, 0.5, 0.2) if not d.get("exit", false) else Color(0.6, 0.9, 1.0, 0.25))
+		mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+		mark.z_index = -40
+		add_child(mark)
+	hover_ring = _ring(34.0, Color(1.0, 0.9, 0.55, 0.55))
+	hover_ring.z_index = -39
+	hover_ring.visible = false
+	add_child(hover_ring)
+
+
+func _update_hover() -> void:
+	if hover_label == null:
+		return
+	var was := hover
+	hover = {}
+	var blocked := (panel != null and panel.visible) or get_viewport().gui_get_hovered_control() != null
+	if not blocked:
+		var m := _mouse()
+		var best := 40.0
+		for p in people:
+			var d: float = ((p["node"] as Node2D).position + Vector2(0, -26)).distance_to(m)
+			if d < best:
+				best = d
+				hover = {"kind": "person", "ref": p}
+		if hover.is_empty():
+			best = 64.0
+			for d in doors:
+				var at := to_world(Vector2i(d["cell"][0], d["cell"][1]))
+				var dist: float = minf(at.distance_to(m), (at + Vector2(0, -40)).distance_to(m))
+				if dist < best:
+					best = dist
+					hover = {"kind": "door", "ref": d}
+	if hovered_sprite != null and is_instance_valid(hovered_sprite):
+		hovered_sprite.modulate = Color.WHITE
+	hovered_sprite = null
+	hover_ring.visible = false
+	if hover.is_empty():
+		hover_label.visible = false
+		if not was.is_empty():
+			Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+		return
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+	var text := ""
+	if hover["kind"] == "door":
+		var d: Dictionary = hover["ref"]
+		hover_ring.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+		hover_ring.visible = true
+		text = str(d["name"]) if d.get("exit", false) else "Enter " + str(d["name"])
+	else:
+		hovered_sprite = hover["ref"]["sprite"]
+		hovered_sprite.modulate = Color(1.35, 1.3, 1.1)
+		text = "Talk to the " + str(hover["ref"]["info"]["name"]).to_lower()
+	hover_label.text = text
+	hover_label.visible = true
+	hover_label.position = get_viewport().get_mouse_position() + Vector2(22, 18)
+
+
+func save_where() -> void:
+	## Remember where you're standing, so Continue puts you back here.
+	save_timer = 0.0
+	var g = _game()
+	if g == null:
+		return
+	var c := to_cell(player.position)
+	g.state["where"] = {"area": area, "cell": [c.x, c.y]}
+	g.save_game()
+
+
+# ---------------------------------------------------------------- notebook and map
+
+var info_open := false
+
+
+func _info_keys() -> bool:
+	## N opens the notebook, M the map; either key, the menu key or the talk key shuts them.
+	var busy := panel != null and panel.visible
+	if info_open and busy:
+		if Input.is_action_just_pressed("leave") or Input.is_action_just_pressed("notebook") or Input.is_action_just_pressed("map"):
+			_close_info()
+			return true
+		return false
+	if busy:
+		return false
+	if Input.is_action_just_pressed("notebook"):
+		show_notebook()
+		return true
+	if Input.is_action_just_pressed("map"):
+		show_map()
+		return true
+	return false
+
+
+func _close_info() -> void:
+	info_open = false
+	panel.visible = false
+
+
+func show_notebook() -> void:
+	var g = _game()
+	var ink := Color("3a2a16")
+	_panel_clear("Notebook")
+	info_open = true
+	_panel_text("%s  ·  %d merit  ·  %d coins  ·  %d cases filed" % [g.rank_name(), g.merit(), g.coins(), g.state["completed"].size()], 20, Color("5a4426"))
+	if bridge != null and bridge.in_progress():
+		var p: Dictionary = bridge.page()
+		_panel_text(str(p["title"]), 26, ink)
+		_panel_text(str(p["text"]), 21, ink)
+		for a in p["actions"]:
+			_panel_text("•  " + str(a[1]), 20, Color("7a3b12"))
+	elif g.active_case() != null:
+		var c: Dictionary = g.active_case()
+		var a: Dictionary = g.active()
+		_panel_text(str(c["title"]), 26, ink)
+		_panel_text(str(c["brief"]), 21, ink)
+		if not (a["clues"] as Array).is_empty():
+			_panel_text("What you know", 22, Color("5a4426"))
+			for clue in a["clues"]:
+				_panel_text("•  " + g.clue_text(c, clue), 20, ink)
+		_panel_text("Leads", 22, Color("5a4426"))
+		for lead in g.open_leads(c, a):
+			_panel_text("•  %s — %s" % [lead["label"], g.place_name(lead["place"])], 20, Color("7a3b12"))
+	else:
+		_panel_text("No case in hand. The duty desk in the Watch House has the list; Sergeant Colon would like some of it to go away.", 21, ink)
+	_panel_button("Close  [%s]" % _k("notebook"), _close_info)
+
+
+func _target_area() -> String:
+	## The district the case in hand wants you in next ("" if none).
+	if bridge != null and bridge.in_progress():
+		return "watch-square"
+	var g = _game()
+	if g == null or g.active_case() == null:
+		return ""
+	var leads: Array = g.open_leads(g.active_case(), g.active())
+	for lead in leads:
+		if _case_cell(lead["place"]) != null:
+			return area
+	if leads.is_empty():
+		return ""
+	var p = g.cases_data["places"].get(leads[0]["place"])
+	if leads[0]["place"] in ["desk", "colon", "carrot"]:
+		return "watch-square"
+	return Districts.area_of(Vector2i(p["at"][0], p["at"][1])) if p != null else ""
+
+
+func show_map() -> void:
+	_panel_clear("Ankh-Morpork, as far as you've walked it")
+	info_open = true
+	var UI = load("res://scripts/ui.gd")
+	var font: Font = UI.serif()
+	var bold: Font = UI.serif_bold()
+	var target := _target_area()
+	var sheet := Control.new()
+	sheet.custom_minimum_size = Vector2(820, 520)
+	# Lay the districts out as they sit in the city (the same slanted view as the streets).
+	var pts := {}
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for n in Districts.CENTRES:
+		var w := to_world(Districts.CENTRES[n])
+		pts[n] = w
+		lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.y))
+		hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.y))
+	for n in pts:
+		pts[n] = Vector2(90, 60) + (pts[n] - lo) / (hi - lo) * Vector2(640, 380)
+	var here := area
+	sheet.draw.connect(func():
+		for a in Districts.LINKS:
+			for b in Districts.LINKS[a]:
+				if a < b:
+					sheet.draw_dashed_line(pts[a], pts[b], Color("6b5230"), 4.0, 12.0)
+		for n in pts:
+			var at: Vector2 = pts[n]
+			sheet.draw_circle(at, 20.0, Color("3a2a16"))
+			sheet.draw_circle(at, 16.0, Color("e9b44c") if n == here else Color("d8c392"))
+			if n == target:
+				sheet.draw_arc(at, 28.0, 0, TAU, 40, Color("a8321e"), 4.0)
+			var label: String = Districts.SHORT[n]
+			sheet.draw_string(bold if n == here else font, at + Vector2(-150, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 300, 24, Color("3a2a16"))
+			if n == here:
+				sheet.draw_string(font, at + Vector2(-150, 74), "you are here", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("7a3b12"))
+			elif n == target:
+				sheet.draw_string(font, at + Vector2(-150, 74), "your case", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("a8321e")))
+	panel_box.add_child(sheet)
+	_panel_text("Dotted lines are the streets between districts. Follow the gold arrow at the edge of the screen to walk on.", 19, Color("5a4426"))
+	_panel_button("Close  [%s]" % _k("map"), _close_info)
 
 
 # ---------------------------------------------------------------- the Bridge case in the streets
@@ -1015,6 +1286,7 @@ func _panel_clear(title: String) -> void:
 		panel.add_child(panel_box)
 	for c in panel_box.get_children():
 		c.queue_free()
+	info_open = false
 	panel.visible = true
 	_panel_text(title, 34, Color("3a2a16"))
 
@@ -1156,7 +1428,7 @@ func _build_ui() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 14)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	bar.offset_left = -640
+	bar.offset_left = -980
 	bar.offset_right = -24
 	bar.offset_top = 20
 	bar.alignment = BoxContainer.ALIGNMENT_END
@@ -1166,7 +1438,19 @@ func _build_ui() -> void:
 	enter_button.focus_mode = Control.FOCUS_NONE
 	enter_button.visible = false
 	bar.add_child(enter_button)
-	var menu: Button = UI.leather_button("Menu", func(): leave_city.emit(), 24)
+	for extra in [["Notebook", show_notebook], ["Map", show_map]]:
+		var open_it: Callable = extra[1]
+		var on_press := func():
+			if panel == null or not panel.visible:
+				open_it.call()
+		var eb: Button = UI.leather_button(extra[0], on_press, 24)
+		eb.custom_minimum_size = Vector2(150, 60)
+		eb.focus_mode = Control.FOCUS_NONE
+		bar.add_child(eb)
+	var to_menu := func():
+		save_where()
+		leave_city.emit()
+	var menu: Button = UI.leather_button("Menu", to_menu, 24)
 	menu.custom_minimum_size = Vector2(140, 60)
 	menu.focus_mode = Control.FOCUS_NONE
 	bar.add_child(menu)
@@ -1187,6 +1471,14 @@ func _build_ui() -> void:
 	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-14, -18), Vector2(-6, 0), Vector2(-14, 18)])
 	arrow.color = Color(1.0, 0.82, 0.35, 0.95)
 	root.add_child(arrow)
+
+	hover_label = Label.new()
+	hover_label.visible = false
+	hover_label.add_theme_font_size_override("font_size", 24)
+	hover_label.add_theme_color_override("font_color", Color("fff4d6"))
+	hover_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	hover_label.add_theme_constant_override("outline_size", 8)
+	root.add_child(hover_label)
 
 	prompt = Label.new()
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

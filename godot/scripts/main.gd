@@ -42,22 +42,7 @@ func _ready() -> void:
 
 
 func _setup_input() -> void:
-	# Keyboard controls, added in code so they don't need setting up in the editor.
-	var keys := {
-		"move_up": [KEY_W, KEY_UP],
-		"move_down": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT],
-		"move_right": [KEY_D, KEY_RIGHT],
-		"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
-		"leave": [KEY_ESCAPE],
-	}
-	for action in keys:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		for code in keys[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = code
-			InputMap.action_add_event(action, ev)
+	Audio.apply_keys()   # keys are settings: see audio.gd
 
 
 func _screen(poster := false) -> VBoxContainer:
@@ -120,30 +105,93 @@ func _show_title() -> void:
 	_close_menu()
 	Audio.scene("title")
 	var box := _screen(true)
-	_title_label(box, "%s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.merit(), Game.coins()], 26, Color("e2c98f"))
-	var first := _menu_button(box, "Go on duty", _open_duty)
-	_menu_button(box, "Walk Watch Square", func():
-		city_area = "watch-square"
-		_open_city("watch"))
-	_menu_button(box, "Walk the shops", _show_menu)
+	var first: Button
+	if Game.has_recruit():
+		_title_label(box, "%s %s  ·  %d merit  ·  %d coins" % [Game.rank_name(), Game.state["recruit"]["name"], Game.merit(), Game.coins()], 26, Color("e2c98f"))
+		first = _menu_button(box, "Continue", _continue)
+		_menu_button(box, "New game", _show_slots.bind(true))
+	else:
+		_title_label(box, "A new recruit is wanted at Pseudopolis Yard.", 26, Color("e2c98f"))
+		first = _menu_button(box, "New game", _open_duty)
+	_menu_button(box, "Load game", _show_slots.bind(false))
 	_menu_button(box, "Read the morning papers", _open_papers)
-	_menu_button(box, "Test fight: the bridge lookout", _open_battle)
 	_menu_button(box, "Settings", _show_settings)
-	_menu_button(box, "Start again (wipes your save)", _confirm_reset)
-	_menu_button(box, "Quit", func(): get_tree().quit())
+	_menu_button(box, "Extras", _show_extras)
+	if not OS.has_feature("web"):
+		_menu_button(box, "Quit", func(): get_tree().quit())
 	first.grab_focus()
 
 
-func _confirm_reset() -> void:
+func _continue() -> void:
+	## Back to where you were: the street you left, or the duty desk.
+	var where = Game.state.get("where")
+	if typeof(where) == TYPE_DICTIONARY and FileAccess.file_exists("res://data/city-%s.json" % where.get("area", "")):
+		city_area = str(where["area"])
+		_open_city("cell:%d,%d" % [int(where["cell"][0]), int(where["cell"][1])])
+	else:
+		_open_duty()
+
+
+func _show_extras() -> void:
 	_close_menu()
 	var box := _screen()
-	_title_label(box, "Start again?", 48, Color("f3e6c4"))
-	_title_label(box, "Your merit, coins and filed cases will be wiped.", 24, Color("c9b58a"))
-	var no := _menu_button(box, "No, keep my save", _show_title)
+	_title_label(box, "Extras", 48, Color("f3e6c4"))
+	var first := _menu_button(box, "Go to the duty desk", _open_duty)
+	_menu_button(box, "Walk Watch Square", func():
+		city_area = "watch-square"
+		_open_city("watch"))
+	_menu_button(box, "Visit a shop", _show_menu)
+	_menu_button(box, "Practice fight", _open_battle)
+	_menu_button(box, "Back", _show_title)
+	first.grab_focus()
+
+
+func _show_slots(new_game: bool) -> void:
+	_close_menu()
+	var box := _screen()
+	_title_label(box, "New game: choose a slot" if new_game else "Load game", 48, Color("f3e6c4"))
+	var first: Button = null
+	for n in range(1, Game.SLOTS + 1):
+		var info = Game.slot_summary(n)
+		var text := "Slot %d  ·  empty" % n
+		if info != null:
+			var when := Time.get_datetime_dict_from_unix_time(int(info["saved"]) + Time.get_time_zone_from_system()["bias"] * 60)
+			text = "Slot %d  ·  %s %s  ·  %d merit, %d cases  ·  %02d/%02d %02d:%02d" % [n, info["rank"], info["name"], info["merit"], info["cases"], when["day"], when["month"], when["hour"], when["minute"]]
+		if n == Game.slot and info != null:
+			text += "  (current)"
+		var b: Button
+		if new_game:
+			b = _menu_button(box, text, _new_game.bind(n, info != null))
+		else:
+			b = _menu_button(box, text, func():
+				Game.use_slot(n)
+				_show_title())
+			b.disabled = info == null
+		b.custom_minimum_size = Vector2(900, 76)
+		if first == null and not b.disabled:
+			first = b
+	var back := _menu_button(box, "Back", _show_title)
+	(first if first != null else back).grab_focus()
+
+
+func _new_game(n: int, used: bool) -> void:
+	if not used:
+		Game.use_slot(n, true)
+		_open_duty()
+		return
+	_close_menu()
+	var box := _screen()
+	_title_label(box, "Start again in slot %d?" % n, 48, Color("f3e6c4"))
+	_title_label(box, "The recruit saved there will be wiped: merit, coins and filed cases.", 24, Color("c9b58a"))
+	var no := _menu_button(box, "No, keep that save", _show_slots.bind(true))
 	_menu_button(box, "Yes, start again", func():
-		Game.reset()
-		_show_title())
+		Game.use_slot(n, true)
+		_open_duty())
 	no.grab_focus()
+
+
+func _confirm_reset() -> void:
+	_show_slots(true)
 
 
 func _open_duty() -> void:
@@ -219,34 +267,74 @@ func _open_battle() -> void:
 			_show_title())
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
-		Audio.set_fullscreen(not Audio.fullscreen)
+var rebinding := ""   # the action waiting for a key
+
+
+func _input(event: InputEvent) -> void:
+	if rebinding != "" and event is InputEventKey and event.pressed and not event.echo:
+		var action := rebinding
+		rebinding = ""
 		get_viewport().set_input_as_handled()
+		if event.physical_keycode != KEY_ESCAPE or action == "leave":
+			Audio.rebind(action, event.physical_keycode)
+		_show_controls()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F11 or (event.physical_keycode == KEY_ENTER and event.alt_pressed):
+			Audio.set_fullscreen(not Audio.fullscreen)
+			get_viewport().set_input_as_handled()
+
+
+func _setting_label(box: VBoxContainer, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_color", Color("e2c98f"))
+	box.add_child(l)
 
 
 func _show_settings() -> void:
 	_close_menu()
 	var box := _screen()
+	box.add_theme_constant_override("separation", 10)
 	_title_label(box, "Settings", 48, Color("f3e6c4"))
-	var full := CheckButton.new()
-	full.text = "Fullscreen (F11)"
-	full.button_pressed = Audio.fullscreen
-	full.add_theme_font_size_override("font_size", 26)
-	full.toggled.connect(Audio.set_fullscreen)
-	box.add_child(full)
+	if not OS.has_feature("web"):
+		_setting_label(box, "Display (F11 or Alt+Enter switches)")
+		var mode := OptionButton.new()
+		mode.add_theme_font_size_override("font_size", 24)
+		for i in Audio.DISPLAY_MODES.size():
+			mode.add_item(Audio.DISPLAY_MODES[i][1])
+			if Audio.DISPLAY_MODES[i][0] == Audio.display_mode:
+				mode.select(i)
+		box.add_child(mode)
+		var size := OptionButton.new()
+		size.add_theme_font_size_override("font_size", 24)
+		for i in Audio.WINDOW_SIZES.size():
+			size.add_item("Window size %d × %d" % [Audio.WINDOW_SIZES[i].x, Audio.WINDOW_SIZES[i].y])
+			if Audio.WINDOW_SIZES[i] == Audio.window_size:
+				size.select(i)
+		size.disabled = Audio.display_mode != "windowed"
+		size.item_selected.connect(func(i: int): Audio.set_window_size(Audio.WINDOW_SIZES[i]))
+		box.add_child(size)
+		mode.item_selected.connect(func(i: int):
+			Audio.set_display_mode(Audio.DISPLAY_MODES[i][0])
+			size.disabled = Audio.display_mode != "windowed")
+		var vs := CheckButton.new()
+		vs.text = "V-sync (smooth, no tearing)"
+		vs.button_pressed = Audio.vsync
+		vs.add_theme_font_size_override("font_size", 24)
+		vs.toggled.connect(Audio.set_vsync)
+		box.add_child(vs)
 	var music := CheckButton.new()
 	music.text = "Music"
 	music.button_pressed = Audio.music_on
-	music.add_theme_font_size_override("font_size", 26)
+	music.add_theme_font_size_override("font_size", 24)
 	music.toggled.connect(Audio.set_music_on)
 	box.add_child(music)
 	for row in [["Music volume", Audio.music_volume, Audio.set_music_volume], ["Sound effects volume", Audio.effects_volume, Audio.set_effects_volume]]:
-		var l := Label.new()
-		l.text = row[0]
-		l.add_theme_font_size_override("font_size", 24)
-		l.add_theme_color_override("font_color", Color("e2c98f"))
-		box.add_child(l)
+		_setting_label(box, row[0])
 		var s := HSlider.new()
 		s.min_value = 0
 		s.max_value = 1
@@ -254,9 +342,37 @@ func _show_settings() -> void:
 		s.value = row[1]
 		s.custom_minimum_size = Vector2(480, 32)
 		s.value_changed.connect(row[2])
+		if row[0].begins_with("Sound"):
+			s.drag_ended.connect(func(_c): Audio.play("ui"))
 		box.add_child(s)
+	_menu_button(box, "Controls", _show_controls)
 	var back := _menu_button(box, "Back", _show_title)
 	back.grab_focus()
+
+
+func _show_controls(waiting := "") -> void:
+	_close_menu()
+	rebinding = waiting
+	var box := _screen()
+	box.add_theme_constant_override("separation", 8)
+	_title_label(box, "Controls", 48, Color("f3e6c4"))
+	_title_label(box, "Press a key now (Esc cancels)." if waiting != "" else "Click an action, then press its new key. The mouse always works: click to walk, click doors and people.", 22, Color("c9b58a"))
+	for row in Audio.KEY_LABELS:
+		var names: Array = []
+		for code in Audio.keys[row[0]]:
+			names.append(OS.get_keycode_string(code))
+		var text := "%s:   %s" % [row[1], "…" if waiting == row[0] else " / ".join(names)]
+		var b := _menu_button(box, text, _show_controls.bind(row[0]))
+		b.custom_minimum_size = Vector2(620, 58)
+	_title_label(box, "In a fight: 1–5 pick a move.  F11: fullscreen.", 22, Color("c9b58a"))
+	_menu_button(box, "Put the keys back as they were", func():
+		Audio.reset_keys()
+		_show_controls())
+	var back := _menu_button(box, "Back", func():
+		rebinding = ""
+		_show_settings())
+	if waiting == "":
+		back.grab_focus()
 
 
 func _show_menu() -> void:
