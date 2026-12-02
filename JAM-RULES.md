@@ -37,4 +37,6 @@ Main renames: Ankh-Morpork → Murkhaven, the Ankh → the Murk, Nobby → Skeet
 Colon → Sergeant Bunce, Vimes → Commander Harrow, Carrot → Captain Lumley, Angua → Vell,
 Dibbler → Honest Stubbs, Unseen University → Fogbound College, Pseudopolis Yard → Puddle Yard,
 the Shades → the Sumps, the Mended Drum → the Cracked Kettle, the Patrician → the Provost.
-The Watch oath is rewritten, and the Inquirer masthead picture is repainted (tools/jam-itch/overrides/).
+The Watch oath is rewritten, the Inquirer masthead picture is repainted, and the campaign ending
+(ceremony, service record and memorial) is replaced by a "Thanks for playing" screen
+(all in tools/jam-itch/overrides/).
