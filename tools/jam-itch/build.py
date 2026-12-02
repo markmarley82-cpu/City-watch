@@ -11,7 +11,7 @@ Like the Pages workflow, it first prepares a site copy (jam-site/): the game wit
 the half-size paintings phones use (tools/build-half-art.py), and, when Playwright is available,
 the baked startup cache and prefetch list (tools/bake-startup-cache.js). Then it packs that copy.
 """
-import hashlib, json, os, shutil, subprocess, sys, time, zipfile
+import gzip, hashlib, json, os, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +21,7 @@ OUT = ROOT / 'jam-build'
 ZIP = ROOT / 'city-watch-the-point-itch.zip'
 SITE = ROOT / 'jam-site'
 PACK_LIMIT = 40 * 1024 * 1024          # bytes per pack file
+TEXT = {'js', 'mjs', 'json', 'css', 'html', 'txt', 'svg', 'md', 'webmanifest', 'xml'}
 # Not part of the browser game: the old Godot web test, test pages, the Drive inventory.
 SKIP_DIRS = {'godot', 'half'}  # dist/half is generated below, never copied
 def skip(rel):
@@ -72,10 +73,16 @@ def main():
         packs.append(name); cur = open(OUT / 'packs' / name, 'wb'); cur_size = 0
     new_pack()
     for p in files:
-        data = patched(p.relative_to(SITE).as_posix(), p.read_bytes())
+        rel = p.relative_to(SITE).as_posix()
+        data = patched(rel, p.read_bytes()); digest.update(data)
+        # itch.io serves the packs uncompressed, so text files are gzipped here and unzipped by sw.js.
+        packed = 0
+        if rel.rsplit('.', 1)[-1].lower() in TEXT and len(data) > 512:
+            small = gzip.compress(data, 9, mtime=0)
+            if len(small) < len(data) * 0.9: data, packed = small, 1
         if cur_size and cur_size + len(data) > PACK_LIMIT: new_pack()
-        index[p.relative_to(SITE).as_posix()] = [len(packs) - 1, cur_size, len(data)]
-        cur.write(data); cur_size += len(data); digest.update(data)
+        index[rel] = [len(packs) - 1, cur_size, len(data)] + ([1] if packed else [])
+        cur.write(data); cur_size += len(data)
     cur.close()
     build = digest.hexdigest()[:10]
     (OUT / 'packs' / 'index.json').write_text(json.dumps({'build': build, 'packs': packs, 'files': index}, separators=(',', ':')))

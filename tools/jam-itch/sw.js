@@ -47,7 +47,9 @@ async function serve(request, path) {
   let entry = index.files[path];
   if (!entry && (path === '' || path.endsWith('/'))) { path += 'index.html'; entry = index.files[path]; }
   if (!entry) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
-  const body = await bytesFor(entry, index);
+  let body = await bytesFor(entry, index);
+  // Text files are stored gzipped in the packs (itch.io serves the packs uncompressed).
+  if (entry[3] === 1) body = await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
   const response = new Response(body, { status: 200, headers: { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Content-Length': String(body.byteLength) } });
   cache.put(path, response.clone()).catch(() => {});
