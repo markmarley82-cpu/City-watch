@@ -6,8 +6,12 @@ file over 200 MB. The game is thousands of small files, so they are packed into 
 pack files; sw.js serves them back to the game. Only dist/ is read; nothing in it changes.
 
     python3 tools/jam-itch/build.py            -> jam-build/ and city-watch-the-point-itch.zip
+
+Like the Pages workflow, it first prepares a site copy (jam-site/): the game without test pages,
+the half-size paintings phones use (tools/build-half-art.py), and, when Playwright is available,
+the baked startup cache and prefetch list (tools/bake-startup-cache.js). Then it packs that copy.
 """
-import hashlib, json, os, sys, time, zipfile
+import hashlib, json, os, shutil, subprocess, sys, time, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,9 +19,10 @@ DIST = ROOT / 'dist'
 HERE = Path(__file__).resolve().parent
 OUT = ROOT / 'jam-build'
 ZIP = ROOT / 'city-watch-the-point-itch.zip'
+SITE = ROOT / 'jam-site'
 PACK_LIMIT = 40 * 1024 * 1024          # bytes per pack file
 # Not part of the browser game: the old Godot web test, test pages, the Drive inventory.
-SKIP_DIRS = {'godot', 'half'}
+SKIP_DIRS = {'godot', 'half'}  # dist/half is generated below, never copied
 def skip(rel):
     parts = rel.split('/')
     name = parts[-1]
@@ -39,8 +44,21 @@ def patched(rel, data):
         data = text.replace(old, new).encode('utf-8')
     return data
 
+def prepare_site():
+    if SITE.exists(): shutil.rmtree(SITE)
+    shutil.copytree(DIST, SITE, ignore=lambda d, names: [n for n in names if skip(os.path.relpath(os.path.join(d, n), DIST).replace(os.sep, '/'))])
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools/build-half-art.py'), str(DIST), str(ROOT / 'art-half-resolution'), str(SITE)], check=True)
+    # The startup bake needs Node Playwright; the wrapper points it at an installed Chrome when given.
+    bake = os.environ.get('CW_BAKE_CMD')
+    if bake:
+        r = subprocess.run(bake.split() + [str(SITE)], cwd=ROOT)
+        print('startup bake', 'done' if r.returncode == 0 else 'FAILED (phones will run the checks themselves)')
+    else:
+        print('startup bake skipped (set CW_BAKE_CMD to run tools/bake-startup-cache.js)')
+
 def main():
-    files = sorted(p for p in DIST.rglob('*') if p.is_file() and not skip(p.relative_to(DIST).as_posix()))
+    prepare_site()
+    files = sorted(p for p in SITE.rglob('*') if p.is_file())
     if OUT.exists():
         for p in sorted(OUT.rglob('*'), reverse=True):
             p.unlink() if p.is_file() else p.rmdir()
@@ -54,9 +72,9 @@ def main():
         packs.append(name); cur = open(OUT / 'packs' / name, 'wb'); cur_size = 0
     new_pack()
     for p in files:
-        data = patched(p.relative_to(DIST).as_posix(), p.read_bytes())
+        data = patched(p.relative_to(SITE).as_posix(), p.read_bytes())
         if cur_size and cur_size + len(data) > PACK_LIMIT: new_pack()
-        index[p.relative_to(DIST).as_posix()] = [len(packs) - 1, cur_size, len(data)]
+        index[p.relative_to(SITE).as_posix()] = [len(packs) - 1, cur_size, len(data)]
         cur.write(data); cur_size += len(data); digest.update(data)
     cur.close()
     build = digest.hexdigest()[:10]
