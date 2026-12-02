@@ -264,13 +264,13 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
 .cw-said{margin:6px 0 12px;padding:10px 14px;background:#2b2016;color:#f6e9c8!important;opacity:1!important;border-left:4px solid #c79a3e;border-radius:4px;font-style:italic;line-height:1.4;animation:cwSaid .35s ease-out}
 @keyframes cwSaid{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .cw-lineup{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px}
-.cw-pick{position:relative;width:92px;min-height:136px;padding:6px 4px 6px;box-sizing:border-box;border:2px solid #8a6a35;border-radius:8px;
+.cw-pick{position:relative;flex:1 1 0;max-width:92px;min-width:64px;min-height:120px;padding:6px 4px 6px;box-sizing:border-box;border:2px solid #8a6a35;border-radius:8px;
  background:radial-gradient(ellipse at 50% 35%,#5a4430 0%,#2a1e13 75%);color:#f1e2bf;font:600 13px/1.25 Georgia,serif;text-align:center;
  cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .cw-pick:hover,.cw-pick:focus-visible{transform:translateY(-3px);border-color:#e0b860;outline:none}
 .cw-pick.chosen{border-color:#f2cf73;box-shadow:0 0 0 3px rgba(242,207,115,.45),0 6px 14px rgba(0,0,0,.45);transform:translateY(-4px)}
-.cw-pick img{display:block;width:84px;height:98px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
-.cw-pick.slip{width:132px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f3e6c6;color:#3a2a17;border-color:#b0894a;font-weight:normal;text-align:left;padding:10px}
+.cw-pick img{display:block;width:100%;max-width:84px;height:auto;aspect-ratio:84/98;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.cw-pick.slip{flex:0 0 132px;max-width:132px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f3e6c6;color:#3a2a17;border-color:#b0894a;font-weight:normal;text-align:left;padding:10px}
 .cw-pick.slip b{display:block;font-size:14px}
 .cw-pick.cleared{cursor:default;transform:none}
 .cw-pick.cleared>img,.cw-pick.cleared>div:not(.cw-stamp),.cw-pick.cleared>b{opacity:.4;filter:grayscale(.85)}
