@@ -5,7 +5,7 @@ import './field-training/cw-encounter-feel.js?v=p21-b407-s039-reuse';
 import {createPartnerTrail} from './city-partner-trail.mjs?v=p21-b407-s039-reuse';
 import {createPatrolDuty} from './cw-patrol-duty.mjs?v=p21-b534-cw8-o5-style2';
 import {canFollowNewspaperLead} from './newspapers/campaign-leads.mjs?v=p21-b407-s039-reuse';
-import {createPatrolLoop} from './cw-patrol-loop.mjs?v=p21-b527-patrol-state-cw6';
+import {createPatrolLoop} from './cw-patrol-loop.mjs?v=p21-b527-patrol-state-cw6-jam1';
 import {patrolAction,caseProgress,filedCase} from './patrol-flow.mjs?v=p21-b407-s039-reuse';
 import {createArmoury} from './cw-armoury.mjs?v=p21-b429-patrol-kit';
 import {createCityPointLookup} from './city-point-lookup.mjs?v=p21-b407-s039-reuse';
@@ -363,7 +363,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point4'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point6'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -582,7 +582,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point4'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point6'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});
@@ -592,7 +592,9 @@ async function openBridgeCase(){
  finally{bridgeCaseLoading=false;}
 }
 const duty=[[bridgeCaseLabel,openBridgeCase],[()=>freePatrolNeedsDuty()?'':'Night duty',()=>patrolDuty.menu()],['Rest & rooms',()=>cityServices.open({grade:0})],['Street incidents & combat',streetIncidents],['City shops & lodging',()=>cityServices.open()],['Find Dibbler',()=>dibbler.find()],[()=>patrolDuty?.deliveryActive(state())||patrolDuty?.deliveryAvailable(state())?'Carrot’s assignment':'',()=>patrolDuty.deliveryMenu()],['Armoury & kit',()=>armoury.open()],['Talk to patrol partner',()=>patrolDuty?.dimwellPartnerAway(state())?city.tell('Nobby is following the runner. Meet him at the Park Lane approach.'):playerContacts.partner()],[()=> 'Conversation hints: '+(conversations?.hintsEnabled()===false?'OFF':'ON'),()=>{if(!conversations)return;const enabled=conversations.setHints(!conversations.hintsEnabled());city.tell('Conversation hints '+(enabled?'on.':'off.'));}],['People & contacts',()=>playerContacts.directory()],['Patrol partner',partnerMenu],[()=>{const v=state();return v.pending?'Current incident':v.state.chapter>=2&&v.state.stage>=quests[2].length-1?'Case history':'Current case';},()=>state().pending?battle():window.CW_NOTEBOOK?.openSection('Cases')],['Casebook',()=>service('casebook')],['Inventory',()=>service('inventory')],['Watch Notebook',()=>window.CW_NOTEBOOK?.open()],['Guildhouses',()=>guildDirectory()],['Walk to University',()=>walkTo('university')],['University people',()=>state().pending?city.tell('Finish the current encounter before visiting the University faculty.'):universityWizards.menu(walkTo)],['Appearance',()=>$('city-appearance').click()],[()=>freePatrolNeedsDuty()?'Choose night duty':'Walk to current assignment',()=>freePatrolNeedsDuty()?patrolDuty.menu():walkToCurrentAssignment()],['Save game',()=>savePatrol('P21 campaign saved.')]];
-function buildDuty(){$('p21-duty-actions').replaceChildren();for(const [label,fn] of duty){const text=typeof label==='function'?label():label;if(!text)continue;const b=document.createElement('button');b.textContent=text;b.onclick=()=>{$('p21-duty-dialog').close();fn();};$('p21-duty-actions').append(b);}}
+// Jam (2 Dec): judges get the few duties that matter; "All duties" shows the rest.
+let dutyAll=false;const JAM_DUTY=/^(Walk to current assignment|Watch Notebook|Find Dibbler|Talk to patrol partner)$/;
+function buildDuty(){$('p21-duty-actions').replaceChildren();const jam=window.CW_JAM&&!dutyAll;for(const [label,fn] of duty){const text=typeof label==='function'?label():label;if(!text)continue;if(jam&&fn!==openBridgeCase&&!JAM_DUTY.test(text))continue;const b=document.createElement('button');b.textContent=text;b.onclick=()=>{$('p21-duty-dialog').close();fn();};$('p21-duty-actions').append(b);}if(jam){const more=document.createElement('button');more.textContent='All duties…';more.onclick=()=>{dutyAll=true;buildDuty();};$('p21-duty-actions').append(more);}}
 document.getElementById('p21-orders-bar').append($('p21-encounter'));
 buildDuty();
 // Playtest link: open the case card straight away so testers know what they are doing.
@@ -728,6 +730,11 @@ async function startOpeningAlarm(){
  if(!next||!st.replaceRecord(next,latest.revision))return false;
  refresh();setTimeout(()=>openBridgeCase(),400);return true;
 }
+// Jam (2 Dec): after a refresh, bring the open case card back so a judge always knows what to do next.
+if(window.CW_JAM){let resumeTries=0;const resume=setInterval(()=>{if(++resumeTries>120){clearInterval(resume);return;}
+ if(document.body.dataset.cityBoot!=='ready'||window.CWRecruitmentPending||document.querySelector('dialog[open],.cw-oath'))return;
+ clearInterval(resume);const r=state(),c=r.state.flags.bridgeClosurePilot;
+ if(c&&c.status!=='filed'&&!r.pending&&!['chase'].includes(c.stage))setTimeout(()=>{if(!document.querySelector('dialog[open]'))openBridgeCase();},600);},1000);}
 window.addEventListener('cw-recruit-signed',()=>{startOpeningAlarm().then(started=>{if(!started)firstPatrolBriefing.start();});});
 // Watch for a freshly signed recruit (the oath can finish before or after the city is ready).
 {let alarmTries=0;const alarmWatch=setInterval(()=>{if(++alarmTries>600){clearInterval(alarmWatch);return;}const r=state(),f=r.state.flags;if(f.bridgeClosurePilot||r.steps>0||r.state.chapter>0||f.p21PatrolRounds?.active){clearInterval(alarmWatch);return;}if(!f.watchOathVersion||!f.recruitName||window.CWRecruitmentPending||document.body.dataset.cityBoot!=='ready'||document.querySelector('dialog[open],.cw-oath'))return;startOpeningAlarm().then(ok=>{if(ok)clearInterval(alarmWatch);});},1000);}

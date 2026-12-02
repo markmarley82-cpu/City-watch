@@ -2,6 +2,15 @@ import {FIRST_CASE_FIGHT,FIRST_CASE_ROUTE} from './cw-patrol-enquiries.mjs?v=ope
 const CASES=[['The missing ledger',6],['Break-ins and the old crypt',6],['Assaults on patrol',4]];
 function bridgeObjective(c){
  const has=id=>(c.evidence||[]).includes(id);
+ // Jam (2 Dec): name the very next step of the shorter case, through to pointing the finger.
+ const proof=has('tally')&&(has('order')||has('declaration'));
+ if(c.confront==='faced'||c.confront==='fighting')return 'Mr Hobb is cornered at Brass Bridge. Decide what happens to him.';
+ if(c.confront)return 'Hobb is dealt with. File your report: Duty → Resume bridge enquiry.';
+ if(c.lineup)return 'Point the finger: at Brass Bridge, pick out who shut the bridge, then point to the proof.';
+ if(proof)return 'You have the proof. At Brass Bridge, line up the carriers and point out who did it.';
+ if(c.reopened&&has('public'))return 'Take the driver’s written order to the dispatch clerk on Lower Broad Way'+(has('tally')?'.':', and ask about the diverted carts.');
+ if(c.choice==='observe'&&!has('collector'))return 'You are watching the queue at Brass Bridge. Watch the collector come back.';
+ if(c.choice==='observe'&&has('order')&&!has('tally'))return 'You have the signed order. Ask the dispatch clerk on Lower Broad Way about the diverted carts.';
  if(c.reopened)return 'The passage is open. Walk back to Watch Square and file your report (Duty → Resume bridge enquiry).';
  if(c.choice==='observe')return 'You are watching the queue at Brass Bridge. Watch the collector, or reopen the passage. Duty → Resume bridge enquiry shows your options.';
  if(has('notice'))return 'At Brass Bridge, decide: remove the notice now, or watch first.'+(has('tally')?'':' The dispatch clerk on Lower Broad Way is still a lead.')+' Duty → Resume bridge enquiry.';

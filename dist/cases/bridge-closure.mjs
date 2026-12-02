@@ -38,7 +38,7 @@ const LEADS=Object.freeze({
   collector:'You saw the collector take money for directions. The payer’s identity was not visible.',
   order:'When the collector returned, they handed back a signed route order. Its trader’s mark, a crooked H, matches the tally.',
   public:'The waiting drivers confirm that the passage is open and that the notice was removed.',
-  declaration:'A driver who saw Colon reopen the passage returned with a written order carrying the trader’s mark, a crooked H. The clerk matched it to the tally.',
+  declaration:'A driver who came through the reopened passage handed over a written order he bought from a man in a carrier’s coat. It carries the trader’s mark, a crooked H. The clerk matched it to the tally.',
   lookout:'The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.',
   copy:'The crease across the stamp is printed in ink. This notice is a copy of another sheet, not evidence that the same person hung it.'
 });
@@ -109,15 +109,17 @@ export function options(record,mentor,position){
   }
   if(c.choice==='observe'&&!c.evidence.includes('collector'))
     result.push(action('collector','Watch the collector return','bridge'));
+  // Jam (2 Dec): with Nobby, watching the collector also catches the signed order, and either
+  // choice (clear or observe) can reach the lineup, so no judge misses the finale.
   if(c.choice==='observe'&&mentor==='WATCH-04'&&c.evidence.includes('collector')&&!c.evidence.includes('order'))
     result.push(action('order','Watch for the signed route order','bridge'));
-  if(c.choice==='observe'&&!c.reopened)
-    result.push(action('reopen','End the watch and reopen the passage','bridge'));
-  if(mentor==='WATCH-03'&&c.reopened&&c.evidence.includes('public')&&c.evidence.includes('tally')&&!c.evidence.includes('declaration'))
-    result.push(action('declaration','Take the driver’s declaration with Colon','clerk'));
   const proof=c.evidence.includes('tally')&&['order','declaration'].some(key=>c.evidence.includes(key));
+  if(c.choice==='observe'&&!c.reopened&&!proof)
+    result.push(action('reopen','End the watch and reopen the passage','bridge'));
+  if(c.reopened&&c.evidence.includes('public')&&c.evidence.includes('tally')&&!c.evidence.includes('declaration'))
+    result.push(action('declaration',mentor==='WATCH-03'?'Take the driver’s declaration with Colon':'Take the driver’s written order to the clerk','clerk'));
   // Testers 26 Nov wanted a payoff: with proof in hand you face the trader himself.
-  if(c.reopened&&proof&&!c.confront){
+  if((c.reopened||c.choice==='observe')&&proof&&!c.confront){
     if(!c.lineup)result.push(action('lineup','Line up the carriers and point out who did it','bridge'));
     else if(!c.lineup.pick)for(const s of SUSPECTS)result.push(action('point-'+s.id,'Point at '+s.name,'bridge'));
     else for(const key of c.evidence)if(SHORT[key])result.push(action('prove-'+key,'Point to '+SHORT[key],'bridge'));
@@ -187,17 +189,21 @@ export function apply(record,{id,mentor,position}){
   if(id==='stand-down'){
     delete flags[FLAG];return {next,message:'Enquiry stood down. You can take it again from Watch Square.'};
   }
+  if(id==='collector'&&mentor==='WATCH-04'){
+    c.evidence.push('collector','order');
+    return {next,message:'The collector works back up the queue, taking a coin from each driver “for directions”. Wedged between two carters, Nobby watches him hand one of them a signed route order, and lifts it from the man’s pocket on the way past. “Got something for you,” he says. '+LEADS.order};
+  }
   if(id==='notice'||id==='tally'||id==='collector'||id==='order'||id==='declaration'){
     c.evidence.push(id);return {next,message:LEADS[id]};
   }
   if(id==='clear'||id==='reopen'){
     if(id==='clear')c.choice='clear';
     c.reopened=true;
-    if(id==='clear'&&mentor==='WATCH-03')c.evidence.push('public');
-    return {next,message:'The notice is down and the waiting drivers can pass. Report to the Watch when ready.'};
+    if(id==='clear')c.evidence.push('public');
+    return {next,message:id==='clear'?'The notice is down and the waiting drivers roll through. One of them presses a crumpled order into your hand: “Bloke in a carrier’s coat sold me this. Said it was the only way across.” The dispatch clerk could match its mark to the tally.':'The notice is down and the waiting drivers can pass. Report to the Watch when ready.'};
   }
   if(id==='lineup'){
-    c.lineup={pick:null,wrong:0};
+    c.lineup={pick:null,wrong:0};c.reopened=true;
     return {next,message:mentor==='WATCH-03'?'Sergeant Colon herds the carriers waiting for the morning’s takings into a line by the rail. “Right, recruit. Your collar. Which one?”':'Nobby rounds up the carriers waiting for the morning’s takings and lines them up by the rail. “Go on then. Which one?”'};
   }
   if(id.startsWith('point-')){
@@ -287,7 +293,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     const look=doc.createElement('p');look.className='cw-look';look.textContent=prompt;
     const go=doc.createElement('button');go.type='button';go.className='cw-point-now';go.textContent='☛ Point';go.disabled=true;
     let chosen=null,busy=false;
-    const choose=(p,el)=>{if(busy||p.cleared)return;for(const x of row.children)x.classList.remove('chosen');el.classList.add('chosen');chosen={p,el};
+    const choose=(p,el)=>{if(busy||p.cleared)return;if(chosen?.p!==p)sound('page-turn');for(const x of row.children)x.classList.remove('chosen');el.classList.add('chosen');chosen={p,el};
       look.textContent=(p.name?p.name+'. ':'')+(p.look||'');go.disabled=false;go.textContent='☛ Point at '+(p.short||p.name);};
     for(const p of people){
       const el=doc.createElement('div');el.className='cw-pick'+(p.key?'':' slip')+(p.cleared?' cleared':'');el.setAttribute('role','listitem');el.tabIndex=p.cleared?-1:0;
@@ -305,11 +311,19 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
       setTimeout(()=>onPoint(chosen.p),reduced?0:520);};
     box.append(row,look,go);
   }
+  // Sounds for the lineup (existing game cues): whistle for the thief, a thump for a wrong point.
+  const sound=id=>{try{globalThis.CWTeamAudio?.cue(id);}catch{}};
+  function pointSound(id){
+    const key=id.replace(/^(spot|point|prove)-/,'');
+    const right=id.startsWith('spot-')?ONLOOKERS.find(o=>o.id===key)?.thief:id.startsWith('point-')?SUSPECTS.find(x=>x.id===key)?.guilty:!!PROOF[key];
+    sound(!right?'fight-block':id.startsWith('spot-')?'whistle':id.startsWith('point-')?'clue':'case-closed');
+  }
   function act(a,render){
     const current=makeStore(), latest=current.read();
     const result=apply(latest,{id:a.id,mentor:partner(latest),position:city.footPosition?.()||city.position()});
     if(!result||!current.replaceRecord(result.next,latest.revision)){city.tell('Your patrol changed. Reopen Duty and try again.');render();return;}
     onChange(result.message);
+    if(/^(spot|point|prove)-/.test(a.id))pointSound(a.id);
     if(result.fight){dialog.close();onFight(result.fight);return;}
     if(result.chase){dialog.close();onChase();return;}
     if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
