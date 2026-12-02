@@ -21,7 +21,10 @@ const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "stree
 	"new-ship-chandler": "street-ship-chandler", "new-bonded-warehouse": "street-bonded-warehouse",
 	"new-rope-maker": "street-rope-maker", "new-cooper": "street-cooper",
 	"outpost": "street-watch-outpost", "service:shop:hide-park-north-0003": "street-timber-workshop",
-	"service:shop:hide-park-north-0004": "street-stationer", "service:shop:hide-park-north-0005": "street-provision-shop"}
+	"service:shop:hide-park-north-0004": "street-stationer", "service:shop:hide-park-north-0005": "street-provision-shop",
+	"guild-assassins": "guild-assassins", "guild-thieves": "guild-thieves", "guild-fools": "guild-fools", "guild-beggars": "guild-beggars",
+	"guild-musicians": "guild-musicians", "guild-alchemists": "guild-alchemists", "guild-butchers": "guild-butchers",
+	"guild-bakers": "guild-bakers", "guild-lawyers": "guild-lawyers"}
 
 
 func _ready() -> void:

@@ -94,6 +94,12 @@ func _fit_camera() -> void:
 func _add_npc(npc: Dictionary) -> void:
 	var s := Sprite2D.new()
 	s.texture = load(npc["image"])
+	if npc.has("region"):
+		# One figure from a character sheet (the first standing frame).
+		var at := AtlasTexture.new()
+		at.atlas = s.texture
+		at.region = Rect2(npc["region"][0], npc["region"][1], npc["region"][2], npc["region"][3])
+		s.texture = at
 	s.centered = false
 	s.offset = -Vector2(float(npc["footX"]), float(npc["footY"]))
 	var k := human_height * float(npc.get("relativeHeight", 1.0)) / float(npc["visibleHeight"])

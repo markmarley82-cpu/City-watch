@@ -6188,6 +6188,1623 @@
    },
    "humanHeight": 218,
    "foreground": []
+  },
+  {
+   "id": "guild-assassins",
+   "name": "Assassins’ Guild · study",
+   "image": "res://assets/rooms/assassins.webp",
+   "floor": [
+    [
+     0.13,
+     0.56
+    ],
+    [
+     0.42,
+     0.37
+    ],
+    [
+     0.89,
+     0.64
+    ],
+    [
+     0.51,
+     0.89
+    ]
+   ],
+   "entry": [
+    0.51,
+    0.84
+   ],
+   "obstacles": [
+    [
+     [
+      0.18,
+      0.4
+     ],
+     [
+      0.31,
+      0.4
+     ],
+     [
+      0.31,
+      0.51
+     ],
+     [
+      0.18,
+      0.51
+     ]
+    ],
+    [
+     [
+      0.49,
+      0.36
+     ],
+     [
+      0.66,
+      0.36
+     ],
+     [
+      0.66,
+      0.5
+     ],
+     [
+      0.49,
+      0.5
+     ]
+    ],
+    [
+     [
+      0.67,
+      0.43
+     ],
+     [
+      0.85,
+      0.43
+     ],
+     [
+      0.85,
+      0.59
+     ],
+     [
+      0.67,
+      0.59
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "hearth",
+     "title": "The hearth",
+     "stand": [
+      0.32,
+      0.56
+     ],
+     "text": "A dog sleeps beside the hearth. You give it room and keep your boots off the polished fender.",
+     "kind": "examine",
+     "radius": 0.065
+    },
+    {
+     "id": "study-books",
+     "title": "Study and books",
+     "stand": [
+      0.55,
+      0.56
+     ],
+     "text": "The study books are well used; the furniture has been cared for. Neither invites careless handling.",
+     "kind": "examine",
+     "radius": 0.065
+    },
+    {
+     "id": "talk",
+     "title": "Speak with Lord Downey",
+     "stand": [
+      0.47,
+      0.68
+     ],
+     "text": "Good day, officer. Tell me the purpose of your visit. We can be precise without raising our voices.",
+     "kind": "talk",
+     "radius": 0.065
+    }
+   ],
+   "npc": {
+    "actorId": "guild-lord-downey",
+    "name": "Lord Downey",
+    "position": [
+     0.47,
+     0.61
+    ],
+    "image": "res://assets/people/guild-lord-downey.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 83.9349593495935,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 170,
+   "foreground": []
+  },
+  {
+   "id": "guild-thieves",
+   "name": "Thieves’ Guild · registry",
+   "image": "res://assets/rooms/thieves-v2.webp",
+   "floor": [
+    [
+     0.14453,
+     0.48535
+    ],
+    [
+     0.21289,
+     0.37891
+    ],
+    [
+     0.48828,
+     0.54688
+    ],
+    [
+     0.6224,
+     0.44531
+    ],
+    [
+     0.77148,
+     0.35645
+    ],
+    [
+     0.91797,
+     0.45117
+    ],
+    [
+     0.72135,
+     0.64355
+    ],
+    [
+     0.68294,
+     0.72949
+    ],
+    [
+     0.37956,
+     0.85645
+    ]
+   ],
+   "entry": [
+    0.68359,
+    0.69922
+   ],
+   "obstacles": [
+    [
+     [
+      0.21224,
+      0.38477
+     ],
+     [
+      0.32878,
+      0.32715
+     ],
+     [
+      0.61068,
+      0.56543
+     ],
+     [
+      0.60807,
+      0.66113
+     ],
+     [
+      0.48438,
+      0.67578
+     ]
+    ],
+    [
+     [
+      0.48698,
+      0.45898
+     ],
+     [
+      0.51758,
+      0.4375
+     ],
+     [
+      0.57161,
+      0.48828
+     ],
+     [
+      0.5319,
+      0.52637
+     ]
+    ],
+    [
+     [
+      0.6237,
+      0.33496
+     ],
+     [
+      0.72526,
+      0.34277
+     ],
+     [
+      0.79167,
+      0.40137
+     ],
+     [
+      0.70247,
+      0.4209
+     ]
+    ],
+    [
+     [
+      0.09375,
+      0.47949
+     ],
+     [
+      0.1901,
+      0.47949
+     ],
+     [
+      0.1901,
+      0.55957
+     ],
+     [
+      0.09375,
+      0.55957
+     ]
+    ],
+    [
+     [
+      0.22005,
+      0.66309
+     ],
+     [
+      0.30729,
+      0.70508
+     ],
+     [
+      0.30729,
+      0.76367
+     ],
+     [
+      0.21875,
+      0.71582
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "counter",
+     "title": "Registry counter",
+     "stand": [
+      0.48307,
+      0.71777
+     ],
+     "text": "Entries and receipts cover the counter. You can see paperwork; you cannot tell from here what any particular transaction concerned.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "practice-locks",
+     "title": "Practice locks",
+     "stand": [
+      0.80729,
+      0.4668
+     ],
+     "text": "The practice locks are worn around their keyholes. You leave them in place.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with Boggis",
+     "stand": [
+      0.71615,
+      0.60059
+     ],
+     "text": "Watch business? Give me a name, a place and a time. ‘Looked suspicious’ is not much to work with.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-boggis",
+    "name": "Boggis",
+    "position": [
+     0.6543,
+     0.54688
+    ],
+    "image": "res://assets/people/guild-boggis.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 71.85074626865672,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 240,
+   "foreground": []
+  },
+  {
+   "id": "guild-fools",
+   "name": "Fools’ Guild · Hall of Faces",
+   "image": "res://assets/rooms/fools-v2.webp",
+   "floor": [
+    [
+     0.18099,
+     0.79004
+    ],
+    [
+     0.76823,
+     0.34473
+    ],
+    [
+     0.92057,
+     0.35742
+    ],
+    [
+     0.26367,
+     0.87988
+    ]
+   ],
+   "entry": [
+    0.22656,
+    0.7959
+   ],
+   "obstacles": [
+    [
+     [
+      0.17969,
+      0.77148
+     ],
+     [
+      0.76693,
+      0.33887
+     ],
+     [
+      0.75716,
+      0.32031
+     ],
+     [
+      0.17773,
+      0.74414
+     ]
+    ],
+    [
+     [
+      0.82682,
+      0.42188
+     ],
+     [
+      0.93294,
+      0.35156
+     ],
+     [
+      0.94792,
+      0.38086
+     ],
+     [
+      0.83268,
+      0.4541
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "faces",
+     "title": "The face records",
+     "stand": [
+      0.49479,
+      0.59863
+     ],
+     "text": "Painted eggs preserve distinct clown faces behind glass. You keep your hands away from the cabinet.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "ledger",
+     "title": "Records lectern",
+     "stand": [
+      0.82031,
+      0.38574
+     ],
+     "text": "The lectern stands at the gallery’s cold end. You can consult the contact without touching the records.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with Doctor Whiteface",
+     "stand": [
+      0.74219,
+      0.46191
+     ],
+     "text": "State your business, please. This is a place of records. Take care around the glass.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-whiteface",
+    "name": "Doctor Whiteface",
+    "position": [
+     0.77474,
+     0.41504
+    ],
+    "image": "res://assets/people/guild-whiteface.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 76.33823529411765,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 200,
+   "foreground": []
+  },
+  {
+   "id": "guild-beggars",
+   "name": "Beggars’ Guild · reception",
+   "image": "res://assets/rooms/beggars-v2.webp",
+   "floor": [
+    [
+     0.11133,
+     0.63184
+    ],
+    [
+     0.24479,
+     0.52832
+    ],
+    [
+     0.41341,
+     0.625
+    ],
+    [
+     0.5306,
+     0.53223
+    ],
+    [
+     0.58268,
+     0.47852
+    ],
+    [
+     0.65169,
+     0.42676
+    ],
+    [
+     0.75977,
+     0.50586
+    ],
+    [
+     0.90755,
+     0.47266
+    ],
+    [
+     0.93164,
+     0.50195
+    ],
+    [
+     0.75521,
+     0.66211
+    ],
+    [
+     0.73698,
+     0.73047
+    ],
+    [
+     0.6263,
+     0.67871
+    ],
+    [
+     0.55404,
+     0.76172
+    ],
+    [
+     0.35742,
+     0.9082
+    ]
+   ],
+   "entry": [
+    0.14974,
+    0.65918
+   ],
+   "obstacles": [
+    [
+     [
+      0.23242,
+      0.65039
+     ],
+     [
+      0.31185,
+      0.60352
+     ],
+     [
+      0.50846,
+      0.72559
+     ],
+     [
+      0.38542,
+      0.83203
+     ]
+    ],
+    [
+     [
+      0.65365,
+      0.375
+     ],
+     [
+      0.73177,
+      0.33496
+     ],
+     [
+      0.8138,
+      0.39844
+     ],
+     [
+      0.79818,
+      0.4873
+     ],
+     [
+      0.73372,
+      0.50586
+     ],
+     [
+      0.65625,
+      0.45117
+     ]
+    ],
+    [
+     [
+      0.16732,
+      0.53906
+     ],
+     [
+      0.24479,
+      0.49707
+     ],
+     [
+      0.41471,
+      0.60059
+     ],
+     [
+      0.39714,
+      0.64453
+     ],
+     [
+      0.2194,
+      0.56152
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "counter",
+     "title": "Public counter",
+     "stand": [
+      0.30664,
+      0.78125
+     ],
+     "text": "The public counter has been patched and repaired. Wear on a desk tells you little about the person behind it.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "records",
+     "title": "Office records",
+     "stand": [
+      0.83008,
+      0.54199
+     ],
+     "text": "Papers and locked boxes are kept in order in the office. Their contents remain private from this side of the desk.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with Queen Molly",
+     "stand": [
+      0.59896,
+      0.5957
+     ],
+     "text": "Come to the point, officer. Tell me what you have actually seen, and leave the rest until afterwards.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-queen-molly",
+    "name": "Queen Molly",
+    "position": [
+     0.65104,
+     0.53223
+    ],
+    "image": "res://assets/people/guild-queen-molly.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 89.98130841121495,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 230,
+   "foreground": []
+  },
+  {
+   "id": "guild-musicians",
+   "name": "Musicians’ Guild · upstairs rooms",
+   "image": "res://assets/rooms/musicians-v2.webp",
+   "floor": [
+    [
+     0.16927,
+     0.67871
+    ],
+    [
+     0.51758,
+     0.45215
+    ],
+    [
+     0.61654,
+     0.53809
+    ],
+    [
+     0.65755,
+     0.51074
+    ],
+    [
+     0.66667,
+     0.42383
+    ],
+    [
+     0.90169,
+     0.4043
+    ],
+    [
+     0.92448,
+     0.44336
+    ],
+    [
+     0.31901,
+     0.7998
+    ]
+   ],
+   "entry": [
+    0.33854,
+    0.71777
+   ],
+   "obstacles": [
+    [
+     [
+      0.22786,
+      0.60547
+     ],
+     [
+      0.32812,
+      0.54102
+     ],
+     [
+      0.38086,
+      0.58691
+     ],
+     [
+      0.2832,
+      0.64844
+     ]
+    ],
+    [
+     [
+      0.35677,
+      0.53027
+     ],
+     [
+      0.51758,
+      0.43945
+     ],
+     [
+      0.55013,
+      0.48145
+     ],
+     [
+      0.39714,
+      0.57422
+     ]
+    ],
+    [
+     [
+      0.51823,
+      0.50391
+     ],
+     [
+      0.59635,
+      0.54883
+     ],
+     [
+      0.60221,
+      0.57324
+     ],
+     [
+      0.52604,
+      0.52734
+     ]
+    ],
+    [
+     [
+      0.65495,
+      0.55859
+     ],
+     [
+      0.68294,
+      0.55859
+     ],
+     [
+      0.68294,
+      0.62207
+     ],
+     [
+      0.65495,
+      0.62207
+     ]
+    ],
+    [
+     [
+      0.6849,
+      0.43262
+     ],
+     [
+      0.78906,
+      0.48828
+     ],
+     [
+      0.8776,
+      0.43848
+     ],
+     [
+      0.77344,
+      0.39062
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "cases",
+     "title": "Instrument cases",
+     "stand": [
+      0.46224,
+      0.59961
+     ],
+     "text": "Instrument cases fit tightly beneath the bench. You choose a place for your feet that leaves their catches clear.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "registrations",
+     "title": "Registration desk",
+     "stand": [
+      0.85938,
+      0.4707
+     ],
+     "text": "Registration papers crowd the small desk. The clerk keeps a hand on the page while you speak.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with the registrations clerk",
+     "stand": [
+      0.69336,
+      0.54199
+     ],
+     "text": "Give me a name if you have one. If all you have is a description of the tune, please spare me the whistling.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-musicians-clerk",
+    "name": "Musicians’ registration clerk",
+    "position": [
+     0.75521,
+     0.49805
+    ],
+    "image": "res://assets/people/guild-musicians-clerk.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 83.77777777777779,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 250,
+   "foreground": []
+  },
+  {
+   "id": "guild-alchemists",
+   "name": "Alchemists’ Guild · workroom",
+   "image": "res://assets/rooms/alchemists-v2.webp",
+   "floor": [
+    [
+     0.13672,
+     0.58887
+    ],
+    [
+     0.40755,
+     0.34961
+    ],
+    [
+     0.66081,
+     0.48242
+    ],
+    [
+     0.65755,
+     0.70215
+    ],
+    [
+     0.50195,
+     0.7334
+    ],
+    [
+     0.40495,
+     0.78516
+    ]
+   ],
+   "entry": [
+    0.40299,
+    0.7334
+   ],
+   "obstacles": [
+    [
+     [
+      0.28646,
+      0.54395
+     ],
+     [
+      0.40234,
+      0.45312
+     ],
+     [
+      0.53906,
+      0.52539
+     ],
+     [
+      0.43424,
+      0.64941
+     ]
+    ],
+    [
+     [
+      0.10547,
+      0.53418
+     ],
+     [
+      0.25977,
+      0.40918
+     ],
+     [
+      0.30664,
+      0.45801
+     ],
+     [
+      0.18099,
+      0.58203
+     ]
+    ],
+    [
+     [
+      0.29297,
+      0.36719
+     ],
+     [
+      0.40755,
+      0.31543
+     ],
+     [
+      0.53385,
+      0.39648
+     ],
+     [
+      0.48763,
+      0.44043
+     ]
+    ],
+    [
+     [
+      0.625,
+      0.5498
+     ],
+     [
+      0.68034,
+      0.5498
+     ],
+     [
+      0.68034,
+      0.72363
+     ],
+     [
+      0.625,
+      0.72363
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "workbench",
+     "title": "Apparatus island",
+     "stand": [
+      0.45638,
+      0.69629
+     ],
+     "text": "Retorts and balances crowd the workbench. You observe without lifting, uncorking or tasting anything.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "furnace",
+     "title": "Laboratory furnace",
+     "stand": [
+      0.22982,
+      0.56055
+     ],
+     "text": "Soot and replacement brickwork mark the furnace. Repairs are visible; the cause of each one is not.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with the laboratory assistant",
+     "stand": [
+      0.60221,
+      0.625
+     ],
+     "text": "You can ask from there. Please leave the apparatus where it is, particularly while I am trying to remember what is in it.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-alchemists-assistant",
+    "name": "Alchemists’ assistant",
+    "position": [
+     0.56641,
+     0.54883
+    ],
+    "image": "res://assets/people/guild-alchemists-assistant.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 61.67088607594937,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 240,
+   "foreground": []
+  },
+  {
+   "id": "guild-butchers",
+   "name": "Butchers’ Guild · hall",
+   "image": "res://assets/rooms/butchers-v2.webp",
+   "floor": [
+    [
+     0.14323,
+     0.39844
+    ],
+    [
+     0.2526,
+     0.3125
+    ],
+    [
+     0.9069,
+     0.60254
+    ],
+    [
+     0.91211,
+     0.72266
+    ],
+    [
+     0.79362,
+     0.85742
+    ],
+    [
+     0.29688,
+     0.65137
+    ],
+    [
+     0.25521,
+     0.5957
+    ],
+    [
+     0.14453,
+     0.54102
+    ]
+   ],
+   "entry": [
+    0.76823,
+    0.82129
+   ],
+   "obstacles": [
+    [
+     [
+      0.27995,
+      0.44824
+     ],
+     [
+      0.35352,
+      0.41016
+     ],
+     [
+      0.79167,
+      0.62305
+     ],
+     [
+      0.79883,
+      0.67676
+     ],
+     [
+      0.72982,
+      0.73926
+     ],
+     [
+      0.29362,
+      0.54688
+     ]
+    ],
+    [
+     [
+      0.20182,
+      0.30176
+     ],
+     [
+      0.30859,
+      0.28906
+     ],
+     [
+      0.33008,
+      0.34863
+     ],
+     [
+      0.22656,
+      0.36328
+     ]
+    ],
+    [
+     [
+      0.89648,
+      0.58203
+     ],
+     [
+      0.9668,
+      0.58203
+     ],
+     [
+      0.9668,
+      0.68457
+     ],
+     [
+      0.89648,
+      0.68457
+     ]
+    ],
+    [
+     [
+      0.12565,
+      0.40137
+     ],
+     [
+      0.24805,
+      0.4541
+     ],
+     [
+      0.26628,
+      0.56445
+     ],
+     [
+      0.23372,
+      0.60254
+     ],
+     [
+      0.21224,
+      0.4873
+     ],
+     [
+      0.10807,
+      0.44336
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "records",
+     "title": "Records hatch",
+     "stand": [
+      0.33854,
+      0.36133
+     ],
+     "text": "The records hatch separates guild paperwork from the hall. It is not a meat counter.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "meeting",
+     "title": "Meeting table",
+     "stand": [
+      0.58854,
+      0.72363
+     ],
+     "text": "Benches run along the meeting table. There is room to walk around either end without climbing over anyone.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with the guild worker",
+     "stand": [
+      0.43294,
+      0.41992
+     ],
+     "text": "Guild business? Tell me what you need. If you want something for supper, this is the hall, not a member’s shop.",
+     "kind": "talk",
+     "radius": 0.045
+    }
+   ],
+   "npc": {
+    "actorId": "guild-butchers-worker",
+    "name": "Butchers’ worker",
+    "position": [
+     0.37109,
+     0.37891
+    ],
+    "image": "res://assets/people/guild-butchers-worker.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 70.17793594306049,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 230,
+   "foreground": []
+  },
+  {
+   "id": "guild-bakers",
+   "name": "Bakers’ Guild · Crust Hall",
+   "image": "res://assets/rooms/bakers-v2.webp",
+   "floor": [
+    [
+     0.11003,
+     0.51074
+    ],
+    [
+     0.34766,
+     0.38477
+    ],
+    [
+     0.88737,
+     0.56543
+    ],
+    [
+     0.86654,
+     0.76074
+    ],
+    [
+     0.82096,
+     0.83496
+    ],
+    [
+     0.69792,
+     0.90137
+    ],
+    [
+     0.2526,
+     0.63281
+    ]
+   ],
+   "entry": [
+    0.83854,
+    0.77441
+   ],
+   "obstacles": [
+    [
+     [
+      0.35286,
+      0.50977
+     ],
+     [
+      0.43294,
+      0.47363
+     ],
+     [
+      0.76562,
+      0.66797
+     ],
+     [
+      0.74023,
+      0.76465
+     ],
+     [
+      0.61784,
+      0.73145
+     ],
+     [
+      0.36068,
+      0.58594
+     ]
+    ],
+    [
+     [
+      0.05339,
+      0.46875
+     ],
+     [
+      0.16341,
+      0.46191
+     ],
+     [
+      0.2168,
+      0.52344
+     ],
+     [
+      0.18294,
+      0.56738
+     ],
+     [
+      0.07096,
+      0.52441
+     ]
+    ],
+    [
+     [
+      0.13672,
+      0.3877
+     ],
+     [
+      0.30469,
+      0.34863
+     ],
+     [
+      0.35612,
+      0.4375
+     ],
+     [
+      0.23047,
+      0.48047
+     ]
+    ],
+    [
+     [
+      0.79883,
+      0.47266
+     ],
+     [
+      0.93294,
+      0.47266
+     ],
+     [
+      0.93294,
+      0.55566
+     ],
+     [
+      0.79883,
+      0.55566
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "teaching",
+     "title": "Demonstration bench",
+     "stand": [
+      0.60026,
+      0.7627
+     ],
+     "text": "Bowls, scales and dough occupy the scrubbed demonstration bench. You keep your notebook clear of the flour.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "accounts",
+     "title": "Hall accounts",
+     "stand": [
+      0.82031,
+      0.59668
+     ],
+     "text": "The smaller desk keeps hall accounts apart from the baking work. You can speak to the worker without handling the papers.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "oven",
+     "title": "Demonstration oven",
+     "stand": [
+      0.3457,
+      0.46973
+     ],
+     "text": "Flour marks the approach to the brick oven. You keep clear of the working area.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with the guild worker",
+     "stand": [
+      0.75521,
+      0.58594
+     ],
+     "kind": "talk",
+     "radius": 0.045,
+     "text": "Mind the flour near the bench, officer. What do you need? I can listen without putting a thumb in the dough."
+    }
+   ],
+   "npc": {
+    "actorId": "guild-bakers-worker",
+    "name": "Bakers’ guild worker",
+    "position": [
+     0.70638,
+     0.53711
+    ],
+    "image": "res://assets/people/guild-bakers-worker.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 80.45161290322581,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 240,
+   "foreground": []
+  },
+  {
+   "id": "guild-lawyers",
+   "name": "Lawyers’ Guild · records room",
+   "image": "res://assets/rooms/lawyers-v2.webp",
+   "floor": [
+    [
+     0.20117,
+     0.7168
+    ],
+    [
+     0.28646,
+     0.66016
+    ],
+    [
+     0.43815,
+     0.71289
+    ],
+    [
+     0.5026,
+     0.58887
+    ],
+    [
+     0.47656,
+     0.54199
+    ],
+    [
+     0.63542,
+     0.43262
+    ],
+    [
+     0.74935,
+     0.35449
+    ],
+    [
+     0.92904,
+     0.37598
+    ],
+    [
+     0.91797,
+     0.43066
+    ],
+    [
+     0.77018,
+     0.56543
+    ],
+    [
+     0.77995,
+     0.62598
+    ],
+    [
+     0.61523,
+     0.75488
+    ],
+    [
+     0.55664,
+     0.71875
+    ],
+    [
+     0.35417,
+     0.88281
+    ]
+   ],
+   "entry": [
+    0.29948,
+    0.81445
+   ],
+   "obstacles": [
+    [
+     [
+      0.18359,
+      0.52637
+     ],
+     [
+      0.25456,
+      0.48633
+     ],
+     [
+      0.47135,
+      0.63965
+     ],
+     [
+      0.46419,
+      0.74121
+     ],
+     [
+      0.40495,
+      0.75
+     ]
+    ],
+    [
+     [
+      0.5013,
+      0.46875
+     ],
+     [
+      0.67057,
+      0.38574
+     ],
+     [
+      0.73242,
+      0.45898
+     ],
+     [
+      0.73242,
+      0.61523
+     ],
+     [
+      0.62695,
+      0.66992
+     ],
+     [
+      0.5013,
+      0.62305
+     ]
+    ],
+    [
+     [
+      0.73698,
+      0.29297
+     ],
+     [
+      0.80404,
+      0.25684
+     ],
+     [
+      0.89844,
+      0.29492
+     ],
+     [
+      0.89258,
+      0.35645
+     ],
+     [
+      0.78711,
+      0.38965
+     ]
+    ],
+    [
+     [
+      0.77083,
+      0.45605
+     ],
+     [
+      0.89323,
+      0.37891
+     ],
+     [
+      0.9681,
+      0.35449
+     ],
+     [
+      0.9681,
+      0.4082
+     ],
+     [
+      0.8138,
+      0.52734
+     ],
+     [
+      0.77279,
+      0.50195
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "records",
+     "title": "Secured document records",
+     "stand": [
+      0.48828,
+      0.63477
+     ],
+     "text": "Tied bundles sit behind iron mesh. You can see how they are stored, not read what they contain.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "consultation",
+     "title": "Consultation table",
+     "stand": [
+      0.74219,
+      0.41016
+     ],
+     "text": "A small table provides space to speak at the end of the passage. The document stores remain behind their barrier.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "talk",
+     "title": "Speak with the records clerk",
+     "stand": [
+      0.7487,
+      0.55664
+     ],
+     "kind": "talk",
+     "radius": 0.045,
+     "text": "What document or person are you asking about? Please begin with that; we can find out how complicated it is afterwards."
+    }
+   ],
+   "npc": {
+    "actorId": "guild-lawyers-clerk",
+    "name": "Lawyers’ records clerk",
+    "position": [
+     0.72005,
+     0.4248
+    ],
+    "image": "res://assets/people/guild-lawyers-clerk.webp",
+    "region": [
+     0,
+     0,
+     128,
+     160
+    ],
+    "visibleHeight": 81.10569105691057,
+    "footX": 64,
+    "footY": 152,
+    "relativeHeight": 1,
+    "nativeFacing": "left"
+   },
+   "humanHeight": 230,
+   "foreground": []
   }
  ]
 }
