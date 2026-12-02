@@ -327,10 +327,22 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		route.clear()
 		pending_spot = null
-		var step := dir * speed * delta
-		for s in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
-			if s != Vector2.ZERO and segment_clear(player.position, player.position + s):
-				player.position += s
+		var dist: float = speed * delta * (1.5 if Input.is_action_pressed("run") else 1.0)
+		var tries: Array = [dir.normalized()]
+		# Against a wall or a counter, slide along the way the room runs.
+		var slides: Array = []
+		for axis in [Vector2(0.894, 0.447), Vector2(0.894, -0.447)]:
+			var along: float = dir.normalized().dot(axis)
+			if absf(along) > 0.15:
+				slides.append([absf(along), axis * signf(along)])
+		slides.sort_custom(func(a, b): return a[0] > b[0])
+		for sl in slides:
+			tries.append(sl[1])
+		tries.append(Vector2(signf(dir.x), 0))
+		tries.append(Vector2(0, signf(dir.y)))
+		for s in tries:
+			if s != Vector2.ZERO and segment_clear(player.position, player.position + s * dist):
+				player.position += s * dist
 				break
 	elif not route.is_empty():
 		var target: Vector2 = route[0]
@@ -398,6 +410,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _walk_to(goal: Vector2, spot) -> void:
 	route = pathfind(player.position, goal)
+	if route.is_empty() and spot == null:
+		# Clicked a wall or the furniture: go as near as you can get.
+		for k in [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]:
+			route = pathfind(player.position, player.position.lerp(goal, k))
+			if not route.is_empty():
+				break
 	pending_spot = spot if not route.is_empty() else null
 	if route.is_empty() and spot != null and _frac_dist(player.position, goal) <= float(spot["radius"]):
 		_use(spot)

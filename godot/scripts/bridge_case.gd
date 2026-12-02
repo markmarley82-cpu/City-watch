@@ -137,11 +137,11 @@ func _actions() -> Array:
 
 func _filed_line() -> String:
 	var c = state()
-	if c["outcome"] == "organiser-proved":
+	if c.get("outcome", "") == "organiser-proved":
 		return {"arrested": "Filed: " + TRADER + " arrested for posing as the Watch, proved by the signed order and the tally.",
 			"repaid": "Filed: " + TRADER + " repaid the carters he turned away, proved by the signed order and the tally.",
 			"escaped": "Filed: " + TRADER + " fled, but the signed order and the tally prove he ran the diversion. A warrant is out."}.get(c["confront"], "Filed.")
-	if c["outcome"] == "collector-observed":
+	if c.get("outcome", "") == "collector-observed":
 		return "Filed: the passage reopened and the collection was witnessed. The organiser was not proved."
 	return "Filed: the passage reopened. The organiser was not proved."
 

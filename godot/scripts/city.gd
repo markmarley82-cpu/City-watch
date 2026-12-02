@@ -107,7 +107,7 @@ func build(city_name: String, start_door := "watch") -> void:
 			holder.add_child(s)
 			actors.add_child(holder)
 			if dst[3] > 70:
-				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3])])
+				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])])
 
 	_add_door_marks()
 	_add_trail()
@@ -351,6 +351,54 @@ func _add_player(cell: Vector2i) -> void:
 	actors.add_child(player)
 
 
+var peek: ShaderMaterial
+
+
+func _peek_material() -> ShaderMaterial:
+	if peek == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform vec2 centre;
+uniform float radius = 74.0;
+varying vec2 world;
+void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+void fragment() {
+	vec2 d = (world - centre) * vec2(1.0, 0.8);
+	COLOR.a *= mix(0.12, 1.0, smoothstep(radius * 0.55, radius, length(d)));
+}"""
+		peek = ShaderMaterial.new()
+		peek.shader = sh
+	return peek
+
+
+var _pixels := {}   # texture -> Image, for seeing whether a building really covers you
+
+
+func _hides_player(t: Array) -> bool:
+	## Is the player actually behind this building's paint, not just inside its box?
+	var tex: Texture2D = t[3]
+	var img: Image = _pixels.get(tex)
+	if img == null:
+		img = tex.get_image()
+		if img == null:
+			return true
+		if img.is_compressed():
+			img.decompress()
+		_pixels[tex] = img
+	var rect: Rect2 = t[2]
+	var src: Rect2 = t[4]
+	# Hidden means most of you: a roof tip over your boots doesn't count.
+	var covered := 0
+	for up in [HUMAN * 0.95, HUMAN * 0.7, HUMAN * 0.45, HUMAN * 0.2]:
+		var at: Vector2 = player.position + Vector2(0, -up)
+		if not rect.has_point(at):
+			continue
+		var px := src.position + (at - rect.position) / rect.size * src.size
+		if px.x >= 0 and px.y >= 0 and px.x < img.get_width() and px.y < img.get_height() and img.get_pixel(int(px.x), int(px.y)).a > 0.4:
+			covered += 1
+	return covered >= 2
+
+
 func _k(action: String) -> String:
 	var a = get_tree().root.get_node_or_null("Audio")
 	return a.key_name(action) if a != null else action
@@ -418,9 +466,14 @@ func _process(delta: float) -> void:
 	var body := Rect2(player.position + Vector2(-14, -HUMAN), Vector2(28, HUMAN))
 	for t in tall:
 		var spr: Sprite2D = t[0]
-		var in_front: bool = (t[1] as Node2D).position.y > player.position.y and (t[2] as Rect2).intersects(body)
-		var want := 0.35 if in_front else 1.0
-		spr.modulate.a = move_toward(spr.modulate.a, want, delta * 4.0)
+		var in_front: bool = (t[1] as Node2D).position.y > player.position.y and (t[2] as Rect2).intersects(body) and _hides_player(t)
+		# A soft window in the building around you, not the whole building gone ghostly.
+		if in_front and spr.material == null:
+			spr.material = _peek_material()
+		elif not in_front and spr.material != null:
+			spr.material = null
+	if peek != null:
+		peek.set_shader_parameter("centre", player.position + Vector2(0, -HUMAN * 0.5))
 
 	_move_people(delta)
 	_move_partner(delta)
@@ -1533,8 +1586,7 @@ func _case_people(delta: float) -> void:
 		var stage := str(_game().state["bridge"].get("stage", ""))
 		if stage != "alarm":
 			want["clerk"] = true
-		if stage != "":
-			want["carter"] = true
+		want["carter"] = true
 		if acts.has("collector") or acts.has("order") or acts.has("confront") or acts.has("arrest"):
 			want["collector"] = true
 		if acts.has("confront") or acts.has("arrest") or acts.has("reopen") or acts.has("repay"):
@@ -1806,8 +1858,11 @@ func _panel_clear(title: String) -> void:
 		panel = PanelContainer.new()
 		panel.add_theme_stylebox_override("panel", UI.parchment_style())
 		panel.custom_minimum_size = Vector2(760, 0)
-		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		# Off to the right, so you can still see yourself and who you're talking to.
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		panel.offset_right = -40
+		panel.offset_left = -800
+		panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 		ui.get_child(0).add_child(panel)
 		panel_box = VBoxContainer.new()

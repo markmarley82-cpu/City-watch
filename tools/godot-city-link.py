@@ -12,8 +12,34 @@ LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark'
 LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark'), ('centre', 'shades'), ('centre', 'south'), ('hidepark', 'northwest'), ('centre', 'east')]
 maps = {n: json.load(open(f'{godot}/data/city-{n}.json')) for n in CENTRES}
 sets = {n: set(map(tuple, m['walk'])) for n, m in maps.items()}
+import re
+def tidy(name):
+    """Plain names for the survey's working titles."""
+    name = re.sub(r'^Grade \d lodging.*$', 'Lodging house', name)
+    name = re.sub(r'^Unnamed infill premises$', 'Shuttered premises', name)
+    name = re.sub(r'^Unnamed ', '', name)
+    return name[:1].upper() + name[1:]
 for n, m in maps.items():
-    m['doors'] = [d for d in m['doors'] if any((d['cell'][0] + dx, d['cell'][1] + dy) in sets[n] for dx in range(-3, 4) for dy in range(-3, 4))]
+    # Keep only the streets you can actually walk to: the biggest joined-up piece.
+    left = set(sets[n]); best = set()
+    while left:
+        start = left.pop(); comp = {start}; q = deque([start])
+        while q:
+            c = q.popleft()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                x = (c[0] + dx, c[1] + dy)
+                if x in left: left.discard(x); comp.add(x); q.append(x)
+        if len(comp) > len(best): best = comp
+    sets[n] = best
+    m['walk'] = sorted(best)
+    # Doors: stand on the nearest reachable square, within eight squares, or drop the door.
+    doors = []
+    for d in m['doors']:
+        cx, cy = d.get('door', d['cell'])
+        near = min(best, key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
+        if (near[0] - cx) ** 2 + (near[1] - cy) ** 2 <= 64:
+            d.setdefault('door', [cx, cy]); d['cell'] = list(near); d['name'] = tidy(d['name']); doors.append(d)
+    m['doors'] = doors
     m['exits'] = []
 def bfs(a, b):
     prev = {a: None}; q = deque([a])

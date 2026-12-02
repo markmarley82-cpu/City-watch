@@ -167,3 +167,11 @@ big district map (click to walk), "Directions to a place…" (pick any door in
 the city and be led there across districts) and "Whole city", where you can go
 straight to any district you've already walked to. Plain lodgings and small
 shops share existing rooms (`SHARED_ROOMS` in `main.gd`) until they get art.
+
+## Checking the real build
+
+`tests/pack_shots.gd`, `pack_bridge.gd` (PICK=first|last|proof), `pack_rooms.gd`
+and `pack_misc.gd` run against the exported pack, not the project, so they
+catch what only breaks once built (like files outside `res://`):
+`godot --main-pack build/windows/CityWatch.pck --script godot/tests/pack_rooms.gd`.
+Run them after `tools/build-godot-windows.sh` and before saying a build is good.

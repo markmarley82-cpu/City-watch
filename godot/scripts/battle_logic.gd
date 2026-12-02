@@ -139,7 +139,7 @@ static func incident_brawl(seed_value := -1) -> RefCounted:
 		"intro": "The docker and the dwarf stop hitting each other and, as one, turn round to hit you.",
 		"foes": [
 			{"id": "docker", "sheet": "res://assets/fighters/dockworker-combat-painted.webp", "x": 0.66, "y": 0.71, "visible": 92.0},
-			{"id": "dwarf", "sheet": "res://assets/fighters/p3_dwarf_01.webp", "x": 0.80, "y": 0.66, "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 67.8, "scale": 0.72},
+			{"id": "dwarf", "sheet": "res://assets/people/dwarf.webp", "x": 0.80, "y": 0.66, "cell": Vector2i(96, 128), "foot": Vector2(48, 120), "visible": 61.0, "scale": 0.72},
 		],
 		"results": {
 			"won": ["Both arrested", "Two sore heads, one lesson learned. The street gives you a smattering of applause.", "Nobby: “I softened them up for you.” He did not."],
