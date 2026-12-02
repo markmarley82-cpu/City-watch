@@ -28,12 +28,14 @@ func _initialize() -> void:
 		var trail: Array = []
 		var problem := ""
 		var steps := 0
-		for step in 80:
+		var idle := 0
+		for step in 140:
 			steps = step
 			var city = main.city
 			if game.active() == null: break
 			city.since_incident = -1e9
 			for i in 3: await process_frame
+			city = main.city
 			if not city.marker.visible:
 				problem = "no marker: " + city.task_label.text
 				break
@@ -41,17 +43,21 @@ func _initialize() -> void:
 			city.walk_to(city.marker.position)
 			for i in 6000:
 				await process_frame
-				if city.route.is_empty(): break
-			for i in 4: await process_frame
+				if main.city != city or city.route.is_empty(): break
+			for i in 14: await process_frame
+			city = main.city
+			city.since_incident = -1e9
 			var place: String = city._case_place_here()
 			if place == "":
-				if city.near_door != null and str(city.near_door["id"]).begins_with("exit:"):
-					trail.append(main.city_area + ">")
-					city._enter()
-					for i in 30: await process_frame
-					continue
-				problem = "at marker but nothing to do. area=%s player=%s marker=%s label=%s" % [main.city_area, city.to_cell(city.player.position), cell, city.task_label.text]
-				break
+				# Reached the edge of this district: the game hands over by itself.
+				for i in 4: await process_frame
+				if trail.is_empty() or trail[-1] != main.city_area + ">": trail.append(main.city_area + ">")
+				idle += 1
+				if idle > 25:
+					problem = "walking but not arriving. area=%s player=%s marker=%s panel=%s route=%s piece=%s/%s edge_next=%s label=%s" % [main.city_area, main.city.to_cell(main.city.player.position), cell, main.city.panel != null and main.city.panel.visible, main.city.route.size(), main.city._piece.get(main.city.to_cell(main.city.player.position)), main.city._piece.get(cell), main.city._edge_next, main.city.task_label.text]
+					break
+				continue
+			idle = 0
 			var lead: Dictionary = city._case_leads_at(place)[0]
 			trail.append(place)
 			city.show_case_lead(place)

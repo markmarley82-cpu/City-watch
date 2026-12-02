@@ -175,3 +175,17 @@ and `pack_misc.gd` run against the exported pack, not the project, so they
 catch what only breaks once built (like files outside `res://`):
 `godot --main-pack build/windows/CityWatch.pck --script godot/tests/pack_rooms.gd`.
 Run them after `tools/build-godot-windows.sh` and before saying a build is good.
+
+## One continuous city
+
+The city is 25 overlapping captures ("districts", `tools/godot-districts.json`)
+sharing one grid of street squares. `tools/godot-city-link.py` works out where
+you can walk in each (anywhere the view has painted ground), and writes
+`data/city-index.json`. In the game (`scripts/districts.gd`, `city.gd`
+`_try_cross`) walking or clicking past the edge of one district hands you to the
+next at the same square; there are no exit points. Guidance (`_towards`) follows
+a city-wide path. Pictures of the last few districts stay loaded and neighbours
+are read in the background. About two thirds of the browser city's street
+squares are walkable; the rest is the unpainted rim.
+Tests: `tests/crossing.gd` (walk to every district), `tests/edge_keys.gd`.
+To add ground: add a centre to `godot-districts.json`, capture, convert, link.

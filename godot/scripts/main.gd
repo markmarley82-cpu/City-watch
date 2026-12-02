@@ -79,7 +79,8 @@ func _ready() -> void:
 		var want = JavaScriptBridge.eval("new URLSearchParams(location.search).get('area') || ''")
 		if str(want) != "" and FileAccess.file_exists("res://data/city-%s.json" % want):
 			city_area = str(want)
-			_open_city("exit:watch-square" if want != "watch-square" else "watch")
+			var mid: Vector2i = load("res://scripts/districts.gd").centre(str(want))
+			_open_city("cell:%d,%d" % [mid.x, mid.y])
 
 
 func _setup_input() -> void:
@@ -526,7 +527,7 @@ func _fetch_district(area: String, at_door: String) -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(bg)
 	var label := Label.new()
-	label.text = "Walking to " + load("res://scripts/districts.gd").NAMES.get(area, area) + "…"
+	label.text = "Walking to " + load("res://scripts/districts.gd").name_of(area) + "…"
 	label.add_theme_font_size_override("font_size", 34)
 	label.add_theme_color_override("font_color", Color("e8d2a0"))
 	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -569,10 +570,29 @@ func _open_city(at_door: String) -> void:
 	city.enter_door.connect(_on_city_door)
 	city.fight_requested.connect(_city_fight)
 	city.travel.connect(func(to_area: String):
-		# Straight to a district you've walked to before, arriving by the road from here.
-		var from := city_area
+		# Straight to a district you've walked through before.
+		var mid: Vector2i = load("res://scripts/districts.gd").centre(to_area)
 		city_area = to_area
-		_open_city("exit:" + load("res://scripts/districts.gd").next_hop(to_area, from)))
+		_open_city("cell:%d,%d" % [mid.x, mid.y]))
+	city.cross.connect(func(to_area: String, cell: Vector2i, goal):
+		# Walked off the edge of this district's ground: carry on in the next.
+		city_area = to_area
+		_open_city("cell:%d,%d" % [cell.x, cell.y])
+		if city != null:
+			# A quick dip to black, so the change of view reads as a cut and not a glitch.
+			var veil := ColorRect.new()
+			veil.color = Color.BLACK
+			veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+			veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			city.ui.add_child(veil)
+			var tw := veil.create_tween()
+			tw.tween_property(veil, "color:a", 0.0, 0.28)
+			tw.tween_callback(veil.queue_free)
+		if goal != null and city != null:
+			city.walk_to(goal)
+			var far = load("res://scripts/districts.gd").spot_anywhere(city.to_cell(goal), 3)
+			if far != null and not city._same_piece(city._near_walkable(city.to_cell(city.player.position)), far):
+				city.beyond = goal)
 	city.leave_city.connect(func():
 		city.queue_free()
 		city = null

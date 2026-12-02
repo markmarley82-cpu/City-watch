@@ -10,6 +10,7 @@ signal enter_door(id: String, name: String)
 signal leave_city
 signal fight_requested(kind: String)
 signal travel(to_area: String)
+signal cross(to_area: String, cell: Vector2i, goal)
 
 const CELL_W := 28.0
 const CELL_H := 14.0
@@ -25,6 +26,13 @@ var area := "watch-square"
 const AREA_NAMES := {"watch-square": "Pseudopolis Yard · Watch Square", "centre": "The city centre · around the Palace",
 	"hidepark": "Hide Park · the north streets", "shades": "The Shades · Market and quay",
 	"south": "Small Gods · the Temple and guild yards", "northwest": "Lantern Row · by the Old Crypt", "east": "The University quarter"}
+
+
+func _place_name() -> String:
+	if AREA_NAMES.has(area):
+		return AREA_NAMES[area]
+	var n: String = Districts.name_of(area)
+	return n.trim_prefix("the ").substr(0, 1).to_upper() + n.trim_prefix("the ").substr(1)
 var actors: Node2D
 var player: Node2D
 var player_sprite: AnimatedSprite2D
@@ -40,8 +48,8 @@ var people: Array = []   # {node, sprite, info, route, wait, home}
 var near_person = null
 var walk_cells: Array = []
 const PEOPLE_COUNT := 24
-var walked := 0.0
-var since_incident := 0.0
+static var walked := 0.0
+static var since_incident := 0.0
 var panel: PanelContainer
 var panel_box: VBoxContainer
 var incidents
@@ -55,18 +63,69 @@ var partner: Node2D
 var partner_sprite: AnimatedSprite2D
 
 
+## Pictures stay loaded for the last few districts, and the districts next door
+## are read in the background, so walking from one into the next is quick.
+static var _kept := {}        # area -> {path: Texture2D}
+static var _kept_order: Array = []
+static var _asked := {}       # path -> true, being read in the background
+static var _parsed := {}      # area -> its data file
+
+
+static func _district_data(id: String) -> Dictionary:
+	if not _parsed.has(id):
+		_parsed[id] = JSON.parse_string(FileAccess.get_file_as_string("res://data/city-" + id + ".json"))
+	return _parsed[id]
+
+
+static func _picture(id: String, path: String) -> Texture2D:
+	if not _kept.has(id):
+		_kept[id] = {}
+	var tex: Texture2D = _kept[id].get(path)
+	if tex == null:
+		if _asked.has(path):
+			_asked.erase(path)
+			tex = ResourceLoader.load_threaded_get(path)
+		else:
+			tex = load(path)
+		_kept[id][path] = tex
+	return tex
+
+
+func _warm_neighbours() -> void:
+	## Start reading the pictures of the districts you could walk into from here.
+	if OS.has_feature("web"):
+		return
+	for other in Districts.links(area):
+		if _kept.has(other) or not FileAccess.file_exists("res://data/city-" + other + ".json"):
+			continue
+		var d := _district_data(other)
+		var paths := {}
+		for t in d["ground"]:
+			paths[t["file"]] = true
+		for sp in d["sprites"]:
+			paths[sp["tex"]] = true
+		for path in paths:
+			if not _asked.has(path) and ResourceLoader.exists(path):
+				_asked[path] = true
+				ResourceLoader.load_threaded_request(path)
+
+
 func build(city_name: String, start_door := "watch") -> void:
-	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/city-" + city_name + ".json"))
+	data = _district_data(city_name).duplicate()
+	_kept_order.erase(city_name)
+	_kept_order.append(city_name)
+	while _kept_order.size() > (2 if OS.has_feature("web") else 4):
+		_kept.erase(_kept_order.pop_front())
 	for c in data["walk"]:
 		walkable[Vector2i(c[0], c[1])] = true
 	area = city_name
-	doors = data["doors"]
+	doors = data["doors"].duplicate(true)
 	for e in data.get("exits", []):
 		doors.append({"id": "exit:" + str(e["to"]), "name": e["name"], "cell": e["cell"], "arrive": e["arrive"], "exit": true})
 
 	for t in data["ground"]:
 		var s := Sprite2D.new()
-		s.texture = load(t["file"])
+		s.texture = _picture(city_name, t["file"])
 		s.centered = false
 		s.position = Vector2(t["x"], t["y"])
 		s.z_index = -100
@@ -79,7 +138,7 @@ func build(city_name: String, start_door := "watch") -> void:
 	for sp in data["sprites"]:
 		var tex: Texture2D = cache.get(sp["tex"])
 		if tex == null:
-			tex = load(sp["tex"])
+			tex = _picture(city_name, sp["tex"])
 			cache[sp["tex"]] = tex
 		if tex == null:
 			continue
@@ -109,6 +168,8 @@ func build(city_name: String, start_door := "watch") -> void:
 			if dst[3] > 70:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])])
 
+	_label_pieces()
+	_warm_neighbours()
 	_add_door_marks()
 	_add_trail()
 	var seen_game = _game()
@@ -177,9 +238,7 @@ func _door_cell(id: String) -> Vector2i:
 		# Carrying on from a save: the square you were standing on.
 		var xy := id.substr(5).split(",")
 		var at := Vector2i(int(xy[0]), int(xy[1]))
-		if walkable.has(at):
-			return at
-		id = "watch"
+		return _near_walkable(at, 12)
 	for d in doors:
 		if d["id"] == id:
 			var c: Array = d.get("arrive", d["cell"])
@@ -422,6 +481,7 @@ func _process(delta: float) -> void:
 	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0)
 	if dir != Vector2.ZERO:
 		pending = null
+		beyond = null
 		mouse_walking = false
 		route.clear()
 		_step_keys(dir.normalized(), pace * delta)
@@ -450,6 +510,7 @@ func _process(delta: float) -> void:
 		route.clear()
 	var moved := player.position - start
 	walked += moved.length()
+	_try_cross(delta, moved)
 	since_incident += delta
 	# Every so often, between cases, something happens on your beat.
 	if walked > 900.0 and since_incident > 45.0 and (panel == null or not panel.visible):
@@ -494,7 +555,7 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
-	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null and area == "watch-square" else []
+	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	near_person = null
 	if near_door == null and here_actions.is_empty():
@@ -562,7 +623,7 @@ func _enter() -> void:
 	if cp != "":
 		show_case_lead(cp)
 		return
-	if bridge != null and area == "watch-square" and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
+	if bridge != null and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
 		show_case_here()
 		return
 	if near_door == null and near_person != null:
@@ -590,6 +651,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				hover["ref"]["talking"] = 8.0   # they wait for you
 				hover["ref"]["route"] = []
 		walk_to(to_world(goal) if not hover.is_empty() else _mouse())
+		beyond = null
+		if hover.is_empty():
+			var far = Districts.spot_anywhere(to_cell(_mouse()), 3)
+			if far != null and not _same_piece(_near_walkable(to_cell(player.position)), far):
+				beyond = _mouse()
 		mouse_walking = hover.is_empty()
 		hold_timer = 0.25
 
@@ -778,6 +844,67 @@ func _target_area() -> String:
 	return Districts.area_of(Vector2i(p["at"][0], p["at"][1])) if p != null else ""
 
 
+# ---------------------------------------------------------------- one city: walking on into the next district
+
+var beyond = null          # a far spot you clicked, past the edge of this district
+var cross_cool := 0.6
+var last_dir := Vector2.ZERO
+
+
+func _try_cross(delta: float, moved: Vector2) -> void:
+	## At the edge of this district's ground, if the street carries on in another,
+	## hand over to it at the same square.
+	cross_cool -= delta
+	if cross_cool > 0.0 or (panel != null and panel.visible) or runner != null or not incident_figs.is_empty() or lost_child != null:
+		return
+	if moved.length() > 0.01:
+		last_dir = moved.normalized()
+	var here := to_cell(player.position)
+	# Clicked somewhere past the edge and walked as far as this district goes?
+	if beyond != null and route.is_empty():
+		var goal: Vector2 = beyond
+		beyond = null
+		var far = Districts.spot_anywhere(to_cell(goal), 3)
+		if far != null and not _same_piece(_near_walkable(here), far):
+			var way: Array = Districts.path(_near_walkable(here), far)
+			for i in way.size():
+				if not _same_piece(_near_walkable(here), way[i]):
+					if i > 0 and Vector2(way[i - 1] - here).length() > 6.0:
+						return   # couldn't get to the edge from here
+					var to := Districts.best_for(way[i], area, way.slice(i + 1, i + 12))
+					if to != "":
+						cross_cool = 1.0
+						save_where()
+						cross.emit(to, way[i], goal)
+					return
+		return
+	# Following the trail to where it leaves this district?
+	if _edge_next != null and Engine.get_process_frames() - _edge_frame < 30 and Vector2(here - _edge_cell).length() <= 2.0:
+		var to2 := Districts.best_for(_edge_next, area, _way.slice(_way.find(_edge_next) + 1, _way.find(_edge_next) + 12))
+		if to2 != "":
+			cross_cool = 1.0
+			save_where()
+			cross.emit(to2, _edge_next, null)
+			return
+	# Walking with the keys into the edge.
+	if not route.is_empty():
+		return
+	if Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO:
+		return
+	for reach in [40.0, 70.0]:
+		var probe := to_cell(player.position + Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized() * reach)
+		if walkable.has(probe):
+			return
+		for c in [probe, probe + Vector2i(1, 0), probe + Vector2i(0, 1), probe + Vector2i(-1, 0), probe + Vector2i(0, -1)]:
+			if Districts.anywhere(c) and not walkable.has(c) and not Districts.path(_near_walkable(here), c).is_empty():
+				var to := Districts.best_for(c, area)
+				if to != "" and Districts.path(_near_walkable(here), c).size() < 12:
+					cross_cool = 1.0
+					save_where()
+					cross.emit(to, c, null)
+					return
+
+
 # ---------------------------------------------------------------- finding your way
 
 static var dest := {}    # where you've asked to be guided: {"area", "cell", "name"}
@@ -805,27 +932,78 @@ func _near_walkable(c: Vector2i, reach := 5) -> Vector2i:
 
 
 func _dest_assignment() -> bool:
-	## Guide to the place you picked: straight there, or to the street that leads to it.
-	var cell = null
+	## Guide to the place you picked: straight there, or along the streets towards it.
+	var target: Vector2i = dest["cell"]
+	if Vector2(to_cell(player.position) - target).length() <= 3.0:
+		dest = {}
+		return false
 	var label := "Going to: " + str(dest["name"])
-	if dest["area"] == area:
-		cell = dest["cell"]
-		if Vector2(to_cell(player.position) - cell).length() <= 3.0:
-			dest = {}
-			return false
-	else:
-		var hop := Districts.next_hop(area, dest["area"])
-		for d in doors:
-			if d["id"] == "exit:" + hop:
-				cell = Vector2i(d["cell"][0], d["cell"][1])
-		if cell == null:
-			dest = {}
-			return false
-		label += "  ·  via " + str(Districts.NAMES[hop])
+	if not walkable.has(target):
+		label += "  ·  " + Districts.name_of(Districts.area_of(target))
 	task_label.get_parent().visible = true
 	task_label.text = label
-	_point_marker(cell)
+	_point_marker(_towards(target))
 	return true
+
+
+var _edge_cell := Vector2i.ZERO   # where the guided way leaves this district…
+var _edge_next = null             # …and the first square past it
+var _edge_frame := -10
+var _way: Array = []          # the city-wide way to the far place being guided to
+var _way_to := Vector2i(-9999, -9999)
+var _way_from := Vector2i(-9999, -9999)
+
+
+var _piece := {}     # cell -> number of the joined-up piece of this district it belongs to
+
+
+func _label_pieces() -> void:
+	var n := 0
+	for start in walkable:
+		if _piece.has(start):
+			continue
+		n += 1
+		_piece[start] = n
+		var queue: Array = [start]
+		var i := 0
+		while i < queue.size():
+			var c: Vector2i = queue[i]
+			i += 1
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if walkable.has(c + d) and not _piece.has(c + d):
+					_piece[c + d] = n
+					queue.append(c + d)
+
+
+func _same_piece(a: Vector2i, b: Vector2i) -> bool:
+	return _piece.has(a) and _piece.get(a) == _piece.get(b)
+
+
+func _towards(target: Vector2i) -> Vector2i:
+	## Where to point for a place: the place itself if you can walk to it inside
+	## this district, or the last square of this district on the way there (walk
+	## on and the next district takes over).
+	var here := _near_walkable(to_cell(player.position))
+	_edge_next = null
+	var near = target if walkable.has(target) else (null if Districts.anywhere(target) else Districts.spot_in(area, target))
+	if near != null and _same_piece(here, near):
+		return near
+	var far = Districts.spot_anywhere(target, 8)
+	if far == null:
+		return here
+	if far != _way_to or Vector2(here - _way_from).length() > 8.0 or _way.is_empty():
+		_way = Districts.path(here, far)
+		_way_to = far
+		_way_from = here
+	var last := here
+	for c in _way:
+		if not _same_piece(here, c):
+			_edge_next = c
+			break
+		last = c
+	_edge_cell = last
+	_edge_frame = Engine.get_process_frames()
+	return last
 
 
 func _add_trail() -> void:
@@ -949,7 +1127,7 @@ func show_map(whole_city := false) -> void:
 	if whole_city:
 		_show_city_map()
 		return
-	_panel_clear(AREA_NAMES.get(area, area))
+	_panel_clear(_place_name())
 	info_open = true
 	var sheet := Control.new()
 	sheet.custom_minimum_size = Vector2(900, 560)
@@ -964,7 +1142,7 @@ func show_map(whole_city := false) -> void:
 			_map_click(sheet.size, e.position)
 			_close_info())
 	panel_box.add_child(sheet)
-	_panel_text("Gold dots are doors you can use, blue are streets to the next district. Click anywhere on the map to walk there.", 19, Color("5a4426"))
+	_panel_text("Gold dots are doors you can use. Click anywhere on the map to walk there. The streets carry on past the edge: just keep walking.", 19, Color("5a4426"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -990,26 +1168,40 @@ func show_directory() -> void:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 	var order: Array = [area]
-	for a in Districts.LINKS:
-		if a != area:
+	for a in Districts.all():
+		if a != area and Districts.SHORT.has(a):
 			order.append(a)
+	for a in Districts.all():
+		if not order.has(a):
+			order.append(a)
+	var named := {}
+	var beyond: HFlowContainer = null
 	for a in order:
-		var head := Label.new()
-		head.text = str(Districts.SHORT[a]) + ("  (you are here)" if a == area else "")
-		head.add_theme_font_override("font", UI.serif_bold())
-		head.add_theme_font_size_override("font_size", 24)
-		head.add_theme_color_override("font_color", Color("3a2a16"))
-		list.add_child(head)
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 8)
-		flow.add_theme_constant_override("v_separation", 8)
-		list.add_child(flow)
-		var named := {}
+		var fresh: Array = []
 		for d in Districts.doors_of(a):
 			var id := str(d["id"])
-			if named.has(d["name"]) or not (not door_open.is_valid() or door_open.call(id)):
+			if named.has(id) or named.has(d["name"]) or not (not door_open.is_valid() or door_open.call(id)):
 				continue
+			named[id] = true
 			named[d["name"]] = true
+			fresh.append(d)
+		if fresh.is_empty():
+			continue
+		var flow: HFlowContainer = beyond
+		if Districts.SHORT.has(a) or beyond == null:
+			var head := Label.new()
+			head.text = (Districts.short_of(a) + ("  (you are here)" if a == area else "")) if Districts.SHORT.has(a) else "Further out"
+			head.add_theme_font_override("font", UI.serif_bold())
+			head.add_theme_font_size_override("font_size", 24)
+			head.add_theme_color_override("font_color", Color("3a2a16"))
+			list.add_child(head)
+			flow = HFlowContainer.new()
+			flow.add_theme_constant_override("h_separation", 8)
+			flow.add_theme_constant_override("v_separation", 8)
+			list.add_child(flow)
+			if not Districts.SHORT.has(a):
+				beyond = flow
+		for d in fresh:
 			var c := Vector2i(d["cell"][0], d["cell"][1])
 			var pick := func():
 				dest = {"area": a, "cell": c, "name": str(d["name"])}
@@ -1042,8 +1234,8 @@ func _show_city_map() -> void:
 	var pts := {}
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	for n in Districts.CENTRES:
-		var w := to_world(Districts.CENTRES[n])
+	for n in Districts.all():
+		var w := to_world(Districts.centre(n))
 		pts[n] = w
 		lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.y))
 		hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.y))
@@ -1051,24 +1243,25 @@ func _show_city_map() -> void:
 		pts[n] = Vector2(90, 60) + (pts[n] - lo) / (hi - lo) * Vector2(640, 380)
 	var here := area
 	sheet.draw.connect(func():
-		for a in Districts.LINKS:
-			for b in Districts.LINKS[a]:
+		for a in Districts.all():
+			for b in Districts.links(a):
 				if a < b:
 					sheet.draw_dashed_line(pts[a], pts[b], Color("6b5230"), 4.0, 12.0)
 		for n in pts:
 			var at: Vector2 = pts[n]
-			sheet.draw_circle(at, 20.0, Color("3a2a16"))
-			sheet.draw_circle(at, 16.0, Color("e9b44c") if n == here else Color("d8c392"))
+			var big: float = 15.0 if Districts.SHORT.has(n) else 9.0
+			sheet.draw_circle(at, big + 4.0, Color("3a2a16"))
+			sheet.draw_circle(at, big, Color("e9b44c") if n == here else Color("d8c392"))
 			if n == target:
 				sheet.draw_arc(at, 28.0, 0, TAU, 40, Color("a8321e"), 4.0)
-			var label: String = Districts.SHORT[n]
-			sheet.draw_string(bold if n == here else font, at + Vector2(-150, 50), label, HORIZONTAL_ALIGNMENT_CENTER, 300, 24, Color("3a2a16"))
+			var label: String = Districts.SHORT.get(n, "")
+			sheet.draw_string(bold if n == here else font, at + Vector2(-150, 44), label, HORIZONTAL_ALIGNMENT_CENTER, 300, 20, Color("3a2a16"))
 			if n == here:
-				sheet.draw_string(font, at + Vector2(-150, 74), "you are here", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("7a3b12"))
+				sheet.draw_string(font, at + Vector2(-150, 64), "you are here", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("7a3b12"))
 			elif n == target:
-				sheet.draw_string(font, at + Vector2(-150, 74), "your case", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("a8321e")))
+				sheet.draw_string(font, at + Vector2(-150, 64), "your case", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("a8321e")))
 	panel_box.add_child(sheet)
-	_panel_text("Dotted lines are the streets between districts. You can go straight to any district you have already walked to.", 19, Color("5a4426"))
+	_panel_text("The city is one piece: keep walking and the streets carry on. You can also go straight to any named district you have already walked through.", 19, Color("5a4426"))
 	# Districts you've walked to before can be reached at once.
 	var g = _game()
 	var visited: Array = g.state.get("visited", []) if g != null else []
@@ -1077,8 +1270,8 @@ func _show_city_map() -> void:
 	row.add_theme_constant_override("h_separation", 8)
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	panel_box.add_child(row)
-	for n in Districts.CENTRES:
-		if n == area or not visited.has(n):
+	for n in Districts.all():
+		if n == area or not visited.has(n) or not Districts.SHORT.has(n):
 			continue
 		var go := func():
 			_close_info()
@@ -1086,7 +1279,7 @@ func _show_city_map() -> void:
 			if g != null:
 				g.state["clock"] = fmod(_clock() + 20.0, 1440.0)
 			travel.emit(n)
-		row.add_child(UI2.leather_button("Go to " + str(Districts.SHORT[n]), go, 20))
+		row.add_child(UI2.leather_button("Go to " + Districts.short_of(n), go, 20))
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 10)
 	row2.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1117,11 +1310,7 @@ func _update_assignment() -> void:
 		arrow.visible = false
 		return
 	var cell: Vector2i = bridge.STOPS[st]
-	if area != "watch-square":
-		# Out of the district: point the way back to Watch Square.
-		for d in doors:
-			if d["id"] == "exit:watch-square":
-				cell = Vector2i(d["cell"][0], d["cell"][1])
+	cell = _towards(cell)
 	if runner != null and st == "alley":
 		task_label.text = "Assignment: after the lad in the flat cap!"
 	else:
@@ -1233,7 +1422,7 @@ func _tick_clock(delta: float) -> void:
 	if minute != clock_shown:
 		clock_shown = minute
 		if place_label != null:
-			place_label.text = "%s · %02d:%02d" % [AREA_NAMES.get(area, area), minute / 60, minute % 60]
+			place_label.text = "%s · %02d:%02d" % [_place_name(), minute / 60, minute % 60]
 		_apply_light()
 		var after := night_amount()
 		var a = get_tree().root.get_node_or_null("Audio")
@@ -1255,8 +1444,6 @@ func _case_cell(place: String) -> Variant:
 	var p = g.cases_data["places"].get(place)
 	if p == null:
 		return null
-	if place == "desk":
-		return null if area != "watch-square" else _door_cell("watch")
 	return Districts.spot_in(area, Vector2i(p["at"][0], p["at"][1]))
 
 
@@ -1303,21 +1490,19 @@ func _case_assignment() -> bool:
 	var where: String = g.place_name(best_lead["place"])
 	task_label.get_parent().visible = true
 	if best == null:
-		# The lead is in another part of the city: point at the way there.
+		# The lead is in another part of the city: point along the streets towards it.
 		var p = g.cases_data["places"].get(best_lead["place"])
-		var target := Districts.area_of(Vector2i(p["at"][0], p["at"][1])) if p != null else ""
-		var hop := Districts.next_hop(area, target) if target != "" else ""
-		for d in doors:
-			if hop != "" and d["id"] == "exit:" + hop:
-				best = Vector2i(d["cell"][0], d["cell"][1])
-		if best == null:
+		var far = Districts.spot_anywhere(Vector2i(p["at"][0], p["at"][1])) if p != null else null
+		if far == null:
 			task_label.text = "%s: %s — %s (not on the streets yet: use the duty desk)" % [c["title"], best_lead["label"], where]
 			marker.visible = false
 			arrow.visible = false
 			return true
-		task_label.text = "%s: %s — %s, via %s" % [c["title"], best_lead["label"], where, Districts.NAMES[hop]]
+		best = _towards(far)
+		task_label.text = "%s: %s — %s, in %s" % [c["title"], best_lead["label"], where, Districts.name_of(Districts.area_of(far))]
 	else:
 		task_label.text = "%s: %s — %s" % [c["title"], best_lead["label"], where]
+		best = _towards(best)
 	_point_marker(best)
 	return true
 
@@ -1586,7 +1771,7 @@ func _case_people(delta: float) -> void:
 		return
 	case_figs_timer = 0.5
 	var want := {}
-	if area == "watch-square" and bridge.in_progress():
+	if bridge.in_progress():
 		var acts: Array = bridge.page()["actions"].map(func(a): return a[0])
 		var stage := str(_game().state["bridge"].get("stage", ""))
 		if stage != "alarm":
@@ -1597,6 +1782,8 @@ func _case_people(delta: float) -> void:
 		if acts.has("confront") or acts.has("arrest") or acts.has("reopen") or acts.has("repay"):
 			want["hobb"] = true
 	for id in CASE_FIGS:
+		if want.has(id) and not walkable.has(_near_walkable(bridge.STOPS[CASE_FIGS[id][1]] + CASE_FIGS[id][2])):
+			want.erase(id)
 		if want.has(id) and not case_figs.has(id):
 			var f: Array = CASE_FIGS[id]
 			var fig := _figure(f[0], Vector2i(128, 160), Vector2(64, 152), f[3], 57.0)
@@ -2009,7 +2196,7 @@ func _build_ui() -> void:
 	plate.position = Vector2(24, 20)
 	root.add_child(plate)
 	place_label = Label.new()
-	place_label.text = AREA_NAMES.get(area, area)
+	place_label.text = _place_name()
 	place_label.add_theme_font_size_override("font_size", 26)
 	place_label.add_theme_color_override("font_color", UI.BRASS)
 	plate.add_child(place_label)

@@ -1,17 +1,49 @@
 #!/usr/bin/env python3
-"""After godot-city-convert: keep only doors you can reach, and join the
-districts with walk-on exits along the browser city's real streets.
+"""After godot-city-convert: work out where you can walk in each district, keep
+only doors you can reach, and write data/city-index.json so the game can hand
+you from one district to the next as you walk (they share one set of squares).
   python3 tools/godot-city-link.py <capture>/world.json godot"""
 import json, sys
 from collections import deque
 world, godot = sys.argv[1], sys.argv[2]
 w = json.load(open(world))
 walk = set(tuple(map(int, k.split(','))) for k in w['walk'])
-CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66), 'shades': (62, 250), 'south': (102, 292), 'northwest': (80, 58), 'east': (172, 250)}
-LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park', 'shades': 'the Shades', 'south': 'the Temple and the guild yards', 'northwest': 'Lantern Row and the Old Crypt', 'east': 'the University quarter'}
-LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark'), ('centre', 'shades'), ('centre', 'south'), ('hidepark', 'northwest'), ('centre', 'east')]
+import os
+CENTRES = {k: tuple(v) for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'godot-districts.json'))).items() if os.path.exists(f'{godot}/data/city-{k}.json')}
 maps = {n: json.load(open(f'{godot}/data/city-{n}.json')) for n in CENTRES}
 sets = {n: set(map(tuple, m['walk'])) for n, m in maps.items()}
+# ---- Where you can walk: every street square of the browser city whose screenful
+# of ground is painted. The camera stops at the edge of the painted ground, so a
+# square is fine as long as the view from it (held inside the bounds) has no hole.
+import numpy as np
+from PIL import Image
+HX, HY, S = 690, 390, 8
+def solid_walk(n, m):
+    gx0, gy0, gx1, gy1 = m['bounds']
+    W, H = (gx1 - gx0) // S + 1, (gy1 - gy0) // S + 1
+    mask = np.zeros((H, W), bool)
+    for t in m['ground']:
+        im = Image.open(os.path.join(godot, t['file'].replace('res://', ''))).getchannel('A')
+        im = im.resize((max(1, im.width // S), max(1, im.height // S)), Image.BOX)
+        x, y = int(t['x'] - gx0) // S, int(t['y'] - gy0) // S
+        a = np.array(im) > 215
+        mask[y:y + a.shape[0], x:x + a.shape[1]] |= a[:H - y, :W - x]
+    sat = np.pad(mask.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    out = []
+    for (cx, cy) in walk:
+        x, y = 28 * (cx - cy), 14 * (cx + cy)
+        if not (gx0 + 40 <= x <= gx1 - 40 and gy0 + 60 <= y <= gy1 - 30): continue
+        if not mask[(y - gy0) // S, (x - gx0) // S]: continue
+        vx = min(max(x, gx0 + HX), gx1 - HX); vy = min(max(y, gy0 + HY), gy1 - HY)
+        x0, x1 = max(0, (vx - HX - gx0) // S), min(W, (vx + HX - gx0) // S)
+        y0, y1 = max(0, (vy - HY - gy0) // S), min(H, (vy + HY - gy0) // S)
+        full = sat[y1, x1] - sat[y0, x1] - sat[y1, x0] + sat[y0, x0]
+        if full >= 0.997 * (x1 - x0) * (y1 - y0): out.append((cx, cy))
+    return set(out)
+import os
+for n in maps:
+    before = len(sets[n]); sets[n] = solid_walk(n, maps[n]); print(n, 'walkable', before, '->', len(sets[n]))
+
 import re
 def tidy(name):
     """Plain names for the survey's working titles."""
@@ -19,17 +51,18 @@ def tidy(name):
     name = re.sub(r'^Unnamed infill premises$', 'Shuttered premises', name)
     name = re.sub(r'^Unnamed ', '', name)
     return name[:1].upper() + name[1:]
+# Keep only streets you can reach on foot from the Watch House, through any district.
+union = set().union(*sets.values())
+reach = {(126, 132)}; q = deque(reach)
+while q:
+    c = q.popleft()
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        x = (c[0] + dx, c[1] + dy)
+        if x in union and x not in reach: reach.add(x); q.append(x)
+print('street squares in the browser city', len(walk), '· walkable here', len(union), '· reachable from the Watch House', len(reach))
 for n, m in maps.items():
-    # Keep only the streets you can actually walk to: the biggest joined-up piece.
-    left = set(sets[n]); best = set()
-    while left:
-        start = left.pop(); comp = {start}; q = deque([start])
-        while q:
-            c = q.popleft()
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                x = (c[0] + dx, c[1] + dy)
-                if x in left: left.discard(x); comp.add(x); q.append(x)
-        if len(comp) > len(best): best = comp
+    best = sets[n] & reach
+    if not best: best = sets[n]
     sets[n] = best
     m['walk'] = sorted(best)
     # Doors: stand on the nearest reachable square, within eight squares, or drop the door.
@@ -41,25 +74,6 @@ for n, m in maps.items():
             d.setdefault('door', [cx, cy]); d['cell'] = list(near); d['name'] = tidy(d['name']); doors.append(d)
     m['doors'] = doors
     m['exits'] = []
-def bfs(a, b):
-    prev = {a: None}; q = deque([a])
-    while q:
-        c = q.popleft()
-        if c == b: break
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (c[0] + dx, c[1] + dy)
-            if n in walk and n not in prev: prev[n] = c; q.append(n)
-    p = []; c = b
-    while c: p.append(c); c = prev[c]
-    return p[::-1]
-def snap(n):
-    cx, cy = CENTRES[n]
-    return min(sets[n], key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
-for a, b in LINKS:
-    p = bfs(snap(a), snap(b))
-    ia = max(i for i, c in enumerate(p) if c in sets[a]); ib = min(i for i, c in enumerate(p) if c in sets[b])
-    maps[a]['exits'].append({'to': b, 'name': 'Walk to ' + LABEL[b], 'cell': list(p[max(0, ia - 2)]), 'arrive': list(p[max(0, ia - 8)])})
-    maps[b]['exits'].append({'to': a, 'name': 'Walk back to ' + LABEL[a], 'cell': list(p[min(len(p) - 1, ib + 2)]), 'arrive': list(p[min(len(p) - 1, ib + 8)])})
 # Street-lamp light points (for night): the iron post fixture, plain or mirrored.
 for n, m in maps.items():
     lights = []
@@ -71,6 +85,12 @@ for n, m in maps.items():
         elif 'lantern' in sp['tex'] or 'lamp' in sp['tex']:
             lights.append([round(dx + dw / 2, 1), round(dy + dh * 0.18, 1)])
     m['lights'] = lights
+index = {'areas': {}, 'links': {}}
 for n, m in maps.items():
     json.dump(m, open(f'{godot}/data/city-{n}.json', 'w'))
-    print(n, len(m['doors']), 'doors', [e['to'] for e in m['exits']])
+    cx, cy = CENTRES[n]
+    index['areas'][n] = {'bounds': m['bounds'], 'centre': list(min(sets[n], key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)),
+                         'walk': m['walk'], 'doors': [{'id': d['id'], 'name': d['name'], 'cell': d['cell']} for d in m['doors']]}
+    index['links'][n] = sorted(o for o in maps if o != n and len(sets[n] & sets[o]) >= 30)
+    print(n, len(m['walk']), 'squares', len(m['doors']), 'doors', index['links'][n])
+json.dump(index, open(f'{godot}/data/city-index.json', 'w'))

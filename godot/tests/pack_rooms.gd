@@ -17,9 +17,11 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 5: await process_frame
 	var seen := {}
-	for area in ["watch-square", "centre", "hidepark", "shades", "south", "northwest", "east"]:
+	var D = load("res://scripts/districts.gd")
+	var done_doors := {}
+	for area in D.all():
 		main.city_area = area
-		main._open_city("watch" if area == "watch-square" else "exit:" + load("res://scripts/districts.gd").LINKS[area][0])
+		main._open_city("watch" if area == "watch-square" else "cell:%d,%d" % [D.centre(area).x, D.centre(area).y])
 		for i in 20: await process_frame
 		var c = main.city
 		c.since_incident = -1e9
@@ -28,11 +30,11 @@ func _initialize() -> void:
 		var doors: Array = c.doors.duplicate()
 		for d in doors:
 			var id := str(d["id"])
-			if id == "watch" or id.begins_with("exit:") or main._room_for(id) == null: continue
+			if id == "watch" or id.begins_with("exit:") or main._room_for(id) == null or done_doors.has(id + area.substr(0, 0)): continue
+			done_doors[id] = true
 			c = main.city
 			# Can you actually get to the door?
 			var cell := Vector2i(d["cell"][0], d["cell"][1])
-			c.player.position = c.to_world(c._door_cell("watch") if area == "watch-square" else c.to_cell(c.player.position))
 			c.walk_to(c.to_world(cell))
 			var end: Vector2 = c.route[-1] if not c.route.is_empty() else c.player.position
 			var reach := Vector2(c.to_cell(end) - cell).length()
