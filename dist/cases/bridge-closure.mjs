@@ -420,7 +420,8 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
             {prompt:'Tap a piece of evidence to read it.',stampNew,onPoint:p=>act(pointActs.get('prove-'+p.id),render)});
         }
       } else {
-        line('p',roster[c.partner]+' · '+(c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
+        const hasProof=c.evidence.includes('tally')&&['order','declaration'].some(k=>c.evidence.includes(k));
+        line('p',roster[c.partner]+' · '+(!c.confront&&hasProof?'You have the proof. Line up the carriers at Brass Bridge and point out who did it.':c.choice==='observe'&&!c.reopened?'Drivers are still waiting while you observe. End the watch at the bridge before you file.':c.confront==='faced'?TRADER+' is at the bridge with your partner between him and the alley. Decide what happens to him.':c.reopened?'The passage is open. You can file your report.':'Check either lead before deciding what to do about the notice.'));
         // Once Hobb is caught the choice matters more than the list: keep the buttons on screen.
         if(c.evidence.length&&c.confront!=='faced'&&c.confront!=='fighting'){const list=doc.createElement('ul');for(const id of c.evidence){const item=doc.createElement('li');item.textContent=evidenceText(id);list.append(item);}box.append(list);}
       }
