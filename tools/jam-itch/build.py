@@ -49,6 +49,17 @@ def prepare_site():
     if SITE.exists(): shutil.rmtree(SITE)
     shutil.copytree(DIST, SITE, ignore=lambda d, names: [n for n in names if skip(os.path.relpath(os.path.join(d, n), DIST).replace(os.sep, '/'))])
     subprocess.run([sys.executable, '-I', str(ROOT / 'tools/build-half-art.py'), str(DIST), str(ROOT / 'art-half-resolution'), str(SITE)], check=True)
+    # Only the half-size paintings a phone used playing the jam slice (recorded in half-keep.json);
+    # anything else loads at full size, as before. Keeps the zip under 400 MB to hand over.
+    keep = set(json.load(open(HERE / 'half-keep.json')))
+    index = json.load(open(SITE / 'half' / 'index.json'))
+    for rel in list(index):
+        if rel not in keep:
+            del index[rel]; (SITE / 'half' / rel).unlink(missing_ok=True)
+    for d in sorted((SITE / 'half').rglob('*'), reverse=True):
+        if d.is_dir() and not any(d.iterdir()): d.rmdir()
+    (SITE / 'half' / 'index.json').write_text(json.dumps(index, separators=(',', ':')))
+    print('half-size paintings kept for the jam slice:', len(index))
     # The startup bake needs Node Playwright; the wrapper points it at an installed Chrome when given.
     bake = os.environ.get('CW_BAKE_CMD')
     if bake:
