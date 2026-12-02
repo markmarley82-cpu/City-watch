@@ -29,6 +29,10 @@
     const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload();
     status.after(b);
   };
+  if (location.protocol === 'file:') {
+    status.textContent = 'This needs to be played from a web page, not opened from a folder. Upload the zip to itch.io (HTML game, played in the browser) and press Run game there.';
+    return;
+  }
   if (!('serviceWorker' in navigator) || typeof DecompressionStream === 'undefined') {
     return fail('This browser blocked the game’s loader. Try opening the game in a new tab, or in Chrome, Edge, Firefox or Safari.');
   }
