@@ -307,6 +307,7 @@ func _process(delta: float) -> void:
 	_move_partner(delta)
 	_move_runner(delta)
 	_move_lost(delta)
+	_partner_chatter(delta)
 	_update_assignment()
 
 	# The nearest door within reach.
@@ -460,7 +461,7 @@ func _add_door_marks() -> void:
 		mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
 		mark.z_index = -40
 		add_child(mark)
-	hover_ring = _ring(34.0, Color(1.0, 0.9, 0.55, 0.55))
+	hover_ring = _ring(28.0, Color(1.0, 0.9, 0.55, 0.42))
 	hover_ring.z_index = -39
 	hover_ring.visible = false
 	add_child(hover_ring)
@@ -1109,8 +1110,70 @@ func _move_partner(delta: float) -> void:
 		partner_sprite.play("idle")
 
 
+# ---------------------------------------------------------------- your partner talks as you walk
+
+var chatter_in := 22.0
+var chatter_said := 0
+var bubble: PanelContainer
+var bubble_left := 0.0
+
+
+func _partner_chatter(delta: float) -> void:
+	if bubble != null and bubble.visible:
+		bubble_left -= delta
+		var at: Vector2 = get_viewport().get_canvas_transform() * (partner.position + Vector2(0, -66))
+		bubble.position = at - Vector2(bubble.size.x / 2.0, bubble.size.y)
+		if bubble_left <= 0.0 or (panel != null and panel.visible):
+			bubble.visible = false
+		return
+	if (panel != null and panel.visible) or runner != null:
+		return
+	chatter_in -= delta
+	if chatter_in > 0.0:
+		return
+	chatter_in = randf_range(45.0, 80.0)
+	var g = _game()
+	var who: String = g.partner() if g != null else "nobby"
+	var lines: Dictionary = load("res://scripts/partners.gd").CHATTER.get(who, {})
+	if lines.is_empty():
+		return
+	var pool: Array = lines["any"].duplicate()
+	if night_amount() > 0.6:
+		pool += lines["night"] + lines["night"]
+	if g != null and (g.active_case() != null or (bridge != null and bridge.in_progress())):
+		pool += lines["case"]
+	say_partner(pool[(chatter_said * 7 + randi() % 2) % pool.size()])
+	chatter_said += 1
+
+
+func say_partner(text: String) -> void:
+	if bubble == null:
+		bubble = PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.96, 0.91, 0.78, 0.96)
+		sb.border_color = Color("3a2a16")
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(10)
+		sb.set_content_margin_all(12)
+		bubble.add_theme_stylebox_override("panel", sb)
+		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := Label.new()
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(380, 0)
+		l.add_theme_font_size_override("font_size", 21)
+		l.add_theme_color_override("font_color", Color("2e2112"))
+		bubble.add_child(l)
+		ui.get_child(0).add_child(bubble)
+		ui.get_child(0).move_child(bubble, 0)
+	(bubble.get_child(0) as Label).text = "“%s”" % text
+	bubble.size = Vector2.ZERO
+	bubble.visible = true
+	bubble_left = 4.0 + text.length() * 0.055
+
+
 # ---------------------------------------------------------------- the lost child and his mam
 
+var incident_figs: Array = []
 var lost_child: Node2D = null
 var lost_mum: Node2D = null
 var mum_route: Array = []
@@ -1203,10 +1266,11 @@ func _maybe_incident() -> void:
 		return
 	if incidents == null:
 		incidents = load("res://scripts/incidents.gd").new(g)
-	var r: Dictionary = incidents.walk()
+	var night := night_amount() > 0.6
+	var r: Dictionary = incidents.walk(night)
 	if not r["found"]:
-		incidents.walk()
-		r = incidents.walk()
+		incidents.walk(night)
+		r = incidents.walk(night)
 		if not r["found"]:
 			return
 	var a = get_tree().root.get_node_or_null("Audio")
@@ -1218,6 +1282,20 @@ func _maybe_incident() -> void:
 func show_incident() -> void:
 	var a = incidents.active()
 	var t: Dictionary = incidents.TYPES[a["type"]]
+	if t.has("figures") and incident_figs.is_empty():
+		# The people involved turn up beside you.
+		var P = load("res://scripts/street_people.gd")
+		var spots := [Vector2i(2, -2), Vector2i(3, 0), Vector2i(0, -3), Vector2i(-2, -2)]
+		var k := 0
+		for id in t["figures"]:
+			for info in P.PEOPLE:
+				if info["id"] == id:
+					var fig := _figure("res://assets/people/%s.webp" % id, info["cell"], info["foot"], info["visible"], info["height"])
+					var spot: Vector2i = to_cell(player.position) + spots[k % spots.size()]
+					fig.position = to_world(spot if walkable.has(spot) else to_cell(player.position)) + Vector2(k * 6, 0)
+					(fig.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > fig.position.x
+					incident_figs.append(fig)
+					k += 1
 	if a["type"] == "lost" and lost_child == null:
 		lost_child = _figure("res://assets/people/lost-child.webp", Vector2i(96, 128), Vector2(48, 120), 64.0, 40.0)
 		var spot := to_cell(player.position) + Vector2i(1, -1)
@@ -1235,6 +1313,15 @@ func show_incident() -> void:
 func _incident_choose(id: String) -> void:
 	var was_lost: bool = incidents.active() != null and incidents.active()["type"] == "lost"
 	var r: Dictionary = incidents.choose(id)
+	if not incident_figs.is_empty():
+		var figs := incident_figs.duplicate()
+		incident_figs.clear()
+		get_tree().create_timer(7.0).timeout.connect(func():
+			for n in figs:
+				if is_instance_valid(n):
+					var tw: Tween = n.create_tween()
+					tw.tween_property(n, "modulate:a", 0.0, 1.0)
+					tw.tween_callback(n.queue_free))
 	if was_lost and lost_child != null:
 		if id == "shawl":
 			_mum_comes()

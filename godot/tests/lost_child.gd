@@ -31,6 +31,16 @@ func _initialize() -> void:
 	for i in 10: await process_frame
 	print("mum arrived ", c.mum_route.is_empty(), " ", c.lost_mum != null)
 	_save("lost-2")
+	# Another incident with its people, and the partner talking.
+	c._clear_lost(0.01)
+	for i in 90: await process_frame
+	game.state["incidents"]["active"] = {"type": "neighbours", "stage": "open"}
+	c.show_incident()
+	c.panel.visible = false
+	c.say_partner(load("res://scripts/partners.gd").CHATTER["nobby"]["any"][0])
+	for i in 10: await process_frame
+	print("figures ", c.incident_figs.size(), " bubble ", c.bubble.visible)
+	_save("lost-3")
 	game.reset()
 	quit()
 func _save(n: String) -> void:

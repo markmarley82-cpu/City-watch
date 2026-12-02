@@ -14,14 +14,21 @@ func _initialize() -> void:
 	var news = News.new(game)
 	var picks := {"pickpocket": ["shout", "fight-won", "fight-lost"], "brawl": ["talk", "fight-won"], "cart": ["push", "ticket"], "lost": ["shawl", "house"]}
 	var expected_merit := 0
-	for round in 3:
-		for type in Inc.ORDER:
-			var r: Dictionary = inc.walk()
+	var seen := {}
+	for round in 4:
+		var night := round % 2 == 1
+		for n in Inc.ORDER.size():
+			var r: Dictionary = inc.walk(night)
 			while not r["found"]:
-				r = inc.walk()
-			if inc.active()["type"] != type:
-				_fail("expected %s, got %s" % [type, inc.active()["type"]])
-			var choice: String = picks[type][round % picks[type].size()]
+				r = inc.walk(night)
+			var type: String = inc.active()["type"]
+			seen[type] = true
+			if round == 0 and n < 4 and type != Inc.ORDER[n]:
+				_fail("expected %s, got %s" % [Inc.ORDER[n], type])
+			if (night and Inc.DAY_ONLY.has(type)) or (not night and Inc.NIGHT_ONLY.has(type)):
+				_fail(type + " at the wrong time of day")
+			var list: Array = picks.get(type, Inc.TYPES[type]["options"].map(func(o): return o[0]))
+			var choice: String = list[round % list.size()]
 			if choice.begins_with("fight"):
 				var res: Dictionary = inc.choose("grab" if type == "pickpocket" else "break")
 				if not res.has("fight"): _fail(type + " fight not started")
@@ -29,10 +36,18 @@ func _initialize() -> void:
 				expected_merit += 2 if choice == "fight-won" else 0
 			else:
 				var res2: Dictionary = inc.choose(choice)
+				if res2.get("text", "") == "": _fail("no result text for " + choice)
 				expected_merit += Inc.OUTCOMES[choice][0]
-			var e: Dictionary = news.edition("times")
-			var on_page: bool = not e["brief"].is_empty() or [e["lead"], e["second"], e["side"]].any(func(x): return x.get("watch", false))
-			if not on_page: _fail("not in the paper after " + type + "/" + choice)
+			if choice == "pie":
+				continue
+			for paper in ["times", "inquirer"]:
+				var e: Dictionary = news.edition(paper)
+				var on_page: bool = not e["brief"].is_empty() or [e["lead"], e["second"], e["side"]].any(func(x): return x.get("watch", false))
+				if not on_page: _fail("not in the %s after %s/%s" % [paper, type, choice])
+	for type in Inc.ORDER:
+		if not seen.has(type): _fail("never met " + type)
+		for o in Inc.TYPES[type]["options"]:
+			if not Inc.OUTCOMES.has(o[0]) and not o[0] in ["grab", "break"]: _fail("no outcome for " + o[0])
 	if game.merit() != expected_merit:
 		_fail("merit %d, expected %d" % [game.merit(), expected_merit])
 	print("merit ", game.merit(), "  brief: ", news.edition("inquirer")["brief"].map(func(x): return x["brief"]))

@@ -247,7 +247,39 @@ const INCIDENT := {
 				"Sergeant’s secret biscuit supply revealed! Where does he keep them? We demand answers."
 			]
 		}
-	}
+	},
+	"hawker": {
+		"moveon": {"times": ["PAVEMENT CLEARED", "A street seller was asked to move on by a Watch officer and did so, a short distance."], "inquirer": ["PIE MAN MOVED TEN YARDS", "Watch triumph! Pavement safe! Pies exactly as before."]},
+		"licence": {"times": ["UNLICENSED PIE SELLER FINED", "A man selling pies without a valid street licence was fined by the Watch."], "inquirer": ["WATCH FINES WORKING MAN’S PIE", "What was in it? The Watch didn’t ask. Neither, frankly, shall we."]},
+	},
+	"dog": {
+		"corner": {"times": ["SAUSAGES RECOVERED", "A dog that made off with a butcher’s sausages was apprehended by a Watch officer. Most of the sausages were returned."], "inquirer": ["DOG NICKED!", "Four-legged sausage bandit collared. “He came quietly,” says copper. “Eventually.”"]},
+		"paydog": {"times": ["WATCHMAN PAYS FOR DOG’S DINNER", "A Watch officer settled a butcher’s bill on behalf of a dog. The dog has not been named."], "inquirer": ["COPPER BRIBES DOG", "Our taxes at work: Watchman buys dinner for known criminal. Criminal wags tail."]},
+	},
+	"neighbours": {
+		"measure": {"times": ["ALLEY DIVIDED", "A dispute over a washing line was settled by a Watch officer with a measured pace."], "inquirer": ["WATCHMAN CAN COUNT TO NINE", "Alley measured, war averted. Both sides say they were robbed."]},
+		"share": {"times": ["WASHING LINE TREATY", "Two neighbours have agreed to share a washing line on alternate days, following Watch mediation."], "inquirer": ["MONDAYS AND THURSDAYS!", "Washing line peace deal. Experts give it a week."]},
+	},
+	"singer": {
+		"home": {"times": ["SINGER SEEN HOME", "A man found singing at a public fountain late at night was escorted home by the Watch."], "inquirer": ["COPPER WALKS TENOR HOME", "Fourteen verses, two streets. Neighbours demand danger money."]},
+		"cell": {"times": ["FOUNTAIN SINGER SLEEPS IT OFF", "A man was held overnight at the Watch House for his own good and that of the neighbours."], "inquirer": ["SONGBIRD CAGED", "Fountain serenade ends in cells. Critics call it a mercy."]},
+	},
+	"barrel": {
+		"stopit": {"times": ["RUNAWAY BARREL STOPPED", "A Watch officer stopped a runaway barrel on a busy hill. Nobody was hurt, the officer only slightly."], "inquirer": ["HUMAN BUFFER!", "Copper stops barrel with own body. Barrel fine. Copper “walking it off”."]},
+		"clear": {"times": ["BARREL RUNS LENGTH OF STREET", "A loose barrel ran the length of a street after a Watch officer cleared the way. It was stopped by a wall."], "inquirer": ["BARREL 1, WALL 0", "Watch shouts, street runs, barrel wins. Wall asked for comment."]},
+	},
+	"weights": {
+		"testscale": {"times": ["SHORT WEIGHT AT MARKET", "A stallholder was fined after his scales were tested by the Watch and found generous to himself."], "inquirer": ["TRUNCHEON WEIGHS LESS THAN PIE", "Magic scales exposed at market! Shoppers ask: how long has THIS been going on?"]},
+		"warn": {"times": ["SCALES CORRECTED", "A market stall’s scales were found to have improved following a visit from the Watch."], "inquirer": ["A QUIET WORD", "Stallholder’s scales “fix themselves” as Watch looks on. Miracle, says stallholder."]},
+	},
+	"ladder": {
+		"askdown": {"times": ["LADDER RETURNED", "A man found up a ladder at a window not his own has helped the Watch return the ladder."], "inquirer": ["DRY CLEANER!", "No bucket, no cloth, no water, no shame. Ladder also not his."]},
+		"knock": {"times": ["WINDOW CLEANER LEAVES IN HURRY", "A man claiming to be cleaning an upstairs window left quickly when the householder came to the door."], "inquirer": ["DOWN FASTER THAN UP", "“Window cleaner” sets new ladder record when husband opens door."]},
+	},
+	"goose": {
+		"coat": {"times": ["GOOSE DETAINED", "A goose at large in a public street was detained by a Watch officer using his cloak."], "inquirer": ["COPPER v GOOSE", "Three rounds under a cloak. Goose considering an appeal."]},
+		"herd": {"times": ["GOOSE ESCORTED TO MARKET", "A Watch officer walked a goose to market. It took some time."], "inquirer": ["GOOSE GETS WATCH ESCORT", "Slowest procession in city history. Goose “gracious”, witnesses say."]},
+	},
 }
 
 

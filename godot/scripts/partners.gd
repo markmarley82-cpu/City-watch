@@ -55,3 +55,48 @@ static func level(merit: int) -> int:
 static func next_rank(merit: int):
 	var lvl := level(merit)
 	return RANKS[lvl + 1] if lvl + 1 < RANKS.size() else null
+
+
+## Things your partner says as you walk the streets. All game-original.
+const CHATTER := {
+	"nobby": {
+		"any": ["I’m not saying I’m tired. I’m saying my feet have put in for a transfer.",
+			"If anyone asks, we’ve been patrolling this bit for hours. That’s why it looks so safe.",
+			"See that pie stall? I’m keeping it under observation. Close observation.",
+			"Found a penny back there. Don’t worry, I’ve taken it into custody.",
+			"You walk like a man who’s going somewhere. It’ll pass."],
+		"night": ["Dark, innit. I do some of my best standing-still in the dark."],
+		"case": ["This case of yours. Is there much running in it? Only I pulled something. Yesterday. In advance."]},
+	"carrot": {
+		"any": ["That’s Mrs Ottley’s nephew by the pump. He’s taken up the trombone. I must ask how it’s going.",
+			"This street has been swept every Tuesday for two hundred years. Well. Most Tuesdays.",
+			"I always think a patrol is just a walk with a purpose. And a helmet.",
+			"I say good morning to everyone. One day the whole street will say it back.",
+			"Mind the third cobble past the pump. It’s been loose since spring. I’ve written to the Guild."],
+		"night": ["The lamps are lit on time tonight. I’ll write the lamplighters a note. People like to be told."],
+		"case": ["Facts first, I always say. Then more facts. Then, usually, a cup of tea."]},
+	"angua": {
+		"any": ["Someone’s frying onions two streets over. And lying about something, nearer than that.",
+			"You’re doing the recruit walk. Slow down. Nobody trusts a watchman in a hurry.",
+			"Three people have crossed the road to avoid us. I’d call that a quiet day.",
+			"Watch the hands, not the faces. Faces are for show.",
+			"That man’s been to the fish market, the pawnshop and somewhere he’d rather not say. In that order."],
+		"night": ["Nice night. Clear sky. Don’t ask me about the moon."],
+		"case": ["Whoever did it was nervous. Nervous people leave things behind. Mostly themselves."]},
+	"detritus": {
+		"any": ["I count der lamp-posts. Dere is many. After many I start again.",
+			"Dis a good street. Nobody throw anything yet.",
+			"When it colder, I think better. Today I think… medium.",
+			"You want I should loom at someone? I am good at loom.",
+			"Dat door is not locked. I know because I lean on it one time. It was a accident."],
+		"night": ["Night is good. Cooler. My brain come out to play."],
+		"case": ["Dis case. We find who done it, den I ask him questions. Wid my voice. Mostly."]},
+	"cheery": {
+		"any": ["That stain on the wall? Rust, vinegar and optimism. Somebody tried to clean it.",
+			"I brought litmus paper. You never know when something will turn out to be an acid.",
+			"My boots are regulation. The heels are near regulation.",
+			"People think evidence is big things. It’s nearly always something stuck to a shoe.",
+			"Somebody round here is boiling glue. Either that or dinner’s gone badly wrong."],
+		"night": ["The lamp oil’s been watered on this street. You can tell by the colour of the flame."],
+		"case": ["If you find anything odd, don’t lick it. That’s my first rule. It used to be my third."]},
+}
