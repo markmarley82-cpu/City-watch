@@ -144,3 +144,16 @@ On the web each district except Watch Square is its own download,
 `dist/godot/city-<name>.pck`, fetched when you first walk there
 (`tools/pack_districts.gd`, run by `tools/build-godot-web.sh`). Test a district
 directly with `index.html?area=<name>`.
+
+## PC play
+
+Starts fullscreen on first run. Settings has display (fullscreen, exclusive,
+window sizes), v-sync, volumes and rebindable keys (`scripts/audio.gd` holds
+all settings, saved to `user://settings.cfg`). The title screen has Continue
+(back to the street you left), New game and Load game with three save slots
+(`user://save.json`, `save-2.json`, `save-3.json`). In the streets, doors and
+people light up under the mouse and a click walks you over to go in or talk;
+N opens the notebook and M the district map. Twelve street incidents
+(`scripts/incidents.gd`), some day- or night-only, put their people on the
+street, and your partner talks as you walk (`Partners.CHATTER`).
+Tests: `tests/pc_shots.gd`, `tests/lost_child.gd`, `tests/incidents.gd`.
