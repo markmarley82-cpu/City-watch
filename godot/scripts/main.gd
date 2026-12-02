@@ -24,7 +24,32 @@ const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "stree
 	"service:shop:hide-park-north-0004": "street-stationer", "service:shop:hide-park-north-0005": "street-provision-shop",
 	"guild-assassins": "guild-assassins", "guild-thieves": "guild-thieves", "guild-fools": "guild-fools", "guild-beggars": "guild-beggars",
 	"guild-musicians": "guild-musicians", "guild-alchemists": "guild-alchemists", "guild-butchers": "guild-butchers",
-	"guild-bakers": "guild-bakers", "guild-lawyers": "guild-lawyers"}
+	"guild-bakers": "guild-bakers", "guild-lawyers": "guild-lawyers",
+	"drum": "landmark-drum", "bakery": "landmark-bakery", "books": "landmark-bookshop", "net": "landmark-netshack",
+	"post-office": "landmark-post-office", "market": "landmark-market", "warehouse": "landmark-warehouse", "opera": "landmark-opera"}
+
+
+func _room_for(door_id: String):
+	## The room behind a street door, if its painting has arrived. A keeper whose
+	## art isn't in yet is left out, along with the "speak with" spot.
+	if not SHOP_DOORS.has(door_id):
+		return null
+	for r in rooms:
+		if r["id"] != SHOP_DOORS[door_id]:
+			continue
+		if not ResourceLoader.exists(r["image"]):
+			return null
+		var room_data: Dictionary = r.duplicate(true)
+		var npc = room_data.get("npc")
+		if npc != null and npc.get("optional", false):
+			if ResourceLoader.exists(npc["image"]):
+				var tex: Texture2D = load(npc["image"])
+				npc["footX"] = tex.get_width() / 2.0
+			else:
+				room_data["npc"] = null
+				room_data["hotspots"] = room_data["hotspots"].filter(func(h): return not h.get("needs_npc", false))
+		return room_data
+	return null
 
 
 func _ready() -> void:
@@ -418,6 +443,8 @@ func _show_menu() -> void:
 
 	var first: Button = null
 	for r in rooms:
+		if not ResourceLoader.exists(r["image"]) or (r.get("npc") != null and r["npc"].get("optional", false)):
+			continue   # art not in yet, or opened from its street door only
 		var b := Button.new()
 		b.text = r["name"]
 		b.custom_minimum_size = Vector2(320, 56)
@@ -447,7 +474,7 @@ func _show_menu() -> void:
 
 func _open_room(data: Dictionary) -> void:
 	_close_menu()
-	Audio.scene("interior")
+	Audio.scene("tavern" if data["id"] == "landmark-drum" else "interior")
 	Audio.play("door-open")
 	room = RoomScene.new()
 	add_child(room)
@@ -567,7 +594,8 @@ func _on_city_door(id: String, door_name: String) -> void:
 		city_area = id.substr(5)
 		_open_city("exit:" + from)
 		return
-	if id == "watch" or SHOP_DOORS.has(id):
+	var inside = _room_for(id)
+	if id == "watch" or inside != null:
 		city_door = id
 		city.queue_free()
 		city = null
@@ -575,10 +603,7 @@ func _on_city_door(id: String, door_name: String) -> void:
 		if id == "watch":
 			_open_duty()
 		else:
-			for r in rooms:
-				if r["id"] == SHOP_DOORS[id]:
-					_open_room(r)
-					return
+			_open_room(inside)
 		return
 	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now.", null)
 

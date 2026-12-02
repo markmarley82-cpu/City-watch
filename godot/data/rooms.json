@@ -7805,6 +7805,934 @@
    },
    "humanHeight": 230,
    "foreground": []
+  },
+  {
+   "id": "landmark-drum",
+   "name": "The Mended Drum",
+   "image": "res://assets/rooms/mended-drum-taproom.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-drum-0",
+     "title": "The bar",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Scarred, sticky and older than most of the customers. Somebody has carved a tally into the edge. You decide not to ask what was being counted.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-drum-1",
+     "title": "The dartboard",
+     "stand": [
+      0.65312,
+      0.62331
+     ],
+     "text": "Three darts, one knife and a fork. The fork is closest to the bull.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-drum-2",
+     "title": "The cold hearth",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "It hasn’t been lit in years. The regulars keep warm by arguing.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-drum-talk",
+     "title": "Speak with the barman",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Watch, is it? You’ll want the corner table. It’s got the least blood on it.” He polishes a tankard that has never been clean. “Drinking, or asking?”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-mended-drum-taproom",
+    "name": "The barman",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/mended-drum-taproom.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-bakery",
+   "name": "Corner Bakery",
+   "image": "res://assets/rooms/corner-bakery.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-bakery-0",
+     "title": "The oven",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "A brick oven with a glow you can feel from the door. The peel beside it is worn thin as a leaf.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bakery-1",
+     "title": "Shelves of loaves",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Cottage loaves, long loaves, and something plaited that is either bread or a hat.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bakery-2",
+     "title": "The counter",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Flour, a till drawer, and a slate of who owes what. The Watch House is on it. Twice.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bakery-talk",
+     "title": "Speak with the baker",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Fresh out the oven, officer. Mind, so was yesterday’s, yesterday.” A floury hand waves at the shelves. “Bun for the beat?”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-corner-bakery",
+    "name": "The baker",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/corner-bakery.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-bookshop",
+   "name": "Lantern & Quill",
+   "image": "res://assets/rooms/lantern-and-quill-bookshop.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-bookshop-0",
+     "title": "The tall shelves",
+     "stand": [
+      0.43301,
+      0.55513
+     ],
+     "text": "Histories, almanacs, and a whole shelf of sermons nobody has ever bought twice.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bookshop-1",
+     "title": "The ladder",
+     "stand": [
+      0.55742,
+      0.54882
+     ],
+     "text": "It reaches the top shelf, where the expensive books and the dust live.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bookshop-2",
+     "title": "The desk",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "A brass lamp, a quill stand, and a ledger kept in a hand so neat it looks printed.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bookshop-talk",
+     "title": "Speak with the bookseller",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Looking for something particular, or just out of the rain? Either is fine. The rain sells more books than I do.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-lantern-and-quill-bookshop",
+    "name": "The bookseller",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/lantern-and-quill-bookshop.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-netshack",
+   "name": "Netmender’s Shack",
+   "image": "res://assets/rooms/netmenders-shack.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-netshack-0",
+     "title": "The hanging nets",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Mended so often there’s more mend than net. Each knot is the same as the last.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-netshack-1",
+     "title": "Floats and buoys",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Cork floats and green glass buoys, each one scratched with somebody’s mark.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-netshack-2",
+     "title": "The workbench",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Twine, wax and bone needles, laid out like a surgeon’s tools.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-netshack-talk",
+     "title": "Speak with the net-mender",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Mind the nets. Took me a week, that one, and a fish’ll be through it in a morning.” The needle never stops moving. “What’s the Watch want with the river?”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-netmenders-shack",
+    "name": "The net-mender",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/netmenders-shack.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-post-office",
+   "name": "Ankh-Morpork Post Office",
+   "image": "res://assets/rooms/post-office-hall.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-post-office-0",
+     "title": "The counter",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "A brass grille polished by a century of elbows. The bell on the counter has been rung so often it has given up.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-post-office-1",
+     "title": "The pigeonholes",
+     "stand": [
+      0.65312,
+      0.62331
+     ],
+     "text": "Every slot is full. Some of the letters have turned the colour of tea.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-post-office-2",
+     "title": "Mail sacks",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Heaped to the windowsill. One is addressed, in careful capitals, to ‘Him With The Dog’.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-market",
+   "name": "Market Hall",
+   "image": "res://assets/rooms/market-hall.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-market-0",
+     "title": "Vegetable stalls",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Cabbages stacked like cannonballs. The stallholders are elsewhere, which in a market is a kind of miracle.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-market-1",
+     "title": "Cloth stall",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Bolts of cloth in every colour that doesn’t show the dirt.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-market-2",
+     "title": "Crates and baskets",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Empty, mostly. One has been turned over to make a seat, and one to make a table.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-warehouse",
+   "name": "Dock Warehouse",
+   "image": "res://assets/rooms/dock-warehouse.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-warehouse-0",
+     "title": "Stacked crates",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Stencilled with ports you’ve never heard of. One is leaking something that smells of oranges.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-warehouse-1",
+     "title": "The tally desk",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "A ledger, a pot of ink and a tally stick notched to the end. The last entry is in a different hand.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-warehouse-2",
+     "title": "Block and tackle",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "The rope is new. The hook is not. Somebody looks after the bit that matters.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-opera",
+   "name": "Opera House",
+   "image": "res://assets/rooms/opera-house-foyer.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-opera-0",
+     "title": "The ticket booth",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Shut, with a little curtain drawn. A card in the window has a picture of a clock and nothing else.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-opera-1",
+     "title": "The posters",
+     "stand": [
+      0.65312,
+      0.62331
+     ],
+     "text": "A large lady with a spear. A thin man with a moustache. You suspect it ends badly for both.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-opera-2",
+     "title": "The stair rail",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Gilded once. Now it is mostly the idea of gilt, held together by polish.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
   }
  ]
 }
