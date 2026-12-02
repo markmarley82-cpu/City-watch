@@ -16,40 +16,77 @@ const TYPES = {
 };
 const base = new URL('./', self.location).href;
 const playBase = base + 'play/';
-let indexPromise = null, rangesWork = null;
+let indexPromise = null;
 const wholePacks = new Map();
 
-// Hosts differ: some refuse query strings or byte ranges. Try the plain ways in turn and keep what works.
+// A short log of anything that went wrong, readable at play/__jam-log (shown on the game's error screen).
+const log = [];
+function note(msg) { log.push(new Date().toISOString().slice(11, 19) + ' ' + msg); if (log.length > 40) log.shift(); }
+
+// At most a few requests to the host at once: the game asks for ~1,500 files at startup, and a
+// file host may turn some away if they all arrive together.
+const MAX = 6; let active = 0; const waiting = [];
+function slot() { return new Promise(res => { if (active < MAX) { active++; res(); } else waiting.push(res); }); }
+function release() { const next = waiting.shift(); if (next) next(); else active--; }
+async function net(url, init) { await slot(); try { return await fetch(url, init); } finally { release(); } }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Hosts differ: some refuse query strings. Busy answers (429, 5xx) and network errors are retried
+// with a growing pause; a refusal (4xx) is not.
 let useQuery = true;
 async function fetchFile(name, init) {
-  const tries = useQuery ? [name + '?b=' + BUILD, name] : [name];
   let last = null;
-  for (const url of tries) {
-    try {
-      const r = await fetch(base + url, init);
-      if (r.ok) { if (url === name) useQuery = false; return r; }
-      last = new Error(url + ' answered ' + r.status);
-    } catch (e) { last = new Error(url + ': ' + (e && e.message || e)); }
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const urls = useQuery ? [name + '?b=' + BUILD, name] : [name];
+    let retry = false;
+    for (const url of urls) {
+      let r;
+      try { r = await net(base + url, init); }
+      catch (e) { last = Object.assign(new Error(url + ': ' + (e && e.message || e)), { status: 0 }); retry = true; break; }
+      if (r.ok) return r;
+      last = Object.assign(new Error(url + ' answered ' + r.status), { status: r.status });
+      if (r.status === 429 || r.status >= 500) { retry = true; break; }
+      if (url !== name && r.status >= 400 && r.status < 500) { useQuery = false; continue; }
+      throw last;
+    }
+    if (!retry) break;
+    note('retrying ' + name + ' (' + last.message + ')');
+    await sleep(300 * 2 ** attempt);
   }
   throw last;
 }
 function loadIndex() {
   return indexPromise ||= fetchFile('packs/index.json', { cache: 'no-cache' }).then(r => r.json())
-    .catch(e => { indexPromise = null; throw new Error('pack index: ' + e.message); });
+    .catch(e => { indexPromise = null; note('pack index: ' + e.message); throw new Error('pack index: ' + e.message); });
 }
 
+// Byte ranges are tried once first; only a host that answers a range with the whole file, or refuses
+// ranges outright, switches to fetching each whole pack (once) and slicing it.
+let rangeMode = null, rangeProbe = null;
+async function rangeFetch(name, offset, length, pack) {
+  let r;
+  try { r = await fetchFile(name, { headers: { Range: 'bytes=' + offset + '-' + (offset + length - 1) } }); }
+  catch (e) {
+    if ([400, 403, 416].includes(e.status)) { if (rangeMode !== false) note('ranges refused (' + e.status + '): whole packs'); rangeMode = false; return null; }
+    throw e;
+  }
+  if (r.status === 206) { rangeMode = true; return r.arrayBuffer(); }
+  if (rangeMode !== false) note('ranges ignored: whole packs');
+  rangeMode = false;
+  if (!wholePacks.has(pack)) wholePacks.set(pack, r.arrayBuffer()); else r.body?.cancel();
+  return null;
+}
 async function bytesFor(entry, index) {
   const [pack, offset, length] = entry;
   const name = 'packs/' + index.packs[pack];
-  if (!wholePacks.has(pack) && rangesWork !== false) {
-    try {
-      const r = await fetchFile(name, { headers: { Range: 'bytes=' + offset + '-' + (offset + length - 1) } });
-      if (r.status === 206) { rangesWork = true; return r.arrayBuffer(); }
-      // The server sent the whole pack instead of the part: keep it and slice from it.
-      wholePacks.set(pack, r.arrayBuffer()); rangesWork = false;
-    } catch (e) { rangesWork = false; }
+  if (rangeMode === null) {
+    if (!rangeProbe) {
+      const first = rangeFetch(name, offset, length, pack);
+      rangeProbe = first.then(() => {}, () => { rangeProbe = null; });
+      const buf = await first; if (buf) return buf;
+    } else await rangeProbe;
   }
-  // Ranges refused: fetch the whole pack once, without a Range header.
+  if (rangeMode !== false && !wholePacks.has(pack)) { const buf = await rangeFetch(name, offset, length, pack); if (buf) return buf; }
   if (!wholePacks.has(pack)) wholePacks.set(pack, fetchFile(name).then(r => r.arrayBuffer()));
   try { return (await wholePacks.get(pack)).slice(offset, offset + length); }
   catch (e) { wholePacks.delete(pack); throw e; }
@@ -94,5 +131,6 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' && r.method !== 'HEAD') return;
   if (!r.url.startsWith(playBase)) return;
   let path = decodeURIComponent(new URL(r.url).pathname.slice(new URL(playBase).pathname.length));
-  e.respondWith(serve(r, path).catch(err => new Response('City Watch could not load ' + path + ': ' + err.message, { status: 503, headers: { 'Content-Type': 'text/plain' } })));
+  if (path === '__jam-log') { e.respondWith(new Response(JSON.stringify({ build: BUILD, rangeMode, useQuery, log }, null, 1), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })); return; }
+  e.respondWith(serve(r, path).catch(err => { note('could not load ' + path + ': ' + err.message); return new Response('City Watch could not load ' + path + ': ' + err.message, { status: 503, headers: { 'Content-Type': 'text/plain' } }); }));
 });
