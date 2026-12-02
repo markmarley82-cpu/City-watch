@@ -41,10 +41,10 @@ const DISPLAY_MODES := [["fullscreen", "Fullscreen"], ["exclusive", "Exclusive f
 ## Keys: the first in each list is the one shown in prompts and the one you rebind.
 const DEFAULT_KEYS := {
 	"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	"interact": [KEY_E, KEY_SPACE, KEY_ENTER], "leave": [KEY_ESCAPE], "notebook": [KEY_N], "map": [KEY_M],
+	"interact": [KEY_E, KEY_SPACE, KEY_ENTER], "leave": [KEY_ESCAPE], "notebook": [KEY_N], "map": [KEY_M], "run": [KEY_SHIFT],
 }
 const KEY_LABELS := [["move_up", "Walk up"], ["move_down", "Walk down"], ["move_left", "Walk left"], ["move_right", "Walk right"],
-	["interact", "Talk, look, go in"], ["leave", "Menu, back"], ["notebook", "Notebook"], ["map", "City map"]]
+	["run", "Run (hold)"], ["interact", "Talk, look, go in"], ["leave", "Menu, back"], ["notebook", "Notebook"], ["map", "City map"]]
 var keys := {}
 
 var _players: Array = []
@@ -93,7 +93,7 @@ func _load_settings() -> void:
 	window_size = c.get_value("display", "window_size", window_size)
 	vsync = c.get_value("display", "vsync", vsync)
 	for action in DEFAULT_KEYS:
-		var saved = c.get_value("keys", action, null)
+		var saved = c.get_value("keys", action) if c.has_section_key("keys", action) else null
 		if typeof(saved) == TYPE_ARRAY and not saved.is_empty():
 			keys[action] = saved
 

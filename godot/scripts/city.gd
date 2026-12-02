@@ -14,7 +14,9 @@ signal travel(to_area: String)
 const CELL_W := 28.0
 const CELL_H := 14.0
 const HUMAN := 58.0        # a person's height in city pixels
-const SPEED := 150.0       # city pixels per second
+const SPEED := 170.0       # city pixels per second (hold the run key to go faster)
+const RUN := 1.65
+const AXES := [Vector2(0.894, 0.447), Vector2(0.894, -0.447)]   # the way the streets run on screen
 
 var data: Dictionary
 var walkable := {}
@@ -185,6 +187,104 @@ func _door_cell(id: String) -> Vector2i:
 	return Vector2i(data["walk"][0][0], data["walk"][0][1])
 
 
+var mouse_walking := false
+var hold_timer := 0.0
+
+
+func _step_keys(dir: Vector2, dist: float) -> void:
+	## Walk the way the keys point. Against a wall you slide along the street
+	## instead of stopping, so one key will carry you down a slanting street.
+	var from := player.position
+	if _clear(from, from + dir * dist) and can_stand(from + dir * (dist + 6.0)):
+		player.position = from + dir * dist
+		return
+	var options: Array = []
+	for axis in AXES:
+		var along: float = dir.dot(axis)
+		if absf(along) > 0.15:
+			options.append([absf(along), axis * signf(along)])
+	options.sort_custom(func(a, b): return a[0] > b[0])
+	for o in options:
+		var step: Vector2 = o[1] * dist
+		if can_stand(from + step) and can_stand(from + o[1] * (dist + 4.0)):
+			player.position = from + step
+			return
+	if can_stand(from + dir * dist):
+		player.position = from + dir * dist
+		return
+	for o in options:
+		if can_stand(from + o[1] * dist):
+			player.position = from + o[1] * dist
+			return
+	for s in [Vector2(dir.x, 0), Vector2(0, dir.y)]:
+		if s != Vector2.ZERO and can_stand(from + s * dist):
+			player.position = from + s * dist
+			return
+
+
+func _clear(a: Vector2, b: Vector2) -> bool:
+	## Can you walk in a straight line from a to b?
+	var n := int(ceil(a.distance_to(b) / 7.0))
+	for i in range(1, n + 1):
+		if not can_stand(a.lerp(b, float(i) / n)):
+			return false
+	return true
+
+
+func walk_to(world: Vector2) -> void:
+	## Walk the player to a spot: straight lines where the way is clear, and if
+	## the spot itself can't be reached, the nearest place to it that can.
+	var from := to_cell(player.position)
+	if not walkable.has(from):
+		from = _near_walkable(from, 6)
+	var want := to_cell(world)
+	var prev := {from: from}
+	var queue: Array = [from]
+	var best := from
+	var best_d := INF
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		if c == want:
+			best = c
+			break
+		var dd := to_world(c).distance_squared_to(world)
+		if dd < best_d:
+			best_d = dd
+			best = c
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			var n: Vector2i = c + d
+			if walkable.has(n) and not prev.has(n):
+				if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
+					continue
+				prev[n] = c
+				queue.append(n)
+	var pts: Array = []
+	var c2: Vector2i = best
+	while c2 != from:
+		pts.push_front(to_world(c2))
+		c2 = prev[c2]
+	if best == want and can_stand(world):
+		pts.append(world)   # the exact spot, not the middle of its square
+	# Pull the path straight: skip every corner you can see past.
+	var out: Array = []
+	var anchor := player.position
+	var k := 0
+	while k < pts.size():
+		var far := k
+		var j := mini(pts.size() - 1, k + 60)
+		while j > k:
+			if _clear(anchor, pts[j]):
+				far = j
+				break
+			j -= 1
+		out.append(pts[far])
+		anchor = pts[far]
+		k = far + 1
+	route = out
+
+
 func pathfind(from: Vector2i, to: Vector2i) -> Array:
 	if not walkable.has(to):
 		return []
@@ -271,22 +371,32 @@ func _process(delta: float) -> void:
 		return
 	var start := player.position
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0)
 	if dir != Vector2.ZERO:
 		pending = null
+		mouse_walking = false
 		route.clear()
-		var step := dir * SPEED * delta
-		for s in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
-			if s != Vector2.ZERO and can_stand(player.position + s):
-				player.position += s
-				break
-	elif not route.is_empty():
-		var target: Vector2 = route[0]
-		var to_go := target - player.position
-		if to_go.length() <= SPEED * delta:
-			player.position = target
-			route.pop_front()
-		else:
-			player.position += to_go.normalized() * SPEED * delta
+		_step_keys(dir.normalized(), pace * delta)
+	else:
+		if mouse_walking and (panel == null or not panel.visible):
+			# Hold the mouse button down and you keep walking towards the pointer.
+			hold_timer -= delta
+			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				mouse_walking = false
+			elif hold_timer <= 0.0 and pending == null and _mouse().distance_to(player.position) > 40.0:
+				hold_timer = 0.18
+				walk_to(_mouse())
+		var left := pace * delta
+		while left > 0.0 and not route.is_empty():
+			var target: Vector2 = route[0]
+			var to_go := target - player.position
+			if to_go.length() <= left:
+				left -= to_go.length()
+				player.position = target
+				route.pop_front()
+			else:
+				player.position += to_go.normalized() * left
+				left = 0.0
 	if panel != null and panel.visible:
 		player.position = start
 		route.clear()
@@ -425,19 +535,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				goal = to_cell((hover["ref"]["node"] as Node2D).position)
 				hover["ref"]["talking"] = 8.0   # they wait for you
 				hover["ref"]["route"] = []
-		if not walkable.has(goal):
-			# The nearest walkable square to where you clicked.
-			var best := INF
-			var from := goal
-			for d in range(-4, 5):
-				for e in range(-4, 5):
-					var c := from + Vector2i(d, e)
-					if walkable.has(c) and Vector2(d, e).length() < best:
-						best = Vector2(d, e).length()
-						goal = c
-		route = pathfind(to_cell(player.position), goal)
-		if route.is_empty() and to_cell(player.position) != goal:
-			pending = null
+		walk_to(to_world(goal) if not hover.is_empty() else _mouse())
+		mouse_walking = hover.is_empty()
+		hold_timer = 0.25
 
 
 # ---------------------------------------------------------------- mouse: point at doors and people
@@ -762,7 +862,7 @@ func _map_click(on_size: Vector2, at: Vector2) -> void:
 	var off := (on_size - Vector2(mini_tex.get_size()) * k) / 2.0
 	var world := (at - off) / (mini_scale * 3.0 * k) + mini_origin
 	pending = null
-	route = pathfind(to_cell(player.position), _near_walkable(to_cell(world), 8))
+	walk_to(world)
 
 
 func _add_minimap(root: Control) -> void:
