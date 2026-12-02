@@ -22,7 +22,11 @@
   if(binding==='bridge-hobb'){
    const actor=battle.actors?.find(a=>a.id==='patron'&&a.team==='opposition');if(!actor)return null;
    actor.name='Mr Hobb';actor.appearance='opening-hobb';
-   const helper=battle.actors.find(a=>a.team==='opposition'&&a!==actor);if(helper){helper.name='Hobb’s collector';helper.appearance='opening-collector';}
+   // Jam (2 Dec): one-on-one and toe to toe like the lookout, so Strike works straight away (a second
+   // opponent stood out of reach and greyed Strike out). Hobb is tougher instead.
+   for(const other of battle.actors.filter(a=>a.team==='opposition'&&a!==actor)){const i=battle.actors.indexOf(other);if(i>(battle.turn||0))battle.actors.splice(i,1);else{other.status='released';other.hp=Math.max(1,other.hp||1);}}
+   const officer=battle.actors.find(a=>a.id==='officer');if(officer&&Number.isFinite(officer.x)){officer.x=1;officer.y=3;actor.x=2;actor.y=3;const partner=battle.actors.find(a=>a.id==='partner');if(partner&&Number.isFinite(partner.x)){partner.x=1;partner.y=5;}}
+   if(Number.isFinite(actor.maxHp)){actor.maxHp=Math.max(10,Math.ceil(actor.maxHp*1.2));actor.hp=actor.maxHp;}
    return {name:actor.name,badge:'Mr Hobb',key:'dockworker'};
   }
   // Street incidents (28 Nov 2026): a pickpocket on his own, or two brawlers.

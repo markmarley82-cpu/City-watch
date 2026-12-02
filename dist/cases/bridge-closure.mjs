@@ -284,7 +284,25 @@ export function createBridgeClosure({city,dialog,box,makeStore,partner,findPath,
 .cw-look{min-height:2.6em;margin:6px 4px 4px;padding:8px 10px;border:1px dashed #b0894a;border-radius:6px;background:rgba(255,248,230,.55)}
 button.cw-point-now{display:block;margin:8px auto 4px;padding:10px 20px;font:700 17px Georgia,serif;color:#fff4dc;background:#7a2a1c;border:2px solid #d9a64a;border-radius:8px;cursor:pointer}
 button.cw-point-now:disabled{opacity:.45;cursor:default}
-@media (prefers-reduced-motion:reduce){.cw-said,.cw-stamp.new,.cw-hand,.cw-pick{animation:none;transition:none}}`;
+@font-face{font-family:'CW Anton';src:url('newspapers/assets/anton-latin-400-normal.woff2') format('woff2');font-display:swap}
+.cw-end{position:relative;margin:4px 0 10px}
+.cw-end-stamp{position:absolute;right:-6px;top:-10px;z-index:2;transform:rotate(9deg);padding:4px 12px;border:4px double #1f6b2a;color:#1f6b2a;background:rgba(250,244,226,.9);
+ font:900 20px/1 Georgia,serif;letter-spacing:.08em;animation:cwStampBig .45s cubic-bezier(.2,1.6,.4,1) .25s both}
+@keyframes cwStampBig{from{transform:rotate(9deg) scale(2.6);opacity:0}to{transform:rotate(9deg) scale(1);opacity:1}}
+.cw-paper{padding:12px 14px 14px;background:#efe6cf url('newspapers/assets/newsprint-sheet.webp') center/cover;color:#231a10;border:1px solid #a58d63;box-shadow:0 4px 12px rgba(0,0,0,.35);
+ transform:rotate(-1.2deg);animation:cwPaper .5s ease-out both}
+@keyframes cwPaper{from{transform:rotate(-8deg) scale(.85);opacity:0}to{transform:rotate(-1.2deg) scale(1);opacity:1}}
+.cw-paper .mast{font:400 15px/1 'CW Anton',Impact,sans-serif;letter-spacing:.08em;text-align:center;border-bottom:2px solid #231a10;padding-bottom:5px;text-transform:uppercase}
+.cw-paper .date{font:italic 11px Georgia,serif;text-align:center;margin:3px 0 6px;border-bottom:1px solid #231a10;padding-bottom:3px}
+.cw-paper h4{font:400 25px/1.05 'CW Anton',Impact,sans-serif!important;color:#1a120a!important;margin:6px 0;text-transform:uppercase;letter-spacing:.01em}
+.cw-paper img{display:block;width:100%;height:auto;margin:6px 0;filter:sepia(.35) contrast(1.05);border:1px solid #6d5a3d}
+.cw-paper p{margin:4px 0;font:14px/1.35 Georgia,serif;color:#231a10}
+.cw-score{list-style:none;padding:0;margin:10px 0 6px}
+.cw-score li{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px dotted #a58d63}
+.cw-score b{white-space:nowrap}
+.cw-verdict{text-align:center;font:700 18px Georgia,serif;margin:10px 0 4px}
+.cw-thanks{font-size:14px;font-style:italic;text-align:center;opacity:.85}
+@media (prefers-reduced-motion:reduce){.cw-said,.cw-stamp.new,.cw-hand,.cw-pick,.cw-paper,.cw-end-stamp{animation:none;transition:none}}`;
     doc.head.append(st);
   }
   function lineup(people,{prompt,onPoint,stampNew}){
@@ -324,20 +342,50 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     if(!result||!current.replaceRecord(result.next,latest.revision)){city.tell('Your patrol changed. Reopen Duty and try again.');render();return;}
     onChange(result.message);
     if(/^(spot|point|prove)-/.test(a.id))pointSound(a.id);
+    if(/^file-/.test(a.id))sound('case-closed');
     if(result.fight){dialog.close();onFight(result.fight);return;}
     if(result.chase){dialog.close();onChase();return;}
     if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
     render(result.message,a.id);
   }
+  // Jam (2 Dec): the case ends on the next morning's front page and how well you pointed.
+  const STORY={arrested:['FAKE COPPER NICKED ON BRIDGE!','Real Watch collars pretend Watch! “His badge was painted on,” says carter. Our question: if you can’t tell the difference, what does that say about the real ones?','story-watch-bridge-arrest.webp'],
+    escaped:['BRIDGE CROOK GIVES WATCH THE SLIP','Toll-taker legs it. Watch “confident” of arrest. We are less confident.','story-river.webp'],
+    repaid:['WATCH LETS BRIDGE CROOK PAY UP AND WALK','Is crime now just a loan? Carters have their money back. Our readers want more.','story-watch-cart.webp'],
+    none:['BRIDGE OPEN, QUESTIONS REMAIN','Who printed the notice? Who stamped it upside down? Why won’t anyone tell the Inquirer?','story-river.webp']};
+  function ending(c,record){
+    lineupStyle();
+    const wrap=doc.createElement('div');wrap.className='cw-end';
+    const stamp=doc.createElement('div');stamp.className='cw-end-stamp';stamp.textContent='CASE CLOSED';
+    const paper=doc.createElement('div');paper.className='cw-paper';
+    const [head,body,pic]=STORY[c.confront]||STORY.none;
+    const mast=doc.createElement('div');mast.className='mast';mast.textContent='The Ankh-Morpork Inquirer';
+    const date=doc.createElement('div');date.className='date';date.textContent='Next morning · One penny · “Fearless, mostly”';
+    const h=doc.createElement('h4');h.textContent=head;
+    const img=doc.createElement('img');img.alt='';img.src='newspapers/assets/'+pic;
+    const p=doc.createElement('p');p.textContent=body;
+    paper.append(mast,date,h,img,p);wrap.append(stamp,paper);box.append(wrap);
+    if(!c.lineup){line2('p','You reopened the bridge, but whoever shut it got away unproved. Next time, find the proof and point the finger.');return;}
+    const tries=n=>n?n+(n===1?' wrong point':' wrong points'):'First time';
+    const rows=[['The thief at the rail',c.spotWrong||0],['The carrier who shut the bridge',(c.lineup.tried||[]).length],['The proof',(c.lineup.triedEvidence||[]).length]].filter((r,i)=>i>0||c.prologue);
+    const list=doc.createElement('ul');list.className='cw-score';
+    for(const [label,n] of rows){const li=doc.createElement('li'),a=doc.createElement('span'),b=doc.createElement('b');a.textContent=label;b.textContent=(n?'✗ ':'☛ ')+tries(n);li.append(a,b);list.append(li);}
+    const merit=doc.createElement('li'),ma=doc.createElement('span'),mb=doc.createElement('b');ma.textContent='Merit for this case';mb.textContent=String(c.merit||0);merit.append(ma,mb);list.append(merit);
+    box.append(list);
+    const clean=rows.filter(r=>!r[1]).length;
+    line2('p',clean===rows.length?'Sharp as a pike. Not one wrong point.':clean>=rows.length-1?'A fair eye. Vimes might even nod.':'Nobby says he’d have got it wrong too, which is not the comfort he thinks it is.').className='cw-verdict';
+    line2('p','Thanks for playing City Watch: The Point. The city is still yours: close this card to keep patrolling, or open Duty → All duties.').className='cw-thanks';
+  }
+  let line2=null;
   function render(said,lastAct){
     const store=makeStore(), record=store.read(), mentor=partner(record), c=find(record), pos=city.footPosition?.()||city.position();
     box.replaceChildren();
-    const line=(tag,value)=>{const el=doc.createElement(tag);el.textContent=value;box.append(el);};
+    const line=(tag,value)=>{const el=doc.createElement(tag);el.textContent=value;box.append(el);return el;};line2=line;
     const button=(label,handler)=>{const el=doc.createElement('button');el.type='button';el.textContent=label;el.onclick=handler;box.append(el);};
     const pointing=c?.status==='active'&&c.lineup&&!c.confront;
-    line('h3',c?.status==='prologue'&&c.stage==='spot'?'Point out the thief':c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
+    line('h3',c?.status==='filed'?'Case closed: '+TITLE:c?.status==='prologue'&&c.stage==='spot'?'Point out the thief':c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
     // What was just said goes at the top, where it is seen.
-    if(said){const el=doc.createElement('p');el.className='cw-said';el.textContent=said;lineupStyle();box.append(el);}
+    if(said&&c?.status!=='filed'){const el=doc.createElement('p');el.className='cw-said';el.textContent=said;lineupStyle();box.append(el);}
     for(let n=box;n;n=n.parentElement)if(n.scrollTop)n.scrollTop=0;
     const opts=options(record,mentor,pos);
     const here=a=>a.here??standsAt(pos,STOPS[a.stop]);
@@ -356,7 +404,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     }
     else if(!c)line('p','Drivers say the Watch has diverted them away from Brass Bridge. The Watch has no closure on record. Try the bridge notice or the dispatch clerk on Lower Broad Way first.');
     else if(c.status==='filed'){
-      line('p',c.outcome==='organiser-proved'?(c.confront==='arrested'?'Filed: '+TRADER+' arrested for posing as the Watch, proved by the written order and the tally.':c.confront==='repaid'?'Filed: '+TRADER+' repaid the carters he turned away, proved by the written order and the tally.':'Filed: the organiser was identified from the written order and the tally.'):(c.outcome==='collector-observed'?'Filed: the passage reopened and the collection was witnessed. The organiser was not proved.':'Filed: the passage reopened. The organiser was not proved.'));
+      ending(c,record);
       if(c.followup)line('p',LEADS.copy);
       else if(record.state.night>c.publicReport?.night)line('p','A driver heard that a second notice appeared by Contract Bridge. The Inquirer is asking questions too. You can check it without buying a paper.');
     }
@@ -382,6 +430,8 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     for(const a of opts){
       if(pointActs.has(a.id))continue;
       if(!here(a)){
+        // Standing down is not a destination: don't offer it as "Walk to Watch Square" next to real leads.
+        if(a.id==='stand-down'&&opts.length>1)continue;
         const place=a.stop==='watch'?'Watch Square':a.stop==='bridge'?'Brass Bridge approach':a.stop==='copy'?'Contract Bridge approach':'Lower Broad Way dispatch contact';
         if(box.querySelector('[data-case-stop="'+a.stop+'"]'))continue;
         button('Walk to '+place,()=>{
