@@ -1,9 +1,10 @@
 extends RefCounted
 ## The captured parts of the city, how they join, and which one holds a place.
 
-const LINKS := {"watch-square": ["centre", "hidepark"], "centre": ["watch-square", "shades"],
-	"hidepark": ["watch-square"], "shades": ["centre"]}
-const NAMES := {"watch-square": "Watch Square", "centre": "the city centre", "hidepark": "Hide Park", "shades": "the Shades"}
+const LINKS := {"watch-square": ["centre", "hidepark"], "centre": ["watch-square", "shades", "south", "east"],
+	"hidepark": ["watch-square", "northwest"], "shades": ["centre"], "south": ["centre"], "northwest": ["hidepark"], "east": ["centre"]}
+const NAMES := {"watch-square": "Watch Square", "centre": "the city centre", "hidepark": "Hide Park", "shades": "the Shades",
+	"south": "the Temple and the guild yards", "northwest": "Lantern Row and the Old Crypt", "east": "the University quarter"}
 
 static var _walk := {}
 

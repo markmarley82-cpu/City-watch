@@ -17,7 +17,7 @@ func _initialize() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame
-	for id in ["CW-SC-03", "CW-SC-02"]:
+	for id in ["CW-SC-14", "CW-SC-07", "CW-SC-01"]:
 		var c = game.case_by_id(id)
 		print("accept ", id, " ", game.accept(c))
 		main.city_area = "watch-square"

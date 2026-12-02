@@ -20,7 +20,8 @@ var walkable := {}
 var doors: Array = []
 var area := "watch-square"
 const AREA_NAMES := {"watch-square": "Pseudopolis Yard · Watch Square", "centre": "The city centre · around the Palace",
-	"hidepark": "Hide Park · the north streets", "shades": "The Shades · Market and quay"}
+	"hidepark": "Hide Park · the north streets", "shades": "The Shades · Market and quay",
+	"south": "Small Gods · the Temple and guild yards", "northwest": "Lantern Row · by the Old Crypt", "east": "The University quarter"}
 var actors: Node2D
 var player: Node2D
 var player_sprite: AnimatedSprite2D

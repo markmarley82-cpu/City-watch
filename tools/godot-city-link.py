@@ -7,9 +7,9 @@ from collections import deque
 world, godot = sys.argv[1], sys.argv[2]
 w = json.load(open(world))
 walk = set(tuple(map(int, k.split(','))) for k in w['walk'])
-CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66), 'shades': (62, 250)}
-LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park', 'shades': 'the Shades'}
-LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark'), ('centre', 'shades')]
+CENTRES = {'watch-square': (126, 132), 'centre': (115, 245), 'hidepark': (150, 66), 'shades': (62, 250), 'south': (102, 292), 'northwest': (80, 58), 'east': (172, 250)}
+LABEL = {'watch-square': 'Watch Square', 'centre': 'the city centre', 'hidepark': 'Hide Park', 'shades': 'the Shades', 'south': 'the Temple and the guild yards', 'northwest': 'Lantern Row and the Old Crypt', 'east': 'the University quarter'}
+LINKS = [('watch-square', 'centre'), ('watch-square', 'hidepark'), ('centre', 'shades'), ('centre', 'south'), ('hidepark', 'northwest'), ('centre', 'east')]
 maps = {n: json.load(open(f'{godot}/data/city-{n}.json')) for n in CENTRES}
 sets = {n: set(map(tuple, m['walk'])) for n, m in maps.items()}
 for n, m in maps.items():

@@ -130,13 +130,17 @@ its web export templates); it writes `dist/godot/`.
 - `tests/shots.gd`, `tests/battle_shots.gd`, `tests/bridge_shots.gd`, `tests/news_shots.gd` and `tests/duty_shots.gd` save screenshots (need a display,
   set `SHOTS_DIR`).
 
-## The city: four districts, cases on the map
+## The city: seven districts, cases on the map
 
 Watch Square, the city centre (over Brass Bridge), Hide Park (north) and the
 Shades with the Market and quay (west of the centre) are captured from the
 browser city (`tools/capture-city.cjs`, `tools/godot-city-convert.py`) and
 joined by walk-on exits (`tools/godot-city-link.py`). A city case in hand shows
 its next lead on the map with a marker, or the way to the district it's in;
-the duty desk still works for places not yet on the streets (Temple, bakers,
-butchers, Old Crypt, Lantern Row, the bookshop). Test: `tests/city_cases.gd`.
-The web .pck is about 85 MB; GitHub Pages files must stay under 100 MB.
+every case place is now on the streets, with the south (Temple, bakers,
+butchers), the northwest (Lantern Row, Old Crypt) and the University quarter
+(the bookshop) added. Test: `tests/city_cases.gd`.
+On the web each district except Watch Square is its own download,
+`dist/godot/city-<name>.pck`, fetched when you first walk there
+(`tools/pack_districts.gd`, run by `tools/build-godot-web.sh`). Test a district
+directly with `index.html?area=<name>`.
