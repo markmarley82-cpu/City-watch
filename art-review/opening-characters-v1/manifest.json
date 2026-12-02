@@ -1,0 +1,212 @@
+[
+  {
+    "id": "opening-runner",
+    "file": "opening-runner.webp",
+    "realRows": [
+      "idle",
+      "walk"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-runner",
+    "file": "opening-runner-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-trader",
+    "file": "opening-trader.webp",
+    "realRows": [
+      "idle",
+      "walk"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-trader",
+    "file": "opening-trader-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-carter",
+    "file": "opening-carter.webp",
+    "realRows": [
+      "idle",
+      "walk"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-carter",
+    "file": "opening-carter-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-lookout",
+    "file": "opening-lookout.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "shove",
+      "restrain",
+      "surrender",
+      "down"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-lookout",
+    "file": "opening-lookout-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-clerk",
+    "file": "opening-clerk.webp",
+    "realRows": [
+      "idle",
+      "walk"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-clerk",
+    "file": "opening-clerk-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-hobb",
+    "file": "opening-hobb.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "shove",
+      "restrain",
+      "surrender",
+      "down"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-hobb",
+    "file": "opening-hobb-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-collector",
+    "file": "opening-collector.webp",
+    "realRows": [
+      "idle",
+      "walk",
+      "attack",
+      "guard",
+      "hit",
+      "shove",
+      "restrain",
+      "surrender",
+      "down"
+    ],
+    "frameSize": [
+      128,
+      160
+    ],
+    "grid": [
+      6,
+      9
+    ],
+    "footPoint": [
+      64,
+      152
+    ],
+    "reviewOnly": true
+  },
+  {
+    "id": "opening-collector",
+    "file": "opening-collector-portrait.webp",
+    "realRows": [],
+    "reviewOnly": true
+  }
+]
