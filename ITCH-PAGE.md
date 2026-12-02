@@ -26,7 +26,7 @@ City Watch is a long-running fan project. The painted city, characters and fight
 Made with AI help, which this jam allows: the code was written with ChatGPT and Claude, and the art was made with AI image tools under my direction.
 
 ## Premade assets
-All of the music and sound effects are by other creators. That's all of the audio and none of the art or code.
+All of the music, sound effects and two fonts are by other creators, used under free licences. That's all of the audio; none of the art, writing or code.
 
 **Music**
 - Medieval: Exploration, Medieval: Harvest Season, Medieval: King's Feast, Medieval: Rejoicing, Fantasy: Lament for a Warrior's Soul, by RandomMind (CC0), opengameart.org
@@ -34,13 +34,13 @@ All of the music and sound effects are by other creators. That's all of the audi
 - Evening Fall (Harp), Folk Round, Fairytale Waltz, Village Consort and Celtic Impulse, by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 
 **Sound effects** (all CC0, from opengameart.org unless noted)
-- Fights: qubodup, Independent.nu, AntumDeluge, Still North Media
+- Fights: qubodup, Independent.nu, AntumDeluge, Still North Media, JaggedStone
 - Voices and crowd: TinyWorlds, EmoPreben, HaelDB, EZduzziteh, qubodup, StarNinjas
 - Town, river and rain ambience: kmontesdev, Fantasy Ambient Sound Effects Pack (itch.io)
 - Wood, water and cloth: rubberduck, OwlishMedia, PagDev
 - Paper: Julie Damsgaard / Spring Spring
 
-**Font:** Anton, SIL Open Font License.
+**Fonts:** Anton (SIL Open Font License); Purisa, by the Thai Linux Working Group (GNU GPL with font exception), for the Notebook's handwriting.
 
 Full credits are in the game files (`assets/*/CREDITS.txt`).
 
