@@ -125,6 +125,7 @@ def main():
     cur.close()
     build = digest.hexdigest()[:10]
     (OUT / 'packs' / 'index.json').write_text(json.dumps({'build': build, 'packs': packs, 'files': index}, separators=(',', ':')))
+    shutil.copyfile(ROOT / 'jam-media' / 'cover-630x500.png', OUT / 'cover.png')
     for name in ('index.html', 'sw.js'):
         (OUT / name).write_text((HERE / name).read_text().replace('__BUILD__', build))
     out_files = [p for p in OUT.rglob('*') if p.is_file()]

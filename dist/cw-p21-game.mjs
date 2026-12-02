@@ -364,7 +364,7 @@ function walkToCurrentAssignment(){
 let lastGuide=null;
 // Testers 26 Nov: the trail kept pointing at Carrot's assignment during the Bridge case.
 // While the case is open, the trail leads to its next stop instead.
-let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point13'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
+let bridgeGuideMod=null,bridgeStreetPath=null;const bridgeGuideLoad=()=>bridgeGuideMod||Promise.all([import('./cases/bridge-closure.mjs?v=10-point14'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]).then(([m,mv])=>{bridgeStreetPath=mv.streetPath;return bridgeGuideMod=m;}).catch(()=>null);
 function bridgeGuide(record){
  const c=record.state?.flags?.bridgeClosurePilot;if(!c||c.status==='filed')return undefined;
  if(!bridgeGuideMod){bridgeGuideLoad();return undefined;}
@@ -583,7 +583,7 @@ async function openBridgeCase(){
  bridgeCaseLoading=true;
  try{
   if(!bridgeCaseHost){
-   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point13'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
+   const [{createBridgeClosure},{streetPath}]=await Promise.all([import('./cases/bridge-closure.mjs?v=10-point14'),import('./city-movement.mjs?v=p21-b444-tap-route-start')]);
    bridgeCaseHost=createBridgeClosure({city,dialog:$('p21-duty-dialog'),box:$('p21-duty-actions'),makeStore:()=>window.CWP21State.create(localStorage),
     partner:r=>Partner.assignment(r.state,r.pending).mentorId,findPath:(a,b)=>streetPath(city.world,a,b.slice(0,2),b[2]),
     onChange:message=>{city.tell(message);refresh();bridgeFiledFollowUp();},showDuty:buildDuty,onFight:()=>battle(),onChase:()=>{bridgeChase=null;refresh();}});

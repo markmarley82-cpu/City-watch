@@ -339,6 +339,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
 .cw-score li{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px dotted #a58d63}
 .cw-score b{white-space:nowrap}
 .cw-verdict{text-align:center;font:700 18px Georgia,serif;margin:10px 0 4px}
+.cw-note{margin:-6px 0 10px;padding:0 4px;font:italic 14px/1.35 Georgia,serif;opacity:.8}
 .cw-thanks{font-size:14px;font-style:italic;text-align:center;opacity:.85}
 @media (prefers-reduced-motion:reduce){.cw-said,.cw-stamp.new,.cw-hand,.cw-pick,.cw-paper,.cw-end-stamp{animation:none;transition:none}}`;
     doc.head.append(st);
@@ -373,18 +374,25 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     const key=id.replace(/^(spot|point|prove)-/,'');
     const right=id.startsWith('spot-')?ALL_ONLOOKERS()[key]?.thief:id.startsWith('point-')?ALL_CARRIERS()[key]?.guilty:!!PROOF[key];
     sound(!right?'fight-block':id.startsWith('spot-')?'whistle':id.startsWith('point-')?'clue':'case-closed');
+    return !right?'wrong':id.startsWith('prove-')?'proof':'right';
   }
+  // Narrator asides for the lineups, shown as a footnote on the card (the city's footnote box sits behind it).
+  const ASIDES={wrong:['Pointing is rude. It is also, unfortunately, the job.','In fairness, everyone in this city looks guilty of something. The trick is finding the right something.','The finger has been lowered. Its dignity has not entirely recovered.'],
+    right:['There is no feeling in the world like being right in public. Enjoy it. It doesn’t happen often.','The Watch handbook says a good officer points with confidence. It also says to wash your hands, so nobody reads it.'],
+    proof:['Evidence is just a story the facts have agreed to tell together.']};
+  const asideAt={wrong:0,right:0,proof:0};
+  const aside=kind=>{const list=ASIDES[kind];return list?list[asideAt[kind]++%list.length]:'';};
   function act(a,render){
     const current=makeStore(), latest=current.read();
     const result=apply(latest,{id:a.id,mentor:partner(latest),position:city.footPosition?.()||city.position()});
     if(!result||!current.replaceRecord(result.next,latest.revision)){city.tell('Your patrol changed. Reopen Duty and try again.');render();return;}
     onChange(result.message);
-    if(/^(spot|point|prove)-/.test(a.id))pointSound(a.id);
+    const note=/^(spot|point|prove)-/.test(a.id)?aside(pointSound(a.id)):'';
     if(/^file-/.test(a.id))sound('case-closed');
     if(result.fight){dialog.close();onFight(result.fight);return;}
     if(result.chase){dialog.close();onChase();return;}
     if(a.id==='alarm'){dialog.close();if(!city.nav(STOPS.bridge.slice(0,2),STOPS.bridge[2]))city.tell('Follow the arrow to Brass Bridge.');return;}
-    render(result.message,a.id);
+    render(result.message,a.id,note);
   }
   // Jam (2 Dec): the case ends on the next morning's front page and how well you pointed.
   const STORY={arrested:['FAKE COPPER NICKED ON BRIDGE!','Real Watch collars pretend Watch! “His badge was painted on,” says carter. Our question: if you can’t tell the difference, what does that say about the real ones?','story-watch-bridge-arrest.webp'],
@@ -415,7 +423,7 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     line2('p','Thanks for playing City Watch: The Point. The city is still yours: close this card to keep patrolling, or open Duty → All duties.').className='cw-thanks';
   }
   let line2=null;
-  function render(said,lastAct){
+  function render(said,lastAct,note){
     const store=makeStore(), record=store.read(), mentor=partner(record), c=find(record), pos=city.footPosition?.()||city.position();
     box.replaceChildren();
     const line=(tag,value)=>{const el=doc.createElement(tag);el.textContent=value;box.append(el);return el;};line2=line;
@@ -423,7 +431,8 @@ button.cw-point-now:disabled{opacity:.45;cursor:default}
     const pointing=c?.status==='active'&&c.lineup&&!c.confront;
     line('h3',c?.status==='filed'?'Case closed: '+TITLE:c?.status==='prologue'&&c.stage==='spot'?'Point out the thief':c?.status==='prologue'&&c.stage!=='fought'?'Thief on Brass Bridge!':pointing?'Point the finger':TITLE);
     // What was just said goes at the top, where it is seen.
-    if(said&&c?.status!=='filed'){const el=doc.createElement('p');el.className='cw-said';el.textContent=said;lineupStyle();box.append(el);}
+    if(said&&c?.status!=='filed'){const el=doc.createElement('p');el.className='cw-said';el.textContent=said;lineupStyle();box.append(el);
+      if(note){const n=doc.createElement('p');n.className='cw-note';n.textContent='* '+note;box.append(n);}}
     for(let n=box;n;n=n.parentElement)if(n.scrollTop)n.scrollTop=0;
     const opts=options(record,mentor,pos);
     const here=a=>a.here??standsAt(pos,STOPS[a.stop]);
