@@ -59,6 +59,7 @@ export function createPatrolLoop({city,game,snapshot,duty,nightDuty=false,primar
  let previous=null,queued=null,timer=null,lastKey='',receiptOffersDuty=false;
  const capture=r=>({state:{chapter:r.state.chapter,stage:r.state.stage,merit:r.state.merit,coins:r.state.coins,flags:{p21PatrolRounds:{completed:r.state.flags?.p21PatrolRounds?.completed||0}}},encounters:{length:r.encounters.length}});
  const hide=()=>{receipt.hidden=true;timers.clearTimeout(timer);};dismiss.onclick=hide;
+ let receiptObjective=null;
  function update(record,context,dutyView){
   if(!record){const current=snapshot();record=current.record;context=current.context;}
   let roundView=dutyView===undefined?duty.view(record):dutyView;
@@ -73,6 +74,8 @@ export function createPatrolLoop({city,game,snapshot,duty,nightDuty=false,primar
   if(disturbance&&!view.incidentChoice)objective.textContent='A disturbance has broken out at this stop.';
   else if(view.round||view.firstReportFiled||view.summary)objective.textContent=view.objective;
   unresolved.hidden=!view.canReportUnresolved;
+  // Jam (2 Dec): a note saying "Next: …" goes away as soon as that step is done, rather than lingering.
+  if(!receipt.hidden&&receiptObjective!==null&&objective.textContent!==receiptObjective&&!queued)hide();
   const firstUpdate=previous===null,notice=progressNotice(previous,record);previous=capture(record);if(notice)queued=notice;
   // Reopening the game mid-case: offer the same "Next lead" shortcut that follows progress.
   const st=record.state;
@@ -83,7 +86,7 @@ export function createPatrolLoop({city,game,snapshot,duty,nightDuty=false,primar
    continueLead.textContent=receiptOffersDuty?'Choose Night duty':'Next lead';
    const next=queued.noNext?'':receiptOffersDuty?'Choose Night duty for another assignment.':reported?'':objective.textContent;
    receiptCopy.textContent=queued.title+' · '+queued.detail+(next?' Next: '+next.replace(/\.?$/,'.'):'');
-   queued=null;receipt.hidden=false;timers.clearTimeout(timer);timer=timers.setTimeout(hide,15000);
+   receiptObjective=objective.textContent;queued=null;receipt.hidden=false;timers.clearTimeout(timer);timer=timers.setTimeout(hide,15000);
   }
   return view;
  }
