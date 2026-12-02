@@ -1274,8 +1274,7 @@ func _case_place_here() -> String:
 		return ""
 	var here := to_cell(player.position)
 	for lead in g.open_leads(g.active_case(), g.active()):
-		if lead["place"] == "desk":
-			continue
+		# Desk leads are done at the Watch House door: the sergeant brings the book out.
 		var cell = _case_cell(lead["place"])
 		if cell != null and Vector2(here - cell).length() <= 2.6:
 			return lead["place"]
@@ -1350,6 +1349,12 @@ func show_case_lead(place: String) -> void:
 			_panel_button(lead["label"], _show_file.bind(""))
 		else:
 			_panel_button(lead["label"], _run_scene.bind(lead["scene"], place))
+	if place == "desk":
+		var go_in := func():
+			panel.visible = false
+			save_where()
+			enter_door.emit("watch", "Watch House")
+		_panel_button("Go into the Watch House", go_in)
 	_panel_button("Not yet", func(): panel.visible = false)
 
 
