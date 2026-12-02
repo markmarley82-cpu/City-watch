@@ -15,15 +15,32 @@ const SHORT := {"watch-square": "Watch Square", "centre": "City centre", "hidepa
 static var _walk := {}
 
 
+static var _doors := {}
+
+
+static func _load(area: String) -> void:
+	if _walk.has(area):
+		return
+	var d: Dictionary = {}
+	var doors: Array = []
+	var path := "res://data/city-%s.json" % area
+	if FileAccess.file_exists(path):
+		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for c in parsed["walk"]:
+			d[Vector2i(c[0], c[1])] = true
+		doors = parsed["doors"]
+	_walk[area] = d
+	_doors[area] = doors
+
+
 static func walk_of(area: String) -> Dictionary:
-	if not _walk.has(area):
-		var d: Dictionary = {}
-		var path := "res://data/city-%s.json" % area
-		if FileAccess.file_exists(path):
-			for c in JSON.parse_string(FileAccess.get_file_as_string(path))["walk"]:
-				d[Vector2i(c[0], c[1])] = true
-		_walk[area] = d
+	_load(area)
 	return _walk[area]
+
+
+static func doors_of(area: String) -> Array:
+	_load(area)
+	return _doors[area]
 
 
 static func spot_in(area: String, at: Vector2i, reach := 6) -> Variant:

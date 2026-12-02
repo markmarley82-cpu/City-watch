@@ -9,6 +9,7 @@ const Districts = preload("res://scripts/districts.gd")
 signal enter_door(id: String, name: String)
 signal leave_city
 signal fight_requested(kind: String)
+signal travel(to_area: String)
 
 const CELL_W := 28.0
 const CELL_H := 14.0
@@ -107,6 +108,13 @@ func build(city_name: String, start_door := "watch") -> void:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3])])
 
 	_add_door_marks()
+	_add_trail()
+	var seen_game = _game()
+	if seen_game != null:
+		var visited: Array = seen_game.state.get("visited", [])
+		if not visited.has(area):
+			visited.append(area)
+			seen_game.state["visited"] = visited
 	_add_lights()
 	_add_player(_door_cell(start_door))
 	for c in data["walk"]:
@@ -255,6 +263,7 @@ func _e() -> String:
 func _process(delta: float) -> void:
 	_tick_clock(delta)
 	_update_hover()
+	_update_trail(delta)
 	save_timer += delta
 	if save_timer > 15.0:
 		save_where()
@@ -563,7 +572,8 @@ func _info_keys() -> bool:
 
 func _close_info() -> void:
 	info_open = false
-	panel.visible = false
+	if panel != null:
+		panel.visible = false
 
 
 func show_notebook() -> void:
@@ -614,7 +624,258 @@ func _target_area() -> String:
 	return Districts.area_of(Vector2i(p["at"][0], p["at"][1])) if p != null else ""
 
 
-func show_map() -> void:
+# ---------------------------------------------------------------- finding your way
+
+static var dest := {}    # where you've asked to be guided: {"area", "cell", "name"}
+var trail: Node2D
+var trail_pts: PackedVector2Array = PackedVector2Array()
+var trail_timer := 0.0
+var mini_tex: ImageTexture
+var mini_origin := Vector2.ZERO
+var mini_scale := 1.0
+var minimap: Control
+const MINI_SIZE := Vector2(300, 200)
+
+
+func _near_walkable(c: Vector2i, reach := 5) -> Vector2i:
+	if walkable.has(c):
+		return c
+	var best := c
+	var bd := INF
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if walkable.has(c + Vector2i(dx, dy)) and dx * dx + dy * dy < bd:
+				bd = dx * dx + dy * dy
+				best = c + Vector2i(dx, dy)
+	return best
+
+
+func _dest_assignment() -> bool:
+	## Guide to the place you picked: straight there, or to the street that leads to it.
+	var cell = null
+	var label := "Going to: " + str(dest["name"])
+	if dest["area"] == area:
+		cell = dest["cell"]
+		if Vector2(to_cell(player.position) - cell).length() <= 3.0:
+			dest = {}
+			return false
+	else:
+		var hop := Districts.next_hop(area, dest["area"])
+		for d in doors:
+			if d["id"] == "exit:" + hop:
+				cell = Vector2i(d["cell"][0], d["cell"][1])
+		if cell == null:
+			dest = {}
+			return false
+		label += "  ·  via " + str(Districts.NAMES[hop])
+	task_label.get_parent().visible = true
+	task_label.text = label
+	_point_marker(cell)
+	return true
+
+
+func _add_trail() -> void:
+	## Gold dots along the cobbles from you to wherever the marker is.
+	trail = Node2D.new()
+	trail.z_index = -37
+	add_child(trail)
+	trail.draw.connect(func():
+		for i in range(2, trail_pts.size(), 2):
+			var p := trail_pts[i]
+			var fade := 0.9 if i > 4 else 0.4
+			trail.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -5), p + Vector2(10, 0), p + Vector2(0, 5), p + Vector2(-10, 0)]), Color(1.0, 0.86, 0.35, fade)))
+	_build_minimap_texture()
+
+
+func _update_trail(delta: float) -> void:
+	if trail == null:
+		return
+	trail_timer -= delta
+	if trail_timer > 0.0:
+		return
+	trail_timer = 0.35
+	var pts := PackedVector2Array()
+	if marker != null and marker.visible:
+		var path: Array = pathfind(to_cell(player.position), _near_walkable(to_cell(marker.position)))
+		for p in path:
+			pts.append(p)
+	trail_pts = pts
+	trail.queue_redraw()
+	if minimap != null:
+		minimap.queue_redraw()
+
+
+func _build_minimap_texture() -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for c in walkable:
+		var w := to_world(c)
+		lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.y))
+		hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.y))
+	lo -= Vector2(40, 30)
+	hi += Vector2(40, 30)
+	mini_scale = minf(MINI_SIZE.x / (hi.x - lo.x), MINI_SIZE.y / (hi.y - lo.y))
+	mini_origin = lo
+	# Drawn at three times the size so the big map (M) is sharp too.
+	var k := mini_scale * 3.0
+	var img := Image.create(int(ceil((hi.x - lo.x) * k)), int(ceil((hi.y - lo.y) * k)), false, Image.FORMAT_RGBA8)
+	var street := Color(0.52, 0.44, 0.31, 1.0)
+	var block := Vector2i(int(ceil(36.0 * k)) + 1, int(ceil(20.0 * k)) + 1)
+	for c in walkable:
+		var at := (to_world(c) - lo) * k
+		img.fill_rect(Rect2i(Vector2i(at) - block / 2, block), street)
+	mini_tex = ImageTexture.create_from_image(img)
+
+
+func _map_draw(on: Control, size: Vector2, names: bool) -> void:
+	## The district's streets with doors, ways out, the trail, your goal and you.
+	var k: float = minf(size.x / mini_tex.get_width(), size.y / mini_tex.get_height())
+	var drawn := Vector2(mini_tex.get_size()) * k
+	var off := (size - drawn) / 2.0
+	on.draw_texture_rect(mini_tex, Rect2(off, drawn), false)
+	var at := func(world: Vector2) -> Vector2: return off + (world - mini_origin) * mini_scale * 3.0 * k
+	var font: Font = load("res://scripts/ui.gd").serif()
+	for i in range(0, trail_pts.size(), 2):
+		on.draw_circle(at.call(trail_pts[i]), 2.0 if not names else 3.0, Color(1.0, 0.75, 0.2))
+	for d in doors:
+		if not _is_open(d):
+			continue
+		var p: Vector2 = at.call(to_world(Vector2i(d["cell"][0], d["cell"][1])))
+		var is_exit: bool = d.get("exit", false)
+		on.draw_circle(p, 5.0 if names else 3.5, Color("1d1408"))
+		on.draw_circle(p, 3.6 if names else 2.4, Color("7fd0ff") if is_exit else Color("ffcf5a"))
+		if names:
+			var text: String = str(d["name"]).replace("Walk back to ", "To ").replace("Walk to ", "To ")
+			on.draw_string_outline(font, p + Vector2(8, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 0.85))
+			on.draw_string(font, p + Vector2(8, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("bfe6ff") if is_exit else Color("fff0c8"))
+	if marker != null and marker.visible:
+		var m: Vector2 = at.call(marker.position)
+		on.draw_arc(m, 7.0 if names else 5.5, 0, TAU, 20, Color("ff5a3c"), 2.5)
+	var me: Vector2 = at.call(player.position)
+	on.draw_circle(me, 6.0 if names else 4.5, Color("1d1408"))
+	on.draw_circle(me, 4.2 if names else 3.0, Color.WHITE)
+
+
+func _map_click(on_size: Vector2, at: Vector2) -> void:
+	## Click the map: walk there.
+	var k: float = minf(on_size.x / mini_tex.get_width(), on_size.y / mini_tex.get_height())
+	var off := (on_size - Vector2(mini_tex.get_size()) * k) / 2.0
+	var world := (at - off) / (mini_scale * 3.0 * k) + mini_origin
+	pending = null
+	route = pathfind(to_cell(player.position), _near_walkable(to_cell(world), 8))
+
+
+func _add_minimap(root: Control) -> void:
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.05, 0.03, 0.82)
+	sb.border_color = Color("6b5230")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(6)
+	frame.add_theme_stylebox_override("panel", sb)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	frame.offset_left = 20
+	frame.offset_top = -MINI_SIZE.y - 36
+	frame.offset_right = 20 + MINI_SIZE.x + 12
+	frame.offset_bottom = -24
+	frame.tooltip_text = "Click to walk there. %s opens the big map." % _k("map")
+	root.add_child(frame)
+	minimap = Control.new()
+	minimap.custom_minimum_size = MINI_SIZE
+	minimap.mouse_filter = Control.MOUSE_FILTER_PASS
+	minimap.draw.connect(func(): _map_draw(minimap, minimap.size, false))
+	minimap.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and (panel == null or not panel.visible):
+			_map_click(minimap.size, e.position))
+	frame.add_child(minimap)
+
+
+func show_map(whole_city := false) -> void:
+	if whole_city:
+		_show_city_map()
+		return
+	_panel_clear(AREA_NAMES.get(area, area))
+	info_open = true
+	var sheet := Control.new()
+	sheet.custom_minimum_size = Vector2(900, 560)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.1, 0.075, 0.05)
+	back.set_corner_radius_all(6)
+	sheet.draw.connect(func():
+		sheet.draw_style_box(back, Rect2(Vector2.ZERO, sheet.size))
+		_map_draw(sheet, sheet.size, true))
+	sheet.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_map_click(sheet.size, e.position)
+			_close_info())
+	panel_box.add_child(sheet)
+	_panel_text("Gold dots are doors you can use, blue are streets to the next district. Click anywhere on the map to walk there.", 19, Color("5a4426"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel_box.add_child(row)
+	var UI = load("res://scripts/ui.gd")
+	for b in [["Directions to a place…", show_directory], ["Whole city", show_map.bind(true)], ["Close  [%s]" % _k("map"), _close_info]]:
+		var btn: Button = UI.leather_button(b[0], b[1], 22)
+		btn.custom_minimum_size = Vector2(250, 54)
+		row.add_child(btn)
+
+
+func show_directory() -> void:
+	## Pick anywhere in the city you can go into and be led there.
+	_panel_clear("Where to?")
+	info_open = true
+	var UI = load("res://scripts/ui.gd")
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(900, 600)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel_box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	var order: Array = [area]
+	for a in Districts.LINKS:
+		if a != area:
+			order.append(a)
+	for a in order:
+		var head := Label.new()
+		head.text = str(Districts.SHORT[a]) + ("  (you are here)" if a == area else "")
+		head.add_theme_font_override("font", UI.serif_bold())
+		head.add_theme_font_size_override("font_size", 24)
+		head.add_theme_color_override("font_color", Color("3a2a16"))
+		list.add_child(head)
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		list.add_child(flow)
+		var named := {}
+		for d in Districts.doors_of(a):
+			var id := str(d["id"])
+			if named.has(d["name"]) or not (not door_open.is_valid() or door_open.call(id)):
+				continue
+			named[d["name"]] = true
+			var c := Vector2i(d["cell"][0], d["cell"][1])
+			var pick := func():
+				dest = {"area": a, "cell": c, "name": str(d["name"])}
+				_close_info()
+			var btn: Button = UI.leather_button(str(d["name"]), pick, 19)
+			btn.custom_minimum_size = Vector2(0, 44)
+			flow.add_child(btn)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel_box.add_child(row)
+	if not dest.is_empty():
+		var stop_guiding := func():
+			dest = {}
+			_close_info()
+		row.add_child(UI.leather_button("Stop guiding me", stop_guiding, 22))
+	row.add_child(UI.leather_button("Back to the map", show_map.bind(false), 22))
+
+
+func _show_city_map() -> void:
 	_panel_clear("Ankh-Morpork, as far as you've walked it")
 	info_open = true
 	var UI = load("res://scripts/ui.gd")
@@ -653,13 +914,38 @@ func show_map() -> void:
 			elif n == target:
 				sheet.draw_string(font, at + Vector2(-150, 74), "your case", HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color("a8321e")))
 	panel_box.add_child(sheet)
-	_panel_text("Dotted lines are the streets between districts. Follow the gold arrow at the edge of the screen to walk on.", 19, Color("5a4426"))
-	_panel_button("Close  [%s]" % _k("map"), _close_info)
+	_panel_text("Dotted lines are the streets between districts. You can go straight to any district you have already walked to.", 19, Color("5a4426"))
+	# Districts you've walked to before can be reached at once.
+	var g = _game()
+	var visited: Array = g.state.get("visited", []) if g != null else []
+	var UI2 = load("res://scripts/ui.gd")
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	panel_box.add_child(row)
+	for n in Districts.CENTRES:
+		if n == area or not visited.has(n):
+			continue
+		var go := func():
+			_close_info()
+			save_where()
+			if g != null:
+				g.state["clock"] = fmod(_clock() + 20.0, 1440.0)
+			travel.emit(n)
+		row.add_child(UI2.leather_button("Go to " + str(Districts.SHORT[n]), go, 20))
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 10)
+	row2.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel_box.add_child(row2)
+	row2.add_child(UI2.leather_button("This district", show_map.bind(false), 22))
+	row2.add_child(UI2.leather_button("Close  [%s]" % _k("map"), _close_info, 22))
 
 
 # ---------------------------------------------------------------- the Bridge case in the streets
 
 func _update_assignment() -> void:
+	if not dest.is_empty() and _dest_assignment():
+		return
 	var st: String = bridge.next_stop() if bridge != null else ""
 	if (bridge == null or not bridge.in_progress()) and _case_assignment():
 		return
@@ -1570,6 +1856,8 @@ func _build_ui() -> void:
 	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-14, -18), Vector2(-6, 0), Vector2(-14, 18)])
 	arrow.color = Color(1.0, 0.82, 0.35, 0.95)
 	root.add_child(arrow)
+
+	_add_minimap(root)
 
 	hover_label = Label.new()
 	hover_label.visible = false

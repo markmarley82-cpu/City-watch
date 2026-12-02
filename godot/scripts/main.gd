@@ -28,14 +28,27 @@ const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "stree
 	"drum": "landmark-drum", "bakery": "landmark-bakery", "books": "landmark-bookshop", "net": "landmark-netshack",
 	"post-office": "landmark-post-office", "market": "landmark-market", "warehouse": "landmark-warehouse", "opera": "landmark-opera"}
 
+## Plain lodgings, small shops and workshops share the rooms the game already has,
+## until they get paintings of their own. The door's own name goes over the room.
+const SHARED_ROOMS := {"service:lodging:hide-park-north-0001": "street-lodging", "service:lodging:hide-park-north-0002": "street-quay-lodging",
+	"service:lodging:hide-park-north-0006": "street-lodging", "service:lodging:hide-park-north-0007": "street-quay-lodging",
+	"service:lodging:1": "street-lodging", "service:lodging:3": "street-quay-lodging", "service:lodging:4": "street-lodging",
+	"service:shop:cobbler": "street-cobbler", "service:shop:provisions": "street-provision-shop",
+	"service:shop:hide-park-provisions": "street-provision-shop", "service:shop:stationer": "street-stationer",
+	"service:shop:ironmonger": "street-smithy", "service:shop:hide-park-north-0008": "street-smithy",
+	"service:shop:lamp-supplier": "street-ship-chandler", "service:shop:used-goods": "street-pawnbroker",
+	"treacle:joinery": "street-timber-workshop", "original:e046-p03-workshop": "street-timber-workshop",
+	"scenic:e046-p06-dock-workshop": "street-rope-maker", "store": "street-bonded-warehouse"}
+
 
 func _room_for(door_id: String):
 	## The room behind a street door, if its painting has arrived. A keeper whose
 	## art isn't in yet is left out, along with the "speak with" spot.
-	if not SHOP_DOORS.has(door_id):
+	var room_id: String = SHOP_DOORS.get(door_id, SHARED_ROOMS.get(door_id, ""))
+	if room_id == "":
 		return null
 	for r in rooms:
-		if r["id"] != SHOP_DOORS[door_id]:
+		if r["id"] != room_id:
 			continue
 		if not ResourceLoader.exists(r["image"]):
 			return null
@@ -555,6 +568,11 @@ func _open_city(at_door: String) -> void:
 	city.build(city_area, at_door)
 	city.enter_door.connect(_on_city_door)
 	city.fight_requested.connect(_city_fight)
+	city.travel.connect(func(to_area: String):
+		# Straight to a district you've walked to before, arriving by the road from here.
+		var from := city_area
+		city_area = to_area
+		_open_city("exit:" + load("res://scripts/districts.gd").next_hop(to_area, from)))
 	city.leave_city.connect(func():
 		city.queue_free()
 		city = null
@@ -604,7 +622,10 @@ func _on_city_door(id: String, door_name: String) -> void:
 		if id == "watch":
 			_open_duty()
 		else:
-			_open_room(inside)
+			var room_data: Dictionary = inside
+			if SHARED_ROOMS.has(id):
+				room_data["name"] = door_name
+			_open_room(room_data)
 		return
 	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now.", null)
 

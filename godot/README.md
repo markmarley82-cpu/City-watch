@@ -157,3 +157,13 @@ N opens the notebook and M the district map. Twelve street incidents
 (`scripts/incidents.gd`), some day- or night-only, put their people on the
 street, and your partner talks as you walk (`Partners.CHATTER`).
 Tests: `tests/pc_shots.gd`, `tests/lost_child.gd`, `tests/incidents.gd`.
+
+## Finding your way
+
+A gold dotted trail on the cobbles leads to the marker (your case's next lead,
+or a place you picked). The corner minimap shows the district's streets, doors
+(gold), ways out (blue), the trail and you; click it to walk there. M opens the
+big district map (click to walk), "Directions to a place…" (pick any door in
+the city and be led there across districts) and "Whole city", where you can go
+straight to any district you've already walked to. Plain lodgings and small
+shops share existing rooms (`SHARED_ROOMS` in `main.gd`) until they get art.

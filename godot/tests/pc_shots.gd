@@ -68,6 +68,21 @@ func _initialize() -> void:
 	c._close_info()
 	c.show_map()
 	await _save("map")
+	c.show_directory()
+	await _save("directory")
+	c.dest = {"area": "shades", "cell": Vector2i(62, 250), "name": "Market Hall"}
+	c._close_info()
+	for i in 40: await process_frame
+	print("guide: ", c.task_label.text, " trail ", c.trail_pts.size())
+	await _save("trail")
+	c.show_map(true)
+	await _save("citymap")
+	c.dest = {}
+	c._close_info()
+	c.travel.emit("east")
+	for i in 30: await process_frame
+	c = main.city
+	print("travelled to ", main.city_area, " standing ok ", c.walkable.has(c.to_cell(c.player.position)), " near exit ", c.near_door["id"] if c.near_door != null else "none")
 	c._close_info()
 	c.save_where()
 	print("where ", game.state["where"])
