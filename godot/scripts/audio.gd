@@ -24,6 +24,8 @@ const FX := {
 	"swish": ["fight/swish-1.mp3", "fight/swish-2.mp3", "fight/swish-3.mp3"], "block": ["fight/block-1.mp3", "fight/block-2.mp3"],
 	"guard": ["fight/guard-1.mp3"], "fall": ["fight/fall-1.mp3", "fight/fall-2.mp3"], "bandage": ["fight/bandage-1.mp3"],
 	"shove": ["fight/shove-1.mp3", "fight/shove-2.mp3"], "grit": ["fight/grit-1.mp3"],
+	"step": ["fx/step-stone-1.mp3", "fx/step-stone-2.mp3", "fx/step-stone-3.mp3", "fx/step-stone-4.mp3"],
+	"step-wood": ["fx/step-wood-1.mp3", "fx/step-wood-2.mp3", "fx/step-wood-3.mp3", "fx/step-wood-4.mp3"],
 }
 const SETTINGS := "user://settings.cfg"
 
@@ -287,3 +289,42 @@ func play(id: String, gain := 1.0) -> void:
 	p.stream = stream
 	p.volume_db = _db(effects_volume * gain)
 	p.play()
+
+
+# ---------------------------------------------------------------- the sound of the place
+
+## Looping background layers (street, crowd, river, hearth, rain). Call ambience()
+## with how loud each should be (0-1); anything left out fades away.
+const AMBIENCE := {"city": "ambience/city-a.mp3", "crowd": "ambience/crowd-loop.mp3", "water": "ambience/water-a.mp3",
+	"hearth": "ambience/hearth-a.mp3", "rain": "ambience/rain-a.mp3"}
+var _amb := {}        # layer -> AudioStreamPlayer
+var _amb_want := {}   # layer -> level
+
+
+func ambience(levels: Dictionary) -> void:
+	_amb_want = levels
+	for layer in levels:
+		if not _amb.has(layer) and AMBIENCE.has(layer) and float(levels[layer]) > 0.01:
+			var stream: AudioStream = load("res://assets/audio/" + AMBIENCE[layer])
+			if stream == null:
+				continue
+			if stream is AudioStreamMP3:
+				(stream as AudioStreamMP3).loop = true
+			var p := AudioStreamPlayer.new()
+			p.stream = stream
+			p.volume_db = -60.0
+			add_child(p)
+			p.play(randf() * 3.0)
+			_amb[layer] = p
+
+
+func _process(delta: float) -> void:
+	for layer in _amb.keys():
+		var p: AudioStreamPlayer = _amb[layer]
+		var want: float = float(_amb_want.get(layer, 0.0)) * effects_volume
+		var now := db_to_linear(p.volume_db)
+		now = move_toward(now, want, delta * 0.5)
+		p.volume_db = _db(now)
+		if want <= 0.001 and now <= 0.002:
+			p.queue_free()
+			_amb.erase(layer)

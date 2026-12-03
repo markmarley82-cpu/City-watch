@@ -107,20 +107,24 @@ func active():
 	return data()["active"]
 
 
-func _next_type(d: Dictionary, night: bool) -> String:
+## What doesn't happen where: no geese in the Shades, no brawls outside the Palace.
+const NOT_IN := {"rough": ["goose", "hawker", "weights", "ladder"], "grand": ["brawl", "singer", "dog", "barrel"]}
+
+
+func _next_type(d: Dictionary, night: bool, mood := "") -> String:
 	## The next kind of incident in turn that suits the time of day.
 	var i := int(d.get("next", d["done"]))
 	for tries in ORDER.size():
 		var type: String = ORDER[i % ORDER.size()]
 		i += 1
-		if (night and DAY_ONLY.has(type)) or (not night and NIGHT_ONLY.has(type)):
+		if (night and DAY_ONLY.has(type)) or (not night and NIGHT_ONLY.has(type)) or NOT_IN.get(mood, []).has(type):
 			continue
 		d["next"] = i
 		return type
 	return ORDER[0]
 
 
-func walk(night := false) -> Dictionary:
+func walk(night := false, mood := "") -> Dictionary:
 	## One stretch of the beat. Every other walk turns something up.
 	var d := data()
 	if d["active"] != null:
@@ -128,7 +132,7 @@ func walk(night := false) -> Dictionary:
 		return {"found": true, "title": t0["title"], "alert": t0["alert"], "speaker": t0["speaker"], "text": t0["intro"], "options": t0["options"]}
 	d["walks"] = int(d.get("walks", 0)) + 1
 	if int(d["walks"]) % 2 == 1:
-		var type: String = _next_type(d, night)
+		var type: String = _next_type(d, night, mood)
 		d["active"] = {"type": type, "stage": "open"}
 		game.save_game()
 		var t: Dictionary = TYPES[type]

@@ -189,3 +189,14 @@ are read in the background. About two thirds of the browser city's street
 squares are walkable; the rest is the unpainted rim.
 Tests: `tests/crossing.gd` (walk to every district), `tests/edge_keys.gd`.
 To add ground: add a centre to `godot-districts.json`, capture, convert, link.
+
+## City life
+
+`city.gd` `_city_life`: street people run errands by time of day (`ERRANDS`:
+market in the morning, taverns in the evening, lodgings at night) and go in at
+the door; some greet the uniform as you pass (`GREETINGS`, by district mood,
+rank and whether you've been in the papers); shops shut 22:00–06:00
+(`_shut_for_night`); districts have a mood (`MOODS`: rough, grand, plain) that
+changes who is about and which incidents happen. Carts (`_move_carts`) deliver
+by trade. `audio.gd` `ambience()` layers street, crowd, river and hearth loops,
+quieter at night, plus footsteps. Test: `tests/city_life.gd`, `cart_shots.gd`.

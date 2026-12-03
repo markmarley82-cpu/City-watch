@@ -542,6 +542,7 @@ func _process(delta: float) -> void:
 	_move_runner(delta)
 	_move_lost(delta)
 	_move_carts(delta)
+	_city_life(delta)
 	_case_people(delta)
 	_partner_chatter(delta)
 	_update_assignment()
@@ -588,7 +589,7 @@ func _process(delta: float) -> void:
 		if _is_open(near_door):
 			prompt.text = _e() + verb + str(near_door["name"])
 		else:
-			prompt.text = str(near_door["name"]) + "  ·  shut"
+			prompt.text = str(near_door["name"]) + ("  ·  shut for the night" if _shut_for_night(near_door) else "  ·  shut")
 		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
@@ -604,7 +605,7 @@ func _process(delta: float) -> void:
 		# You clicked a door or a person: you've walked there, now do it.
 		var what: Dictionary = pending
 		pending = null
-		if what["kind"] == "door" and Vector2(to_cell(player.position) - Vector2i(what["ref"]["cell"][0], what["ref"]["cell"][1])).length() < 5.0:
+		if what["kind"] == "door" and _is_open(what["ref"]) and Vector2(to_cell(player.position) - Vector2i(what["ref"]["cell"][0], what["ref"]["cell"][1])).length() < 5.0:
 			near_door = what["ref"]
 			route.clear()
 			save_where()
@@ -632,6 +633,8 @@ func _enter() -> void:
 		_talk(near_person)
 		return
 	if near_door != null:
+		if not _is_open(near_door):
+			return
 		route.clear()
 		save_where()
 		enter_door.emit(str(near_door["id"]), str(near_door["name"]))
@@ -668,7 +671,22 @@ var door_open := Callable()   # set by main: can this door be gone through?
 
 
 func _is_open(d: Dictionary) -> bool:
+	if _shut_for_night(d):
+		return false
 	return d.get("exit", false) or not door_open.is_valid() or door_open.call(str(d["id"]))
+
+
+func _shut_for_night(d: Dictionary) -> bool:
+	## Shops and workshops lock up between ten at night and six in the morning.
+	## The Watch, taverns, lodgings and the guilds keep their own hours.
+	var h := fmod(_clock() / 60.0, 24.0)
+	if h >= 6.0 and h < 22.0:
+		return false
+	var n := str(d["name"]).to_lower()
+	for keep in ["watch", "drum", "tavern", "inn", "lodging", "guild", "outpost", "curry"]:
+		if n.contains(keep):
+			return false
+	return true
 
 
 var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
@@ -1798,6 +1816,142 @@ func _case_people(delta: float) -> void:
 			case_figs.erase(id)
 
 
+# ---------------------------------------------------------------- city life: errands, greetings, the sound of the street
+
+const MOODS := {"shades": "rough", "d06": "rough", "d16": "rough", "d04": "rough", "d10": "rough", "d03": "rough",
+	"centre": "grand", "d01": "grand", "d09": "grand", "d08": "grand", "east": "grand", "d18": "grand"}
+## Where folk go at each time of day (matched against door names).
+const ERRANDS := {"morning": ["market", "provision", "baker", "butcher", "shop", "stationer", "cobbler", "post office"],
+	"day": ["shop", "guild", "workshop", "smith", "bank", "post office", "pawn", "book", "university", "temple"],
+	"evening": ["drum", "tavern", "inn", "curry", "opera"], "night": ["lodging"]}
+const GREETINGS := {
+	"plain": ["Morning, officer.", "Officer.", "All quiet, is it?", "Mind how you go.", "Keeping us safe, I see."],
+	"rough": ["Wasn’t me.", "Never saw a thing.", "Bit far from the Yard, aren’t you?", "Watch your purse, copper. Oh. You are the Watch.", "…"],
+	"grand": ["Good day, constable.", "About time we saw a uniform on this street.", "Carry on, officer.", "I pay my taxes, you know.", "Do something about the carts, would you?"],
+	"night": ["Late for it, officer.", "Evening.", "Just going home. Honest.", "You gave me a turn, looming like that."],
+	"ranked": ["Evening, Corporal.", "That’s the one who’s always in the paper.", "Morning, Constable. Nice to see a proper one."],
+	"famous": ["Saw you in the Times. Brass Bridge, wasn’t it?", "You’re the one from the bridge!", "The Inquirer says you’re a menace. I say good."]}
+var life_timer := 0.0
+var step_in := 0.0
+var greet_cool := 4.0
+var _time_shown := ""
+
+
+func mood() -> String:
+	return MOODS.get(area, "plain")
+
+
+func _time_of_day() -> String:
+	var h := fmod(_clock() / 60.0, 24.0)
+	if h >= 6.0 and h < 11.0:
+		return "morning"
+	if h >= 11.0 and h < 17.0:
+		return "day"
+	if h >= 17.0 and h < 22.0:
+		return "evening"
+	return "night"
+
+
+func _errand_for(p: Dictionary):
+	## Somewhere this person has a reason to go just now, or null to just wander.
+	var tod := _time_of_day()
+	if randf() > (0.5 if tod == "night" else 0.3):
+		return null
+	var here := to_cell((p["node"] as Node2D).position)
+	var picks: Array = []
+	for d in doors:
+		if d.get("exit", false):
+			continue
+		var n := str(d["name"]).to_lower()
+		for word in ERRANDS[tod]:
+			if n.contains(word):
+				var c := Vector2i(d["cell"][0], d["cell"][1])
+				if Vector2(c - here).length() < 40.0 and _same_piece(_near_walkable(here), c):
+					picks.append(c)
+				break
+	if picks.is_empty():
+		return null
+	p["home_for_night"] = tod == "night"
+	return picks[randi() % picks.size()]
+
+
+func _city_life(delta: float) -> void:
+	# Your own boots on the cobbles.
+	if player_sprite.animation == "walk":
+		step_in -= delta * (RUN if Input.is_action_pressed("run") else 1.0)
+		if step_in <= 0.0:
+			step_in = 0.36
+			var a = get_tree().root.get_node_or_null("Audio")
+			if a != null:
+				a.play("step", 0.22)
+	# People who notice the uniform.
+	greet_cool -= delta
+	if greet_cool <= 0.0 and (panel == null or not panel.visible):
+		for p in people:
+			var node: Node2D = p["node"]
+			if not node.visible or p.get("talking", 0.0) > 0.0 or p.get("greeted", 0.0) > Time.get_ticks_msec() / 1000.0:
+				continue
+			if node.position.distance_to(player.position) < 64.0:
+				p["greeted"] = Time.get_ticks_msec() / 1000.0 + 90.0
+				greet_cool = randf_range(7.0, 14.0)
+				if randf() < 0.6:
+					_greet(p)
+				break
+	life_timer -= delta
+	if life_timer > 0.0:
+		return
+	life_timer = 0.5
+	# The sound of where you are: street, crowd, river; quieter after dark.
+	var near := 0
+	for p in people:
+		if (p["node"] as Node2D).visible and (p["node"] as Node2D).position.distance_to(player.position) < 420.0:
+			near += 1
+	near += carts.size()
+	var water := 0.0
+	for d in doors:
+		var n := str(d["name"]).to_lower()
+		if n.contains("quay") or n.contains("dock") or n.contains("net") or n.contains("chandler") or n.contains("bridge"):
+			var dist := to_world(Vector2i(d["cell"][0], d["cell"][1])).distance_to(player.position)
+			water = maxf(water, clampf(1.0 - dist / 900.0, 0.0, 1.0))
+	if bridge != null:
+		water = maxf(water, clampf(1.0 - to_world(bridge.STOPS["bridge"]).distance_to(player.position) / 700.0, 0.0, 1.0))
+	var quiet := 1.0 - 0.65 * night_amount()
+	var a2 = get_tree().root.get_node_or_null("Audio")
+	if a2 != null and a2.has_method("ambience"):
+		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45})
+
+
+func _greet(p: Dictionary) -> void:
+	var g = _game()
+	var pool: Array = GREETINGS["night"] if night_amount() > 0.6 else GREETINGS[mood()]
+	pool = pool.duplicate()
+	if g != null:
+		if g.rank_level() >= 1 and mood() != "rough":
+			pool.append(GREETINGS["ranked"][mini(g.rank_level(), 2) % 3])
+		var b = g.state.get("bridge")
+		if b != null and b.get("status", "") == "filed" and randf() < 0.3:
+			pool = GREETINGS["famous"]
+	var node: Node2D = p["node"]
+	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > node.position.x
+	p["talking"] = 2.2
+	p["route"] = []
+	var l := Label.new()
+	l.text = "“%s”" % pool[randi() % pool.size()]
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Color("fff4d6"))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 4)
+	l.position = Vector2(-60, -HUMAN - 26)
+	l.custom_minimum_size = Vector2(120, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.z_index = 300
+	node.add_child(l)
+	var tw: Tween = l.create_tween()
+	tw.tween_interval(2.4)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
+
+
 # ---------------------------------------------------------------- carts with somewhere to go
 
 ## Carts come in off the roads from the next district, deliver to places that
@@ -2222,10 +2376,10 @@ func _maybe_incident() -> void:
 	if incidents == null:
 		incidents = load("res://scripts/incidents.gd").new(g)
 	var night := night_amount() > 0.6
-	var r: Dictionary = incidents.walk(night)
+	var r: Dictionary = incidents.walk(night, mood())
 	if not r["found"]:
-		incidents.walk(night)
-		r = incidents.walk(night)
+		incidents.walk(night, mood())
+		r = incidents.walk(night, mood())
 		if not r["found"]:
 			return
 	var a = get_tree().root.get_node_or_null("Audio")
@@ -2362,6 +2516,14 @@ func _add_people() -> void:
 	rng.randomize()
 	var pool: Array = P.PEOPLE.duplicate()
 	pool.shuffle()
+	# Who you meet depends on the district: rougher folk in the Shades, clerks and scholars up town.
+	var more: Array = {"rough": ["urchin", "tavern-worker", "goblin", "troll", "fish-vendor"],
+		"grand": ["scholar", "opening-clerk", "townswoman", "igor", "p3_human_02"]}.get(mood(), [])
+	var fewer: Array = {"rough": ["scholar", "opening-clerk"], "grand": ["urchin", "goblin", "troll"]}.get(mood(), [])
+	pool = pool.filter(func(x): return not fewer.has(x["id"]))
+	for x in P.PEOPLE:
+		if more.has(x["id"]):
+			pool.push_front(x)
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
 	var count := PEOPLE_COUNT if night_amount() < 0.6 else PEOPLE_COUNT / 2
@@ -2420,8 +2582,32 @@ func _move_people(delta: float) -> void:
 			p["wait"] -= delta
 			if spr.animation != "idle":
 				spr.play("idle")
+			if p.get("inside", 0.0) > 0.0:
+				# Gone in somewhere; back out in a while (not before morning, if it's home for the night).
+				p["inside"] -= delta
+				if p["inside"] <= 0.0 and not (p.get("abed", false) and night_amount() > 0.5):
+					p["abed"] = false
+					node.visible = true
+				elif p["inside"] <= 0.0:
+					p["inside"] = 5.0
+				continue
+			if p.has("errand") and p["wait"] > 0.0 and Vector2(to_cell(node.position) - p["errand"]).length() <= 2.5:
+				# Arrived where they were going: in they go.
+				p.erase("errand")
+				node.visible = false
+				p["inside"] = randf_range(8.0, 18.0)
+				p["abed"] = p.get("home_for_night", false)
+				continue
 			if p["wait"] <= 0.0:
-				# Wander to somewhere within a dozen squares of home.
+				var errand = _errand_for(p)
+				if errand != null:
+					p["errand"] = errand
+					p["route"] = pathfind(to_cell(node.position), errand)
+					p["wait"] = 0.6
+					if not (p["route"] as Array).is_empty():
+						continue
+					p.erase("errand")
+				# Otherwise wander to somewhere within a dozen squares of home.
 				var home: Vector2i = p["home"]
 				var goal: Vector2i = home
 				for tries in 12:

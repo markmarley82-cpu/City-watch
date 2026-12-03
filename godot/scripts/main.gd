@@ -145,6 +145,7 @@ func _close_menu() -> void:
 
 func _show_title() -> void:
 	_close_menu()
+	Audio.ambience({})
 	Audio.scene("title")
 	var box := _screen(true)
 	var first: Button
@@ -237,6 +238,7 @@ func _confirm_reset() -> void:
 
 
 func _open_duty() -> void:
+	Audio.ambience({"hearth": 0.3})
 	_close_menu()
 	Audio.scene("interior")
 	var layer := CanvasLayer.new()
@@ -489,6 +491,7 @@ func _show_menu() -> void:
 func _open_room(data: Dictionary) -> void:
 	_close_menu()
 	Audio.scene("tavern" if data["id"] == "landmark-drum" else "interior")
+	Audio.ambience({"hearth": 0.4, "crowd": 0.35 if data["id"] == "landmark-drum" else 0.0})
 	Audio.play("door-open")
 	room = RoomScene.new()
 	add_child(room)
