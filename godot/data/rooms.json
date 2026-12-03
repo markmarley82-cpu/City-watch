@@ -126,14 +126,18 @@
      0.62559,
      0.63321
     ],
-    "image": "res://assets/shopkeepers/apothecary.webp",
-    "width": 193,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 96.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/apothecary.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 236,
    "foreground": [
@@ -511,14 +515,18 @@
      0.51276,
      0.53862
     ],
-    "image": "res://assets/shopkeepers/smithy.webp",
-    "width": 255,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 127.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/smithy.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": [
@@ -1063,14 +1071,18 @@
      0.57535
     ],
     "original": true,
-    "image": "res://assets/shopkeepers/curry-house.webp",
-    "width": 249,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 124.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/curry-house.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 220,
    "foreground": [
@@ -1496,14 +1508,18 @@
      0.53895,
      0.61515
     ],
-    "image": "res://assets/shopkeepers/butcher.webp",
-    "width": 258,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 129.0,
-    "footY": 518,
+    "image": "res://assets/cast/street/butcher.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 244,
    "foreground": [
@@ -1835,14 +1851,18 @@
      0.46375,
      0.56733
     ],
-    "image": "res://assets/shopkeepers/cooper-workshop.webp",
-    "width": 176,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 88.0,
-    "footY": 518,
+    "image": "res://assets/cast/street/cooper-workshop.webp",
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 192,
    "foreground": [
@@ -2332,14 +2352,18 @@
      0.47829,
      0.57351
     ],
-    "image": "res://assets/shopkeepers/pawnbroker.webp",
-    "width": 187,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 93.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/pawnbroker.webp",
+    "visibleHeight": 340,
+    "footX": 158,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 232,
    "foreground": [
@@ -2699,14 +2723,18 @@
      0.60736,
      0.61674
     ],
-    "image": "res://assets/shopkeepers/lodging.webp",
-    "width": 236,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 118.0,
-    "footY": 518,
+    "image": "res://assets/cast/street/lodging.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 208,
    "foreground": [
@@ -3186,14 +3214,18 @@
      0.528,
      0.68075
     ],
-    "image": "res://assets/shopkeepers/quay-lodging.webp",
-    "width": 251,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 125.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/quay-lodging.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 211,
    "foreground": [
@@ -3627,14 +3659,18 @@
      0.51586,
      0.64968
     ],
-    "image": "res://assets/shopkeepers/cobbler.webp",
-    "width": 207,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 103.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/cobbler.webp",
+    "visibleHeight": 340,
+    "footX": 159,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 222,
    "foreground": [
@@ -4051,14 +4087,18 @@
      0.6257
     ],
     "original": true,
-    "image": "res://assets/shopkeepers/ship-chandler.webp",
-    "width": 230,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 115.0,
-    "footY": 518,
+    "image": "res://assets/cast/street/ship-chandler.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 234,
    "foreground": [
@@ -4446,14 +4486,18 @@
      0.31909,
      0.64638
     ],
-    "image": "res://assets/shopkeepers/bonded-warehouse.webp",
-    "width": 149,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 74.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/bonded-warehouse.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 202,
    "foreground": [
@@ -4869,14 +4913,18 @@
      0.61317,
      0.62844
     ],
-    "image": "res://assets/shopkeepers/rope-maker.webp",
-    "width": 232,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 116.0,
-    "footY": 518,
+    "image": "res://assets/cast/street/rope-maker.webp",
+    "visibleHeight": 340,
+    "footX": 153,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 220,
    "foreground": [
@@ -5300,14 +5348,18 @@
      0.57727,
      0.61406
     ],
-    "image": "res://assets/shopkeepers/cooper.webp",
-    "width": 221,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 110.5,
-    "footY": 518,
+    "image": "res://assets/cast/street/cooper.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 228,
    "foreground": [
@@ -5790,14 +5842,18 @@
      0.5638,
      0.58326
     ],
-    "image": "res://assets/shopkeepers/corner-provision-shop.webp",
-    "width": 206,
-    "height": 524,
-    "visibleHeight": 511,
-    "footX": 103.0,
-    "footY": 517,
+    "image": "res://assets/cast/street/corner-provision-shop.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -5919,14 +5975,18 @@
      0.5957,
      0.61791
     ],
-    "image": "res://assets/shopkeepers/timber-repair-workshop.webp",
-    "width": 239,
-    "height": 524,
-    "visibleHeight": 511,
-    "footX": 119.5,
-    "footY": 516,
+    "image": "res://assets/cast/street/timber-repair-workshop.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -6048,14 +6108,18 @@
      0.57018,
      0.58823
     ],
-    "image": "res://assets/shopkeepers/upper-room-stationer.webp",
-    "width": 190,
-    "height": 524,
-    "visibleHeight": 511,
-    "footX": 95.0,
-    "footY": 516,
+    "image": "res://assets/cast/street/upper-room-stationer.webp",
+    "visibleHeight": 340,
+    "footX": 146,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -6177,14 +6241,18 @@
      0.61484,
      0.62299
     ],
-    "image": "res://assets/shopkeepers/watch-outpost.webp",
-    "width": 207,
-    "height": 524,
-    "visibleHeight": 512,
-    "footX": 103.5,
-    "footY": 517,
+    "image": "res://assets/cast/street/watch-outpost.webp",
+    "visibleHeight": 340,
+    "footX": 151,
+    "footY": 428,
     "relativeHeight": 1,
-    "nativeFacing": "left"
+    "nativeFacing": "left",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -6313,16 +6381,16 @@
      0.47,
      0.61
     ],
-    "image": "res://assets/people/guild-lord-downey.webp",
+    "image": "res://assets/cast/street/guild-lord-downey.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 83.9349593495935,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 160,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -6513,16 +6581,16 @@
      0.6543,
      0.54688
     ],
-    "image": "res://assets/people/guild-boggis.webp",
+    "image": "res://assets/cast/street/guild-boggis.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 71.85074626865672,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -6635,16 +6703,16 @@
      0.77474,
      0.41504
     ],
-    "image": "res://assets/people/guild-whiteface.webp",
+    "image": "res://assets/cast/street/guild-whiteface.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 76.33823529411765,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -6827,16 +6895,16 @@
      0.65104,
      0.53223
     ],
-    "image": "res://assets/people/guild-queen-molly.webp",
+    "image": "res://assets/cast/street/guild-queen-molly.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 89.98130841121495,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7019,16 +7087,16 @@
      0.75521,
      0.49805
     ],
-    "image": "res://assets/people/guild-musicians-clerk.webp",
+    "image": "res://assets/cast/street/guild-musicians-clerk.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 83.77777777777779,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7185,16 +7253,16 @@
      0.56641,
      0.54883
     ],
-    "image": "res://assets/people/guild-alchemists-assistant.webp",
+    "image": "res://assets/cast/street/guild-alchemists-assistant.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 61.67088607594937,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7375,16 +7443,16 @@
      0.37109,
      0.37891
     ],
-    "image": "res://assets/people/guild-butchers-worker.webp",
+    "image": "res://assets/cast/street/guild-butchers-worker.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 70.17793594306049,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 149,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7568,16 +7636,16 @@
      0.70638,
      0.53711
     ],
-    "image": "res://assets/people/guild-bakers-worker.webp",
+    "image": "res://assets/cast/street/guild-bakers-worker.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 80.45161290322581,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 157,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7790,16 +7858,16 @@
      0.72005,
      0.4248
     ],
-    "image": "res://assets/people/guild-lawyers-clerk.webp",
+    "image": "res://assets/cast/street/guild-lawyers-clerk.webp",
     "region": [
      0,
      0,
-     128,
-     160
+     320,
+     448
     ],
-    "visibleHeight": 81.10569105691057,
-    "footX": 64,
-    "footY": 152,
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left"
    },
@@ -7943,16 +8011,16 @@
      0.26703,
      0.39019
     ],
-    "image": "res://assets/shopkeepers/mended-drum-taproom.webp",
+    "image": "res://assets/cast/street/mended-drum-taproom.webp",
     "region": [
      0,
      0,
-     227,
-     270
+     320,
+     262
     ],
-    "visibleHeight": 512,
-    "footX": 113,
-    "footY": 270,
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 262,
     "relativeHeight": 1,
     "nativeFacing": "left",
     "optional": true
@@ -8130,13 +8198,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/corner-bakery.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/corner-bakery.webp",
+    "visibleHeight": 340,
+    "footX": 155,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8259,13 +8333,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/lantern-and-quill-bookshop.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/lantern-and-quill-bookshop.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8388,13 +8468,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/netmenders-shack.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/netmenders-shack.webp",
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8517,13 +8603,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/post-office-hall.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/post-office-hall.webp",
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8646,13 +8738,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/market-hall.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/market-hall.webp",
+    "visibleHeight": 340,
+    "footX": 162,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8775,13 +8873,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/dock-warehouse.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/dock-warehouse.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -8904,13 +9008,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/opera-house-foyer.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/opera-house-foyer.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9033,13 +9143,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/palace-waiting-room.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/palace-waiting-room.webp",
+    "visibleHeight": 340,
+    "footX": 155,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9162,13 +9278,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/royal-bank-hall.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/royal-bank-hall.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9291,13 +9413,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/royal-mint-floor.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/royal-mint-floor.webp",
+    "visibleHeight": 340,
+    "footX": 146,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9420,13 +9548,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/small-gods-temple.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/small-gods-temple.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9549,13 +9683,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/guild-archives.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/guild-archives.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []
@@ -9678,13 +9818,19 @@
      0.58294,
      0.59816
     ],
-    "image": "res://assets/shopkeepers/old-crypt.webp",
-    "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "image": "res://assets/cast/street/old-crypt.webp",
+    "visibleHeight": 340,
+    "footX": 158,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "left",
-    "optional": true
+    "optional": true,
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ]
    },
    "humanHeight": 218,
    "foreground": []

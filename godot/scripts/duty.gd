@@ -452,7 +452,7 @@ func show_notebook() -> void:
 
 # One crop and foot line for every recruit. It includes the troll’s full outline
 # and keeps the dwarf shorter at the same preview scale.
-const RECRUIT_PREVIEW := Rect2(52, 22, 152, 169)
+const RECRUIT_PREVIEW := Rect2(0, 0, 320, 448)
 
 var signup_look := "human"
 var look_cards := {}
@@ -656,10 +656,10 @@ func _look_card(id: String) -> Control:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	var a := AtlasTexture.new()
-	a.atlas = Looks.fight_sheet(look, "idle", false)
+	a.atlas = Looks.room_sheet(look, false)
 	# Just the figure, feet at the bottom: humans fill the card, the dwarf stands
 	# shorter beside them and the troll fills it his own way.
-	a.region = RECRUIT_PREVIEW
+	a.region = RECRUIT_PREVIEW.grow(0)
 	a.filter_clip = true
 	var pic := TextureRect.new()
 	pic.texture = a

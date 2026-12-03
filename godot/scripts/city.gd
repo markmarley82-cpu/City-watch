@@ -393,12 +393,12 @@ func _add_player(cell: Vector2i) -> void:
 		for c in 6:
 			var a := AtlasTexture.new()
 			a.atlas = tex
-			a.region = Rect2(c * 192, anim[1] * 192, 192, 192)
+			a.region = Rect2(c * Looks.CELL.x, anim[1] * Looks.CELL.y, Looks.CELL.x, Looks.CELL.y)
 			frames.add_frame(anim[0], a)
 	player_sprite = AnimatedSprite2D.new()
 	player_sprite.sprite_frames = frames
 	player_sprite.centered = false
-	player_sprite.offset = -Vector2(96, 184)
+	player_sprite.offset = -Looks.foot(look)
 	var k: float = HUMAN * float(look["size"]) / float(look["visible"])
 	player_sprite.scale = Vector2(k, k)
 	player_sprite.play("idle")
@@ -1956,8 +1956,9 @@ func _case_result(r: Dictionary) -> void:
 func _start_chase() -> void:
 	## The lookout bolts from the bridge to a dead-end yard; follow him.
 	var P = load("res://scripts/street_people.gd")
-	var info := {"id": "opening-lookout", "cell": Vector2i(128, 160), "foot": Vector2(64, 152), "visible": 103.0, "height": 56.0}
-	var tex_path := "res://assets/fighters/opening-lookout.webp"
+	var lk: Dictionary = load("res://scripts/cast.gd").sheet("combat", "opening-lookout")
+	var info := {"id": "opening-lookout", "cell": lk["cell"], "foot": lk["foot"], "visible": lk["visible"], "height": 56.0}
+	var tex_path: String = lk["path"]
 	var frames := SpriteFrames.new()
 	var tex: Texture2D = load(tex_path)
 	for anim in [["idle", 0, 5.0], ["walk", 1, 14.0]]:
@@ -1967,12 +1968,12 @@ func _start_chase() -> void:
 		for c in 6:
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(c * 128, anim[1] * 160, 128, 160)
+			at.region = Rect2(c * 320, anim[1] * 448, 320, 448)
 			frames.add_frame(anim[0], at)
 	var spr := AnimatedSprite2D.new()
 	spr.sprite_frames = frames
 	spr.centered = false
-	spr.offset = -Vector2(64, 152)
+	spr.offset = -(info["foot"] as Vector2)
 	spr.scale = Vector2.ONE * (56.0 / 103.0)
 	spr.play("walk")
 	runner = Node2D.new()
@@ -2697,7 +2698,14 @@ var mum_route: Array = []
 
 
 func _figure(sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, height: float) -> Node2D:
-	## A street figure from a 6×9 sheet: idle (row 0) and walk (row 1).
+	## A street figure from a sheet: idle (row 0) and walk (row 1). The new painted
+	## sheet is used instead whenever there is one of the same name.
+	var swap = load("res://scripts/cast.gd").for_path(sheet)
+	if swap != null:
+		sheet = swap["path"]
+		cell = swap["cell"]
+		foot = swap["foot"]
+		visible_px = swap["visible"]
 	var frames := SpriteFrames.new()
 	var tex: Texture2D = load(sheet)
 	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:

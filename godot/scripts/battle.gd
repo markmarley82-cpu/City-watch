@@ -72,7 +72,15 @@ func _ready() -> void:
 	for f in logic.scene["foes"]:
 		var cell: Vector2i = f.get("cell", Vector2i(128, 160))
 		var foot: Vector2 = f.get("foot", Vector2(64, 152))
-		_add_fighter(f["id"], _atlas_frames(f["sheet"], cell, foot), f.get("visible", 102.0), human * f.get("scale", 1.0), Vector2(view.x * f["x"], view.y * f["y"]), false)
+		var path: String = f["sheet"]
+		var tall: float = f.get("visible", 102.0)
+		var swap = load("res://scripts/cast.gd").for_path(path, "combat")
+		if swap != null:
+			path = swap["path"]
+			cell = swap["cell"]
+			foot = swap["foot"]
+			tall = swap["visible"]
+		_add_fighter(f["id"], _atlas_frames(path, cell, foot), tall, human * f.get("scale", 1.0), Vector2(view.x * f["x"], view.y * f["y"]), false)
 
 	_build_hud()
 	message.text = logic.scene["intro"]
@@ -85,11 +93,7 @@ func _ready() -> void:
 
 func _recruit_frames() -> SpriteFrames:
 	var look: Dictionary = Looks.current(Game)
-	var frames := SpriteFrames.new()
-	for anim in RECRUIT_FOLDERS:
-		_add_anim(frames, anim, Looks.fight_sheet(look, RECRUIT_FOLDERS[anim], Looks.has_breastplate(Game)), 0, Vector2i(256, 192))
-	frames.set_meta("foot", Vector2(128, 184))
-	return frames
+	return _atlas_frames(Looks.fight_path(look, Looks.has_breastplate(Game)), Looks.CELL, Looks.foot(look))
 
 
 func _atlas_frames(path: String, cell: Vector2i, foot: Vector2) -> SpriteFrames:

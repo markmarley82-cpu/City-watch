@@ -60,8 +60,9 @@ func _room_for(door_id: String):
 		var npc = room_data.get("npc")
 		if npc != null and npc.get("optional", false):
 			if ResourceLoader.exists(npc["image"]):
-				var tex: Texture2D = load(npc["image"])
-				npc["footX"] = tex.get_width() / 2.0
+				if not npc.has("region"):
+					var tex: Texture2D = load(npc["image"])
+					npc["footX"] = tex.get_width() / 2.0
 			else:
 				room_data["npc"] = null
 				room_data["hotspots"] = room_data["hotspots"].filter(func(h): return not h.get("needs_npc", false))

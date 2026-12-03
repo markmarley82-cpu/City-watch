@@ -174,13 +174,13 @@ func _add_player(at: Vector2) -> void:
 		for c in 6:
 			var a := AtlasTexture.new()
 			a.atlas = tex
-			a.region = Rect2(c * CELL, anim[1] * CELL, CELL, CELL)
+			a.region = Rect2(c * Looks.CELL.x, anim[1] * Looks.CELL.y, Looks.CELL.x, Looks.CELL.y)
 			frames.add_frame(anim[0], a)
 	player_sprite = AnimatedSprite2D.new()
 	player_sprite.sprite_frames = frames
 	player_sprite.centered = false
-	player_sprite.offset = -FOOT
 	var look := _look()
+	player_sprite.offset = -Looks.foot(look)
 	var k: float = human_height * float(look["size"]) / float(look["visible"])
 	player_sprite.scale = Vector2(k, k)
 	player_sprite.play("idle")

@@ -1,0 +1,802 @@
+{
+ "cell": [
+  320,
+  448
+ ],
+ "combat": {
+  "cutpurse": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 339,
+   "wide": 187
+  },
+  "dockworker-combat-painted": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 340,
+   "wide": 236
+  },
+  "dwarf-combat": {
+   "foot": [
+    156,
+    426
+   ],
+   "visible": 236,
+   "wide": 155
+  },
+  "opening-collector": {
+   "foot": [
+    146,
+    427
+   ],
+   "visible": 339,
+   "wide": 248
+  },
+  "opening-hobb": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 339,
+   "wide": 215
+  },
+  "opening-lookout": {
+   "foot": [
+    160,
+    427
+   ],
+   "visible": 338,
+   "wide": 194
+  },
+  "partner-angua": {
+   "foot": [
+    156,
+    423
+   ],
+   "visible": 330,
+   "wide": 141
+  },
+  "partner-carrot": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 365,
+   "wide": 196
+  },
+  "partner-cheery": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 235,
+   "wide": 133
+  },
+  "partner-detritus": {
+   "foot": [
+    153,
+    427
+   ],
+   "visible": 419,
+   "wide": 259
+  },
+  "partner-nobby": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 270,
+   "wide": 119
+  },
+  "recruit-dwarf": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 240,
+   "wide": 143
+  },
+  "recruit-dwarf-plate": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 240,
+   "wide": 143
+  },
+  "recruit-human": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 154
+  },
+  "recruit-human-dark": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 151
+  },
+  "recruit-human-dark-plate": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 151
+  },
+  "recruit-human-female": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 155
+  },
+  "recruit-human-female-plate": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 155
+  },
+  "recruit-human-plate": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 154
+  },
+  "recruit-troll": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 419,
+   "wide": 262
+  },
+  "recruit-troll-plate": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 419,
+   "wide": 262
+  }
+ },
+ "street": {
+  "apothecary": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 142
+  },
+  "bonded-warehouse": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 96
+  },
+  "butcher": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 176
+  },
+  "cobbler": {
+   "foot": [
+    159,
+    428
+   ],
+   "visible": 340,
+   "wide": 148
+  },
+  "cooper": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 142
+  },
+  "cooper-workshop": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 113
+  },
+  "corner-bakery": {
+   "foot": [
+    155,
+    428
+   ],
+   "visible": 340,
+   "wide": 173
+  },
+  "corner-provision-shop": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 135
+  },
+  "curry-house": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 162
+  },
+  "dock-warehouse": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 162
+  },
+  "drayman": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 199
+  },
+  "dwarf": {
+   "foot": [
+    156,
+    426
+   ],
+   "visible": 236,
+   "wide": 155
+  },
+  "farmer": {
+   "foot": [
+    155,
+    428
+   ],
+   "visible": 340,
+   "wide": 210
+  },
+  "fish-vendor": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 202
+  },
+  "goblin": {
+   "foot": [
+    161,
+    428
+   ],
+   "visible": 200,
+   "wide": 118
+  },
+  "guild-alchemists-assistant": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 147
+  },
+  "guild-archives": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 170
+  },
+  "guild-bakers-worker": {
+   "foot": [
+    157,
+    428
+   ],
+   "visible": 340,
+   "wide": 182
+  },
+  "guild-boggis": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 162
+  },
+  "guild-butchers-worker": {
+   "foot": [
+    149,
+    428
+   ],
+   "visible": 340,
+   "wide": 188
+  },
+  "guild-lawyers-clerk": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 126
+  },
+  "guild-lord-downey": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 153
+  },
+  "guild-musicians-clerk": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 150
+  },
+  "guild-queen-molly": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 180
+  },
+  "guild-whiteface": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 164
+  },
+  "igor": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 157
+  },
+  "lantern-and-quill-bookshop": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 111
+  },
+  "lodging": {
+   "foot": [
+    144,
+    428
+   ],
+   "visible": 340,
+   "wide": 177
+  },
+  "lost-child": {
+   "foot": [
+    157,
+    428
+   ],
+   "visible": 225,
+   "wide": 83
+  },
+  "market-hall": {
+   "foot": [
+    162,
+    428
+   ],
+   "visible": 340,
+   "wide": 139
+  },
+  "mended-drum-taproom": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 162
+  },
+  "netmenders-shack": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 135
+  },
+  "old-crypt": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 340,
+   "wide": 142
+  },
+  "opening-carter": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 192
+  },
+  "opening-clerk": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 339,
+   "wide": 156
+  },
+  "opening-trader": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 339,
+   "wide": 215
+  },
+  "opera-house-foyer": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 127
+  },
+  "p3_human_01": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 138
+  },
+  "p3_human_02": {
+   "foot": [
+    157,
+    428
+   ],
+   "visible": 340,
+   "wide": 193
+  },
+  "palace-waiting-room": {
+   "foot": [
+    155,
+    428
+   ],
+   "visible": 340,
+   "wide": 115
+  },
+  "partner-angua": {
+   "foot": [
+    156,
+    423
+   ],
+   "visible": 330,
+   "wide": 141
+  },
+  "partner-carrot": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 365,
+   "wide": 196
+  },
+  "partner-cheery": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 235,
+   "wide": 133
+  },
+  "partner-detritus": {
+   "foot": [
+    153,
+    427
+   ],
+   "visible": 419,
+   "wide": 259
+  },
+  "partner-nobby": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 270,
+   "wide": 119
+  },
+  "pawnbroker": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 340,
+   "wide": 135
+  },
+  "post-office-hall": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 101
+  },
+  "produce-vendor": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 207
+  },
+  "quay-lodging": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 210
+  },
+  "recruit-dwarf": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 240,
+   "wide": 143
+  },
+  "recruit-dwarf-plate": {
+   "foot": [
+    158,
+    428
+   ],
+   "visible": 240,
+   "wide": 143
+  },
+  "recruit-human": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 154
+  },
+  "recruit-human-dark": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 151
+  },
+  "recruit-human-dark-plate": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 151
+  },
+  "recruit-human-female": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 155
+  },
+  "recruit-human-female-plate": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 155
+  },
+  "recruit-human-plate": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 340,
+   "wide": 154
+  },
+  "recruit-troll": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 419,
+   "wide": 262
+  },
+  "recruit-troll-plate": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 419,
+   "wide": 262
+  },
+  "rope-maker": {
+   "foot": [
+    153,
+    428
+   ],
+   "visible": 340,
+   "wide": 185
+  },
+  "royal-bank-hall": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 173
+  },
+  "royal-mint-floor": {
+   "foot": [
+    146,
+    428
+   ],
+   "visible": 340,
+   "wide": 183
+  },
+  "scholar": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 178
+  },
+  "ship-chandler": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 188
+  },
+  "small-gods-temple": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 340,
+   "wide": 146
+  },
+  "smithy": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 177
+  },
+  "street-beggar": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 258,
+   "wide": 168
+  },
+  "street-children": {
+   "foot": [
+    150,
+    428
+   ],
+   "visible": 225,
+   "wide": 175
+  },
+  "street-stallholder": {
+   "foot": [
+    153,
+    428
+   ],
+   "visible": 340,
+   "wide": 188
+  },
+  "tavern-worker": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 168
+  },
+  "timber-repair-workshop": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 340,
+   "wide": 179
+  },
+  "townswoman": {
+   "foot": [
+    144,
+    428
+   ],
+   "visible": 340,
+   "wide": 197
+  },
+  "troll": {
+   "foot": [
+    146,
+    428
+   ],
+   "visible": 419,
+   "wide": 288
+  },
+  "upper-room-stationer": {
+   "foot": [
+    146,
+    428
+   ],
+   "visible": 340,
+   "wide": 128
+  },
+  "urchin": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 225,
+   "wide": 99
+  },
+  "watch-outpost": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 340,
+   "wide": 148
+  },
+  "worried-mother": {
+   "foot": [
+    146,
+    428
+   ],
+   "visible": 340,
+   "wide": 167
+  },
+  "young-citizen": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 148
+  }
+ }
+}

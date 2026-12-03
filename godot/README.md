@@ -224,3 +224,12 @@ Rain, cast shadows and the fake-depth emboss are in the shader and `City.fx` but
 Rooms use `shaders/room_light.gdshader`: dimmer and warmer, with painted fires and candles glowing.
 Settings has one switch, "Lamp light at night and firelight indoors", which goes back to the old flat tint.
 Samples: `tests/light_shots.gd`.
+
+## The cast (title-poster style)
+
+Every figure now comes from one painted set: `assets/cast/street/<name>.webp` (6x2 cells of 320x448: idle, walk) and
+`assets/cast/combat/<name>.webp` (6x9 cells: idle, walk, attack, guard, hit, shove, restrain, surrender, down).
+`tools/godot-cast.py` installs them from `art-review/characters-v2` and measures each figure into `data/cast.json`
+(height and where the feet are). `scripts/cast.gd` looks sheets up; anything that still asks for an old sheet by
+file name gets the new one of the same name. Recruits: `recruit-<look>` and `recruit-<look>-plate` (worn from
+Lance-Constable). Partners: `partner-<id>`. Keepers stand as the first idle frame. Check with `tests/cast_shots.gd`.

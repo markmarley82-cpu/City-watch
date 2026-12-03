@@ -5,15 +5,15 @@ extends RefCounted
 ## dist/guild-interiors/assets/recruit-motion-hd (rooms, 192×192 cells).
 
 const LIST := {
-	"human": {"name": "Human", "card": "City lad", "file": "watch-recruit", "visible": 117.0, "size": 1.0,
+	"human": {"name": "Human", "card": "City lad", "file": "watch-recruit", "visible": 340.0, "cast": "recruit-human", "size": 1.0,
 		"blurb": "The standard recruit. Fits the uniform, mostly."},
-	"human-female": {"name": "Human", "card": "City lass", "file": "watch-recruit-female", "visible": 117.0, "size": 1.0,
+	"human-female": {"name": "Human", "card": "City lass", "file": "watch-recruit-female", "visible": 340.0, "cast": "recruit-human-female", "size": 1.0,
 		"blurb": "The Watch takes anyone who can walk, talk and stop a cart."},
-	"human-dark": {"name": "Human", "card": "Docks lad", "file": "watch-recruit-dark", "visible": 117.0, "size": 1.0,
+	"human-dark": {"name": "Human", "card": "Docks lad", "file": "watch-recruit-dark", "visible": 340.0, "cast": "recruit-human-dark", "size": 1.0,
 		"blurb": "Born in the city, knows which streets bite."},
-	"dwarf": {"name": "Dwarf", "card": "Dwarf", "file": "dwarf-recruit", "visible": 88.0, "size": 0.74,
+	"dwarf": {"name": "Dwarf", "card": "Dwarf", "file": "dwarf-recruit", "visible": 240.0, "cast": "recruit-dwarf", "size": 0.74,
 		"blurb": "Short, stubborn and very hard to knock over."},
-	"troll": {"name": "Troll", "card": "Troll", "file": "troll-recruit", "visible": 154.0, "size": 1.33,
+	"troll": {"name": "Troll", "card": "Troll", "file": "troll-recruit", "visible": 419.0, "cast": "recruit-troll", "size": 1.33,
 		"blurb": "Big, slow to anger, and the helmet needed a bit of work."},
 }
 const ORDER := ["human", "human-female", "human-dark", "dwarf", "troll"]
@@ -29,30 +29,25 @@ static func has_breastplate(game) -> bool:
 	return game != null and game.rank_level() >= 1
 
 
-static func compose(body_path: String, plate_path: String, armoured: bool) -> Texture2D:
-	var body := load(body_path) as Texture2D
-	if not armoured or not ResourceLoader.exists(plate_path):
-		return body
-	var img: Image = body.get_image()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
-	var plate: Image = (load(plate_path) as Texture2D).get_image()
-	if plate.is_compressed():
-		plate.decompress()
-	plate.convert(Image.FORMAT_RGBA8)
-	img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
-	return ImageTexture.create_from_image(img)
+const CELL := Vector2i(320, 448)
 
 
-static func fight_sheet(look: Dictionary, folder: String, armoured := false) -> Texture2D:
-	var base := "res://assets/recruit-hd/" + folder + "/" + str(look["file"])
-	return compose(base + "-body.webp", base + "-watch-breastplate.webp", armoured)
+static func _cast_name(look: Dictionary, armoured: bool) -> String:
+	return str(look["cast"]) + ("-plate" if armoured else "")
+
+
+static func foot(look: Dictionary) -> Vector2:
+	return load("res://scripts/cast.gd").sheet("street", str(look["cast"]))["foot"]
+
+
+static func fight_path(look: Dictionary, armoured := false) -> String:
+	## The combat sheet: nine rows of six 320x448 cells.
+	return load("res://scripts/cast.gd").sheet("combat", _cast_name(look, armoured))["path"]
 
 
 static func room_sheet(look: Dictionary, armoured := false) -> Texture2D:
-	var base := "res://assets/recruit/" + str(look["file"])
-	return compose(base + "-body.webp", base + "-watch-breastplate.webp", armoured)
+	## The street and room sheet: idle and walk rows of six 320x448 cells.
+	return load(load("res://scripts/cast.gd").sheet("street", _cast_name(look, armoured))["path"])
 
 
 static func set_room_atlas(frames: SpriteFrames, tex: Texture2D) -> void:
