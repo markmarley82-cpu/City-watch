@@ -43,5 +43,30 @@ func _initialize() -> void:
 			await _save("3-counter")
 		if not fight.busy and i > 40: break
 	print("counter shown: ", caught, "  you ", fight.logic.get_actor("you")["hp"], " foe ", fight.logic.target().get("hp"))
+	# Detritus and the Piecemaker, against Hobb and his collector.
+	for x in main.get_children():
+		if x is CanvasLayer: x.queue_free()
+	for i in 6: await process_frame
+	game.state["partner"] = "detritus"
+	game.state["merit"] = 45
+	var layer := CanvasLayer.new()
+	main.add_child(layer)
+	fight = load("res://scripts/battle.gd").new()
+	fight.logic = load("res://scripts/battle_logic.gd").bridge_hobb(5)
+	fight.logic.equip("detritus", 3)
+	layer.add_child(fight)
+	for i in 30: await process_frame
+	print("partner ", fight.logic.partner_id, " can ", fight.logic.can_use_special())
+	await _save("4-menu-special")
+	fight._on_special()
+	var seen := false
+	for i in 900:
+		await process_frame
+		if not seen and fight.message.text.contains("Piecemaker"):
+			seen = true
+			for k in 10: await process_frame
+			await _save("5-piecemaker")
+		if not fight.busy and i > 40: break
+	print("piecemaker shown ", seen, " foes ", fight.logic.actors.filter(func(a): return a["team"] == "foe").map(func(a): return [a["name"], a["status"], a["stunned"]]))
 	game.reset()
 	quit()

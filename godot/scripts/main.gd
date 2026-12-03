@@ -625,6 +625,8 @@ func _city_fight(kind: String) -> void:
 	city.visible = false
 	city.set_process(false)
 	city.ui.visible = false
+	if city.light_rect != null:
+		city.light_rect.visible = false   # the night layer would otherwise sit over the fight
 	Audio.scene("pursuit")
 	var layer := CanvasLayer.new()
 	add_child(layer)

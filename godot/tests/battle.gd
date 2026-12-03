@@ -11,6 +11,7 @@ func _initialize() -> void:
 	# Each partner, as a corporal, in the hardest fight.
 	for p in ["nobby", "carrot", "angua", "detritus", "cheery"]:
 		_run("hobb", "attack only", p, 3)
+		_run("hobb", "counters", p, 3)
 	quit()
 
 
@@ -38,6 +39,8 @@ func _player(b, style: String) -> void:
 		# Answers what the foe is about to do.
 		if b.arrest_ready(t):
 			b.player_talk(t["id"]); return
+		if b.round_no >= 2 and b.can_use_special():
+			b.partner_special(t["id"]); return
 		var want := ""
 		if not t["stunned"] and not t["floored"]:
 			want = {"heavy": "guard", "grab": "bash", "bolt": "trip", "winded": "smash"}.get(t["intent"], "")

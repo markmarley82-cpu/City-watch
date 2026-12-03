@@ -351,6 +351,10 @@ func _show_commands() -> void:
 	_cmd_button("3   Item  ›", _open_items, "Dibbler's sausages and bandages.")
 	_cmd_button("4   " + talk, _on_talk, "Talk him into giving up, or cuff him once he's beaten.")
 	_cmd_button("5   Run", _on_run, "Back off and let him go.")
+	if Logic.SPECIALS.has(logic.partner_id):
+		var sp: Dictionary = Logic.SPECIALS[logic.partner_id]
+		var used: String = "" if logic.can_use_special() else "   (used)"
+		_cmd_button("6   %s: %s%s" % [logic.partner_info["name"], sp["name"], used], _on_special, str(sp["text"]) + " Once a fight.", logic.can_use_special())
 	first.call_deferred("grab_focus")
 	# Keep the teaching hint showing until the player moves off the first command.
 	hint_label.set_deferred("text", logic.hint())
@@ -399,6 +403,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_3: _open_items()
 		KEY_4: _on_talk()
 		KEY_5: _on_run()
+		KEY_6:
+			if not logic.can_use_special():
+				return
+			_on_special()
 		_: return
 	get_viewport().set_input_as_handled()
 
@@ -440,6 +448,13 @@ func _on_item(id: String) -> void:
 
 func _on_talk() -> void:
 	_pick_target("Talk to, or arrest,", func(id: String): _act(logic.player_talk(id)))
+
+
+func _on_special() -> void:
+	if Logic.SPECIALS[logic.partner_id]["target"]:
+		_pick_target(str(Logic.SPECIALS[logic.partner_id]["name"]) + " on", func(id: String): _act(logic.partner_special(id)))
+	else:
+		_act(logic.partner_special())
 
 
 func _on_run() -> void:
@@ -542,6 +557,14 @@ func _play(events: Array) -> void:
 				_play_anim(target, "down")
 				_pop(target, "Floored!", Color("ffd36b"))
 				_shake(7.0)
+			"warning":
+				_play_anim("partner", "guard")
+				_pop("partner", "Piecemaker!", Color("ffb04a"), 60)
+				_shake(14.0)
+				_white_flash()
+			"floor_mark":
+				_pop(target, "Opening!", Color("ffd36b"))
+				_spark(target, Color("ffd36b"), 0.9)
 			"whistle":
 				_pop("you", "Phweeeep!", Color("9fd0ff"), 54)
 				_play_anim("partner", "walk")

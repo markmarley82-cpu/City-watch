@@ -243,3 +243,9 @@ swing and his second a big one, so the opening fight teaches the guard. New move
 Shove (Lance-Constable; +3 on a floored or off-balance foe), Whistle (Constable; once a fight, partner acts twice).
 Blows shake the screen, spark and knock back. `tests/battle.gd` plays each fight 1000 times in four styles;
 `tests/counter_shots.gd` shows a tell and a counter on screen.
+
+Partner specials (`BattleLogic.SPECIALS`, command 6, once a fight, in place of your move) follow the browser game's
+patrol mentors and Quill's partner lore file on Mark's Google Drive
+(`CW_QUILL_Partner_Lore_Uniforms_Weapons_Skills_Traits_v1.0`): Nobby distracts, Carrot appeals, Angua intercepts,
+Cheery spots an opening, and Detritus levels the Piecemaker (his converted siege bow) as a warning. It is never
+fired at people: the lore file is firm on that. Cheery has no axe, for the same reason.

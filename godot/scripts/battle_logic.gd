@@ -17,6 +17,15 @@ const SKILLS := {
 	"shove": {"name": "Shove", "stamina": 4, "rank": 1, "text": "2–3 damage. Breaks a grab before it lands. +3 if he's on the floor or off balance."},
 	"whistle": {"name": "Blow your whistle", "stamina": 6, "rank": 2, "once": true, "text": "Once a fight: your partner wades in and acts twice, right now."},
 }
+## What you can ask your partner for, once a fight, in place of your own move.
+## Names and ideas follow the browser game's patrol mentors.
+const SPECIALS := {
+	"nobby": {"name": "Street distraction", "target": true, "text": "Nobby does something unspeakable nearby. One foe loses his turn and the next hit on him does +3."},
+	"carrot": {"name": "Commanding appeal", "target": true, "text": "Carrot asks him, nicely, to stop. Twice as likely to work as your own talk; if not, Carrot covers you."},
+	"angua": {"name": "Intercept", "target": true, "text": "Angua gets round behind him. 2 damage, he loses his turn, and he won't be running anywhere."},
+	"detritus": {"name": "Piecemaker warning", "target": false, "text": "Detritus levels the Piecemaker, his converted siege bow. No shot fired: he isn't allowed. Anyone already hurting gives up; the rest freeze for a turn."},
+	"cheery": {"name": "Spot an opening", "target": true, "text": "Cheery points out where he's weak. The next hit on him does +3, and she patches you up for 4."},
+}
 ## What a foe is about to do, shown before his turn so you can answer it.
 const INTENTS := {
 	"swing": {"tag": "", "tell": ""},
@@ -43,6 +52,7 @@ var scene := {}                 # how the screen should look: backdrop, sprites,
 var partner_id := "nobby"
 var rank := 0                   # your rank level: later moves unlock with it
 var whistled := false
+var special_used := false
 var intents_on := true          # foes show what they are about to do
 var partner_info: Dictionary = load("res://scripts/partners.gd").LIST["nobby"]
 
@@ -363,6 +373,56 @@ func player_skill(id: String, target_id := "") -> Array:
 	return _end_turn(ev)
 
 
+func can_use_special() -> bool:
+	return not special_used and SPECIALS.has(partner_id) and get_actor("partner").get("status", "") == "ok"
+
+
+func partner_special(target_id := "") -> Array:
+	## Your partner's own trick, once a fight, in place of your move.
+	special_used = true
+	var mate := get_actor("partner")
+	var t := target(target_id)
+	var ev: Array = []
+	match partner_id:
+		"nobby":
+			t["stunned"] = true
+			t["floored"] = true
+			t["intent"] = "swing"
+			ev.append({"type": "stun", "by": "partner", "target": t["id"], "text": "\"Oi! Is that your purse on the floor?\" It isn't. By the time " + str(t["name"]) + " looks up again, Nobby is somewhere else and you aren't."})
+		"carrot":
+			var chance: float = minf(0.95, 0.35 + 0.9 * (1.0 - float(t["hp"]) / t["max_hp"]))
+			if rng.randf() < chance:
+				t["status"] = "arrested"
+				ev.append({"type": "arrest", "by": "partner", "target": t["id"], "text": "\"I think you'd feel better if you put that down,\" says Carrot, and means it. " + str(t["name"]) + " finds that he would."})
+			else:
+				get_actor("you")["guarding"] = true
+				ev.append({"type": "guard", "by": "partner", "text": "Carrot appeals to " + str(t["name"]) + "'s better nature. It's in there somewhere, but not today. He steps in front of you instead."})
+		"angua":
+			ev.append(_hit(mate, t, 2, "Angua is behind " + str(t["name"]) + " before he's finished looking at where she was."))
+			if t["status"] == "ok":
+				t["stunned"] = true
+				t["can_flee"] = false
+				t["intent"] = "swing"
+				ev.append({"type": "stun", "by": "partner", "target": t["id"], "text": str(t["name"]) + " decides, on reflection, to stay exactly where he is."})
+		"detritus":
+			ev.append({"type": "warning", "by": "partner", "text": "Detritus unslings the Piecemaker, a siege bow rebuilt to be carried by one troll, loaded with a whole bundle of arrows. The Commander has forbidden him to fire it at people. Nobody here knows that. \"Dis is your one warning,\" he says."})
+			for f in foes():
+				if f["hp"] <= ceili(f["max_hp"] * 0.6):
+					f["status"] = "arrested"
+					ev.append({"type": "arrest", "target": f["id"], "text": str(f["name"]) + " has his hands up before the string has finished creaking."})
+				else:
+					f["stunned"] = true
+					f["intent"] = "swing"
+					ev.append({"type": "stun", "target": f["id"], "text": str(f["name"]) + " goes very still. No shot is fired, which is the kindest thing that happens to the street all day."})
+		"cheery":
+			t["floored"] = true
+			var you := get_actor("you")
+			var heal := mini(4, int(you["max_hp"]) - int(you["hp"]))
+			you["hp"] += heal
+			ev.append({"type": "floor_mark", "by": "partner", "target": t["id"], "text": "\"He's favouring his left knee,\" says Cheery, not looking up from your arm. (Next hit on him +3, +%d health)" % heal})
+	return _end_turn(ev)
+
+
 func player_item(id: String) -> Array:
 	var you := get_actor("you")
 	items[id] = int(items[id]) - 1
@@ -496,7 +556,7 @@ func _partner_turn(me: Dictionary) -> Array:
 				var heal := mini(6, you["max_hp"] - you["hp"])
 				you["hp"] += heal
 				return [{"type": "heal", "by": "partner", "target": "you", "amount": heal, "text": "Cheery slaps a dressing on your worst cut. (+%d health)" % heal}]
-			return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Cheery brings her little axe down on " + t["name"] + "'s foot.")]
+			return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Cheery kicks " + t["name"] + " in the shin. The boots have heels, and iron in them.")]
 	# Nobby
 	if roll < 0.55:
 		return [_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), "Nobby gets a sly kick in on " + t["name"] + ".")]
