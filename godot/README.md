@@ -233,3 +233,13 @@ Every figure now comes from one painted set: `assets/cast/street/<name>.webp` (6
 (height and where the feet are). `scripts/cast.gd` looks sheets up; anything that still asks for an old sheet by
 file name gets the new one of the same name. Recruits: `recruit-<look>` and `recruit-<look>-plate` (worn from
 Lance-Constable). Partners: `partner-<id>`. Keepers stand as the first idle frame. Check with `tests/cast_shots.gd`.
+
+## Fights: tells and counters
+
+Each foe shows what he is about to do before his turn (`BattleLogic.INTENTS`, a plate over his head and the hint
+line): a big swing (Guard: take nothing and hit back free), a grab (Shield bash or Shove first; a guard won't stop
+it), bolting (Trip him), or out of breath (Truncheon smash does half as much again). His first move is a plain
+swing and his second a big one, so the opening fight teaches the guard. New moves: Trip (floors him, next hit +3),
+Shove (Lance-Constable; +3 on a floored or off-balance foe), Whistle (Constable; once a fight, partner acts twice).
+Blows shake the screen, spark and knock back. `tests/battle.gd` plays each fight 1000 times in four styles;
+`tests/counter_shots.gd` shows a tell and a counter on screen.

@@ -270,10 +270,13 @@ func _build_hud() -> void:
 	bottom.offset_bottom = -24
 	bottom.offset_top = -250
 	bottom.add_theme_constant_override("separation", 20)
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN   # a long move list grows upwards, not off the screen
 	add_child(bottom)
 
 	var msg_panel := _panel(UI.parchment_style())
 	msg_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	msg_panel.size_flags_vertical = Control.SIZE_SHRINK_END
+	msg_panel.custom_minimum_size = Vector2(0, 226)
 	var parch: StyleBoxTexture = msg_panel.get_theme_stylebox("panel")
 	parch.content_margin_top = 30
 	parch.content_margin_bottom = 30
@@ -298,6 +301,7 @@ func _build_hud() -> void:
 
 	menu_panel = _panel(_dark_style())
 	menu_panel.custom_minimum_size = Vector2(420, 0)
+	menu_panel.size_flags_vertical = Control.SIZE_SHRINK_END
 	bottom.add_child(menu_panel)
 	menu = VBoxContainer.new()
 	menu.add_theme_constant_override("separation", 4)
@@ -356,7 +360,7 @@ func _open_skills() -> void:
 	submenu = "skill"
 	_clear_menu()
 	var first: Button = null
-	for id in Logic.SKILLS:
+	for id in logic.skills():
 		var s: Dictionary = Logic.SKILLS[id]
 		var cost := "" if s["stamina"] == 0 else "   (%d stamina)" % s["stamina"]
 		var b := _cmd_button(s["name"] + cost, _on_skill.bind(id), s["text"], logic.can_use_skill(id))
@@ -424,7 +428,7 @@ func _on_attack() -> void:
 
 
 func _on_skill(id: String) -> void:
-	if id == "guard":
+	if id == "guard" or id == "whistle":
 		_act(logic.player_skill(id))
 	else:
 		_pick_target(Logic.SKILLS[id]["name"] + " on", func(t: String): _act(logic.player_skill(id, t)))
@@ -490,8 +494,12 @@ func _sound(e: Dictionary) -> void:
 			Audio.play("guard")
 		"heal", "item":
 			Audio.play("bandage")
-		"stun":
+		"stun", "floor":
 			Audio.play("shove")
+		"counter":
+			Audio.play("guard")
+		"whistle":
+			Audio.play("whistle")
 		"arrest":
 			Audio.play("arrest")
 		"lost":
@@ -521,6 +529,22 @@ func _play(events: Array) -> void:
 				else:
 					_dodge(by, target)
 					_pop(target, "Miss", Color("e8e0c8"))
+			"intent":
+				_pop(by, str(Logic.INTENTS[e["intent"]]["tag"]) + "!", Color("ffb04a"), 34)
+				_play_anim(by, "guard" if e["intent"] == "winded" else "shove")
+			"counter":
+				_pop(target, "Counter!", Color("8fe07a"), 60)
+				_shake(8.0)
+				_spark(target, Color("b9f29a"), 1.1)
+				if target != "you":
+					_play_anim(target, "hit")
+			"floor":
+				_play_anim(target, "down")
+				_pop(target, "Floored!", Color("ffd36b"))
+				_shake(7.0)
+			"whistle":
+				_pop("you", "Phweeeep!", Color("9fd0ff"), 54)
+				_play_anim("partner", "walk")
 			"stun":
 				_play_anim(target, "hit")
 				_shake(10.0)
@@ -697,6 +721,41 @@ func _pop(id: String, text: String, colour: Color, size := 46) -> void:
 	tw.finished.connect(l.queue_free)
 
 
+var tags := {}
+
+
+func _refresh_tags() -> void:
+	## A plate over each foe saying what he is about to do.
+	for id in holders:
+		var text: String = logic.intent_tag(id)
+		if not tags.has(id):
+			var plate := PanelContainer.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.1, 0.07, 0.04, 0.88)
+			sb.border_color = Color("ffb04a")
+			sb.set_border_width_all(2)
+			sb.set_corner_radius_all(6)
+			sb.content_margin_left = 14
+			sb.content_margin_right = 14
+			sb.content_margin_top = 6
+			sb.content_margin_bottom = 6
+			plate.add_theme_stylebox_override("panel", sb)
+			plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			plate.z_index = 30
+			var l := Label.new()
+			l.add_theme_font_size_override("font_size", 24)
+			l.add_theme_color_override("font_color", Color("ffe3a0"))
+			plate.add_child(l)
+			add_child(plate)
+			tags[id] = plate
+		var p: PanelContainer = tags[id]
+		p.visible = text != "" and logic.result == ""
+		if p.visible:
+			(p.get_child(0) as Label).text = text
+			p.reset_size()
+			p.position = home[id] - Vector2(p.get_combined_minimum_size().x / 2.0, heights[id] + 78)
+
+
 func _refresh() -> void:
 	for id in hp_bars:
 		var a: Dictionary = logic.get_actor(id)
@@ -708,6 +767,7 @@ func _refresh() -> void:
 		var fill: StyleBoxFlat = b.get_theme_stylebox("fill")
 		fill.bg_color = Color("5fa043") if share > 0.5 else (Color("d1a23c") if share > 0.25 else Color("c8452f"))
 		hp_bars[id]["label"].text = "%d/%d" % [a["hp"], a["max_hp"]]
+	_refresh_tags()
 	var you: Dictionary = logic.get_actor("you")
 	sta_bar.max_value = you["max_sta"]
 	sta_bar.value = you["sta"]

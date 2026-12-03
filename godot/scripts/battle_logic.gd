@@ -12,13 +12,24 @@ const SAUSAGE_COST := 10
 const SKILLS := {
 	"smash": {"name": "Truncheon smash", "stamina": 8, "text": "A big two-handed swing. 6–8 damage."},
 	"bash": {"name": "Shield bash", "stamina": 5, "text": "2 damage and he loses his next turn."},
-	"guard": {"name": "Guard", "stamina": 0, "text": "Brace yourself: halves the next hit and gets back 6 stamina."},
+	"guard": {"name": "Guard", "stamina": 0, "text": "Brace: halves the next hit, +6 stamina. Against a big swing you take nothing and hit back for free."},
+	"trip": {"name": "Trip", "stamina": 3, "text": "1 damage and he's on the floor: the next hit on him does +3. Stops a runner dead."},
+	"shove": {"name": "Shove", "stamina": 4, "rank": 1, "text": "2–3 damage. Breaks a grab before it lands. +3 if he's on the floor or off balance."},
+	"whistle": {"name": "Blow your whistle", "stamina": 6, "rank": 2, "once": true, "text": "Once a fight: your partner wades in and acts twice, right now."},
+}
+## What a foe is about to do, shown before his turn so you can answer it.
+const INTENTS := {
+	"swing": {"tag": "", "tell": ""},
+	"heavy": {"tag": "Winding up a big swing", "tell": "%s draws his arm right back. This one is going to hurt.", "answer": "Guard now: you'll take nothing and hit back for free."},
+	"grab": {"tag": "Going to grab you", "tell": "%s spreads his hands and comes in low, looking for a hold.", "answer": "Hit him first with a Shield bash or a Shove. A guard won't stop a grab."},
+	"bolt": {"tag": "Eyeing the way out", "tell": "%s keeps glancing past you at the open street.", "answer": "Trip him before he runs."},
+	"winded": {"tag": "Out of breath", "tell": "%s is bent over, getting his breath back.", "answer": "Hit him hard now: a Truncheon smash does half as much again."},
 }
 const ITEMS := {
 	"sausage": {"name": "Dibbler's sausage", "text": "+20 stamina, but costs 10 health. Not at 10 health or less."},
 	"bandage": {"name": "Bandage", "text": "+10 health."},
 }
-const NEEDS_TARGET := ["attack", "smash", "bash", "talk"]
+const NEEDS_TARGET := ["attack", "smash", "bash", "trip", "shove", "talk"]
 
 var actors: Array = []          # dictionaries, see _actor()
 var order: Array = []           # actor ids in turn order
@@ -30,12 +41,16 @@ var rng := RandomNumberGenerator.new()
 var flee_below := 0.25          # a foe that can flee may try below this share of health
 var scene := {}                 # how the screen should look: backdrop, sprites, words
 var partner_id := "nobby"
+var rank := 0                   # your rank level: later moves unlock with it
+var whistled := false
+var intents_on := true          # foes show what they are about to do
 var partner_info: Dictionary = load("res://scripts/partners.gd").LIST["nobby"]
 
 
 func _actor(id: String, name: String, team: String, hp: int, stamina: int, hit: Vector2i, can_flee := false) -> Dictionary:
 	return {"id": id, "name": name, "team": team, "hp": hp, "max_hp": hp, "sta": stamina, "max_sta": stamina,
-		"hit": hit, "guarding": false, "stunned": false, "status": "ok", "can_flee": can_flee}
+		"hit": hit, "guarding": false, "stunned": false, "status": "ok", "can_flee": can_flee,
+		"intent": "swing", "floored": false, "acted": 0}
 
 
 static func _new(seed_value: int) -> RefCounted:
@@ -164,6 +179,7 @@ func equip(partner: String, rank_level: int) -> void:
 	p["max_hp"] = partner_info["hp"]
 	p["hit"] = partner_info["hit"]
 	var you := get_actor("you")
+	rank = rank_level
 	if rank_level >= 1:
 		you["max_hp"] += 5
 		you["hp"] += 5
@@ -208,8 +224,53 @@ func target(id := "") -> Dictionary:
 	return list[0] if not list.is_empty() else {}
 
 
+func skills() -> Array:
+	## The moves you know at your rank, in menu order.
+	var out: Array = []
+	for id in SKILLS:
+		if rank >= int(SKILLS[id].get("rank", 0)):
+			out.append(id)
+	return out
+
+
 func can_use_skill(id: String) -> bool:
+	if rank < int(SKILLS[id].get("rank", 0)):
+		return false
+	if id == "whistle" and (whistled or get_actor("partner").get("status", "") != "ok"):
+		return false
 	return get_actor("you")["sta"] >= SKILLS[id]["stamina"]
+
+
+func intent_tag(id: String) -> String:
+	## The short label over a foe's head: what he is about to do.
+	var a := get_actor(id)
+	if a.is_empty() or a["status"] != "ok" or a["team"] != "foe":
+		return ""
+	if a["stunned"]:
+		return "Off balance"
+	if a["floored"]:
+		return "On the floor"
+	return str(INTENTS[a["intent"]]["tag"])
+
+
+func _plan(me: Dictionary) -> Array:
+	## Decides a foe's next move and says so. His first is a plain swing, his second
+	## a big one, so the first fight teaches the guard; after that it varies.
+	if not intents_on or me["status"] != "ok":
+		return []
+	me["acted"] = int(me["acted"]) + 1
+	var pick := "swing"
+	if me["can_flee"] and round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.45:
+		pick = "bolt"
+	elif me["acted"] == 1:
+		pick = "heavy"
+	else:
+		var roll := rng.randf()
+		pick = "swing" if roll < 0.5 else ("heavy" if roll < 0.67 else ("grab" if roll < 0.81 else "winded"))
+	me["intent"] = pick
+	if pick == "swing":
+		return []
+	return [{"type": "intent", "by": me["id"], "intent": pick, "text": str(INTENTS[pick]["tell"]) % me["name"]}]
 
 
 func can_use_item(id: String) -> String:
@@ -248,12 +309,53 @@ func player_skill(id: String, target_id := "") -> Array:
 	you["sta"] -= SKILLS[id]["stamina"]
 	match id:
 		"smash":
-			ev.append(_hit(you, t, rng.randi_range(6, 8), "A full swing at " + _them(t) + ", all shoulder. That one landed."))
+			var big := rng.randi_range(6, 8)
+			var line := "A full swing at " + _them(t) + ", all shoulder. That one landed."
+			if t["intent"] == "winded" and not t["stunned"]:
+				big = big * 3 / 2
+				line = "He's still bent double when the truncheon arrives. That one really landed."
+			ev.append(_hit(you, t, big, line))
 		"bash":
+			var was_grab: bool = t["intent"] == "grab"
 			ev.append(_hit(you, t, 2, "You barge into " + _them(t) + " shield first."))
 			if t["status"] == "ok":
 				t["stunned"] = true
-				ev.append({"type": "stun", "target": t["id"], "text": t["name"] + " staggers and loses his footing."})
+				if was_grab:
+					t["intent"] = "swing"
+					ev.append({"type": "counter", "target": t["id"], "text": t["name"] + " came in for a hold and met the shield instead."})
+				else:
+					ev.append({"type": "stun", "target": t["id"], "text": t["name"] + " staggers and loses his footing."})
+		"trip":
+			ev.append(_hit(you, t, 1, "You hook a boot round " + _them(t) + "'s ankle."))
+			if t["status"] == "ok":
+				t["floored"] = true
+				var went: String = str(t["name"]) + " goes down on the cobbles."
+				if t["intent"] == "bolt":
+					t["intent"] = "swing"
+					went = str(t["name"]) + " was half turned to run. He goes down flat instead."
+					ev.append({"type": "counter", "target": t["id"], "text": went})
+				else:
+					ev.append({"type": "floor", "target": t["id"], "text": went})
+		"shove":
+			var push := rng.randi_range(2, 3)
+			var how := "You put your shoulder into " + _them(t) + "."
+			if t["floored"] or t["stunned"]:
+				push += 3
+				t["floored"] = false
+				how = "You send " + _them(t) + " into the nearest hard thing. It was already having a bad day."
+			var grabbing: bool = t["intent"] == "grab"
+			ev.append(_hit(you, t, push, how, false))
+			if grabbing and t["status"] == "ok":
+				t["intent"] = "swing"
+				t["stunned"] = true
+				ev.append({"type": "counter", "target": t["id"], "text": t["name"] + " was reaching for you. Now he's reaching for his balance."})
+		"whistle":
+			whistled = true
+			ev.append({"type": "whistle", "by": "you", "text": "You blow three sharp blasts. " + str(get_actor("partner")["name"]) + " takes it personally."})
+			var mate := get_actor("partner")
+			for i in 2:
+				if not foes().is_empty():
+					ev.append_array(_partner_turn(mate))
 		"guard":
 			you["guarding"] = true
 			you["sta"] = mini(you["max_sta"], you["sta"] + 6)
@@ -319,18 +421,53 @@ func ai_turn() -> Array:
 		ev.append({"type": "stunned", "by": me["id"], "text": me["name"] + " is still finding his feet."})
 		return _end_turn(ev)
 	if me["team"] == "foe":
-		if me["can_flee"] and round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.12:
+		if me["floored"]:
+			me["floored"] = false
+			if me["intent"] == "bolt":
+				me["intent"] = "swing"
+			ev.append({"type": "stunned", "by": me["id"], "text": me["name"] + " picks himself up off the cobbles."})
+			ev.append_array(_plan(me))
+			return _end_turn(ev)
+		var wants_out: bool = me["intent"] == "bolt" or (not intents_on and me["can_flee"] and round_no >= 3 and me["hp"] <= ceili(me["max_hp"] * flee_below) and rng.randf() < 0.12)
+		if wants_out:
 			if partner_id == "angua" and get_actor("partner")["status"] == "ok":
 				me["stunned"] = true
+				me["intent"] = "swing"
 				ev.append({"type": "stun", "by": "partner", "target": me["id"], "text": me["name"] + " makes a break for it. Angua is there first. He sits down again, quickly."})
 				return _end_turn(ev)
-			me["status"] = "fled"
-			result = "escaped"
-			ev.append({"type": "escape", "by": me["id"], "text": me["name"] + " shoves past and legs it into the crowd!"})
-			return ev
+			if not intents_on or rng.randf() < 0.7:
+				me["status"] = "fled"
+				result = "escaped"
+				ev.append({"type": "escape", "by": me["id"], "text": me["name"] + " shoves past and legs it into the crowd!"})
+				return ev
+			ev.append({"type": "idle", "by": me["id"], "text": me["name"] + " makes a dash for it and finds you in the way."})
+			ev.append_array(_plan(me))
+			return _end_turn(ev)
 		var watch := actors.filter(func(a): return a["team"] == "watch" and a["status"] == "ok")
-		var t: Dictionary = watch[0] if rng.randf() < 0.75 or watch.size() == 1 else watch[1]
-		ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), me["name"] + " goes for " + ("you" if t["id"] == "you" else t["name"]) + "."))
+		var you_t := get_actor("you")
+		match str(me["intent"]):
+			"heavy":
+				if you_t["guarding"]:
+					you_t["guarding"] = false
+					ev.append({"type": "miss", "by": me["id"], "target": "you", "text": me["name"] + " puts everything into it. You're braced, and it slides off."})
+					ev.append({"type": "counter", "target": "you", "text": "He's wide open."})
+					ev.append(_hit(you_t, me, rng.randi_range(you_t["hit"].x, you_t["hit"].y), "You hit back before he's got his balance."))
+				else:
+					ev.append(_hit(me, you_t, me["hit"].y + rng.randi_range(1, 2), me["name"] + " lands the big one. You feel it in your teeth."))
+			"grab":
+				you_t["guarding"] = false
+				var lost := mini(8, int(you_t["sta"]))
+				you_t["sta"] -= lost
+				ev.append(_hit(me, you_t, me["hit"].x, me["name"] + " gets both arms round you and squeezes. (−%d stamina)" % lost))
+			"winded":
+				var back := mini(2, int(me["max_hp"]) - int(me["hp"]))
+				me["hp"] += back
+				ev.append({"type": "idle", "by": me["id"], "text": me["name"] + " gets his breath back."})
+			_:
+				var t: Dictionary = watch[0] if rng.randf() < 0.75 or watch.size() == 1 else watch[1]
+				ev.append(_hit(me, t, rng.randi_range(me["hit"].x, me["hit"].y), me["name"] + " goes for " + ("you" if t["id"] == "you" else t["name"]) + "."))
+		if me["status"] == "ok":
+			ev.append_array(_plan(me))
 	else:
 		ev.append_array(_partner_turn(me))
 	return _end_turn(ev)
@@ -376,7 +513,11 @@ func _them(t: Dictionary) -> String:
 	return "him" if foes().size() <= 1 else t["name"]
 
 
-func _hit(by: Dictionary, t: Dictionary, amount: int, text: String) -> Dictionary:
+func _hit(by: Dictionary, t: Dictionary, amount: int, text: String, use_floor := true) -> Dictionary:
+	if use_floor and t.get("floored", false) and by["team"] != t["team"] and amount > 1:
+		amount += 3
+		t["floored"] = false
+		text += " He's on the floor and can't ride it."
 	if t["guarding"]:
 		amount = maxi(1, amount / 2)
 		text += " The guard takes most of it."
@@ -426,6 +567,10 @@ func hint() -> String:
 	for t in list:
 		if arrest_ready(t):
 			return t["name"] + " is beaten. Choose Talk / Arrest to put the cuffs on."
+	for t in list:
+		if not t["stunned"] and not t["floored"] and INTENTS[t["intent"]].has("answer"):
+			if t["intent"] == "bolt" or t["intent"] == "winded" or t["intent"] == "heavy" or t["intent"] == "grab":
+				return "%s: %s. %s" % [t["name"], str(INTENTS[t["intent"]]["tag"]).to_lower(), INTENTS[t["intent"]]["answer"]]
 	if you["hp"] <= ceili(you["max_hp"] * 0.25):
 		return "You're badly hurt. Guard, or use a bandage from Item."
 	if you["sta"] < SKILLS["smash"]["stamina"]:

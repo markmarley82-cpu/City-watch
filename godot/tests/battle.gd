@@ -6,7 +6,7 @@ const Logic := preload("res://scripts/battle_logic.gd")
 
 func _initialize() -> void:
 	for fight in ["lookout", "hobb", "thief", "brawl"]:
-		for style in ["sensible", "attack only", "random"]:
+		for style in ["sensible", "counters", "attack only", "random"]:
 			_run(fight, style, "nobby", 0)
 	# Each partner, as a corporal, in the hardest fight.
 	for p in ["nobby", "carrot", "angua", "detritus", "cheery"]:
@@ -34,6 +34,18 @@ func _run(fight: String, style: String, partner: String, lvl: int) -> void:
 func _player(b, style: String) -> void:
 	var t: Dictionary = b.target()
 	var you: Dictionary = b.get_actor("you")
+	if style == "counters":
+		# Answers what the foe is about to do.
+		if b.arrest_ready(t):
+			b.player_talk(t["id"]); return
+		var want := ""
+		if not t["stunned"] and not t["floored"]:
+			want = {"heavy": "guard", "grab": "bash", "bolt": "trip", "winded": "smash"}.get(t["intent"], "")
+		if want != "" and b.can_use_skill(want):
+			b.player_skill(want, t["id"]); return
+		if you["sta"] < 5:
+			b.player_skill("guard"); return
+		b.player_attack(t["id"]); return
 	if style == "attack only":
 		b.player_attack()
 		return
