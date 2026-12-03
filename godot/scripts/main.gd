@@ -71,6 +71,8 @@ func _room_for(door_id: String):
 
 func _ready() -> void:
 	_setup_input()
+	load("res://scripts/city.gd").fancy_light = Audio.lamp_light
+	RoomScene.fancy_light = Audio.lamp_light
 	var text := FileAccess.get_file_as_string("res://data/rooms.json")
 	var parsed = JSON.parse_string(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
@@ -379,6 +381,12 @@ func _show_settings() -> void:
 		vs.add_theme_font_size_override("font_size", 24)
 		vs.toggled.connect(Audio.set_vsync)
 		box.add_child(vs)
+	var lamps := CheckButton.new()
+	lamps.text = "Lamp light at night and firelight indoors"
+	lamps.button_pressed = Audio.lamp_light
+	lamps.add_theme_font_size_override("font_size", 24)
+	lamps.toggled.connect(Audio.set_lamp_light)
+	box.add_child(lamps)
 	var music := CheckButton.new()
 	music.text = "Music"
 	music.button_pressed = Audio.music_on

@@ -315,6 +315,7 @@ func _smooth(start: Vector2, points: Array) -> Array:
 # ---------------------------------------------------------------- play
 
 func _process(delta: float) -> void:
+	_tick_room_light(delta)
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
 			_close_dialogue()
@@ -477,8 +478,41 @@ func _update_foregrounds() -> void:
 
 # ---------------------------------------------------------------- on-screen text
 
+static var fancy_light := true    # firelight indoors (Settings: lamp light)
+var light_rect: ColorRect
+var light_time := 0.0
+
+
+func _add_room_light() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	light_rect = ColorRect.new()
+	light_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	light_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/room_light.gdshader")
+	light_rect.material = m
+	layer.add_child(light_rect)
+
+
+func _tick_room_light(delta: float) -> void:
+	if light_rect == null or player == null:
+		return
+	light_time += delta
+	var m: ShaderMaterial = light_rect.material
+	var t := get_viewport().get_canvas_transform()
+	m.set_shader_parameter("view", get_viewport().get_visible_rect().size)
+	m.set_shader_parameter("you", t * (player.global_position + Vector2(0, -40)))
+	m.set_shader_parameter("reach", 320.0 * t.get_scale().x)
+	m.set_shader_parameter("clock", light_time)
+
+
 func _build_ui(title_text: String) -> void:
+	if fancy_light:
+		_add_room_light()
 	ui = CanvasLayer.new()
+	ui.layer = 2
 	add_child(ui)
 
 	var title := Label.new()

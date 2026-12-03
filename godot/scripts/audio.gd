@@ -36,6 +36,7 @@ var fullscreen := false
 var display_mode := "windowed"   # "fullscreen" (borderless), "exclusive", "windowed"
 var window_size := Vector2i(1600, 900)
 var vsync := true
+var lamp_light := true    # real lamp light at night and firelight indoors
 var first_run := false
 const WINDOW_SIZES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const DISPLAY_MODES := [["fullscreen", "Fullscreen"], ["exclusive", "Exclusive fullscreen"], ["windowed", "Window"]]
@@ -94,6 +95,7 @@ func _load_settings() -> void:
 	fullscreen = display_mode != "windowed"
 	window_size = c.get_value("display", "window_size", window_size)
 	vsync = c.get_value("display", "vsync", vsync)
+	lamp_light = c.get_value("display", "lamp_light", lamp_light)
 	for action in DEFAULT_KEYS:
 		var saved = c.get_value("keys", action) if c.has_section_key("keys", action) else null
 		if typeof(saved) == TYPE_ARRAY and not saved.is_empty():
@@ -110,6 +112,7 @@ func save_settings() -> void:
 	c.set_value("display", "mode", display_mode)
 	c.set_value("display", "window_size", window_size)
 	c.set_value("display", "vsync", vsync)
+	c.set_value("display", "lamp_light", lamp_light)
 	for action in keys:
 		c.set_value("keys", action, keys[action])
 	c.save(SETTINGS)
@@ -202,6 +205,13 @@ func set_display_mode(mode: String) -> void:
 func set_window_size(size: Vector2i) -> void:
 	window_size = size
 	_apply_window()
+	save_settings()
+
+
+func set_lamp_light(on: bool) -> void:
+	lamp_light = on
+	load("res://scripts/city.gd").fancy_light = on
+	load("res://scripts/room.gd").fancy_light = on
 	save_settings()
 
 

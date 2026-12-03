@@ -214,3 +214,13 @@ Check with `tests/book_shots.gd` and `tests/oath_shot.gd`.
 Eleven more doors open (art #59-#62): Palace waiting room, Royal Bank, Royal Mint, Temple of Small Gods, Guild
 Archives, Old Crypt, cloth counter, dye works, lodging parlour, seamstress and a Shades tenement room; the Post
 Office, Market Hall, Dock Warehouse and Opera House now have keepers.
+
+## Lighting
+
+At night the streets use `shaders/street_light.gdshader`: the dark is laid over the finished picture and every lamp in
+view (up to 48, from each district's `lights`) lifts it again, with a slow flicker; your lantern does the same round
+you. A soft bloom (0.3) is on. Each night picks its own weather in `city.gd` (`NIGHTS`: clear, moonlit, dark or fog).
+Rain, cast shadows and the fake-depth emboss are in the shader and `City.fx` but off: they need more work.
+Rooms use `shaders/room_light.gdshader`: dimmer and warmer, with painted fires and candles glowing.
+Settings has one switch, "Lamp light at night and firelight indoors", which goes back to the old flat tint.
+Samples: `tests/light_shots.gd`.

@@ -1447,9 +1447,168 @@ func night_amount() -> float:
 	return 1.0
 
 
+static var fancy_light := true    # real lamp light at night (off: the old flat tint)
+## Extras on top of the lamp light. bloom/fog/rain/depth run 0..1.
+static var fx := {"shadows": false, "bloom": 0.3, "fog": 0.0, "rain": 0.0, "depth": 0.0, "ambient": Color(0.2, 0.24, 0.42)}
+static var auto_weather := true   # each night picks its own: clear, moonlit, dark or foggy
+static var night_kind := ""
+const NIGHTS := {
+	"clear": {"fog": 0.0, "ambient": Color(0.2, 0.24, 0.42)},
+	"moonlit": {"fog": 0.0, "ambient": Color(0.32, 0.4, 0.6)},
+	"dark": {"fog": 0.0, "ambient": Color(0.11, 0.13, 0.25)},
+	"fog": {"fog": 0.6, "ambient": Color(0.2, 0.24, 0.42)},
+}
+
+
+func _pick_night() -> void:
+	if not auto_weather:
+		return
+	if night_amount() < 0.02:
+		night_kind = ""
+		return
+	if night_kind != "":
+		return
+	var roll := randf()
+	night_kind = "clear" if roll < 0.4 else ("moonlit" if roll < 0.6 else ("dark" if roll < 0.75 else "fog"))
+	for k in NIGHTS[night_kind]:
+		fx[k] = NIGHTS[night_kind][k]
+
+var casts: Array = []    # {node, sprite, holder, cast, blob}
+
+
+func _cast_for(node: Node2D, spr: AnimatedSprite2D) -> void:
+	## A shadow thrown along the ground, away from the nearest lamp.
+	var holder := Node2D.new()
+	holder.show_behind_parent = true
+	holder.visible = false
+	var cast := AnimatedSprite2D.new()
+	cast.sprite_frames = spr.sprite_frames
+	cast.centered = spr.centered
+	cast.offset = spr.offset
+	cast.scale = spr.scale
+	cast.modulate = Color(0, 0, 0, 0.4)
+	holder.add_child(cast)
+	node.add_child(holder)
+	node.move_child(holder, 0)
+	var blob = null
+	for c in node.get_children():
+		if c is Polygon2D:
+			blob = c
+	casts.append({"node": node, "sprite": spr, "holder": holder, "cast": cast, "blob": blob})
+
+
+func _tick_casts() -> void:
+	if casts.is_empty() and fx["shadows"] and player != null:
+		_cast_for(player, player_sprite)
+		if partner != null:
+			_cast_for(partner, partner_sprite)
+		for p in people:
+			_cast_for(p["node"], p["sprite"])
+	var on: bool = fancy_light and fx["shadows"] and night_amount() > 0.3
+	var lamps: Array = data.get("lights", [])
+	for c in casts:
+		if not is_instance_valid(c["node"]):
+			continue
+		var holder: Node2D = c["holder"]
+		var show := false
+		if on and (c["node"] as Node2D).visible:
+			var here: Vector2 = (c["node"] as Node2D).position
+			var best := 380.0
+			var from := Vector2.ZERO
+			for l in lamps:
+				var lp := Vector2(l[0], l[1] + 58)
+				var d := Vector2(here.x - lp.x, (here.y - lp.y) * 1.75).length()
+				if d < best:
+					best = d
+					from = lp
+			if best < 380.0 and best > 14.0:
+				show = true
+				var dir := (here - from)
+				dir.y *= 0.6
+				dir = dir.normalized()
+				var stretch := 0.55 + 0.9 * (best / 380.0)
+				holder.transform = Transform2D(Vector2(1, 0), -dir * stretch, Vector2.ZERO)
+				var spr: AnimatedSprite2D = c["sprite"]
+				var cast: AnimatedSprite2D = c["cast"]
+				cast.animation = spr.animation
+				cast.frame = spr.frame
+				cast.flip_h = spr.flip_h
+				cast.modulate.a = 0.5 * (1.0 - best / 380.0) + 0.08
+		holder.visible = show
+		if c["blob"] != null:
+			(c["blob"] as CanvasItem).visible = not show
+var light_rect: ColorRect
+var light_time := 0.0
+
+
+func _add_fancy_light() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 1
+	add_child(layer)
+	light_rect = ColorRect.new()
+	light_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	light_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/street_light.gdshader")
+	light_rect.material = m
+	layer.add_child(light_rect)
+
+
+func _tick_fancy_light(delta: float) -> void:
+	## Hands the lamps in view to the shader, each with a slow flicker of its own.
+	if light_rect == null:
+		return
+	_pick_night()
+	var n := night_amount()
+	light_rect.visible = fancy_light and n > 0.02
+	if not light_rect.visible:
+		return
+	light_time += delta
+	var m: ShaderMaterial = light_rect.material
+	var to_screen := get_viewport().get_canvas_transform()
+	var view := get_viewport().get_visible_rect().size
+	var zoom := to_screen.get_scale().x
+	var at := PackedVector2Array()
+	var power := PackedVector2Array()
+	var reach := 330.0 * zoom
+	var i := 0
+	for p in data.get("lights", []):
+		i += 1
+		var sp: Vector2 = to_screen * Vector2(p[0], p[1] + 58)
+		if sp.x < -reach or sp.y < -reach or sp.x > view.x + reach or sp.y > view.y + reach:
+			continue
+		var flick := 1.0 + 0.05 * sin(light_time * (5.0 + (i % 5)) + i * 1.7) + 0.03 * sin(light_time * 13.0 + i)
+		at.append(sp)
+		power.append(Vector2(reach, 0.95 * flick))
+		if at.size() >= 46:
+			break
+	if _has("lantern") and player != null:
+		at.append(to_screen * (player.position + Vector2(0, -20)))
+		power.append(Vector2(300.0 * zoom, 0.8 + 0.04 * sin(light_time * 9.0)))
+	while at.size() < 48:
+		at.append(Vector2.ZERO)
+		power.append(Vector2(1, 0))
+	m.set_shader_parameter("night", n)
+	m.set_shader_parameter("cam", to_screen.affine_inverse() * Vector2.ZERO)
+	m.set_shader_parameter("zoom", zoom)
+	m.set_shader_parameter("clock", light_time)
+	m.set_shader_parameter("bloom", float(fx["bloom"]))
+	m.set_shader_parameter("fog", float(fx["fog"]))
+	m.set_shader_parameter("rain", float(fx["rain"]))
+	m.set_shader_parameter("depth", float(fx["depth"]))
+	var amb: Color = fx["ambient"]
+	m.set_shader_parameter("ambient", Vector3(amb.r, amb.g, amb.b))
+	_tick_casts()
+	m.set_shader_parameter("view", view)
+	m.set_shader_parameter("count", mini(48, data.get("lights", []).size() + 1))
+	m.set_shader_parameter("at", at)
+	m.set_shader_parameter("power", power)
+
+
 func _add_lights() -> void:
 	shade = CanvasModulate.new()
 	add_child(shade)
+	_add_fancy_light()
 	glow_layer = CanvasLayer.new()
 	glow_layer.layer = 1
 	glow_layer.follow_viewport_enabled = true
@@ -1474,12 +1633,13 @@ func _add_lights() -> void:
 		pool.material = add
 		pool.position = Vector2(p[0], p[1] + 64)
 		pool.scale = Vector2(0.95, 0.48)
+		pool.set_meta("pool", true)
 		glow_layer.add_child(pool)
 		var lamp := Sprite2D.new()   # the lantern itself
 		lamp.texture = tex
 		lamp.material = add
 		lamp.position = Vector2(p[0], p[1])
-		lamp.scale = Vector2(0.16, 0.16)
+		lamp.scale = Vector2(0.22, 0.22) if fancy_light else Vector2(0.16, 0.16)
 		glow_layer.add_child(lamp)
 	lantern_glow = Sprite2D.new()
 	lantern_glow.texture = tex
@@ -1499,11 +1659,16 @@ func _apply_light() -> void:
 	var dusk := Color(1.0, 0.8, 0.66)
 	var night := Color(0.36, 0.4, 0.6)
 	shade.color = Color.WHITE.lerp(dusk, minf(n * 2.0, 1.0)).lerp(night, maxf(n * 2.0 - 1.0, 0.0))
+	if fancy_light:
+		# The shader does the dark; keep only a warm cast at dusk here.
+		shade.color = Color.WHITE.lerp(dusk, minf(n * 2.0, 1.0) * (1.0 - maxf(n * 2.0 - 1.0, 0.0)))
 	glow_layer.visible = n > 0.02
 	for c in glow_layer.get_children():
 		(c as CanvasItem).modulate.a = n
+		if c.has_meta("pool"):
+			(c as CanvasItem).visible = not fancy_light
 	if lantern_glow != null:
-		lantern_glow.visible = _has("lantern") and n > 0.05
+		lantern_glow.visible = _has("lantern") and n > 0.05 and not fancy_light
 
 
 func _tick_imp(delta: float) -> void:
@@ -1526,6 +1691,7 @@ func _tick_imp(delta: float) -> void:
 
 func _tick_clock(delta: float) -> void:
 	_tick_imp(delta)
+	_tick_fancy_light(delta)
 	var g = _game()
 	if g == null:
 		return
