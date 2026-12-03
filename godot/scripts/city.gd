@@ -2157,7 +2157,7 @@ func _start_watch(s: Dictionary, place: String, t: Dictionary) -> void:
 	var open_spots: Array = []
 	for cc in cart_cells:
 		var dd := Vector2(Vector2i(cc) - from).length()
-		if dd >= 4.5 and dd <= 9.0:
+		if dd >= 5.5 and dd <= 9.5:
 			open_spots.append(Vector2i(cc))
 	if open_spots.size() >= 3:
 		open_spots.sort_custom(func(x, y): return x.x + x.y * 3 < y.x + y.y * 3)
@@ -2219,9 +2219,11 @@ func _tick_job(delta: float, moved: bool) -> void:
 	job["warn"] = maxf(0.0, float(job["warn"]) - delta)
 	if gap < 3.5:
 		job["meter"] = maxf(0.0, float(job["meter"]) - delta * 0.5)
+		if float(job["warn"]) <= 0.0:
+			# He stops and looks, once, then carries on with his round.
+			spr.flip_h = player.position.x > fig.position.x
+			job["pause"] = 1.2
 		job["warn"] = 1.5
-		spr.flip_h = player.position.x > fig.position.x
-		job["pause"] = maxf(float(job["pause"]), 0.6)
 	elif gap <= 11.0 and not moved:
 		job["meter"] = float(job["meter"]) + delta / 7.0
 	_job_hud(str(job["seen"]) if job["warn"] > 0.0 else (str(job["task"]) if gap <= 11.0 else "You’ve lost sight of him. Get a little closer."), true)

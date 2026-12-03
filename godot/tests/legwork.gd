@@ -82,6 +82,7 @@ func _initialize() -> void:
 		if c.job.is_empty(): break
 		if i == 12: await _save("5-watch-mid")
 		if i == 14: Engine.time_scale = 3.0
+		if i % 60 == 0: print("  i ", i, " meter ", snapped(c.job.get("meter", -1.0), 0.01), " gap ", Vector2(c.to_cell(c.player.position) - c.to_cell(c.job["node"].position)).length(), " warn ", c.job.get("warn"), " hud ", c.job_label.text.left(40), " moved ", c.player.position.distance_to(c._last_pos))
 	print("watch done: job ", c.job.is_empty(), " talking ", c.talking(), " scene done ", game.active()["done"].has("watch-collector"), " minutes ", int(game.active().get("minutes", 0)))
 	await _save("6-watch-end")
 	game.reset()
