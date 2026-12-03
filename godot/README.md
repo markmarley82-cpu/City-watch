@@ -200,3 +200,11 @@ rank and whether you've been in the papers); shops shut 22:00–06:00
 changes who is about and which incidents happen. Carts (`_move_carts`) deliver
 by trade. `audio.gd` `ambience()` layers street, crowd, river and hearth loops,
 quieter at night, plus footsteps. Test: `tests/city_life.gd`, `cart_shots.gd`.
+
+## Notebook and Dis-organiser
+
+`scripts/notebook.gd` is the browser game's leather Watch Notebook (art in `assets/ui/book`), with its seven tabs:
+Cases, Evidence, Suspects, Witnesses, Timeline, My Notes (typed, saved in `state["notes"]`) and Clippings.
+It opens over the streets (N) and the duty desk. On the streets the Dis-organiser sits bottom right with the
+clock; the imp is tired from midnight and exhausted from three, as in the browser game. Click it for the time
+and your orders. Check with `tests/book_shots.gd`.

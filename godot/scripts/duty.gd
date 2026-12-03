@@ -108,6 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		closed.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if book != null and is_instance_valid(book) and event.physical_keycode != KEY_N:
+			return
 		match event.physical_keycode:
 			KEY_N, KEY_TAB:
 				show_notebook()
@@ -429,49 +431,17 @@ func _accept(c: Dictionary) -> void:
 	show_home()
 
 
+var book: Control
+
+
 func show_notebook() -> void:
-	_clear()
-	_heading("Notebook")
-	var nxt = Partners.next_rank(Game.merit())
-	var record := "%s · %d merit · partner: %s" % [Game.rank_name(), Game.merit(), Partners.LIST[Game.partner()]["full"]]
-	if nxt != null:
-		record += " · %s at %d merit" % [nxt["name"], nxt["merit"]]
-	_info(record)
-	_gap()
-	if bridge.started():
-		var bp: Dictionary = bridge.page()
-		_label(BridgeCase.TITLE, 28, INK)
-		if bridge.in_progress():
-			if bp["evidence"].is_empty():
-				_info("No evidence yet.")
-			for e in bp["evidence"]:
-				_note(e)
-		else:
-			_info("✓  " + bridge._filed_line())
-		_gap()
-	var c = Game.active_case()
-	if c != null:
-		var a: Dictionary = Game.active()
-		_label(c["title"], 28, INK)
-		_info(c["brief"])
-		if a["clues"].is_empty():
-			_info("No evidence yet.")
-		for clue in a["clues"]:
-			var t: String = Game.clue_text(c, clue)
-			if t != "":
-				_note(t)
-		_gap()
-	var done: Dictionary = Game.state["completed"]
-	if not done.is_empty():
-		_label("Filed", 28, INK)
-		for id in done:
-			var rec: Dictionary = done[id]
-			var verdict := "case closed" if rec["outcome"] == "full" else "partial report"
-			_info("✓  %s — %s, %d merit. %s" % [rec["title"], verdict, int(rec["merit"]), rec.get("summary", "")])
-	if c == null and done.is_empty():
-		_say("Nothing written yet. Take a case.")
-	_gap()
-	_button("Back", show_home)
+	## The same leather notebook as on the streets.
+	if book != null and is_instance_valid(book):
+		if not book.typing():
+			book.close()
+		return
+	book = load("res://scripts/notebook.gd").open(self, Game, bridge)
+	book.closed.connect(func(): book = null)
 
 
 # ---------------------------------------------------------------- sign-up and the Bridge case

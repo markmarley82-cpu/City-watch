@@ -493,7 +493,7 @@ func _process(delta: float) -> void:
 		route.clear()
 		_step_keys(dir.normalized(), pace * delta)
 	else:
-		if mouse_walking and (panel == null or not panel.visible):
+		if mouse_walking and (not _busy()):
 			# Hold the mouse button down and you keep walking towards the pointer.
 			hold_timer -= delta
 			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -512,7 +512,7 @@ func _process(delta: float) -> void:
 			else:
 				player.position += to_go.normalized() * left
 				left = 0.0
-	if panel != null and panel.visible:
+	if _busy():
 		player.position = start
 		route.clear()
 	var moved := player.position - start
@@ -520,7 +520,7 @@ func _process(delta: float) -> void:
 	_try_cross(delta, moved)
 	since_incident += delta
 	# Every so often, between cases, something happens on your beat.
-	if walked > 900.0 and since_incident > 45.0 and (panel == null or not panel.visible):
+	if walked > 900.0 and since_incident > 45.0 and (not _busy()):
 		_maybe_incident()
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
@@ -578,7 +578,7 @@ func _process(delta: float) -> void:
 				pd = dd
 				near_person = p
 	var case_place := _case_place_here() if here_actions.is_empty() else ""
-	if case_place != "" and (panel == null or not panel.visible):
+	if case_place != "" and (not _busy()):
 		var first: Dictionary = _case_leads_at(case_place)[0]
 		prompt.text = _e() + str(first["label"])
 		enter_button.text = str(first["label"])
@@ -586,7 +586,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			show_case_lead(case_place)
 		return
-	if not here_actions.is_empty() and (panel == null or not panel.visible):
+	if not here_actions.is_empty() and (not _busy()):
 		prompt.text = _e() + str(here_actions[0][1])
 		enter_button.text = str(here_actions[0][1])
 		enter_button.visible = true
@@ -604,9 +604,9 @@ func _process(delta: float) -> void:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
 		enter_button.text = "Talk"
 	else:
-		prompt.text = "%s %s %s %s or click to walk   ·   %s notebook   ·   %s map   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("notebook"), _k("map"), _k("leave")]
+		prompt.text = "%s %s %s %s or click to walk   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("leave")]
 	enter_button.visible = (near_door != null and _is_open(near_door)) or (near_door == null and near_person != null)
-	if panel != null and panel.visible:
+	if _busy():
 		enter_button.visible = false
 		prompt.text = ""
 		return
@@ -651,7 +651,7 @@ func _enter() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if panel != null and panel.visible:
+		if _busy():
 			return
 		var goal := to_cell(_mouse())
 		pending = null
@@ -742,7 +742,7 @@ func _update_hover() -> void:
 		return
 	var was := hover
 	hover = {}
-	var blocked := (panel != null and panel.visible) or get_viewport().gui_get_hovered_control() != null
+	var blocked := _busy() or get_viewport().gui_get_hovered_control() != null
 	if not blocked:
 		var m := _mouse()
 		var best := 40.0
@@ -798,11 +798,23 @@ func save_where() -> void:
 # ---------------------------------------------------------------- notebook and map
 
 var info_open := false
+var book: Control
+var imp_button: TextureButton
+var imp_clock: Label
+var imp_note: PanelContainer
+var imp_text: Label
+var imp_left := 0.0
+var imp_mood_shown := ""
 
 
 func _info_keys() -> bool:
 	## N opens the notebook, M the map; either key, the menu key or the talk key shuts them.
-	var busy := panel != null and panel.visible
+	var busy := _busy()
+	if book != null and is_instance_valid(book):
+		if not book.typing() and (Input.is_action_just_pressed("notebook") or Input.is_action_just_pressed("map")):
+			book.close()
+			return true
+		return false
 	if info_open and busy:
 		if Input.is_action_just_pressed("leave") or Input.is_action_just_pressed("notebook") or Input.is_action_just_pressed("map"):
 			_close_info()
@@ -821,40 +833,80 @@ func _info_keys() -> bool:
 
 func _close_info() -> void:
 	info_open = false
+	if book != null and is_instance_valid(book):
+		book.close()
 	if panel != null:
 		panel.visible = false
 
 
-func show_notebook() -> void:
-	var g = _game()
-	var ink := Color("3a2a16")
-	_panel_clear("Notebook")
+func show_notebook(start := "Cases") -> void:
+	## The leather Watch Notebook from the browser game.
+	if book != null and is_instance_valid(book):
+		return
+	if panel != null:
+		panel.visible = false
 	info_open = true
-	_panel_text("%s  ·  %d merit  ·  %d coins  ·  %d cases filed" % [g.rank_name(), g.merit(), g.coins(), g.state["completed"].size()], 20, Color("5a4426"))
-	var kit: String = load("res://scripts/wares.gd").summary(g)
-	if kit != "":
-		_panel_text("Carrying: " + kit, 20, Color("5a4426"))
-	if bridge != null and bridge.in_progress():
-		var p: Dictionary = bridge.page()
-		_panel_text(str(p["title"]), 26, ink)
-		_panel_text(str(p["text"]), 21, ink)
-		for a in p["actions"]:
-			_panel_text("•  " + str(a[1]), 20, Color("7a3b12"))
-	elif g.active_case() != null:
-		var c: Dictionary = g.active_case()
-		var a: Dictionary = g.active()
-		_panel_text(str(c["title"]), 26, ink)
-		_panel_text(str(c["brief"]), 21, ink)
-		if not (a["clues"] as Array).is_empty():
-			_panel_text("What you know", 22, Color("5a4426"))
-			for clue in a["clues"]:
-				_panel_text("•  " + g.clue_text(c, clue), 20, ink)
-		_panel_text("Leads", 22, Color("5a4426"))
-		for lead in g.open_leads(c, a):
-			_panel_text("•  %s — %s" % [lead["label"], g.place_name(lead["place"])], 20, Color("7a3b12"))
+	book = load("res://scripts/notebook.gd").open(ui.get_child(0), _game(), bridge, start)
+	book.closed.connect(func():
+		book = null
+		info_open = false)
+
+
+func _busy() -> bool:
+	## A panel or the notebook is up: the streets wait.
+	return (panel != null and panel.visible) or (book != null and is_instance_valid(book))
+
+
+func show_organiser() -> void:
+	## The Dis-organiser: tap for the time and what you are meant to be doing.
+	if imp_note.visible:
+		imp_note.visible = false
+		return
+	var lead := "No case in hand. The duty desk in the Watch House has the list."
+	if task_label != null and task_label.get_parent().visible and task_label.text != "":
+		lead = task_label.text
+	var more := "What you have found so far is in the Notebook."
+	var hour := int(_clock()) / 60
+	if hour < 6 or hour >= 22:
+		more += " Most shops are shut until six."
+	imp_text.text = "%s\n\n%s\n%s" % [_clock_words(), lead, more]
+	imp_note.visible = true
+	imp_left = 9.0
+
+
+func _clock_words() -> String:
+	var minute := int(_clock())
+	var hour := minute / 60
+	return "%d:%02d %s" % [(hour % 12) if hour % 12 != 0 else 12, minute % 60, "am" if hour < 12 else "pm"]
+
+
+func _imp_mood() -> String:
+	## As in the browser game: worn out in the small hours.
+	var hour := int(_clock()) / 60
+	if hour >= 3 and hour < 6:
+		return "exhausted"
+	if hour < 3:
+		return "tired"
+	return "alert"
+
+
+func show_duty() -> void:
+	_panel_clear("Duty")
+	info_open = true
+	var g = _game()
+	_panel_text("%s  ·  %d merit  ·  %d coins" % [g.rank_name(), g.merit(), g.coins()], 20, Color("5a4426"))
+	if task_label != null and task_label.get_parent().visible and task_label.text != "":
+		_panel_text(task_label.text, 22, Color("3a2a16"))
 	else:
-		_panel_text("No case in hand. The duty desk in the Watch House has the list; Sergeant Colon would like some of it to go away.", 21, ink)
-	_panel_button("Close  [%s]" % _k("notebook"), _close_info)
+		_panel_text("No case in hand. The duty desk in the Watch House has the list.", 22, Color("3a2a16"))
+	_panel_button("Directions to a place…", show_directory)
+	_panel_button("Open the notebook", func():
+		_close_info()
+		show_notebook())
+	_panel_button("Save and go to the menu", func():
+		save_where()
+		leave_city.emit())
+	_panel_button("Close", _close_info)
 
 
 func _target_area() -> String:
@@ -887,7 +939,7 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 	## At the edge of this district's ground, if the street carries on in another,
 	## hand over to it at the same square.
 	cross_cool -= delta
-	if cross_cool > 0.0 or (panel != null and panel.visible) or runner != null or not incident_figs.is_empty() or lost_child != null:
+	if cross_cool > 0.0 or _busy() or runner != null or not incident_figs.is_empty() or lost_child != null:
 		return
 	if moved.length() > 0.01:
 		last_dir = moved.normalized()
@@ -1150,7 +1202,7 @@ func _add_minimap(root: Control) -> void:
 	minimap.mouse_filter = Control.MOUSE_FILTER_PASS
 	minimap.draw.connect(func(): _map_draw(minimap, minimap.size, false))
 	minimap.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and (panel == null or not panel.visible):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and (not _busy()):
 			_map_click(minimap.size, e.position))
 	frame.add_child(minimap)
 
@@ -1453,7 +1505,22 @@ func _apply_light() -> void:
 		lantern_glow.visible = _has("lantern") and n > 0.05
 
 
+func _tick_imp(delta: float) -> void:
+	if imp_button == null:
+		return
+	imp_clock.text = _clock_words()
+	var mood := _imp_mood()
+	if mood != imp_mood_shown:
+		imp_mood_shown = mood
+		imp_button.texture_normal = load("res://assets/ui/book/organiser-%s.webp" % mood)
+	if imp_note.visible:
+		imp_left -= delta
+		if imp_left <= 0.0 or _busy():
+			imp_note.visible = false
+
+
 func _tick_clock(delta: float) -> void:
+	_tick_imp(delta)
 	var g = _game()
 	if g == null:
 		return
@@ -1463,7 +1530,8 @@ func _tick_clock(delta: float) -> void:
 	if minute != clock_shown:
 		clock_shown = minute
 		if place_label != null:
-			place_label.text = "%s · %02d:%02d" % [_place_name(), minute / 60, minute % 60]
+			place_label.text = _place_name()
+		_tick_imp(0.0)
 		_apply_light()
 		var after := night_amount()
 		var a = get_tree().root.get_node_or_null("Audio")
@@ -1907,7 +1975,7 @@ func _city_life(delta: float) -> void:
 				a.play("step", 0.22)
 	# People who notice the uniform.
 	greet_cool -= delta
-	if greet_cool <= 0.0 and (panel == null or not panel.visible):
+	if greet_cool <= 0.0 and (not _busy()):
 		for p in people:
 			var node: Node2D = p["node"]
 			if not node.visible or p.get("talking", 0.0) > 0.0 or p.get("greeted", 0.0) > Time.get_ticks_msec() / 1000.0:
@@ -2380,10 +2448,10 @@ func _partner_chatter(delta: float) -> void:
 		bubble_left -= delta
 		var at: Vector2 = get_viewport().get_canvas_transform() * (partner.position + Vector2(0, -66))
 		bubble.position = at - Vector2(bubble.size.x / 2.0, bubble.size.y)
-		if bubble_left <= 0.0 or (panel != null and panel.visible):
+		if bubble_left <= 0.0 or _busy():
 			bubble.visible = false
 		return
-	if (panel != null and panel.visible) or runner != null:
+	if _busy() or runner != null:
 		return
 	chatter_in -= delta
 	if chatter_in > 0.0:
@@ -2838,22 +2906,91 @@ func _build_ui() -> void:
 	enter_button.focus_mode = Control.FOCUS_NONE
 	enter_button.visible = false
 	bar.add_child(enter_button)
-	for extra in [["Notebook", show_notebook], ["Map", show_map]]:
-		var open_it: Callable = extra[1]
-		var on_press := func():
-			if panel == null or not panel.visible:
-				open_it.call()
-		var eb: Button = UI.leather_button(extra[0], on_press, 24)
-		eb.custom_minimum_size = Vector2(150, 60)
-		eb.focus_mode = Control.FOCUS_NONE
-		bar.add_child(eb)
+	var open_map := func():
+		if not _busy():
+			show_map()
+	var map_icon: Control = UI.icon_button("res://assets/ui/map.webp", "Map  [%s]" % _k("map"), open_map)
+	map_icon.get_child(0).focus_mode = Control.FOCUS_NONE
+	bar.add_child(map_icon)
 	var to_menu := func():
 		save_where()
 		leave_city.emit()
-	var menu: Button = UI.leather_button("Menu", to_menu, 24)
-	menu.custom_minimum_size = Vector2(140, 60)
+	var menu: Button = UI.leather_button("Menu", to_menu, 22)
+	menu.custom_minimum_size = Vector2(120, 54)
+	menu.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	menu.focus_mode = Control.FOCUS_NONE
 	bar.add_child(menu)
+
+	# Bottom right: the notebook and the Dis-organiser, as in the browser game.
+	var kit := HBoxContainer.new()
+	kit.add_theme_constant_override("separation", 10)
+	kit.alignment = BoxContainer.ALIGNMENT_END
+	kit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	kit.offset_left = -420
+	kit.offset_right = -20
+	kit.offset_top = -210
+	kit.offset_bottom = -16
+	root.add_child(kit)
+	var open_book := func():
+		if not _busy():
+			show_notebook()
+	var nb: Control = UI.icon_button("res://assets/ui/notebook.webp", "Notebook  [%s]" % _k("notebook"), open_book)
+	nb.get_child(0).focus_mode = Control.FOCUS_NONE
+	nb.size_flags_vertical = Control.SIZE_SHRINK_END
+	kit.add_child(nb)
+	var imp_box := VBoxContainer.new()
+	imp_box.add_theme_constant_override("separation", 0)
+	imp_box.size_flags_vertical = Control.SIZE_SHRINK_END
+	kit.add_child(imp_box)
+	imp_clock = Label.new()
+	imp_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	imp_clock.add_theme_font_size_override("font_size", 24)
+	imp_clock.add_theme_color_override("font_color", UI.BRASS)
+	imp_clock.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	imp_clock.add_theme_constant_override("outline_size", 8)
+	imp_clock.text = _clock_words()
+	imp_box.add_child(imp_clock)
+	imp_button = TextureButton.new()
+	imp_button.ignore_texture_size = true
+	imp_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	imp_button.custom_minimum_size = Vector2(150, 150)
+	imp_button.focus_mode = Control.FOCUS_NONE
+	imp_button.tooltip_text = "Dis-organiser: the time and your orders"
+	imp_button.pressed.connect(UI.click)
+	imp_button.pressed.connect(show_organiser)
+	imp_button.mouse_entered.connect(func(): imp_button.modulate = Color(1.15, 1.12, 1.0))
+	imp_button.mouse_exited.connect(func(): imp_button.modulate = Color.WHITE)
+	imp_box.add_child(imp_button)
+	imp_note = PanelContainer.new()
+	imp_note.add_theme_stylebox_override("panel", UI.parchment_style())
+	imp_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	imp_note.offset_left = -560
+	imp_note.offset_right = -24
+	imp_note.offset_bottom = -216
+	imp_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	imp_note.visible = false
+	imp_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(imp_note)
+	imp_text = Label.new()
+	imp_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	imp_text.custom_minimum_size = Vector2(480, 0)
+	imp_text.add_theme_font_size_override("font_size", 22)
+	imp_text.add_theme_color_override("font_color", Color("3a2a16"))
+	imp_note.add_child(imp_text)
+	_tick_imp(0.0)
+
+	# Bottom left, beside the little map: the duty badge.
+	var open_duty := func():
+		if not _busy():
+			show_duty()
+	var duty_icon: Control = UI.icon_button("res://assets/ui/duty.webp", "Duty", open_duty)
+	duty_icon.get_child(0).focus_mode = Control.FOCUS_NONE
+	duty_icon.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	duty_icon.offset_left = 20 + MINI_SIZE.x + 28
+	duty_icon.offset_right = duty_icon.offset_left + 110
+	duty_icon.offset_top = -140
+	duty_icon.offset_bottom = -20
+	root.add_child(duty_icon)
 
 	var task_plate := PanelContainer.new()
 	var ts := StyleBoxFlat.new()

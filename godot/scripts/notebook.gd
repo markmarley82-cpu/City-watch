@@ -1,0 +1,394 @@
+extends Control
+## The Watch Notebook: the leather book from the browser game, with its tabs.
+## Opens over the streets or the duty desk. Reading only, apart from My Notes.
+
+const UI := preload("res://scripts/ui.gd")
+const BridgeCase := preload("res://scripts/bridge_case.gd")
+const News := preload("res://scripts/news.gd")
+const Wares := preload("res://scripts/wares.gd")
+const Partners := preload("res://scripts/partners.gd")
+const TABS := ["Cases", "Evidence", "Suspects", "Witnesses", "Timeline", "My Notes", "Clippings"]
+const S := 1.2                       # the book art is 1536x640; drawn at this scale on a 1920x1080 screen
+const INK := Color("3a2a16")
+const SOFT := Color("6b5434")
+const CLUE := Color("7a3b12")
+
+signal closed
+
+var game
+var bridge
+var tab := "Cases"
+var tab_buttons := {}
+var left: VBoxContainer
+var right: VBoxContainer
+var right_scroll: ScrollContainer
+var notes: TextEdit
+
+
+static func open(parent: Control, g, b, start := "Cases") -> Control:
+	var n: Control = load("res://scripts/notebook.gd").new()
+	n.game = g
+	n.bridge = b
+	n.tab = start
+	parent.add_child(n)
+	return n
+
+
+func typing() -> bool:
+	return notes != null and is_instance_valid(notes) and notes.has_focus()
+
+
+func _ready() -> void:
+	theme = UI.theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.02, 0.72)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(centre)
+	var book := Control.new()
+	book.custom_minimum_size = Vector2(1536, 640) * S
+	centre.add_child(book)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/ui/book/notebook-landscape.webp")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_SCALE
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(art)
+
+	# Tabs along the leather band at the top.
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.position = Vector2(108, 50) * S
+	book.add_child(row)
+	for t in TABS:
+		var b := Button.new()
+		b.text = t
+		b.custom_minimum_size = Vector2(150, 78) * S
+		b.add_theme_font_size_override("font_size", 23)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(UI.click)
+		b.pressed.connect(show_tab.bind(t))
+		row.add_child(b)
+		tab_buttons[t] = b
+	var strap := TextureButton.new()
+	strap.texture_normal = load("res://assets/ui/book/strap.webp")
+	strap.texture_pressed = load("res://assets/ui/book/strap-down.webp")
+	strap.ignore_texture_size = true
+	strap.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	strap.position = Vector2(1262, 44) * S
+	strap.size = Vector2(210, 84) * S
+	strap.tooltip_text = "Close the notebook"
+	strap.pressed.connect(close)
+	book.add_child(strap)
+	var strap_text := Label.new()
+	strap_text.text = "Close"
+	strap_text.add_theme_font_size_override("font_size", 24)
+	strap_text.add_theme_color_override("font_color", UI.BRASS)
+	strap_text.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02, 0.9))
+	strap_text.add_theme_constant_override("outline_size", 6)
+	strap_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	strap_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strap_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	strap_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strap.add_child(strap_text)
+
+	# The page: two columns.
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", int(40 * S))
+	cols.position = Vector2(172, 170) * S
+	cols.size = Vector2(1235, 352) * S
+	book.add_child(cols)
+	left = _column(cols)
+	right = _column(cols)
+	right_scroll = right.get_parent()
+	show_tab(tab)
+
+
+func _column(cols: HBoxContainer) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cols.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 8)
+	sc.add_child(v)
+	return v
+
+
+func close() -> void:
+	_keep_notes()
+	closed.emit()
+	queue_free()
+
+
+func _keep_notes() -> void:
+	if notes != null and is_instance_valid(notes) and game != null:
+		if str(game.state.get("notes", "")) != notes.text:
+			game.state["notes"] = notes.text
+			game.save_game()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("leave"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- pages
+
+func show_tab(t: String) -> void:
+	_keep_notes()
+	notes = null
+	tab = t
+	for name in tab_buttons:
+		var b: Button = tab_buttons[name]
+		var on: bool = name == t
+		var sb := StyleBoxTexture.new()
+		sb.texture = load("res://assets/ui/book/tab-on.webp" if on else "res://assets/ui/book/tab.webp")
+		var hov: StyleBoxTexture = sb.duplicate()
+		hov.modulate_color = Color(1.12, 1.1, 1.0)
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("pressed", sb)
+		b.add_theme_stylebox_override("hover", hov)
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(key, Color("f3e6c4") if on else INK)
+	for col in [left, right]:
+		for c in col.get_children():
+			col.remove_child(c)
+			c.queue_free()
+	right_scroll.visible = true
+	match t:
+		"Cases": _cases()
+		"Evidence": _evidence()
+		"Suspects": _suspects()
+		"Witnesses": _witnesses()
+		"Timeline": _timeline()
+		"My Notes": _notes()
+		"Clippings": _clippings()
+
+
+func _head(col: VBoxContainer, text: String) -> void:
+	_line(col, text, 30, INK)
+	var rule := ColorRect.new()
+	rule.color = Color(0.45, 0.33, 0.18, 0.55)
+	rule.custom_minimum_size = Vector2(0, 2)
+	col.add_child(rule)
+
+
+func _line(col: VBoxContainer, text: String, size := 25, colour := INK) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	col.add_child(l)
+
+
+func _bridge_live() -> bool:
+	return bridge != null and bridge.in_progress()
+
+
+func _cases() -> void:
+	_head(left, "Current Watch assignment")
+	if _bridge_live():
+		var p: Dictionary = bridge.page()
+		_line(left, str(p["title"]), 26)
+		_line(left, str(p["text"]))
+		for a in p["actions"]:
+			_line(left, "•  " + str(a[1]), 24, CLUE)
+	elif game.active_case() != null:
+		var c: Dictionary = game.active_case()
+		var a: Dictionary = game.active()
+		_line(left, str(c["title"]), 26)
+		_line(left, "Where: " + str(c["where"]), 23, SOFT)
+		_line(left, str(c["brief"]))
+		_line(left, "Leads", 26, SOFT)
+		for lead in game.open_leads(c, a):
+			_line(left, "•  %s — %s" % [lead["label"], game.place_name(lead["place"])], 24, CLUE)
+		if game.file_ready(c, a):
+			_line(left, "•  You have enough to file a report.", 24, CLUE)
+	else:
+		_line(left, "No case in hand. The duty desk in the Watch House has the list; Sergeant Colon would like some of it to go away.")
+	_head(right, "Filed")
+	var any := false
+	if bridge != null and bridge.started() and not bridge.in_progress():
+		_line(right, "✓  " + BridgeCase.TITLE, 24)
+		_line(right, bridge._filed_line(), 23, SOFT)
+		any = true
+	var done: Dictionary = game.state["completed"]
+	for id in done:
+		var rec: Dictionary = done[id]
+		var verdict := "case closed" if rec["outcome"] == "full" else "partial report"
+		_line(right, "✓  " + str(rec["title"]), 24)
+		_line(right, "%s, %d merit. %s" % [verdict.capitalize(), int(rec["merit"]), rec.get("summary", "")], 23, SOFT)
+		any = true
+	if not any:
+		_line(right, "Nothing filed yet.", 24, SOFT)
+
+
+func _evidence() -> void:
+	_head(left, "Evidence")
+	var any := false
+	if bridge != null and bridge.started() and bridge.in_progress():
+		for e in bridge.page()["evidence"]:
+			_line(left, "•  " + str(e))
+			any = true
+	if game.active_case() != null:
+		var c: Dictionary = game.active_case()
+		for clue in game.active()["clues"]:
+			var t: String = game.clue_text(c, clue)
+			if t != "":
+				_line(left, "•  " + t)
+				any = true
+	if not any:
+		_line(left, "No evidence yet. What you find and what people tell you is written down here.", 24, SOFT)
+	_head(right, "On your belt")
+	_line(right, "Watch badge")
+	var kit: String = Wares.summary(game)
+	if kit != "":
+		_line(right, kit)
+	_line(right, "%d coins" % game.coins(), 24, SOFT)
+	_head(right, "Service record")
+	var record := "%s · %d merit · %d cases filed" % [game.rank_name(), game.merit(), game.state["completed"].size()]
+	var nxt = Partners.next_rank(game.merit())
+	if nxt != null:
+		record += "\nNext: %s at %d merit" % [nxt["name"], nxt["merit"]]
+	_line(right, record, 24, SOFT)
+	_line(right, "Partner: " + str(Partners.LIST[game.partner()]["full"]), 24, SOFT)
+
+
+func _suspects() -> void:
+	_head(left, "Suspects")
+	var any := false
+	if bridge != null and bridge.started():
+		var b = bridge.state()
+		var ev: Array = b.get("evidence", [])
+		if ev.has("lookout") or str(b.get("lookout", "")) != "":
+			_line(left, "The lad in the flat cap", 25)
+			_line(left, "Lookout on Brass Bridge. Paid to watch which carts crossed.", 23, SOFT)
+			any = true
+		if ev.has("collector"):
+			_line(left, "The collector", 25)
+			_line(left, "Takes money on the bridge for “directions”.", 23, SOFT)
+			any = true
+		if ev.has("order"):
+			_line(left, BridgeCase.TRADER, 25)
+			_line(left, "His mark is on the signed route order, and matches the clerk’s tally.", 23, SOFT)
+			any = true
+	if not any:
+		_line(left, "Nobody yet. A name goes in here when the evidence points at someone, and not before.", 24, SOFT)
+	right_scroll.visible = false
+
+
+func _witnesses() -> void:
+	_head(left, "Witnesses")
+	var any := false
+	if _bridge_live():
+		var b = bridge.state()
+		if not (str(b.get("status", "")) == "prologue" and str(b.get("stage", "")) in ["alarm", "robbery"]):
+			_line(left, "The carter", 25)
+			_line(left, "Robbed on Brass Bridge. Saw the lad by the rail watching the carts.", 23, SOFT)
+			any = true
+		if (b.get("evidence", []) as Array).has("tally"):
+			_line(left, "The dispatch clerk", 25)
+			_line(left, "Counts the carts on Lower Broad Way. Keeps the tally.", 23, SOFT)
+			any = true
+	if game.active_case() != null:
+		var c: Dictionary = game.active_case()
+		var a: Dictionary = game.active()
+		var seen := {}
+		for s in c["scenes"]:
+			var who := str(s.get("speaker", ""))
+			if who == "" or not (a["done"] as Array).has(s["id"]):
+				continue
+			if not seen.has(who):
+				seen[who] = []
+			seen[who].append(str(s.get("title", s.get("label", ""))))
+		for who in seen:
+			_line(left, who, 25)
+			_line(left, "Spoke to you: " + ", ".join(seen[who]) + ".", 23, SOFT)
+			any = true
+	if not any:
+		_line(left, "Nobody yet. People you question on a case are listed here.", 24, SOFT)
+	right_scroll.visible = false
+
+
+func _timeline() -> void:
+	_head(left, "Timeline")
+	var items: Array = []
+	var b = game.state.get("bridge")
+	if b != null:
+		if str(b.get("status", "")) == "filed":
+			items.append([float(b.get("filedAt", 0)), "Filed: " + BridgeCase.TITLE])
+		else:
+			items.append([0.0, "Answered the alarm on Brass Bridge"])
+	for id in game.state["completed"]:
+		var rec: Dictionary = game.state["completed"][id]
+		items.append([float(rec.get("at", 0)), "Filed: " + str(rec["title"])])
+	var inc = game.state.get("incidents")
+	if inc != null:
+		for e in inc["log"]:
+			items.append([float(e.get("at", 0)), "On the beat: " + str(e["type"]).replace("-", " ")])
+	var a = game.active()
+	if a != null:
+		items.append([float(a.get("startedAt", 0)), "Took on: " + str(a["title"])])
+	items.sort_custom(func(x, y): return x[0] < y[0])
+	if items.is_empty():
+		_line(left, "Nothing yet. Your service is written up here as it happens.", 24, SOFT)
+	var n := 1
+	for it in items:
+		_line(left, "%d.  %s" % [n, it[1]])
+		n += 1
+	right_scroll.visible = false
+
+
+func _notes() -> void:
+	_head(left, "My Notes")
+	notes = TextEdit.new()
+	notes.text = str(game.state.get("notes", ""))
+	notes.placeholder_text = "Write anything you want to remember. It is saved with your game."
+	notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	notes.custom_minimum_size = Vector2(0, 270 * S)
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notes.add_theme_font_size_override("font_size", 24)
+	notes.add_theme_color_override("font_color", INK)
+	notes.add_theme_color_override("font_placeholder_color", Color(0.42, 0.33, 0.2, 0.7))
+	notes.add_theme_color_override("caret_color", INK)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.86, 0.35)
+	sb.border_color = Color(0.45, 0.33, 0.18, 0.5)
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(10)
+	notes.add_theme_stylebox_override("normal", sb)
+	notes.add_theme_stylebox_override("focus", sb)
+	left.add_child(notes)
+	right_scroll.visible = false
+
+
+func _clippings() -> void:
+	_head(left, "Clippings")
+	var stories: Array = News.new(game).watch_stories("times")
+	if stories.is_empty():
+		_line(left, "Nothing cut out yet. When the papers write about your work, it is kept here.", 24, SOFT)
+		right_scroll.visible = false
+		return
+	var i := 0
+	for s in stories:
+		var col: VBoxContainer = left if i % 2 == 0 else right
+		if i >= 2 or i == 1:
+			pass
+		_line(col, str(s["headline"]), 25)
+		_line(col, str(s["body"]), 23, SOFT)
+		i += 1
+	if stories.size() == 1:
+		right_scroll.visible = false
