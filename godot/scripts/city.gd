@@ -170,6 +170,7 @@ func build(city_name: String, start_door := "watch") -> void:
 
 	_label_pieces()
 	_find_cart_runs()
+	_add_street_life.call_deferred()
 	_warm_neighbours()
 	_add_door_marks()
 	_add_trail()
@@ -459,6 +460,11 @@ func _hides_player(t: Array) -> bool:
 	return covered >= 2
 
 
+func _has(item: String) -> bool:
+	var g = _game()
+	return g != null and int((g.state.get("kit", {}) as Dictionary).get(item, 0)) > 0
+
+
 func _k(action: String) -> String:
 	var a = get_tree().root.get_node_or_null("Audio")
 	return a.key_name(action) if a != null else action
@@ -479,7 +485,7 @@ func _process(delta: float) -> void:
 		return
 	var start := player.position
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0)
+	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0) * (1.12 if _has("boots") else 1.0)
 	if dir != Vector2.ZERO:
 		pending = null
 		beyond = null
@@ -543,6 +549,9 @@ func _process(delta: float) -> void:
 	_move_lost(delta)
 	_move_carts(delta)
 	_city_life(delta)
+	_move_street_life(delta)
+	if lantern_glow != null and lantern_glow.visible:
+		lantern_glow.position = player.position + Vector2(0, -8)
 	_case_people(delta)
 	_partner_chatter(delta)
 	_update_assignment()
@@ -822,6 +831,9 @@ func show_notebook() -> void:
 	_panel_clear("Notebook")
 	info_open = true
 	_panel_text("%s  ·  %d merit  ·  %d coins  ·  %d cases filed" % [g.rank_name(), g.merit(), g.coins(), g.state["completed"].size()], 20, Color("5a4426"))
+	var kit: String = load("res://scripts/wares.gd").summary(g)
+	if kit != "":
+		_panel_text("Carrying: " + kit, 20, Color("5a4426"))
 	if bridge != null and bridge.in_progress():
 		var p: Dictionary = bridge.page()
 		_panel_text(str(p["title"]), 26, ink)
@@ -1358,6 +1370,7 @@ func _update_assignment() -> void:
 
 # ---------------------------------------------------------------- day and night
 
+var lantern_glow: Sprite2D
 var shade: CanvasModulate
 var glow_layer: CanvasLayer
 var clock_shown := -1
@@ -1415,6 +1428,12 @@ func _add_lights() -> void:
 		lamp.position = Vector2(p[0], p[1])
 		lamp.scale = Vector2(0.16, 0.16)
 		glow_layer.add_child(lamp)
+	lantern_glow = Sprite2D.new()
+	lantern_glow.texture = tex
+	lantern_glow.material = add
+	lantern_glow.scale = Vector2(1.7, 0.95)
+	lantern_glow.visible = false
+	glow_layer.add_child(lantern_glow)
 	_apply_light()
 	if night_amount() > 0.6:
 		var a = get_tree().root.get_node_or_null("Audio")
@@ -1430,6 +1449,8 @@ func _apply_light() -> void:
 	glow_layer.visible = n > 0.02
 	for c in glow_layer.get_children():
 		(c as CanvasItem).modulate.a = n
+	if lantern_glow != null:
+		lantern_glow.visible = _has("lantern") and n > 0.05
 
 
 func _tick_clock(delta: float) -> void:
@@ -1952,6 +1973,133 @@ func _greet(p: Dictionary) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+# ---------------------------------------------------------------- street life: cats, pigeons, beggars, children, stallholders
+
+var critters: Array = []     # [{"kind", "node", "sprite", ...}]
+
+
+func _wall_cells(near: Vector2i, reach: int) -> Array:
+	## Street squares right up against a wall, within reach of a spot.
+	var out: Array = []
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			var c := near + Vector2i(dx, dy)
+			if walkable.has(c) and (not walkable.has(c + Vector2i(-1, 0)) or not walkable.has(c + Vector2i(0, -1))) and walkable.has(c + Vector2i(1, 0)) and walkable.has(c + Vector2i(0, 1)):
+				out.append(c)
+	return out
+
+
+func _add_critter(kind: String, sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, height: float, at: Vector2i) -> Dictionary:
+	var node := _figure("res://assets/people/%s.webp" % sheet, cell, foot, visible_px, height)
+	node.position = to_world(at) + Vector2(randf_range(-8, 8), randf_range(-4, 4))
+	var spr: AnimatedSprite2D = node.get_child(0)
+	spr.frame = randi() % 6
+	spr.flip_h = randi() % 2 == 0
+	var c := {"kind": kind, "node": node, "sprite": spr, "cell": at, "route": [], "rest": 0.0}
+	critters.append(c)
+	return c
+
+
+func _add_street_life() -> void:
+	var here := to_cell(player.position)
+	var walls := _wall_cells(here, 26)
+	walls.shuffle()
+	var m := mood()
+	# A beggar on his usual corner (not on the smart streets), a cat or two, pigeons in the open.
+	if m != "grand" and not walls.is_empty():
+		_add_critter("beggar", "street-beggar", Vector2i(128, 160), Vector2(64, 152), 78.0, 40.0, walls.pop_back())
+	for i in (2 if m == "rough" else 1):
+		if not walls.is_empty():
+			_add_critter("cat", "street-cat", Vector2i(64, 96), Vector2(32, 88), 35.0, 15.0, walls.pop_back())
+	var open: Array = cart_cells.keys().filter(func(c): return Vector2(c - here).length() < 26.0 and Vector2(c - here).length() > 5.0)
+	open.shuffle()
+	for i in mini(3, open.size()):
+		_add_critter("pigeons", "street-pigeons", Vector2i(96, 128), Vector2(48, 120), 28.0, 13.0, open[i])
+	# Stallholders call their wares outside markets and food shops, by day.
+	if night_amount() < 0.5:
+		for d in doors:
+			var n := str(d["name"]).to_lower()
+			if n.contains("market") or n.contains("provision") or n.contains("butcher") or n.contains("bakery"):
+				var spot := _near_walkable(Vector2i(d["cell"][0], d["cell"][1]) + Vector2i(2, 1), 3)
+				_add_critter("stallholder", "street-stallholder", Vector2i(128, 160), Vector2(64, 152), 104.0, 56.0, spot)
+	# Children playing chase (not after dark, not in the Shades).
+	if night_amount() < 0.5 and m != "rough" and open.size() > 4:
+		var kids := _add_critter("children", "street-children", Vector2i(96, 128), Vector2(48, 120), 64.0, 38.0, open[4])
+		kids["rest"] = 2.0
+
+
+func _move_street_life(delta: float) -> void:
+	for c in critters.duplicate():
+		var node: Node2D = c["node"]
+		var spr: AnimatedSprite2D = c["sprite"]
+		var gap := node.position.distance_to(player.position)
+		match c["kind"]:
+			"pigeons":
+				# Scatter when you (or a cart) come close; back down somewhere else later.
+				var scared := gap < 62.0
+				for k in carts:
+					if (k["node"] as Node2D).position.distance_to(node.position) < 70.0:
+						scared = true
+				if c.get("away", 0.0) > 0.0:
+					c["away"] -= delta
+					if c["away"] <= 0.0 and not _on_screen(node.position, 40.0):
+						node.modulate.a = 1.0
+						node.visible = true
+						spr.offset.y = -120.0
+						spr.play("idle")
+				elif scared and spr.animation != "walk":
+					spr.play("walk")
+					c["up"] = 0.0
+				elif spr.animation == "walk":
+					c["up"] += delta
+					spr.offset.y -= 70.0 * delta
+					node.modulate.a = maxf(0.0, 1.0 - c["up"] / 0.9)
+					if c["up"] > 0.9:
+						node.visible = false
+						c["away"] = randf_range(25.0, 50.0)
+			"cat":
+				if not (c["route"] as Array).is_empty():
+					var to_go: Vector2 = c["route"][0] - node.position
+					if to_go.length() <= 150.0 * delta:
+						node.position = c["route"].pop_front()
+					else:
+						node.position += to_go.normalized() * 150.0 * delta
+						spr.flip_h = to_go.x > 0
+					if (c["route"] as Array).is_empty():
+						spr.play("idle")
+				elif gap < 52.0:
+					# Not waiting to be stroked by the Watch.
+					var away: Vector2 = (node.position - player.position).normalized()
+					var goal := _near_walkable(to_cell(node.position + away * 230.0), 5)
+					c["route"] = pathfind(to_cell(node.position), goal)
+					if not (c["route"] as Array).is_empty():
+						spr.play("walk")
+			"children":
+				if not (c["route"] as Array).is_empty():
+					var to_go2: Vector2 = c["route"][0] - node.position
+					if to_go2.length() <= 120.0 * delta:
+						node.position = c["route"].pop_front()
+					else:
+						node.position += to_go2.normalized() * 120.0 * delta
+						spr.flip_h = to_go2.x > 0
+					if (c["route"] as Array).is_empty():
+						spr.play("idle")
+						c["rest"] = randf_range(2.0, 6.0)
+				else:
+					c["rest"] -= delta
+					if c["rest"] <= 0.0:
+						var home: Vector2i = c["cell"]
+						var goal2 := _near_walkable(home + Vector2i(randi_range(-9, 9), randi_range(-9, 9)), 4)
+						c["route"] = pathfind(to_cell(node.position), goal2)
+						c["rest"] = 1.0
+						if not (c["route"] as Array).is_empty():
+							spr.play("walk")
+			"stallholder":
+				node.visible = night_amount() < 0.6
+			_:
+				pass
+
+
 # ---------------------------------------------------------------- carts with somewhere to go
 
 ## Carts come in off the roads from the next district, deliver to places that
@@ -2283,6 +2431,9 @@ func say_partner(text: String) -> void:
 # ---------------------------------------------------------------- the lost child and his mam
 
 var incident_figs: Array = []
+## Incident figures that aren't ordinary street people: [cell, foot, visible px, height in city px].
+const INCIDENT_EXTRAS := {"sausage-dog": [Vector2i(96, 128), Vector2(48, 120), 41.0, 19.0],
+	"market-goose": [Vector2i(96, 128), Vector2(48, 120), 63.0, 25.0], "drayman": [Vector2i(128, 160), Vector2(64, 152), 110.0, 61.0]}
 var lost_child: Node2D = null
 var lost_mum: Node2D = null
 var mum_route: Array = []
@@ -2397,6 +2548,15 @@ func show_incident() -> void:
 		var spots := [Vector2i(2, -2), Vector2i(3, 0), Vector2i(0, -3), Vector2i(-2, -2)]
 		var k := 0
 		for id in t["figures"]:
+			if INCIDENT_EXTRAS.has(id):
+				var x: Array = INCIDENT_EXTRAS[id]
+				var fig2 := _figure("res://assets/people/%s.webp" % id, x[0], x[1], x[2], x[3])
+				var spot2: Vector2i = to_cell(player.position) + spots[k % spots.size()]
+				fig2.position = to_world(spot2 if walkable.has(spot2) else to_cell(player.position)) + Vector2(k * 6, 0)
+				(fig2.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > fig2.position.x
+				incident_figs.append(fig2)
+				k += 1
+				continue
 			for info in P.PEOPLE:
 				if info["id"] == id:
 					var fig := _figure("res://assets/people/%s.webp" % id, info["cell"], info["foot"], info["visible"], info["height"])

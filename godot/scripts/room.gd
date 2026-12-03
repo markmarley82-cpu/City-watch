@@ -39,6 +39,7 @@ var dialogue_title: Label
 var dialogue_text: Label
 var dialogue_face: TextureRect
 var talking := false
+var shop_box: VBoxContainer
 var use_button: Button
 var near_spot = null
 
@@ -449,6 +450,7 @@ func _use(spot: Dictionary) -> void:
 			dialogue_face.texture = load(path)
 	dialogue_face.visible = dialogue_face.texture != null
 	_open_dialogue(str(spot["title"]), str(spot["text"]))
+	_fill_shop(spot["kind"] == "talk")
 
 
 func _update_foregrounds() -> void:
@@ -555,6 +557,9 @@ func _build_ui(title_text: String) -> void:
 	dialogue_text.add_theme_font_size_override("font_size", 24)
 	dialogue_text.add_theme_color_override("font_color", Color("3a2a16"))
 	box.add_child(dialogue_text)
+	shop_box = VBoxContainer.new()
+	shop_box.add_theme_constant_override("separation", 6)
+	box.add_child(shop_box)
 	var hint := Label.new()
 	hint.text = _e().strip_edges() + " or click to close"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -574,6 +579,44 @@ func _open_dialogue(title_text: String, body: String) -> void:
 	dialogue.visible = true
 	prompt.visible = false
 	talking = true
+
+
+func _fill_shop(selling: bool) -> void:
+	## What this keeper sells, with your purse and a button for each thing.
+	for c in shop_box.get_children():
+		c.queue_free()
+	var Wares = load("res://scripts/wares.gd")
+	var game = get_tree().root.get_node_or_null("Game")
+	var stock: Array = Wares.SHOPS.get(str(data["id"]), [])
+	if not selling or game == null or stock.is_empty():
+		return
+	var UI = load("res://scripts/ui.gd")
+	var purse := Label.new()
+	purse.text = "Your purse: %d coins" % game.coins()
+	purse.add_theme_font_size_override("font_size", 20)
+	purse.add_theme_color_override("font_color", Color("7a3b12"))
+	shop_box.add_child(purse)
+	for id in stock:
+		var it: Dictionary = Wares.ITEMS[id]
+		var why: String = Wares.can_buy(game, id)
+		var buy_it := func():
+			if Wares.buy(game, id):
+				var a = get_tree().root.get_node_or_null("Audio")
+				if a != null:
+					a.play("reward", 0.6)
+				_fill_shop(true)
+		var b: Button = UI.leather_button("Buy: %s — %d coin%s" % [it["name"], it["price"], "" if int(it["price"]) == 1 else "s"], buy_it, 22)
+		b.disabled = why != ""
+		b.custom_minimum_size = Vector2(520, 50)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		shop_box.add_child(b)
+		var note := Label.new()
+		note.text = str(it["does"]) + (("  " + why) if why != "" else "") + (("  You have %d." % Wares.count(game, id)) if Wares.count(game, id) > 0 and int(it["max"]) > 1 else "")
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(850, 0)
+		note.add_theme_font_size_override("font_size", 19)
+		note.add_theme_color_override("font_color", Color("5a4426"))
+		shop_box.add_child(note)
 
 
 func _close_dialogue() -> void:

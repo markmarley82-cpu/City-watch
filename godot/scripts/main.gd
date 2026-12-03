@@ -270,6 +270,8 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 	var fight = BattleScreen.new()
 	fight.logic = {"lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb, "thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[kind].call()
 	fight.logic.equip(Game.partner(), Game.rank_level())
+	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):
+		fight.logic.scene["intro"] = str(fight.logic.scene["intro"]) + "  " + line
 	fight.story = true
 	layer.add_child(fight)
 	fight.finished.connect(func(result: String):
@@ -302,6 +304,8 @@ func _open_battle() -> void:
 	var fight = BattleScreen.new()
 	fight.logic = Logic.bridge_lookout()
 	fight.logic.equip(Game.partner(), Game.rank_level())
+	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):
+		fight.logic.scene["intro"] = str(fight.logic.scene["intro"]) + "  " + line
 	layer.add_child(fight)
 	fight.finished.connect(func(result: String):
 		layer.queue_free()
@@ -614,6 +618,8 @@ func _city_fight(kind: String) -> void:
 	var fight = BattleScreen.new()
 	fight.logic = {"thief": Logic.incident_thief, "brawl": Logic.incident_brawl, "lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb}[kind].call()
 	fight.logic.equip(Game.partner(), Game.rank_level())
+	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):
+		fight.logic.scene["intro"] = str(fight.logic.scene["intro"]) + "  " + line
 	fight.story = true
 	layer.add_child(fight)
 	fight.finished.connect(func(result: String):

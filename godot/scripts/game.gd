@@ -324,6 +324,11 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
 		"at": Time.get_unix_time_from_system(),
 	}
+	if int((state.get("kit", {}) as Dictionary).get("notebook", 0)) > 0 and paid_merit > 0:
+		# The bound notebook: neat notes earn a little extra, once.
+		paid_merit += 1
+		state["kit"]["notebook"] = 0
+		state["completed"][c["id"]]["merit"] = paid_merit
 	state["merit"] = merit() + paid_merit
 	state["coins"] = coins() + paid_coins
 	state["active"] = null
