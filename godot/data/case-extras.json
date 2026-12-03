@@ -1,5 +1,5 @@
 {
- "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down. 'trail' makes you follow marks along the street to the scene; 'watch' is a stake-out: stand off and keep still while someone goes about their business. 'say' replaces a scene's long text with a line or two spoken on the street. 'auto' makes a choice by what you do instead of asking. '_case.finale' is how the case ends on the street: someone bolts and you chase him.",
+ "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down. 'trail' makes you follow marks along the street to the scene; 'watch' is a stake-out: stand off and keep still while someone goes about their business. 'say' replaces a scene's long text with a line or two spoken on the street. 'auto' makes a choice by what you do instead of asking. '_case.finale' is how the case ends on the street. kind 'chase' (the default): someone bolts and you run him down. 'meet': someone turns up down the street and you walk over for the last word; with 'fight' it comes to blows first. 'do': you put it right yourself on the spot.",
  "CW-NC-43": {
   "look-tags": {
    "search": {
@@ -117,6 +117,22 @@
   },
   "decide-coat": {
    "auto": "investigate"
+  },
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "mixup"
+    ],
+    "place": "drum",
+    "who": "p3_human_01",
+    "far": 7,
+    "name": "The man in the tight coat",
+    "task": "The man in the wrong coat: go and have a word.",
+    "see": "Down the street a man is hovering in a raincoat two sizes too small, brass buttons straining. He keeps looking at the Drum and not going in.",
+    "caught": "“Horn buttons? Mine’s got brass. Oh, gods. I sold a stranger’s coat.” He is already taking this one off. “I’ll buy it back off the stall myself. Tell him sorry about the pockets.”",
+    "stamp": "RETURNED"
+   }
   }
  },
  "CW-NC-12": {
@@ -215,6 +231,20 @@
   },
   "decide-bread": {
    "auto": "witness"
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "switch"
+    ],
+    "place": "netshack",
+    "who": "drayman",
+    "length": 22,
+    "name": "The man with the barrow",
+    "see": "A man with a barrow has stopped at the corner to see who is asking the net-mender questions. There is flour up both his sleeves. He leaves the barrow and goes.",
+    "caught": "“Three loaves a sack! Who misses three loaves a sack?” Twelve people on the quay, as it turns out. You can hear some of them coming.",
+    "lost": "He is gone between the sheds. The barrow isn’t, and it has a hire number painted on the side."
+   }
   }
  },
  "CW-SC-02": {
@@ -275,6 +305,18 @@
      }
     ]
    }
+  },
+  "_case": {
+   "finale": {
+    "kind": "do",
+    "needs": [
+     "pin",
+     "chime"
+    ],
+    "place": "crypthouse",
+    "see": "You reach in past the striking wheel and press the loose pin back into its hole. It clicks. The owner holds their breath, the clock strikes one, and stops at one.",
+    "stamp": "FIXED"
+   }
   }
  },
  "CW-SC-09": {
@@ -298,6 +340,18 @@
      }
     ]
    }
+  },
+  "_case": {
+   "finale": {
+    "kind": "do",
+    "needs": [
+     "hinges",
+     "porter"
+    ],
+    "place": "alley",
+    "see": "You put a shoulder to the door that is not a door and swing it flat against the wall. Behind it the alley goes on exactly as an alley should. You chalk on the frame: SHUT ME.",
+    "stamp": "CLEARED"
+   }
   }
  },
  "CW-SC-14": {
@@ -319,6 +373,18 @@
       "text": "The same amount of oil booked each week. A lamp that isn’t lit doesn’t drink."
      }
     ]
+   }
+  },
+  "_case": {
+   "finale": {
+    "kind": "do",
+    "needs": [
+     "ledger",
+     "collector"
+    ],
+    "place": "lantern",
+    "see": "The collector looks at the dark lamp, then at you, then goes and gets the ladder himself. A scrape, a spark, and the end of the row has a light for the first time in a month.",
+    "stamp": "LIT"
    }
   }
  },
@@ -364,6 +430,21 @@
      }
     ]
    }
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "wheel",
+     "clockmaker"
+    ],
+    "place": "archives",
+    "who": "scholar",
+    "length": 24,
+    "name": "The man with the work order",
+    "see": "Someone has been keeping a careful distance behind you with a roll of drawings under his arm. When you turn round, he walks away. Quickly.",
+    "caught": "“I draw what I’m paid to draw! Thirteen teeth, it said, so thirteen teeth I drew.” He holds the roll out at arm’s length. “The name of who paid is on the back.”",
+    "lost": "He is gone into the crowd, but he dropped a drawing: a striking wheel, neatly inked, with one tooth too many."
+   }
   }
  },
  "CW-SC-08": {
@@ -385,6 +466,23 @@
       "key": true
      }
     ]
+   }
+  },
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "number",
+     "records"
+    ],
+    "place": "desk",
+    "who": "watch-outpost",
+    "far": 7,
+    "name": "The old constable",
+    "task": "The badge’s owner: give it back.",
+    "see": "An old constable is crossing the street, very slowly, at attention. The number on his spare badge is one off the number in your hand.",
+    "caught": "He turns the worn badge over twice. “Lost that the night of the Opera fire. Been wearing a spare ever since.” He pins it on, and stands a little straighter.",
+    "stamp": "RETURNED"
    }
   }
  },
@@ -417,6 +515,23 @@
     "start": "The cart marks are unmistakable in several senses. Follow them, upwind if you can.",
     "task": "Follow the cart tracks"
    }
+  },
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "route",
+     "receipts"
+    ],
+    "place": "market",
+    "who": "farmer",
+    "far": 9,
+    "name": "The contractor",
+    "task": "The night-soil contractor: go and have a word.",
+    "see": "You can tell the contractor is coming before you see him. He has stopped his cart up the street, well back from everybody.",
+    "caught": "“Two bookings, one pile. I took the first one that paid and thought the other was a joke.” He sighs, which nobody near him enjoys. “I’ll shift it tonight. Both of them can watch.”",
+    "stamp": "SORTED"
+   }
   }
  },
  "CW-SC-01": {
@@ -426,6 +541,23 @@
     "length": 15,
     "start": "Muddy wheel marks lead away down the street. Follow them.",
     "task": "Follow the muddy cart tracks"
+   }
+  },
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "ringer",
+     "dealer"
+    ],
+    "place": "dealer",
+    "who": "small-gods-temple",
+    "far": 8,
+    "name": "The bell-ringer",
+    "task": "The bell-ringer has followed you: tell him.",
+    "see": "Someone has been following you through the streets, rather more slowly than you walk. The bell-ringer is leaning on a wall, getting his breath back.",
+    "caught": "“Upside down? Full of spoons?” He looks more hurt by that than by the sale. “I’ll fetch a cart. And I’ll find out who signed for it, if I have to ring it outside their window.”",
+    "stamp": "FOUND"
    }
   }
  },
@@ -437,6 +569,37 @@
     "start": "Blue lights, low on the water, drifting along the quay. Keep them in sight.",
     "task": "Follow the lights along the quay"
    }
+  },
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "lights",
+     "worker"
+    ],
+    "place": "netshack",
+    "who": "ship-chandler",
+    "far": 9,
+    "name": "The rig’s owner",
+    "task": "The rig’s owner: go and have a word.",
+    "says": "“Who’s been at my rig? That’s private salvage, that is. You can clear off, copper.”",
+    "see": "A big man in sea boots is coming along the quay with a boathook, counting his blue lanterns and getting a different answer each time.",
+    "caught": "“All right! I’ll bring her in at night. And the things tied underneath were there when I found her.” Nobody believes this, including him.",
+    "lost": "He is back aboard and poling for midstream before you are on your feet. The lanterns are still lit. The barges at least know where he is.",
+    "fight": {
+     "kind": "thief",
+     "name": "The rig’s owner",
+     "intro": "The rig’s owner plants his boots and brings the boathook round. He has decided the river is his.",
+     "won": [
+      "Hooked!",
+      "He sits down hard on a coil of rope and lets go of the boathook. The rig comes in before dark from now on."
+     ],
+     "lost": [
+      "Gone downriver",
+      "He shoves past and is aboard before you can stop him. The blue lights bob away across the channel."
+     ]
+    }
+   }
   }
  },
  "CW-SC-10": {
@@ -447,6 +610,21 @@
     "start": "Deep ruts, from a cart carrying something very heavy and rather wet. They go that way.",
     "task": "Follow the cart ruts"
    }
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "hold",
+     "crews"
+    ],
+    "place": "quay",
+    "who": "butcher",
+    "length": 22,
+    "name": "The man who took the fish",
+    "see": "Somebody is watching you from the corner: the bloke who squared his debt with a fish. He sees you see him, and then he isn’t there.",
+    "caught": "“He owed me!” How much? “…Four dollars.” It is, everyone agrees, considerably more fish than that.",
+    "lost": "He is away up the quay steps. The fish, at least, is not going anywhere, and neither is the banquet."
+   }
   }
  },
  "CW-SC-07": {
@@ -456,6 +634,22 @@
     "start": "Loiter by the door. In a bookshop that takes no effort at all. Keep back and keep still.",
     "task": "Watch the bookshop door: keep back and stand still",
     "seen": "Too close. The apprentice looks up and pretends to dust something."
+   }
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "hand",
+     "seen"
+    ],
+    "place": "books",
+    "who": "young-citizen",
+    "length": 12,
+    "name": "The apprentice",
+    "stamp": "CAUGHT UP",
+    "see": "The apprentice drops the slips of paper, says a word booksellers are not supposed to know, and runs.",
+    "caught": "“I’m not in trouble? The glue’s bad. It’s been bad since spring and she won’t hear it.” A breath. “Will you come in with me while I tell her?”",
+    "lost": "Gone. But the slips are all over the step, every one in the same careful hand: mind the pages."
    }
   }
  },
@@ -473,6 +667,63 @@
     "see": "There: an old Watch helmet, a size too big, going round the corner at a trot.",
     "caught": "“I only wanted to look the part! I carry messages. People get out of the way quicker for a uniform.” The badge on his chest is the lid of a jam jar.",
     "lost": "Whoever he is, he can run. But you have seen the uniform close up now, and it is thirty years out of date."
+   }
+  }
+ },
+ "CW-SC-03": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "seal",
+     "clerk"
+    ],
+    "place": "archives",
+    "who": "guild-lawyers-clerk",
+    "far": 8,
+    "name": "The issuing clerk",
+    "task": "The issuing clerk: go and have a word.",
+    "see": "The driver points with his whole arm. “That’s him! That’s the clerk!” A thin man with red wax on his cuffs stops dead in the street, and waits.",
+    "caught": "“The office seal went for mending a month ago. I have been using the spare. Nobody said not to.” He sees your notebook. “Is somebody saying not to?”",
+    "stamp": "CHECKED"
+   }
+  }
+ },
+ "CW-SC-05": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "statement",
+     "wagebook"
+    ],
+    "place": "shades",
+    "who": "pawnbroker",
+    "far": 8,
+    "name": "The landlord",
+    "task": "The landlord has come out: hear him.",
+    "see": "A door bangs. The landlord himself has come out to see who is reading his wage book, and he has brought his temper with him.",
+    "caught": "“I held his money till the Watch had been. Thought he might have let them in.” He looks at the doorman’s boots, which are mostly string. “Right. Well. You’ve been. He can have it Friday.”",
+    "stamp": "HEARD"
+   }
+  }
+ },
+ "CW-SC-13": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "paint",
+     "account"
+    ],
+    "place": "lawyers",
+    "who": "guild-lawyers-clerk",
+    "far": 8,
+    "name": "The guild’s bursar",
+    "task": "The guild’s bursar: go and have a word.",
+    "see": "A guild bursar has come down the steps to find out why the Watch is asking questions about a portrait.",
+    "caught": "“Six weeks? The fee was approved in the spring.” He goes rather quiet. “It appears nobody sent it. He will be paid today. And then, I trust, he will paint the chin back out.”",
+    "stamp": "SETTLED"
    }
   }
  }

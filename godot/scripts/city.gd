@@ -644,6 +644,8 @@ func _e() -> String:
 
 
 func _process(delta: float) -> void:
+	if delta > 0.1 and camera != null:
+		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	var was_talking := talking()
 	_tick_clock(delta)
 	if was_talking or talking():
@@ -749,6 +751,16 @@ func _process(delta: float) -> void:
 			if dd < pd:
 				pd = dd
 				near_person = p
+	var off := _offer() if here_actions.is_empty() else {}
+	if not off.is_empty() and (not _busy()):
+		var oc = _case_cell(off["place"])
+		if oc != null and Vector2(here - oc).length() <= 2.6:
+			prompt.text = _e() + "Hear %s out" % off["who"]
+			enter_button.text = "Hear %s out" % off["who"]
+			enter_button.visible = true
+			if Input.is_action_just_pressed("interact"):
+				take_offer()
+			return
 	var case_place := _case_place_here() if here_actions.is_empty() else ""
 	if case_place != "" and (not _busy()):
 		var first: Dictionary = _case_leads_at(case_place)[0]
@@ -802,7 +814,49 @@ func _process(delta: float) -> void:
 		leave_city.emit()
 
 
+func _offer() -> Dictionary:
+	## With no case in hand, the next one is offered out loud in Watch Square, not picked off a board.
+	var g = _game()
+	if g == null or g.active() != null or (bridge != null and bridge.in_progress()) or not g.has_recruit():
+		return {}
+	var avail: Array = g.available_cases()
+	if avail.is_empty():
+		return {}
+	var c: Dictionary = avail[0]
+	var line := str(c.get("giverLine", ""))
+	var cut := line.find(": ")
+	var who := line.substr(0, cut) if cut > 0 else "Sergeant Colon"
+	return {"case": c, "who": who, "text": line.substr(cut + 2) if cut > 0 else line, "place": "carrot" if who.contains("Carrot") else "colon"}
+
+
+func take_offer() -> void:
+	var off := _offer()
+	if off.is_empty():
+		return
+	var g = _game()
+	var c: Dictionary = off["case"]
+	var fig = witness_figs.get("__giver")
+	if fig != null and not is_instance_valid(fig):
+		fig = null
+	var a = get_tree().root.get_node_or_null("Audio")
+	talk(off["who"], str(off["text"]), fig if fig != null else partner_node(), func():
+		if g.accept(c):
+			if a != null:
+				a.play("clue", 0.8)
+			_gain("New case: " + str(c["title"]), Color("ffd36b"), 0.0))
+
+
+func partner_node():
+	return partner if is_instance_valid(partner) else null
+
+
 func _enter() -> void:
+	var off0 := _offer()
+	if not off0.is_empty():
+		var oc0 = _case_cell(off0["place"])
+		if oc0 != null and Vector2(to_cell(player.position) - oc0).length() <= 2.6:
+			take_offer()
+			return
 	var cp := _case_place_here()
 	if cp != "":
 		case_interact(cp)
@@ -1578,6 +1632,18 @@ func _update_assignment() -> void:
 	var st: String = bridge.next_stop() if bridge != null else ""
 	if (bridge == null or not bridge.in_progress()) and _case_assignment():
 		return
+	var off := _offer()
+	if not off.is_empty():
+		# Nothing in hand: an officer in the square has something for you.
+		var oc = _case_cell(off["place"])
+		var g0 = _game()
+		var p0 = g0.cases_data["places"].get(off["place"])
+		var far0 = oc if oc != null else (Districts.spot_anywhere(Vector2i(p0["at"][0], p0["at"][1])) if p0 != null else null)
+		if far0 != null:
+			task_label.get_parent().visible = true
+			task_label.text = "%s has a job for you — Watch Square" % off["who"]
+			_point_marker(_towards(far0))
+			return
 	if bridge == null or not bridge.in_progress():
 		marker.visible = false
 		arrow.visible = false
@@ -2378,6 +2444,9 @@ func _tick_job(delta: float, moved: bool) -> void:
 	if job["kind"] == "chase":
 		_tick_chase(delta)
 		return
+	if job["kind"] == "meet":
+		_tick_meet()
+		return
 	if job["kind"] == "trail":
 		var path: Array = job["path"]
 		var i: int = job["i"]
@@ -2764,6 +2833,20 @@ func _case_witnesses(delta: float) -> void:
 		witness_case = id
 	_case_props(c)
 	if c == null:
+		var off := _offer()
+		if not off.is_empty() and not witness_figs.has("__giver"):
+			var gc = _case_cell(off["place"])
+			var gsheet := "partner-carrot" if off["place"] == "carrot" else "watch-outpost"
+			if gc != null and not (gsheet == "partner-carrot" and g.partner() == "carrot"):
+				var gf := _figure("res://assets/people/%s.webp" % gsheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
+				var gs: Vector2i = gc
+				for o2 in [Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 0), Vector2i(0, -1)]:
+					if walkable.has(gc + o2):
+						gs = gc + o2
+						break
+				gf.position = to_world(gs)
+				gf.set_meta("who", off["who"])
+				witness_figs["__giver"] = gf
 		return
 	_case_finale(c)
 	var who := {}
@@ -2872,19 +2955,86 @@ func _case_finale(c: Dictionary) -> void:
 	var a: Dictionary = g.active()
 	if str(a.get("finale", "")) != "" or not g.has_all(a, f.get("needs", [])):
 		return
-	var from = _case_cell(str(f["place"]))
-	if from == null or Vector2(to_cell(player.position) - from).length() > 7.0:
-		return
+	# It happens wherever you are when the last piece falls into place.
+	var from: Vector2i = _near_walkable(to_cell(player.position))
 	var path := _far_cell(from, int(f.get("length", 20)), str(c["id"]) + "run")
-	if path.size() < 8:
+	var kind := str(f.get("kind", "chase"))
+	if path.size() < 3 and kind != "do":
+		return
+	if path.size() < 8 and kind == "chase":
+		kind = "meet"      # nowhere to run: he gives himself up where he stands
+	if kind == "do":
+		# Nobody to catch: you put it right with your own hands.
+		a["finale"] = "caught"
+		g.state["merit"] = g.merit() + 1
+		g.save_game()
+		var au = get_tree().root.get_node_or_null("Audio")
+		talk("", str(f.get("see", "")), null, func():
+			if au != null:
+				au.play("clue", 0.8)
+			_stamp(str(f.get("stamp", "DONE")), Color("2f5d2a"))
+			_gain("+1 merit", Color("ffd36b"), 0.2))
 		return
 	var fig := _figure("res://assets/people/%s.webp" % str(f.get("who", "young-citizen")), Vector2i(320, 448), Vector2(160, 428), 340.0, float(f.get("height", 56.0)))
-	fig.position = to_world(path[2])
-	var route: Array = []
-	for i in range(3, path.size()):
-		route.append(to_world(path[i]))
-	job = {"kind": "chase", "node": fig, "route": route, "far": 0.0, "f": f}
+	if kind == "chase":
+		fig.position = to_world(path[2])
+		var route: Array = []
+		for i in range(3, path.size()):
+			route.append(to_world(path[i]))
+		job = {"kind": "chase", "node": fig, "route": route, "far": 0.0, "f": f}
+	else:
+		# Someone to have a word with, a little way down the street.
+		fig.position = to_world(path[mini(path.size() - 1, int(f.get("far", 9)))])
+		job = {"kind": "meet", "node": fig, "f": f}
 	talk("", str(f.get("see", "")), fig)
+
+
+var case_fight = null       # the finale that turned into a fight: {"f", "fig"}
+
+
+func _tick_meet() -> void:
+	var fig: Node2D = job["node"]
+	var f: Dictionary = job["f"]
+	_job_hud(str(f.get("task", "Go and have a word.")), false)
+	_pin_at(fig.position + Vector2(0, -20), Color("ffd36b"))
+	var spr: AnimatedSprite2D = fig.get_child(0)
+	spr.flip_h = player.position.x > fig.position.x
+	if fig.position.distance_to(player.position) > 70.0:
+		return
+	job.erase("node")
+	_end_job()
+	if f.has("fight"):
+		case_fight = {"f": f, "fig": fig}
+		talk(str(f.get("name", "")), str(f.get("says", "")), fig, func(): fight_requested.emit(str(f["fight"]["kind"])))
+		return
+	_finale_done("caught", fig, f)
+
+
+func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
+	var g = _game()
+	g.active()["finale"] = done
+	var a = get_tree().root.get_node_or_null("Audio")
+	if done == "caught":
+		var spr: AnimatedSprite2D = fig.get_child(0)
+		spr.play("idle")
+		spr.flip_h = player.position.x > fig.position.x
+		if a != null:
+			a.play("arrest" if str(f.get("stamp", "NICKED")) == "NICKED" else "clue")
+		g.state["merit"] = g.merit() + 1
+		var after := func():
+			_stamp(str(f.get("stamp", "NICKED")), Color("7a1f14") if str(f.get("stamp", "NICKED")) == "NICKED" else Color("2f5d2a"))
+			_gain("+1 merit", Color("ffd36b"), 0.2)
+			var tw := fig.create_tween()
+			tw.tween_interval(4.0)
+			tw.tween_property(fig, "modulate:a", 0.0, 0.8)
+			tw.tween_callback(fig.queue_free)
+		talk(str(f.get("name", "")), str(f.get("caught", "")), fig, after)
+	else:
+		fig.queue_free()
+		if a != null:
+			a.play("whistle", 0.5)
+		talk("", str(f.get("lost", "")), null)
+	g.save_game()
 
 
 func _tick_chase(delta: float) -> void:
@@ -2916,31 +3066,9 @@ func _tick_chase(delta: float) -> void:
 			spr.flip_h = to_go.x > 0
 		spr.play("walk")
 		return
-	var g = _game()
-	g.active()["finale"] = done
-	var a = get_tree().root.get_node_or_null("Audio")
 	job.erase("node")      # he stays where he is, caught, or is already gone
 	_end_job()
-	if done == "caught":
-		spr.play("idle")
-		spr.flip_h = player.position.x > fig.position.x
-		if a != null:
-			a.play("arrest")
-		g.state["merit"] = g.merit() + 1
-		var after := func():
-			_stamp("NICKED", Color("7a1f14"))
-			_gain("+1 merit", Color("ffd36b"), 0.2)
-			var tw := fig.create_tween()
-			tw.tween_interval(4.0)
-			tw.tween_property(fig, "modulate:a", 0.0, 0.8)
-			tw.tween_callback(fig.queue_free)
-		talk(str(f.get("name", "")), str(f.get("caught", "")), fig, after)
-	else:
-		fig.queue_free()
-		if a != null:
-			a.play("whistle", 0.5)
-		talk("", str(f.get("lost", "")), null)
-	g.save_game()
+	_finale_done(done, fig, f)
 
 
 # ---------------------------------------------------------------- feedback: notebook cards, stamps and gains
@@ -4056,6 +4184,11 @@ func incident_result(r: Dictionary) -> void:
 
 
 func after_fight(kind: String, result: String) -> void:
+	if case_fight != null:
+		var cf: Dictionary = case_fight
+		case_fight = null
+		_finale_done("caught" if result == "won" else "lost", cf["fig"], cf["f"])
+		return
 	if kind in ["lookout", "hobb"]:
 		var r: Dictionary = bridge.fight_over(kind, result)
 		if kind == "lookout" and runner != null:

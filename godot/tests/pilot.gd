@@ -2,6 +2,10 @@ extends SceneTree
 ## The Sack With Two Tags, played the new way: no lists. Walk, pick up, hear a line, chase, report.
 func _save(n: String) -> void:
 	for i in 4: await process_frame
+	await RenderingServer.frame_post_draw
+	var mc = root.get_child(root.get_child_count() - 1).city
+	if mc != null:
+		print("  shot ", n, ": player on screen at ", (mc.get_viewport().get_canvas_transform() * mc.player.position).round(), " camera gap ", snappedf(mc.camera.get_screen_center_position().distance_to(mc.player.position), 1), " cameras current ", mc.get_viewport().get_camera_2d() == mc.camera)
 	root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR").path_join("pilot-" + n + ".png"))
 
 func _initialize() -> void:
@@ -38,6 +42,34 @@ func _initialize() -> void:
 			c.since_incident = -1e9
 			for i in 3: await process_frame
 			c = main.city
+			for i in 50: await process_frame      # long enough for an ending to turn up
+			c = main.city
+			if c.job.is_empty() and c.talking():
+				await _save("end-" + kase["id"])
+				c.skip_talk()
+				for i in 20: await process_frame
+				c = main.city
+			if str(game.active().get("finale", "")) != "" and ending == "-":
+				ending = "done:" + str(game.active().get("finale"))
+			if c.job.get("kind", "") == "meet":
+				c.skip_talk()
+				var f: Dictionary = c.job["f"]
+				if f.has("fight") and c.fight_requested.is_connected(main._city_fight):
+					c.fight_requested.disconnect(main._city_fight)
+					c.fight_requested.connect(func(k): c.after_fight(k, "won"))
+				await _save("meet-" + kase["id"])
+				for i in 900:
+					await process_frame
+					if main.city != c or c.job.is_empty(): break
+					if i % 6 == 0: c.walk_to(c.job["node"].position)
+				for i in 5: await process_frame
+				if main.city == c:
+					c.skip_talk()
+					for i in 5: await process_frame
+					await _save("met-" + kase["id"])
+					c.skip_talk()
+				ending = ("fight:" if f.has("fight") else "meet:") + str(game.active().get("finale"))
+				continue
 			# A chase in hand? Run him down.
 			if c.job.get("kind", "") == "chase":
 				c.skip_talk()
