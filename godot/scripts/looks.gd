@@ -24,26 +24,40 @@ static func current(game) -> Dictionary:
 	return LIST[id] if LIST.has(id) else LIST["human"]
 
 
-static func compose(body_path: String, plate_path: String) -> Texture2D:
-	## The body sheet with the Watch breastplate painted over it.
-	var img: Image = (load(body_path) as Texture2D).get_image()
+static func has_breastplate(game) -> bool:
+	# Same Lance-Constable threshold as the existing +5 HP in BattleLogic.equip.
+	return game != null and game.rank_level() >= 1
+
+
+static func compose(body_path: String, plate_path: String, armoured: bool) -> Texture2D:
+	var body := load(body_path) as Texture2D
+	if not armoured or not ResourceLoader.exists(plate_path):
+		return body
+	var img: Image = body.get_image()
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
-	if ResourceLoader.exists(plate_path):
-		var plate: Image = (load(plate_path) as Texture2D).get_image()
-		if plate.is_compressed():
-			plate.decompress()
-		plate.convert(Image.FORMAT_RGBA8)
-		img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
+	var plate: Image = (load(plate_path) as Texture2D).get_image()
+	if plate.is_compressed():
+		plate.decompress()
+	plate.convert(Image.FORMAT_RGBA8)
+	img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
 	return ImageTexture.create_from_image(img)
 
 
-static func fight_sheet(look: Dictionary, folder: String) -> Texture2D:
+static func fight_sheet(look: Dictionary, folder: String, armoured := false) -> Texture2D:
 	var base := "res://assets/recruit-hd/" + folder + "/" + str(look["file"])
-	return compose(base + "-body.webp", base + "-watch-breastplate.webp")
+	return compose(base + "-body.webp", base + "-watch-breastplate.webp", armoured)
 
 
-static func room_sheet(look: Dictionary) -> Texture2D:
+static func room_sheet(look: Dictionary, armoured := false) -> Texture2D:
 	var base := "res://assets/recruit/" + str(look["file"])
-	return compose(base + "-body.webp", base + "-watch-breastplate.webp")
+	return compose(base + "-body.webp", base + "-watch-breastplate.webp", armoured)
+
+
+static func set_room_atlas(frames: SpriteFrames, tex: Texture2D) -> void:
+	# Replace pixels only: keep the same animation, layout, timing and sprite position.
+	for anim in [&"idle", &"walk"]:
+		for i in frames.get_frame_count(anim):
+			var frame := frames.get_frame_texture(anim, i) as AtlasTexture
+			frame.atlas = tex
