@@ -27,7 +27,28 @@ Mark does not like the current buttons (dark leather plate with brass studs and 
 - Look: hand-painted like a small Ankh-Morpork shop sign or a worn Watch duty-board tag: aged cream or parchment-coloured face with a painted dark border and modest brass corner pins, slightly uneven like real signwriting. It must read well with **dark brown text** on it, over both day and night street scenes. Not glossy, not leather, not metal-heavy.
 - Fourth plate, the key cap: within its 340 × 110 strip, a single **96 × 96** square tile at the left (x 0 to 96, y 7 to 103), rest of the strip empty. A small painted wooden or brass tag for showing a key such as "E" or "1"; plain middle, no letter on it.
 
-## Job 3 (one image): evidence you pick up in the street
+## Job 3 (one image): the rest of the on-screen furniture
+Everything below is currently drawn in code as plain boxes and triangles. One sheet replaces it all, in the same hand-painted sign-and-parchment look as the button plates in Job 2.
+
+- File: `art-review/ui-v1/hud-sheet.webp`
+- Lossless transparent WebP, **1024 × 512**. Each piece sits exactly in the rectangle given (x, y of its top-left corner, then width × height). Leave the rest of the sheet empty. No text or letters on any piece.
+  1. **Speech bubble**: at (0, 0), 300 × 200. Cream paper with a thin dark painted edge, slightly uneven. It is stretched, so keep all character in the **40 px corners**, edges that repeat cleanly, plain middle.
+  2. **Bubble tail**: at (320, 0), 48 × 40. A small downward-pointing tail in the same paper and edge, flat along its top so it joins the bubble.
+  3. **Case line plate**: at (0, 220), 340 × 80. A long narrow dark plate for one line of pale text at the top of the screen, like a painted wooden street-name board. Stretched: 30 px corners, plain middle.
+  4. **Minimap frame**: at (400, 0), 256 × 256. A worn brass or dark wood frame, **32 px thick, with the middle fully transparent**. Stretched: all detail in the corners.
+  5. **Rubber stamp frame**: at (0, 320), 512 × 192. A blank office rubber-stamp impression: double ruled border with rounded corners, rough and patchy like real ink, **middle empty** (the word is added in code). Paint it in **pure white** on transparent so the game can tint it red or green. 48 px corners.
+  6. **Pointer, gold**: at (700, 0), 64 × 80. A small hanging lantern or brass arrow pointing down, tip at the bottom centre (x 32, y 78). It bobs over a person's head.
+  7. **Pointer, red**: at (780, 0), 64 × 80. The same pointer in a warm warning red, for someone you are chasing.
+  8. **Ground ring**: at (700, 100), 128 × 64. A soft glowing chalk-yellow ellipse seen in perspective, marking where to walk to. Soft edges, mostly transparent in the middle.
+
+## Job 4 (one sheet): a fight sheet for the salvage rig's owner
+The case "Lights on the River" ends in a fight with the rig's owner, and he is borrowing the pickpocket's body.
+
+- File: `art-review/characters-v2/combat/rig-owner.webp`
+- Same format as every combat sheet in that folder: lossless transparent WebP, **1920 × 4032**, 6 columns × 9 rows of 320 × 448 cells. Rows in order: idle, walk, attack, guard, hit, shove, restrain, surrender, down. Six frames each. Centred on x = 156, soles on y = 428, facing down-left, nothing crossing into the next cell.
+- Who he is: the same man as the street sheet `art-review/characters-v2/ship-chandler.webp` (same face, build and height), dressed for the river: sea boots, oilskin, and a **boathook** held in both hands. He attacks with a wide sweep of the boathook, guards with it held across his body, and in "surrender" he has dropped it and sat down on a coil of rope.
+
+## Job 5 (one image): evidence you pick up in the street
 Clues lying in the street are currently a gold glint. One sheet replaces all of them.
 
 - File: `art-review/evidence-v1/evidence-sheet.webp`
@@ -38,7 +59,7 @@ Clues lying in the street are currently a gold glint. One sheet replaces all of 
   - Row 2: permit with a red wax seal · blue-glass lantern · wage book, open · small brass pin and gear · slip of paper tucked in a book · worn Watch badge · big iron hinge on painted canvas
   - Row 3: very large fish under a sheet · two receipts side by side · pot of bilious green paint · thick ledger, closed · curl of brass filings · small toothed timing wheel · bronze handbell on its side
 
-## Job 4 (one image): street props for incidents and endings
+## Job 6 (one image): street props for incidents and endings
 Things that happen in the street currently have people but no objects.
 
 - File: `art-review/evidence-v1/street-props-sheet.webp`
@@ -48,10 +69,10 @@ Things that happen in the street currently have people but no objects.
   - Row 1: farm cart tipped over with one wheel off · big beer barrel on its side, rolling · ladder (leaning, drawn as if against a wall to its right) · washing line strung between two short poles, full of washing
   - Row 2: hawker's tray on a folding stand, steaming · handcart with a huge fish under a sheet · bronze temple bell upside down on a handcart · barrow loaded with four tied sacks
 
-## Job 5 (eight small strips): painted hit effects for fights
+## Job 7 (eight small strips): painted hit effects for fights
 Exactly as specified in issue #95. Do the first four first if credits are short: `hit-light`, `hit-heavy`, `hit-counter`, `block`.
 
-## Job 6 (one image, a test): a figure drawn from the city's viewpoint
+## Job 8 (one image, a test): a figure drawn from the city's viewpoint
 Mark's note on the current build: the figures "stand out like they don't belong". The cause is viewpoint. The city is painted from high up, looking down at an angle; the cast is drawn almost straight-on at eye level. This job is **one test sheet** so we can see the fix in the game before spending credits on the whole cast.
 
 - File: `art-review/characters-v2/pilot-topdown/recruit-human.webp` (new subfolder, so it does not replace anything).
@@ -60,7 +81,7 @@ Mark's note on the current build: the figures "stand out like they don't belong"
 - Light him the way the buildings in `godot/assets/city/watch-square/` are lit, and mute the colours a little toward the city's palette. Keep the caricature style; only the viewpoint and lighting change.
 - In the pull request, show his new idle frame pasted on a crop of a Watch Square ground tile next to the current one.
 
-## Job 7 (three sheets, the expensive one): Detritus and the Piecemaker
+## Job 9 (three sheets, the expensive one): Detritus and the Piecemaker
 Exactly as specified in issue #94. Leave this until everything above is done.
 
 ---
