@@ -51,6 +51,20 @@ def tidy(name):
     name = re.sub(r'^Unnamed infill premises$', 'Shuttered premises', name)
     name = re.sub(r'^Unnamed ', '', name)
     return name[:1].upper() + name[1:]
+# Stitch pinholes: a street square no district claimed, sitting between two squares
+# that are claimed (the seam between two views), goes to one of its neighbours.
+owner = {}
+for n in sets:
+    for c in sets[n]: owner.setdefault(c, n)
+stitched = 0
+for c in sorted(walk):
+    if c in owner: continue
+    for a, b in (((1, 0), (-1, 0)), ((0, 1), (0, -1))):
+        p, q2 = (c[0] + a[0], c[1] + a[1]), (c[0] + b[0], c[1] + b[1])
+        if p in owner and q2 in owner:
+            sets[owner[p]].add(c); stitched += 1
+            break
+print('pinholes stitched', stitched)
 # Keep only streets you can reach on foot from the Watch House, through any district.
 union = set().union(*sets.values())
 reach = {(126, 132)}; q = deque(reach)
