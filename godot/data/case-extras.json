@@ -1,0 +1,325 @@
+{
+ "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down.",
+ "CW-NC-43": {
+  "look-tags": {
+   "search": {
+    "lead": "“Two tags, officer, and they don’t agree. Look for yourself. I’m not touching it.”",
+    "things": [
+     {
+      "label": "The crisp new tag",
+      "key": true,
+      "text": "A routing tag in fresh ink: “Bonded warehouse, the Shades”. The string is new and the knot is neat."
+     },
+     {
+      "label": "The curled old label",
+      "key": true,
+      "text": "An old return label, gone soft at the corners: “Return to the Post Office”. It is tied on with a different string, and the paste under it is still tacky."
+     },
+     {
+      "label": "The seal",
+      "text": "Unbroken. Whatever is going on, nobody has been inside the sack."
+     },
+     {
+      "label": "The sack itself",
+      "text": "Heavy, damp along one side from the quay steps, and stencilled with the Post Office’s mark."
+     }
+    ]
+   }
+  }
+ },
+ "CW-NC-08": {
+  "examine-coat": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The outside",
+      "text": "Sturdy oilskin, much loved and much mended. The patches have patches."
+     },
+     {
+      "label": "The buttons",
+      "text": "Horn, every one, sewn on with tarred thread by somebody who meant them to stay.",
+      "key": true
+     },
+     {
+      "label": "Inside the collar",
+      "text": "A tiny anchor, darned in thick thread, exactly where the owner said it would be.",
+      "key": true
+     },
+     {
+      "label": "The pockets",
+      "text": "A length of twine, half a biscuit and some sand. No hood, and nowhere to keep one."
+     }
+    ]
+   }
+  },
+  "read-receipt": {
+   "search": {
+    "lead": "“Bought fair and square, I did. Here’s the receipt. Read it yourself.”",
+    "things": [
+     {
+      "label": "The date and the price",
+      "text": "Last week, for a sum that would buy a good coat. The ink is honest and the hand is a shopkeeper’s."
+     },
+     {
+      "label": "What it says was sold",
+      "text": "“One raincoat, brass buttons, with hood.” You look at the coat on the stall. Horn buttons. No hood.",
+      "key": true
+     },
+     {
+      "label": "The signature",
+      "text": "A real name, written by a real person, about a different coat entirely."
+     }
+    ]
+   }
+  }
+ },
+ "CW-NC-12": {
+  "read-fine": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The words",
+      "text": "FINE: 3 COINS FOR UNLICENSED WASHING. PAY THE COLLECTOR. BY ORDER OF THE WATCH.",
+      "key": true
+     },
+     {
+      "label": "The door it is nailed to",
+      "text": "It has clearly not been washed, licensed or otherwise, in years."
+     },
+     {
+      "label": "The foot of the notice",
+      "text": "No officer’s name, no badge number and no date. The Watch signs things. It is how they get blamed for them.",
+      "key": true
+     },
+     {
+      "label": "The nail",
+      "text": "New and bright. The other nails in this door gave up shining a generation ago."
+     }
+    ]
+   }
+  }
+ },
+ "CW-NC-05": {
+  "look-sacks": {
+   "search": {
+    "lead": "“There. Bakers’ sacks, see? Their mark on every one. Look all you like.”",
+    "things": [
+     {
+      "label": "The mark",
+      "text": "The wheatsheaf of the Bakers’ Guild, stamped on all four sacks, square and clear.",
+      "key": true
+     },
+     {
+      "label": "The cloth",
+      "text": "Good tight weave, floury at the seams. These are real Guild sacks, whatever is in them."
+     },
+     {
+      "label": "The porter",
+      "text": "He folds his arms like a man who has proved something."
+     }
+    ]
+   }
+  },
+  "count-loaves": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The first sack",
+      "text": "Seven loaves."
+     },
+     {
+      "label": "The other three",
+      "text": "Seven, seven and seven. Twenty-eight loaves, however you add it.",
+      "key": true
+     },
+     {
+      "label": "The necks of the sacks",
+      "text": "Each one folded over once and tied with dock string, not the Guild’s red tape.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-02": {
+  "tins": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The sacking",
+      "text": "Old flour sacks, laid down to keep the damp off something."
+     },
+     {
+      "label": "The stray dog",
+      "text": "Asleep, round, and breathing gravy. It opens one eye, judges you, and closes it."
+     },
+     {
+      "label": "The heap of pie tins",
+      "text": "Licked so clean they could go back on sale. The trader admits that one or two of them have.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-06": {
+  "pin": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The dial",
+      "text": "Handsome, and wrong by a regular amount, which is the worst way for a clock to be wrong."
+     },
+     {
+      "label": "The gears",
+      "text": "Clean, oiled and turning as they should. Whoever keeps this clock cares about it."
+     },
+     {
+      "label": "Behind the striking wheel",
+      "text": "A pin has worked loose from its proper hole and sits just where the wheel brushes past it.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-09": {
+  "hinges": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The door",
+      "text": "Four panels, a brass knocker and a letter flap. A very good door."
+     },
+     {
+      "label": "The edge of the frame",
+      "text": "Canvas, stretched and tacked over wood. The panels are paint. So is the knocker.",
+      "key": true
+     },
+     {
+      "label": "The hinges",
+      "text": "Real, and screwed into the wall. The whole painting swings on them. It is not, however, a door.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-14": {
+  "ledger": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "This month’s page",
+      "text": "A charge for the lamp, entered every week in the same careful hand."
+     },
+     {
+      "label": "The weeks the residents say it was dark",
+      "text": "Charged in full, straight through, as if the lamp had burned every night.",
+      "key": true
+     },
+     {
+      "label": "The oil column",
+      "text": "The same amount of oil booked each week. A lamp that isn’t lit doesn’t drink."
+     }
+    ]
+   }
+  }
+ },
+ "CW-MY-01": {
+  "tower": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The stair",
+      "text": "Worn stone, and dust that nobody has disturbed. Except here, and here."
+     },
+     {
+      "label": "Something bright on a step",
+      "text": "A thin brass shaving, catching the lamplight. The metal is freshly filed.",
+      "key": true
+     },
+     {
+      "label": "The bell frame above",
+      "text": "Somebody has been working on the mechanism from the inside, and tidied up afterwards. Nearly.",
+      "key": true
+     }
+    ]
+   }
+  },
+  "workshop": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The bench",
+      "text": "Swept clean. Workshops are never swept clean unless somebody is expecting visitors."
+     },
+     {
+      "label": "The floor",
+      "text": "One board sits a hair proud of its neighbours, and the nails in it are newer.",
+      "key": true
+     },
+     {
+      "label": "Under the loose board",
+      "text": "A tiny timing wheel. You count the teeth twice. One more than it should have: exactly enough to make twelve into thirteen.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-08": {
+  "number": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The gutter",
+      "text": "Leaves, a playbill and something round and dull that isn’t a coin."
+     },
+     {
+      "label": "The badge",
+      "text": "Worn almost flat. You can feel the number better than you can see it."
+     },
+     {
+      "label": "Polish it on your sleeve",
+      "text": "Slowly, enough of the number comes up for the records.",
+      "key": true
+     }
+    ]
+   }
+  }
+ },
+ "CW-SC-11": {
+  "receipts": {
+   "search": {
+    "lead": "",
+    "things": [
+     {
+      "label": "The first shopkeeper’s receipt",
+      "text": "Produced with the air of a winning card. A contractor’s name, a date and one pile.",
+      "key": true
+     },
+     {
+      "label": "The second shopkeeper’s receipt",
+      "text": "Produced with exactly the same air. The same contractor, the same date and the same pile.",
+      "key": true
+     },
+     {
+      "label": "Their faces",
+      "text": "Neither is pleased to find they agree."
+     }
+    ]
+   }
+  }
+ }
+}

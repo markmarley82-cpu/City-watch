@@ -74,10 +74,12 @@ func _initialize() -> void:
 				if s.has("choice"):
 					city._run_scene(s, place)
 					for i in 2: await process_frame
+					city.skip_talk()
 					city._choose(s, s["choice"]["options"][0], place)
 				else:
 					city._run_scene(s, place)
 			for i in 3: await process_frame
+			city.skip_talk()
 			if city.panel != null: city.panel.visible = false
 		var done: bool = game.state["completed"].has(id)
 		print("CASE ", id, " ", c["title"], ": ", "OK" if done else "FAILED", " steps ", steps, " ", " ".join(trail), ("  !! " + problem) if problem != "" else "")

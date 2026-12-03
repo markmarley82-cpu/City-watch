@@ -249,3 +249,13 @@ patrol mentors and Quill's partner lore file on Mark's Google Drive
 (`CW_QUILL_Partner_Lore_Uniforms_Weapons_Skills_Traits_v1.0`): Nobby distracts, Carrot appeals, Angua intercepts,
 Cheery spots an opening, and Detritus levels the Piecemaker (his converted siege bow) as a warning. It is never
 fired at people: the lore file is firm on that. Cheery has no axe, for the same reason.
+
+## City cases on the street: talk, search, proof
+
+Cases no longer play as panels of text. People in the case in hand stand at their spots (`_case_witnesses`,
+`WITNESS_SHEETS`). What they say comes up over their heads a couple of lines at a time (`talk`, E or click to go on,
+Escape to skip). A clue slides in as a notebook card and your partner may pass a remark. Scenes listed in
+`data/case-extras.json` are searched by hand: you look at each thing and the clue is written when you have seen
+the ones that matter (14 scenes so far). Filing is two steps: say what happened, then tick the notes that prove it
+(`_pick_proof`, `_judge_proof`); a wrong note gets the officer's reply and another go. A filed case gets a stamp
+and the merit and coins rise off your head. `tests/case_show.gd` walks the pilot (The Sack With Two Tags).

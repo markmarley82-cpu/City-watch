@@ -493,7 +493,10 @@ func _e() -> String:
 
 
 func _process(delta: float) -> void:
+	var was_talking := talking()
 	_tick_clock(delta)
+	if was_talking or talking():
+		return   # someone is speaking: stand and listen
 	_update_hover()
 	_update_trail(delta)
 	save_timer += delta
@@ -602,7 +605,7 @@ func _process(delta: float) -> void:
 		enter_button.text = str(first["label"])
 		enter_button.visible = true
 		if Input.is_action_just_pressed("interact"):
-			show_case_lead(case_place)
+			case_interact(case_place)
 		return
 	if not here_actions.is_empty() and (not _busy()):
 		prompt.text = _e() + str(here_actions[0][1])
@@ -651,7 +654,7 @@ func _process(delta: float) -> void:
 func _enter() -> void:
 	var cp := _case_place_here()
 	if cp != "":
-		show_case_lead(cp)
+		case_interact(cp)
 		return
 	if bridge != null and not bridge.actions_at(to_cell(player.position)).filter(func(a): return a[0] != "alarm").is_empty():
 		show_case_here()
@@ -669,6 +672,9 @@ func _enter() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if talking():
+			_next_talk()
+			return
 		if _busy():
 			return
 		var goal := to_cell(_mouse())
@@ -816,6 +822,7 @@ func save_where() -> void:
 # ---------------------------------------------------------------- notebook and map
 
 var info_open := false
+var _extras := {}
 var book: Control
 var imp_button: TextureButton
 var imp_note: PanelContainer
@@ -871,7 +878,7 @@ func show_notebook(start := "Cases") -> void:
 
 func _busy() -> bool:
 	## A panel or the notebook is up: the streets wait.
-	return (panel != null and panel.visible) or (book != null and is_instance_valid(book))
+	return (panel != null and panel.visible) or (book != null and is_instance_valid(book)) or talking()
 
 
 func show_organiser() -> void:
@@ -1709,6 +1716,8 @@ func _tick_imp(delta: float) -> void:
 
 func _tick_clock(delta: float) -> void:
 	_tick_imp(delta)
+	_tick_talk(delta)
+	_case_witnesses(delta)
 	_tick_fancy_light(delta)
 	var g = _game()
 	if g == null:
@@ -1820,6 +1829,18 @@ func _point_marker(cell: Vector2i) -> void:
 		arrow.rotation = dir.angle()
 
 
+func case_interact(place: String) -> void:
+	## E at a case spot: with one thing to do, do it; with several, ask which.
+	var leads := _case_leads_at(place)
+	if leads.size() == 1 and place != "desk":
+		if leads[0].has("file"):
+			_open_file(place)
+		else:
+			_begin_scene(leads[0]["scene"], place)
+		return
+	show_case_lead(place)
+
+
 func show_case_lead(place: String) -> void:
 	var g = _game()
 	var name: String = g.place_name(place)
@@ -1829,9 +1850,9 @@ func show_case_lead(place: String) -> void:
 		_panel_text("Nothing more for you here just now.", 22, Color("3a2a16"))
 	for lead in leads:
 		if lead.has("file"):
-			_panel_button(lead["label"], _show_file.bind(""))
+			_panel_button(lead["label"], _open_file.bind(place))
 		else:
-			_panel_button(lead["label"], _run_scene.bind(lead["scene"], place))
+			_panel_button(lead["label"], _begin_scene.bind(lead["scene"], place))
 	if place == "desk":
 		var go_in := func():
 			panel.visible = false
@@ -1841,17 +1862,42 @@ func show_case_lead(place: String) -> void:
 	_panel_button("Not yet", func(): panel.visible = false)
 
 
+func _case_extra(s: Dictionary) -> Dictionary:
+	var g = _game()
+	var c = g.active_case()
+	if c == null:
+		return {}
+	if _extras.is_empty():
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/case-extras.json"))
+		_extras = parsed if typeof(parsed) == TYPE_DICTIONARY else {"none": true}
+	return _extras.get(c["id"], {}).get(s["id"], {})
+
+
+func _begin_scene(s: Dictionary, place: String) -> void:
+	## Played from the street: scenes you look round yourself open the search first.
+	if panel != null:
+		panel.visible = false
+	var extra := _case_extra(s)
+	if extra.has("search") and not s.has("choice"):
+		_start_search(s, place, extra["search"])
+		return
+	_run_scene(s, place)
+
+
 func _run_scene(s: Dictionary, place: String) -> void:
 	var g = _game()
 	var c: Dictionary = g.active_case()
 	if s.has("choice"):
-		_panel_clear(s["title"])
-		_panel_text(((str(s["speaker"]) + ": ") if s.get("speaker", "") != "" else "") + str(s["text"]), 22, Color("3a2a16"))
-		_panel_text(s["choice"]["prompt"], 20, Color("5a4426"))
-		for o in s["choice"]["options"]:
-			var label: String = o["label"] + ((" — " + o["tradeoff"]) if o.has("tradeoff") else "")
-			_panel_button(label, _choose.bind(s, o, place))
-		_panel_button("Decide later", func(): panel.visible = false)
+		var ask := func():
+			_panel_clear(s["title"])
+			_panel_text(s["choice"]["prompt"], 21, Color("3a2a16"))
+			for o in s["choice"]["options"]:
+				var label: String = o["label"] + ((" — " + o["tradeoff"]) if o.has("tradeoff") else "")
+				_panel_button(label, _choose.bind(s, o, place))
+			_panel_button("Decide later", func(): panel.visible = false)
+		if panel != null:
+			panel.visible = false
+		talk(str(s.get("speaker", "")), str(s["text"]), _witness_node(place), ask)
 		return
 	var r: Dictionary = g.play_scene(c, s)
 	_step_result(r, place)
@@ -1860,23 +1906,75 @@ func _run_scene(s: Dictionary, place: String) -> void:
 func _choose(s: Dictionary, o: Dictionary, place: String) -> void:
 	var g = _game()
 	var r: Dictionary = g.choose(g.active_case(), s, o)
+	r["speaker"] = ""
 	_step_result(r, place)
 
 
 func _step_result(r: Dictionary, place: String) -> void:
-	var a = get_tree().root.get_node_or_null("Audio")
-	if a != null and not r.get("notes", []).is_empty():
-		a.play("clue", 0.7)
-	_panel_clear(r["title"])
-	_panel_text(((str(r["speaker"]) + ": ") if str(r.get("speaker", "")) != "" else "") + str(r["text"]), 22, Color("3a2a16"))
-	for n in r.get("notes", []):
-		_panel_text("Notebook: " + str(n), 20, Color("7a3b12"))
-	for lead in _case_leads_at(place):
-		if lead.has("file"):
-			_panel_button(lead["label"], _show_file.bind(""))
-		else:
-			_panel_button(lead["label"], _run_scene.bind(lead["scene"], place))
-	_panel_button("Carry on", func(): panel.visible = false)
+	## What happened is said out loud on the street; what you learned goes in the notebook.
+	if panel != null:
+		panel.visible = false
+	var notes: Array = r.get("notes", [])
+	var after := func():
+		_clue_cards(notes)
+		if not notes.is_empty():
+			_partner_remark()
+	talk(str(r.get("speaker", "")), str(r["text"]), _witness_node(place), after)
+
+
+# ---------------------------------------------------------------- looking round a scene yourself
+
+func _start_search(s: Dictionary, place: String, search: Dictionary) -> void:
+	var seen := {}
+	var begin := func():
+		_search_panel(s, place, search, seen, "")
+	talk(str(s.get("speaker", "")), str(search.get("lead", "")), _witness_node(place), begin)
+
+
+func _search_panel(s: Dictionary, place: String, search: Dictionary, seen: Dictionary, shown: String) -> void:
+	_panel_clear(s["title"])
+	var things: Array = search["things"]
+	var left := 0
+	for t in things:
+		if t.get("key", false) and not seen.has(t["label"]):
+			left += 1
+	_panel_text("Look it over. What you notice goes in the notebook." if shown == "" else shown, 22, Color("3a2a16"))
+	for t in things:
+		var mark := "✓  " if seen.has(t["label"]) else "Look at:  "
+		var look := func():
+			seen[t["label"]] = true
+			var a = get_tree().root.get_node_or_null("Audio")
+			if a != null:
+				a.play("page", 0.5)
+			var still := 0
+			for x in things:
+				if x.get("key", false) and not seen.has(x["label"]):
+					still += 1
+			if still == 0:
+				# Seen what matters: it is written down, in the scene's own words.
+				panel.visible = false
+				var g = _game()
+				var r: Dictionary = g.play_scene(g.active_case(), s)
+				var notes: Array = r.get("notes", [])
+				var after := func():
+					_clue_cards(notes)
+					if not notes.is_empty():
+						_partner_remark()
+				talk("", str(t["text"]), null, after)
+			else:
+				_search_panel(s, place, search, seen, str(t["text"]))
+		_panel_button(mark + str(t["label"]), look)
+	_panel_button("Step back", func(): panel.visible = false)
+
+
+# ---------------------------------------------------------------- filing: say what happened, then show how you know
+
+func _open_file(_place := "") -> void:
+	var c: Dictionary = _game().active_case()
+	var f: Dictionary = c["file"]
+	if panel != null:
+		panel.visible = false
+	talk(str(f["officer"]), str(f["prompt"]), _witness_node(str(f["place"])), _show_file.bind(""))
 
 
 func _show_file(message: String) -> void:
@@ -1884,13 +1982,66 @@ func _show_file(message: String) -> void:
 	var c: Dictionary = g.active_case()
 	var f: Dictionary = c["file"]
 	_panel_clear(f["title"])
-	_panel_text(str(f["officer"]) + ": " + str(f["prompt"]), 22, Color("3a2a16"))
 	if message != "":
-		_panel_text(message, 20, Color("7a3b12"))
-	_panel_text("What did you establish?", 20, Color("5a4426"))
+		_panel_text(str(f["officer"]) + ": " + message, 21, Color("7a3b12"))
+	_panel_text("What did you establish?", 22, Color("3a2a16"))
 	for finding in f["findings"]:
-		_panel_button(finding["label"], _submit.bind(finding))
+		_panel_button(finding["label"], _pick_proof.bind(finding, []))
 	_panel_button("Not yet — keep investigating", func(): panel.visible = false)
+
+
+func _proof_need(finding: Dictionary) -> int:
+	var req: Array = finding.get("requires", []) if finding.get("requires") != null else []
+	return mini(2, req.filter(func(x): return x != "never").size())
+
+
+func _pick_proof(finding: Dictionary, picked: Array) -> void:
+	## "Show me how you know": tick the notes that prove what you just said.
+	var g = _game()
+	var c: Dictionary = g.active_case()
+	var a: Dictionary = g.active()
+	var need := maxi(1, _proof_need(finding))
+	_panel_clear("How do you know?")
+	_panel_text("“%s.”" % str(finding["label"]), 21, Color("3a2a16"))
+	_panel_text("Pick the %s in your notebook that %s it.  (%d of %d picked)" % ["note" if need == 1 else "%d notes" % need, "proves" if need == 1 else "prove", picked.size(), need], 20, Color("5a4426"))
+	if (a["clues"] as Array).is_empty():
+		_panel_text("Your notebook is empty.", 20, Color("7a3b12"))
+	for clue in a["clues"]:
+		var text: String = g.clue_text(c, clue)
+		if text == "":
+			continue
+		var short := text if text.length() <= 120 else text.substr(0, 117).rstrip(" ,.;") + "…"
+		var on := picked.has(clue)
+		var toggle := func():
+			var now: Array = picked.duplicate()
+			if on:
+				now.erase(clue)
+			elif now.size() < need:
+				now.append(clue)
+			_pick_proof(finding, now)
+		_panel_button(("☑  " if on else "☐  ") + short, toggle)
+	if picked.size() >= need:
+		_panel_button("That’s my case", _judge_proof.bind(finding, picked))
+	_panel_button("Say something else", _show_file.bind(""))
+
+
+func _judge_proof(finding: Dictionary, picked: Array) -> void:
+	var c: Dictionary = _game().active_case()
+	var req: Array = finding.get("requires", []) if finding.get("requires") != null else []
+	var wrong := req.has("never")
+	for clue in picked:
+		if not req.has(clue):
+			wrong = true
+	if wrong:
+		var a = get_tree().root.get_node_or_null("Audio")
+		if a != null:
+			a.play("page", 0.6)
+		var why: String = finding.get("reject", c["file"].get("reject", "Those notes don’t show that. Have another look."))
+		if not req.has("never"):
+			why = "“Those notes don’t prove that,” says %s. “Which ones do?”" % str(c["file"]["officer"])
+		_show_file(why)
+		return
+	_submit(finding)
 
 
 func _submit(finding: Dictionary) -> void:
@@ -1903,15 +2054,382 @@ func _submit(finding: Dictionary) -> void:
 	var a = get_tree().root.get_node_or_null("Audio")
 	if a != null:
 		a.play("case-closed" if r["outcome"] == "full" else "reward")
-	_panel_clear("Report filed · " + str(c["title"]))
-	_panel_text(str(c["file"]["officer"]) + ": " + str(r["reply"]), 22, Color("3a2a16"))
-	var pay: Array = []
-	if r["merit"] > 0:
-		pay.append("+%d merit" % r["merit"])
-	if r["coins"] > 0:
-		pay.append("+%d coins" % r["coins"])
-	_panel_text(("Case closed. " if r["outcome"] == "full" else "Report filed. ") + ", ".join(pay), 22, Color("7a3b12"))
-	_panel_button("Carry on", func(): panel.visible = false)
+	if panel != null:
+		panel.visible = false
+	var full: bool = r["outcome"] == "full"
+	var after := func():
+		_stamp("CASE CLOSED" if full else "REPORT FILED", Color("7a1f14") if full else Color("5a4426"))
+		if r["merit"] > 0:
+			_gain("+%d merit" % r["merit"], Color("ffd36b"), 0.0)
+		if r["coins"] > 0:
+			_gain("+%d coins" % r["coins"], Color("e8e0c8"), 0.5)
+	talk(str(c["file"]["officer"]), str(r["reply"]), _witness_node(str(c["file"]["place"])), after)
+
+
+# ---------------------------------------------------------------- talk on the street: a few lines at a time, over whoever is speaking
+
+var talk_box: PanelContainer
+var talk_face: TextureRect
+var talk_name: Label
+var talk_text: Label
+var talk_more: Label
+var talk_lines: Array = []
+var talk_i := 0
+var talk_anchor: Node2D
+var talk_done: Callable
+var talk_wait := 0.0
+var talk_shown := 0.0
+const WITNESS_SHEETS := [["post office", "post-office-hall"], ["warehouse clerk", "bonded-warehouse"], ["dock clerk", "dock-warehouse"],
+	["net-mender", "netmenders-shack"], ["baker", "corner-bakery"], ["clockmaker", "upper-room-stationer"], ["night porter", "lodging"],
+	["porter", "produce-vendor"], ["driver", "drayman"], ["apprentice", "young-citizen"], ["dealer", "pawnbroker"],
+	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["river", "rope-maker"],
+	["boat", "ship-chandler"], ["regular", "tavern-worker"], ["pigment", "apothecary"], ["bell", "small-gods-temple"],
+	["collector", "opening-collector"], ["doorman", "opera-house-foyer"], ["desk officer", "watch-outpost"], ["carrot", "partner-carrot"]]
+
+
+static func _chunks(text: String, limit := 210) -> Array:
+	## Breaks a paragraph into bubble-sized pieces at sentence ends.
+	var out: Array = []
+	var cur := ""
+	var piece := ""
+	for i in text.length():
+		var ch := text[i]
+		piece += ch
+		var end := (ch == "." or ch == "!" or ch == "?" or ch == "”") and (i + 1 >= text.length() or text[i + 1] == " ")
+		if end or i == text.length() - 1:
+			if cur != "" and (cur + piece).length() > limit:
+				out.append(cur.strip_edges())
+				cur = piece
+			else:
+				cur += piece
+			piece = ""
+	if cur.strip_edges() != "":
+		out.append(cur.strip_edges())
+	return out
+
+
+func talking() -> bool:
+	return talk_box != null and talk_box.visible
+
+
+func talk(who: String, text: String, anchor: Node2D, done := Callable()) -> void:
+	## Says something on the street, a couple of lines at a time. E or a click moves on.
+	if text.strip_edges() == "":
+		if done.is_valid():
+			done.call()
+		return
+	_build_talk()
+	talk_lines = _chunks(text)
+	talk_i = 0
+	talk_anchor = anchor if anchor != null and is_instance_valid(anchor) else player
+	talk_done = done
+	talk_name.text = who if who != "" else ""
+	talk_name.visible = who != ""
+	var face: Texture2D = load("res://scripts/ui.gd").portrait_for(who) if who != "" else null
+	talk_face.texture = face
+	talk_face.visible = face != null
+	talk_text.add_theme_font_override("font", load("res://scripts/ui.gd").serif() if who != "" else load("res://scripts/ui.gd").serif_italic())
+	route.clear()
+	mouse_walking = false
+	_show_talk_line()
+
+
+func _show_talk_line() -> void:
+	talk_text.text = str(talk_lines[talk_i])
+	talk_more.text = "%s or click  ▸" % _k("interact") if talk_i < talk_lines.size() - 1 else "%s or click  ✓" % _k("interact")
+	talk_box.visible = true
+	talk_box.reset_size()
+	talk_wait = 0.25
+	talk_shown = 0.0
+	if talk_anchor != null and is_instance_valid(talk_anchor) and talk_anchor != player and talk_anchor.get_child_count() > 0 and talk_anchor.get_child(0) is AnimatedSprite2D:
+		(talk_anchor.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > talk_anchor.position.x
+
+
+func _next_talk() -> void:
+	if not talking() or talk_wait > 0.0:
+		return
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null:
+		a.play("page", 0.35)
+	talk_i += 1
+	if talk_i < talk_lines.size():
+		_show_talk_line()
+		return
+	talk_box.visible = false
+	var done := talk_done
+	talk_done = Callable()
+	if done.is_valid():
+		done.call()
+
+
+func skip_talk() -> void:
+	## Runs any talk through to its end at once (tests, and Escape).
+	var guard := 0
+	while talking() and guard < 60:
+		guard += 1
+		talk_wait = 0.0
+		_next_talk()
+
+
+func _tick_talk(delta: float) -> void:
+	if not talking():
+		return
+	talk_wait -= delta
+	talk_shown += delta
+	var at: Vector2 = get_viewport().get_canvas_transform() * ((talk_anchor.position if talk_anchor != null and is_instance_valid(talk_anchor) else player.position) + Vector2(0, -78))
+	var view := get_viewport().get_visible_rect().size
+	var size := talk_box.size
+	talk_box.position = Vector2(clampf(at.x - size.x / 2.0, 20, view.x - size.x - 20), clampf(at.y - size.y, 110, view.y - size.y - 150))
+	if Input.is_action_just_pressed("interact"):
+		_next_talk()
+	elif Input.is_action_just_pressed("leave"):
+		skip_talk()
+
+
+func _build_talk() -> void:
+	if talk_box != null:
+		return
+	var UI = load("res://scripts/ui.gd")
+	talk_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.97, 0.93, 0.8, 0.98)
+	sb.border_color = Color("3a2a16")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(16)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 10
+	talk_box.add_theme_stylebox_override("panel", sb)
+	talk_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	talk_box.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_next_talk())
+	talk_box.visible = false
+	ui.get_child(0).add_child(talk_box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	talk_box.add_child(row)
+	talk_face = TextureRect.new()
+	talk_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	talk_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	talk_face.custom_minimum_size = Vector2(104, 104)
+	talk_face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(talk_face)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	row.add_child(col)
+	talk_name = Label.new()
+	talk_name.add_theme_font_override("font", UI.serif_bold())
+	talk_name.add_theme_font_size_override("font_size", 22)
+	talk_name.add_theme_color_override("font_color", Color("7a3b12"))
+	col.add_child(talk_name)
+	talk_text = Label.new()
+	talk_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	talk_text.custom_minimum_size = Vector2(560, 0)
+	talk_text.add_theme_font_size_override("font_size", 25)
+	talk_text.add_theme_color_override("font_color", Color("2e2112"))
+	col.add_child(talk_text)
+	talk_more = Label.new()
+	talk_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	talk_more.add_theme_font_size_override("font_size", 18)
+	talk_more.add_theme_color_override("font_color", Color("8a6b3c"))
+	col.add_child(talk_more)
+
+
+# ---------------------------------------------------------------- the people of a city case stand where you will find them
+
+var witness_figs := {}     # place -> node
+var witness_timer := 0.0
+var witness_case := ""
+
+
+func _witness_sheet(who: String) -> String:
+	var w := who.to_lower()
+	for pair in WITNESS_SHEETS:
+		if w.contains(pair[0]):
+			return pair[1]
+	return ""
+
+
+func _witness_node(place: String):
+	var n = witness_figs.get(place)
+	return n if n != null and is_instance_valid(n) else null
+
+
+func _case_witnesses(delta: float) -> void:
+	## Whoever you are to speak to in the case in hand waits at their spot.
+	witness_timer -= delta
+	if witness_timer > 0.0:
+		return
+	witness_timer = 0.6
+	var g = _game()
+	var c = g.active_case() if g != null else null
+	var id: String = str(c["id"]) if c != null else ""
+	if id != witness_case:
+		for place in witness_figs:
+			if is_instance_valid(witness_figs[place]):
+				witness_figs[place].queue_free()
+		witness_figs.clear()
+		witness_case = id
+	if c == null:
+		return
+	var who := {}
+	for sc in c["scenes"]:
+		if str(sc.get("speaker", "")) != "" and not who.has(sc["place"]):
+			who[sc["place"]] = str(sc["speaker"])
+	if not who.has(c["file"]["place"]):
+		who[c["file"]["place"]] = str(c["file"]["officer"])
+	for place in who:
+		if witness_figs.has(place):
+			continue
+		var cell = _case_cell(place)
+		var sheet := _witness_sheet(who[place])
+		if cell == null or sheet == "":
+			continue
+		if sheet == "partner-carrot" and g.partner() == "carrot":
+			continue   # he is already walking beside you
+		var Cast = load("res://scripts/cast.gd")
+		if Cast.for_path(sheet + ".webp") == null:
+			continue
+		var fig := _figure("res://assets/people/%s.webp" % sheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
+		var spot: Vector2i = cell
+		for off in [Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1)]:
+			if walkable.has(cell + off):
+				spot = cell + off
+				break
+		fig.position = to_world(spot)
+		fig.set_meta("who", who[place])
+		witness_figs[place] = fig
+
+
+# ---------------------------------------------------------------- feedback: notebook cards, stamps and gains
+
+var card_queue: Array = []
+var card_busy := false
+const REMARKS := {
+	"nobby": ["Write that down. Makes us look busy.", "Told you. Well, I would have.", "That’s worth a bob to someone."],
+	"carrot": ["That’s very helpful. Do make a note of the time.", "Good. Now we know something we didn’t.", "I think that’s what Mister Vimes calls a Clue."],
+	"angua": ["That fits with the way he was standing.", "Mm. Somebody’s been careless.", "Now we’re getting somewhere."],
+	"detritus": ["Dat a clue? Dat a clue.", "I remember dat. For a bit.", "Write it big so I can read it."],
+	"cheery": ["Don’t touch it. Just write it down.", "That’s consistent. I like consistent.", "Good. That’s evidence, not a guess."]}
+
+
+func _partner_remark() -> void:
+	var g = _game()
+	if g == null or partner == null or randf() > 0.7:
+		return
+	var lines: Array = REMARKS.get(g.partner(), [])
+	if not lines.is_empty():
+		say_partner(lines[randi() % lines.size()])
+
+
+func _clue_cards(notes: Array) -> void:
+	for n in notes:
+		card_queue.append(str(n))
+	if not card_busy:
+		_next_card()
+
+
+func _next_card() -> void:
+	if card_queue.is_empty():
+		card_busy = false
+		return
+	card_busy = true
+	var text: String = card_queue.pop_front()
+	var UI = load("res://scripts/ui.gd")
+	var root: Control = ui.get_child(0)
+	var view := get_viewport().get_visible_rect().size
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UI.parchment_style())
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	card.add_child(col)
+	var head := Label.new()
+	head.text = "✎  Written in your notebook"
+	head.add_theme_font_override("font", UI.serif_bold())
+	head.add_theme_font_size_override("font_size", 22)
+	head.add_theme_color_override("font_color", Color("7a3b12"))
+	col.add_child(head)
+	var body := Label.new()
+	body.text = text
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(620, 0)
+	body.add_theme_font_size_override("font_size", 22)
+	body.add_theme_color_override("font_color", Color("2e2112"))
+	col.add_child(body)
+	root.add_child(card)
+	card.reset_size()
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null:
+		a.play("clue", 0.7)
+	var rest := Vector2(view.x / 2.0 - card.size.x / 2.0, 120)
+	card.position = rest + Vector2(0, -60)
+	card.modulate.a = 0.0
+	card.pivot_offset = card.size / 2.0
+	var hold := 2.2 + text.length() * 0.028
+	var tw := create_tween()
+	tw.tween_property(card, "position", rest, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(hold)
+	# Then it is tucked away into the notebook, bottom right.
+	tw.tween_property(card, "position", Vector2(view.x - 330, view.y - 190) - card.size / 2.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "scale", Vector2(0.12, 0.12), 0.45)
+	tw.parallel().tween_property(card, "modulate:a", 0.3, 0.45)
+	tw.tween_callback(func():
+		card.queue_free()
+		_next_card())
+
+
+func _stamp(text: String, colour: Color) -> void:
+	## A rubber stamp across the middle of the screen.
+	var UI = load("res://scripts/ui.gd")
+	var root: Control = ui.get_child(0)
+	var view := get_viewport().get_visible_rect().size
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", UI.serif_bold())
+	l.add_theme_font_size_override("font_size", 96)
+	l.add_theme_color_override("font_color", colour)
+	l.add_theme_color_override("font_outline_color", Color(0.98, 0.93, 0.8, 0.9))
+	l.add_theme_constant_override("outline_size", 14)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(l)
+	l.reset_size()
+	l.pivot_offset = l.size / 2.0
+	l.position = view / 2.0 - l.size / 2.0 - Vector2(0, 120)
+	l.rotation = -0.09
+	l.scale = Vector2(2.4, 2.4)
+	l.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(l, "modulate:a", 1.0, 0.12)
+	tw.tween_interval(1.8)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+
+
+func _gain(text: String, colour: Color, delay: float) -> void:
+	## "+10 merit" rising off your head.
+	var root: Control = ui.get_child(0)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 44)
+	l.add_theme_color_override("font_color", colour)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 10)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.modulate.a = 0.0
+	root.add_child(l)
+	l.reset_size()
+	var at: Vector2 = get_viewport().get_canvas_transform() * (player.position + Vector2(0, -90)) - Vector2(l.size.x / 2.0, 0)
+	l.position = at
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(l, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(l, "position:y", at.y - 90, 1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
 
 
 func show_case_here() -> void:
