@@ -1798,98 +1798,203 @@ func _case_people(delta: float) -> void:
 			case_figs.erase(id)
 
 
-# ---------------------------------------------------------------- carts on the long streets
+# ---------------------------------------------------------------- carts with somewhere to go
 
-var cart_runs: Array = []     # straight stretches of street wide enough for a cart: [start cell, step, length]
+## Carts come in off the roads from the next district, deliver to places that
+## take deliveries (markets, warehouses, bakers, taverns, workshops…), wait while
+## they unload, then go on to another call or back out of the district.
+var cart_cells := {}          # squares with room for a cart (street three squares wide)
+var cart_stops: Array = []    # [{"cell", "name", "kind"}] places that take deliveries
+var cart_gates: Array = []    # squares where a cart road carries on into the next district
 var carts: Array = []
 var cart_in := 3.0
 var cart_data = null
 const CART_HEADINGS := {Vector2i(1, 0): "down-right", Vector2i(-1, 0): "up-left", Vector2i(0, 1): "down-left", Vector2i(0, -1): "up-right"}
 const CART_SPEED := 62.0
+const CART_TRADES := [["drum", "ale"], ["tavern", "ale"], ["inn", "ale"], ["brew", "ale"], ["market", "market"], ["provision", "market"],
+	["baker", "market"], ["butcher", "market"], ["warehouse", "goods"], ["store", "goods"], ["dock", "goods"], ["quay", "goods"],
+	["chandler", "goods"], ["post office", "goods"], ["cooper", "trade"], ["smith", "trade"], ["ironmonger", "trade"], ["timber", "trade"],
+	["joinery", "trade"], ["workshop", "trade"], ["rope", "trade"], ["mill", "trade"], ["cobbler", "trade"], ["guild", "goods"],
+	["watch house", "goods"], ["palace", "goods"], ["bank", "goods"], ["mint", "goods"], ["opera", "goods"], ["university", "goods"],
+	["pawn", "goods"], ["stationer", "goods"], ["curry", "market"]]
+## Who drives what: draymen carry ale, hawkers work the markets, the dwarf does trade goods.
+const CART_DRIVERS := {"ale": ["drayman"], "market": ["hawker", "carter-woman"], "goods": ["carter-woman", "drayman"], "trade": ["dwarf-tradesperson", "carter-woman"]}
 
 
 func _find_cart_runs() -> void:
-	## A cart needs a straight run at least 16 squares long and three wide.
-	for step in [Vector2i(1, 0), Vector2i(0, 1)]:
-		var side := Vector2i(step.y, step.x)
-		var seen := {}
-		for c in walkable:
-			if seen.has(c) or not (walkable.has(c + side) and walkable.has(c - side)):
-				continue
-			var a: Vector2i = c
-			while walkable.has(a - step) and walkable.has(a - step + side) and walkable.has(a - step - side):
-				a -= step
-			var n := 0
-			var at := a
-			while walkable.has(at) and walkable.has(at + side) and walkable.has(at - side):
-				seen[at] = true
-				at += step
-				n += 1
-			# Keep to the middle of wide streets and squares: one run per stretch.
-			if n >= 16 and not (walkable.has(a + side * 2) and walkable.has(a + side * 3) and seen.has(a + side * 2)):
-				cart_runs.append([a, step, n])
+	for c in walkable:
+		var room := true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			if not walkable.has(c + d):
+				room = false
+				break
+		if room:
+			cart_cells[c] = true
+	if cart_cells.is_empty():
+		return
+	# Where they deliver.
+	for d in doors:
+		var name := str(d["name"]).to_lower()
+		for t in CART_TRADES:
+			if name.contains(t[0]):
+				var at = _near_cart_cell(Vector2i(d["cell"][0], d["cell"][1]), 6)
+				if at != null:
+					cart_stops.append({"cell": at, "name": str(d["name"]), "kind": t[1]})
+				break
+	# Where the cart roads leave the district: wide street at the edge that carries on next door.
+	var seen := {}
+	for c in cart_cells:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var out: Vector2i = c + d * 2
+			if not walkable.has(out) and Districts.anywhere(out) and Districts.anywhere(out + d):
+				var key := Vector2i(c.x / 6, c.y / 6)
+				if not seen.has(key):
+					seen[key] = true
+					cart_gates.append(c)
+
+
+func _on_screen(world: Vector2, margin := 90.0) -> bool:
+	var view := get_viewport_rect().size / camera.zoom
+	var mid := camera.get_screen_center_position()
+	return absf(world.x - mid.x) < view.x / 2.0 + margin and absf(world.y - mid.y) < view.y / 2.0 + margin
+
+
+func _near_cart_cell(c: Vector2i, reach: int):
+	var best = null
+	var bd := INF
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if cart_cells.has(c + Vector2i(dx, dy)) and dx * dx + dy * dy < bd:
+				bd = dx * dx + dy * dy
+				best = c + Vector2i(dx, dy)
+	return best
+
+
+func _cart_path(from: Vector2i, to: Vector2i) -> Array:
+	## The way for a cart, keeping to streets with room for it, with as few turns as it can.
+	if from == to or not cart_cells.has(from) or not cart_cells.has(to):
+		return []
+	var prev := {to: to}
+	var queue: Array = [to]
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		if c == from:
+			break
+		# Try straight on first, so the search favours long straight runs.
+		var back: Vector2i = c - prev[c]
+		var order: Array = [back, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if back != Vector2i.ZERO else [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+		for d in order:
+			var n: Vector2i = c + d
+			if cart_cells.has(n) and not prev.has(n):
+				prev[n] = c
+				queue.append(n)
+	if not prev.has(from):
+		return []
+	var out: Array = []
+	var at := from
+	while at != to:
+		at = prev[at]
+		out.append(at)
+	return out
+
+
+func _cart_next_leg(c: Dictionary) -> bool:
+	## Give a cart its next call: another delivery of its kind, or home out of the district.
+	var here: Vector2i = c["cell"]
+	var choices: Array = []
+	if c["calls"] > 0:
+		for st in cart_stops:
+			if st["kind"] == c["kind"] and st["cell"] != here and not c["been"].has(st["name"]):
+				choices.append(st)
+	choices.shuffle()
+	for st in choices:
+		var way := _cart_path(here, st["cell"])
+		if not way.is_empty():
+			c["route"] = way
+			c["calls"] -= 1
+			c["been"].append(st["name"])
+			c["going"] = st["name"]
+			c["leaving"] = false
+			return true
+	var gates := cart_gates.duplicate()
+	gates.shuffle()
+	for g in gates:
+		# Leave by a road that's out of your sight, so nothing vanishes in front of you.
+		if Vector2(g - here).length() < 10.0 or _on_screen(to_world(g)):
+			continue
+		var way := _cart_path(here, g)
+		if not way.is_empty():
+			c["route"] = way
+			c["going"] = "out of the district"
+			c["leaving"] = true
+			return true
+	return false
 
 
 func _spawn_cart() -> void:
-	if cart_runs.is_empty():
+	if cart_gates.is_empty():
 		return
 	if cart_data == null:
 		cart_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/carts.json"))
-	var view := get_viewport_rect().size / camera.zoom
-	var best: Array = []
-	for tries in 12:
-		var r: Array = cart_runs[randi() % cart_runs.size()]
-		var forwards := randi() % 2 == 0
-		var from: Vector2i = r[0] if forwards else r[0] + r[1] * (r[2] - 1)
-		var step: Vector2i = r[1] if forwards else -r[1]
-		var start := to_world(from)
-		var mid := to_world(from + step * (r[2] / 2))
-		# Come from off screen, on a street that passes near you.
-		if absf(start.x - player.position.x) < view.x * 0.55 and absf(start.y - player.position.y) < view.y * 0.6:
-			continue
-		if mid.distance_to(player.position) > 1100.0:
-			continue
-		var clash := false
-		for c in carts:
-			if (c["node"] as Node2D).position.distance_to(start) < 260.0:
-				clash = true
-		if clash:
-			continue
-		best = [from, step, r[2]]
-		break
-	if best.is_empty():
+	# In by a road you can't see just now.
+	var gates := cart_gates.duplicate()
+	gates.shuffle()
+	var from = null
+	for g in gates:
+		var w := to_world(g)
+		if not _on_screen(w, 140.0):
+			var clash := false
+			for other in carts:
+				if (other["node"] as Node2D).position.distance_to(w) < 240.0:
+					clash = true
+			if not clash:
+				from = g
+				break
+	if from == null:
 		return
-	var ids: Array = cart_data.keys()
-	var id: String = ids[randi() % ids.size()]
-	var row: Dictionary = cart_data[id][CART_HEADINGS[best[1]]]
+	var kinds := {}
+	for st in cart_stops:
+		kinds[st["kind"]] = true
+	var kind: String = kinds.keys()[randi() % kinds.size()] if not kinds.is_empty() else "goods"
+	var drivers: Array = CART_DRIVERS[kind]
+	var id: String = drivers[randi() % drivers.size()]
 	var frames := SpriteFrames.new()
-	frames.add_animation("roll")
-	frames.set_animation_speed("roll", 7.0)
-	frames.set_animation_loop("roll", true)
 	var tex: Texture2D = load("res://assets/carts/%s.webp" % id)
-	for f in row["frames"]:
-		var at := AtlasTexture.new()
-		at.atlas = tex
-		at.region = Rect2(f[0], f[1], f[2], f[3])
-		frames.add_frame("roll", at)
+	var offsets := {}
+	for step in CART_HEADINGS:
+		var heading: String = CART_HEADINGS[step]
+		var row: Dictionary = cart_data[id][heading]
+		frames.add_animation(heading)
+		frames.set_animation_speed(heading, 7.0)
+		frames.set_animation_loop(heading, true)
+		for f in row["frames"]:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(f[0], f[1], f[2], f[3])
+			frames.add_frame(heading, at)
+		offsets[heading] = -Vector2(row["anchor"][0], row["anchor"][1])
 	var spr := AnimatedSprite2D.new()
 	spr.sprite_frames = frames
 	spr.centered = false
-	spr.offset = -Vector2(row["anchor"][0], row["anchor"][1])
 	var k: float = HUMAN / 60.0
 	spr.scale = Vector2(k, k)
-	spr.play("roll")
 	var node := Node2D.new()
-	var shadow := _ring(34.0, Color(0, 0, 0, 0.22))
-	node.add_child(shadow)
+	node.add_child(_ring(34.0, Color(0, 0, 0, 0.22)))
 	node.add_child(spr)
-	node.position = to_world(best[0])
+	node.position = to_world(from)
+	var cart := {"node": node, "sprite": spr, "offsets": offsets, "cell": from, "route": [], "kind": kind, "driver": id,
+		"calls": 1 + randi() % 2, "been": [], "going": "", "leaving": false, "waited": 0.0, "unloading": 0.0, "heading": ""}
+	if not _cart_next_leg(cart):
+		node.queue_free()
+		return
 	actors.add_child(node)
-	carts.append({"node": node, "sprite": spr, "end": to_world(best[0] + best[1] * (best[2] - 1)), "waited": 0.0})
+	carts.append(cart)
 
 
 func _move_carts(delta: float) -> void:
-	if cart_runs.is_empty() and carts.is_empty():
+	if cart_cells.is_empty():
 		return
 	cart_in -= delta
 	if cart_in <= 0.0:
@@ -1898,34 +2003,66 @@ func _move_carts(delta: float) -> void:
 			_spawn_cart()
 	for c in carts.duplicate():
 		var node: Node2D = c["node"]
-		var to_go: Vector2 = c["end"] - node.position
+		var spr: AnimatedSprite2D = c["sprite"]
+		if node.modulate.a < 1.0 and not c.get("gone", false):
+			node.modulate.a = minf(1.0, node.modulate.a + delta * 2.0)
+		if c["unloading"] > 0.0:
+			# Stood at the door while the goods go in.
+			c["unloading"] -= delta
+			spr.pause()
+			if c["unloading"] <= 0.0 and not _cart_next_leg(c):
+				c["route"] = []
+				c["leaving"] = true
+			continue
+		if c["route"].is_empty():
+			if c["leaving"] and _on_screen(node.position):
+				# You can see it: it doesn't vanish. It waits a moment, then finds another road out.
+				c["leaving"] = false
+				c["calls"] = 0
+				c["unloading"] = 2.5
+			elif c["leaving"]:
+				c["gone"] = true
+				node.queue_free()
+				carts.erase(c)
+			else:
+				c["unloading"] = randf_range(7.0, 12.0)
+			continue
+		var next: Vector2i = c["route"][0]
+		var step: Vector2i = next - c["cell"]
+		var heading: String = CART_HEADINGS.get(step, c["heading"])
+		if heading != c["heading"] and heading != "":
+			c["heading"] = heading
+			spr.offset = c["offsets"][heading]
+			spr.play(heading)
+		var target := to_world(next)
+		var to_go: Vector2 = target - node.position
 		var dir := to_go.normalized()
-		# Carters pull up for anyone standing in the road ahead.
+		# Carters pull up for anyone in the road ahead, and for the cart in front.
 		var blocked := false
-		for who in [player, partner]:
+		var others: Array = [player, partner]
+		for o in carts:
+			if o != c:
+				others.append(o["node"])
+		for who in others:
 			var rel: Vector2 = (who as Node2D).position - node.position
 			var ahead := rel.dot(dir)
-			if ahead > 10.0 and ahead < 95.0 and absf(rel.dot(Vector2(-dir.y, dir.x))) < 34.0:
+			if ahead > 10.0 and ahead < 100.0 and absf(rel.dot(Vector2(-dir.y, dir.x))) < 36.0:
 				blocked = true
-		var spr: AnimatedSprite2D = c["sprite"]
 		if blocked and c["waited"] < 6.0:
 			c["waited"] += delta
 			spr.pause()
 			continue
-		if not spr.is_playing():
-			spr.play("roll")
 		if not blocked:
-			c["waited"] = maxf(0.0, c["waited"] - delta)
-		if to_go.length() <= CART_SPEED * delta:
-			# Out of sight at the end of the street: gone. Otherwise it fades out.
-			var tw: Tween = node.create_tween()
-			tw.tween_property(node, "modulate:a", 0.0, 0.6)
-			tw.tween_callback(node.queue_free)
-			carts.erase(c)
+			c["waited"] = maxf(0.0, c["waited"] - delta * 0.5)
+		if not spr.is_playing():
+			spr.play(c["heading"])
+		var move := CART_SPEED * delta
+		if to_go.length() <= move:
+			node.position = target
+			c["cell"] = next
+			c["route"].pop_front()
 		else:
-			node.position += dir * CART_SPEED * delta
-			if node.modulate.a < 1.0:
-				node.modulate.a = minf(1.0, node.modulate.a + delta * 2.0)
+			node.position += dir * move
 
 
 # ---------------------------------------------------------------- your partner talks as you walk
