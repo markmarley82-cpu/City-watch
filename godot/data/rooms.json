@@ -7809,74 +7809,82 @@
   {
    "id": "landmark-drum",
    "name": "The Mended Drum",
-   "image": "res://assets/rooms/mended-drum-taproom.webp",
+   "image": "res://assets/rooms/mended-drum-big.webp",
+   "show": 1150,
    "floor": [
     [
-     0.5,
-     0.38624
+     0.29466,
+     0.51796
     ],
     [
-     0.819,
-     0.63455
+     0.51565,
+     0.40884
     ],
     [
-     0.5,
-     0.87743
+     0.64457,
+     0.4489
     ],
     [
-     0.181,
-     0.62912
+     0.72744,
+     0.49862
+    ],
+    [
+     0.93002,
+     0.53315
+    ],
+    [
+     0.73665,
+     0.56077
+    ],
+    [
+     0.70166,
+     0.66436
+    ],
+    [
+     0.59392,
+     0.7942
+    ],
+    [
+     0.58195,
+     0.85497
+    ],
+    [
+     0.407,
+     0.85497
+    ],
+    [
+     0.52026,
+     0.78177
+    ],
+    [
+     0.5267,
+     0.69199
+    ],
+    [
+     0.44383,
+     0.61602
+    ],
+    [
+     0.27624,
+     0.57459
+    ],
+    [
+     0.18877,
+     0.55387
     ]
    ],
    "entry": [
-    0.74098,
-    0.65957
+    0.49724,
+    0.83218
    ],
-   "obstacles": [
-    [
-     [
-      0.5,
-      0.38624
-     ],
-     [
-      0.77434,
-      0.59979
-     ],
-     [
-      0.7233,
-      0.63865
-     ],
-     [
-      0.44896,
-      0.4251
-     ]
-    ],
-    [
-     [
-      0.5,
-      0.38624
-     ],
-     [
-      0.55104,
-      0.42597
-     ],
-     [
-      0.23204,
-      0.66885
-     ],
-     [
-      0.181,
-      0.62912
-     ]
-    ]
-   ],
+   "obstacles": [],
    "hotspots": [
     {
      "id": "landmark-drum-0",
      "title": "The bar",
      "stand": [
-      0.56699,
-      0.55627
+      0.50645,
+      0.4489
      ],
      "text": "Scarred, sticky and older than most of the customers. Somebody has carved a tally into the edge. You decide not to ask what was being counted.",
      "kind": "examine",
@@ -7884,23 +7892,34 @@
     },
     {
      "id": "landmark-drum-1",
-     "title": "The dartboard",
+     "title": "The fire",
      "stand": [
-      0.65312,
-      0.62331
+      0.78269,
+      0.53867
      ],
-     "text": "Three darts, one knife and a fork. The fork is closest to the bull.",
+     "text": "Lit, for once. The regulars say it is for the warmth. The landlord says it is to see who is reaching for what.",
      "kind": "examine",
      "radius": 0.045
     },
     {
      "id": "landmark-drum-2",
-     "title": "The cold hearth",
+     "title": "The card game",
      "stand": [
-      0.41706,
-      0.56727
+      0.50184,
+      0.625
      ],
-     "text": "It hasn’t been lit in years. The regulars keep warm by arguing.",
+     "text": "Cards, dice and a tankard on its side. Everyone left in a hurry, and at least one of them left by the window.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-drum-3",
+     "title": "The corner table",
+     "stand": [
+      0.6768,
+      0.61119
+     ],
+     "text": "A plate, two mugs and a candle. It has the least blood on it of any table in the house, which is why the Watch gets it.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -7908,8 +7927,8 @@
      "id": "landmark-drum-talk",
      "title": "Speak with the barman",
      "stand": [
-      0.48086,
-      0.64641
+      0.40516,
+      0.49378
      ],
      "text": "“Watch, is it? You’ll want the corner table. It’s got the least blood on it.” He polishes a tankard that has never been clean. “Drinking, or asking?”",
      "kind": "talk",
@@ -7921,18 +7940,76 @@
     "actorId": "shop-mended-drum-taproom",
     "name": "The barman",
     "position": [
-     0.58294,
-     0.59816
+     0.26703,
+     0.39019
     ],
     "image": "res://assets/shopkeepers/mended-drum-taproom.webp",
+    "region": [
+     0,
+     0,
+     227,
+     270
+    ],
     "visibleHeight": 512,
-    "footX": 0,
-    "footY": 518,
+    "footX": 113,
+    "footY": 270,
     "relativeHeight": 1,
     "nativeFacing": "left",
     "optional": true
    },
-   "humanHeight": 218,
+   "patrons": [
+    {
+     "who": "troll",
+     "position": [
+      0.85635,
+      0.55249
+     ],
+     "flip": true
+    },
+    {
+     "who": "dwarf",
+     "position": [
+      0.30387,
+      0.55249
+     ]
+    },
+    {
+     "who": "p3_human_01",
+     "position": [
+      0.58932,
+      0.44199
+     ],
+     "flip": true,
+     "frame": 2
+    },
+    {
+     "who": "fish-vendor",
+     "position": [
+      0.64457,
+      0.71823
+     ],
+     "frame": 3
+    },
+    {
+     "who": "scholar",
+     "position": [
+      0.22099,
+      0.5732
+     ],
+     "flip": true,
+     "frame": 1
+    },
+    {
+     "who": "farmer",
+     "position": [
+      0.88398,
+      0.78039
+     ],
+     "flip": true,
+     "frame": 4
+    }
+   ],
+   "humanHeight": 235,
    "foreground": []
   },
   {

@@ -5,8 +5,8 @@ extends Node2D
 
 signal exited
 
-const W := 1536.0
-const H := 1024.0
+var W := 1536.0
+var H := 1024.0
 const GRID_COLS := 144
 const GRID_ROWS := 96
 const MARGIN := 0.008
@@ -59,6 +59,8 @@ func build(room: Dictionary) -> void:
 		obstacles.append(o)
 
 	painting = load(room["image"])
+	W = float(painting.get_width())
+	H = float(painting.get_height())
 	var bg := Sprite2D.new()
 	bg.texture = painting
 	bg.centered = false
@@ -70,6 +72,7 @@ func build(room: Dictionary) -> void:
 
 	if room.get("npc") != null:
 		_add_npc(room["npc"])
+	_add_patrons(room.get("patrons", []))
 	_add_player(_px(room["entry"]))
 	_add_foregrounds(room.get("foreground", []))
 	_add_hotspots(room["hotspots"])
@@ -87,9 +90,51 @@ func build(room: Dictionary) -> void:
 func _fit_camera() -> void:
 	# Show the whole painting, centred.
 	var view := get_viewport_rect().size
+	if data.has("show"):
+		# A big room: show this much of the painting's height and follow you round it.
+		var zf := view.y / float(data["show"])
+		camera.zoom = Vector2(zf, zf)
+		_follow_camera()
+		return
 	var z := minf(view.x / W, view.y / H)
 	camera.zoom = Vector2(z, z)
 	camera.position = Vector2(W / 2.0, H / 2.0)
+
+
+func _follow_camera() -> void:
+	if camera == null or player == null or not data.has("show"):
+		return
+	var half := get_viewport_rect().size / camera.zoom / 2.0
+	var want := player.position + Vector2(0, -human_height * 0.45)
+	want.x = W / 2.0 if half.x * 2.0 >= W else clampf(want.x, half.x, W - half.x)
+	want.y = H / 2.0 if half.y * 2.0 >= H else clampf(want.y, half.y, H - half.y)
+	camera.position = want
+
+
+func _add_patrons(list: Array) -> void:
+	## Regulars standing about: street figures, idling. Scenery, not for talking to.
+	var P = load("res://scripts/street_people.gd")
+	for pt in list:
+		var info = null
+		for x in P.PEOPLE:
+			if x["id"] == pt["who"]:
+				info = x
+		if info == null:
+			continue
+		var spr := AnimatedSprite2D.new()
+		spr.sprite_frames = P.frames_for(info)
+		spr.centered = false
+		spr.offset = -(info["foot"] as Vector2)
+		var k: float = human_height * 0.86 * (float(info["height"]) / 57.0) / float(info["visible"])
+		spr.scale = Vector2(k, k)
+		spr.flip_h = pt.get("flip", false)
+		spr.play("idle")
+		spr.frame = int(pt.get("frame", 0))
+		var holder := Node2D.new()
+		holder.position = _px(pt["position"])
+		holder.add_child(_shadow())
+		holder.add_child(spr)
+		actors.add_child(holder)
 
 
 func _add_npc(npc: Dictionary) -> void:
@@ -332,6 +377,7 @@ func _smooth(start: Vector2, points: Array) -> Array:
 
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
+	_follow_camera()
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
 			_close_dialogue()
