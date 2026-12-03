@@ -506,13 +506,21 @@ func _play(events: Array) -> void:
 			"hit", "miss":
 				await _lunge(by, target)
 				if e["type"] == "hit":
-					_play_anim(target, "down" if e.get("down", false) else "hit")
+					var amount := int(e["amount"])
+					var down: bool = e.get("down", false)
+					_play_anim(target, "down" if down else "hit")
 					_flash(target)
-					_pop(target, "−%d" % e["amount"], Color("ff6b5a"))
+					_impact(by, target, amount, down)
+					_pop(target, "−%d" % amount, Color("ff6b5a"), 46 + mini(amount, 12) * 3 + (14 if down else 0))
+					# A beat of stillness on the blow, longer for a finisher.
+					await get_tree().create_timer(0.16 if down else 0.07).timeout
 				else:
+					_dodge(by, target)
 					_pop(target, "Miss", Color("e8e0c8"))
 			"stun":
 				_play_anim(target, "hit")
+				_shake(10.0)
+				_spark(target, Color("ffd36b"), 1.2)
 				_pop(target, "Stunned!", Color("ffd36b"))
 			"guard":
 				_play_anim("you", "guard")
@@ -539,7 +547,105 @@ func _play(events: Array) -> void:
 			"lost":
 				_play_anim("you", "down")
 		_refresh()
-		await get_tree().create_timer(1.1).timeout
+		await get_tree().create_timer(0.85).timeout
+
+
+# ---------------------------------------------------------------- weight: shake, knock-back, sparks, dust
+
+func _shake(amount: float) -> void:
+	## Jolts the whole fight for a moment.
+	if stage == null:
+		return
+	var tw := create_tween()
+	for i in 5:
+		var fade := 1.0 - i / 5.0
+		tw.tween_property(stage, "position", Vector2(randf_range(-1, 1), randf_range(-0.6, 0.6)) * amount * fade, 0.035)
+	tw.tween_property(stage, "position", Vector2.ZERO, 0.05)
+
+
+func _impact(by: String, target: String, amount: int, down: bool) -> void:
+	if not holders.has(target):
+		return
+	_shake(6.0 + minf(amount, 14.0) * 1.6 + (10.0 if down else 0.0))
+	_spark(target, Color("fff1c4"), 0.8 + minf(amount, 14.0) * 0.07 + (0.5 if down else 0.0))
+	# Knocked back a step, then finds their feet (unless they've gone down).
+	var dir := 1.0
+	if holders.has(by):
+		dir = signf(holders[target].position.x - holders[by].position.x)
+	var from: Vector2 = home[target]
+	var push := view.x * (0.018 + minf(amount, 14.0) * 0.0022)
+	var tw := create_tween()
+	tw.tween_property(holders[target], "position", from + Vector2(dir * push, 0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if down:
+		tw.tween_property(holders[target], "position", from + Vector2(dir * push * 1.6, 0), 0.25)
+		_white_flash()
+	else:
+		tw.tween_property(holders[target], "position", from, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+func _dodge(by: String, target: String) -> void:
+	## A miss: the target leans out of the way.
+	if not holders.has(target) or not holders.has(by):
+		return
+	var dir := signf(holders[target].position.x - holders[by].position.x)
+	var from: Vector2 = home[target]
+	var tw := create_tween()
+	tw.tween_property(holders[target], "position", from + Vector2(dir * view.x * 0.03, -view.y * 0.01), 0.1).set_ease(Tween.EASE_OUT)
+	tw.tween_property(holders[target], "position", from, 0.25)
+
+
+func _spark(id: String, colour: Color, size: float) -> void:
+	## A burst of lines where the blow lands.
+	var burst := Node2D.new()
+	burst.position = holders[id].position - Vector2(0, heights[id] * 0.6)
+	burst.z_index = 40
+	stage.add_child(burst)
+	for i in 9:
+		var ray := Polygon2D.new()
+		var ang := TAU * i / 9.0 + randf_range(-0.25, 0.25)
+		var far := randf_range(46, 92) * size
+		var side := Vector2(cos(ang + PI / 2), sin(ang + PI / 2)) * 5.0 * size
+		var tip := Vector2(cos(ang), sin(ang))
+		ray.polygon = PackedVector2Array([tip * 14.0 * size + side, tip * far, tip * 14.0 * size - side])
+		ray.color = colour
+		burst.add_child(ray)
+	burst.scale = Vector2(0.4, 0.4)
+	var tw := create_tween()
+	tw.tween_property(burst, "scale", Vector2.ONE, 0.09).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(burst, "modulate:a", 0.0, 0.22).set_delay(0.06)
+	tw.finished.connect(burst.queue_free)
+
+
+func _dust(id: String) -> void:
+	## Kicked-up dust at the feet as someone charges in.
+	for i in 5:
+		var puff := Polygon2D.new()
+		var pts := PackedVector2Array()
+		var r := randf_range(9, 18)
+		for k in 10:
+			pts.append(Vector2(cos(TAU * k / 10.0), sin(TAU * k / 10.0) * 0.6) * r)
+		puff.polygon = pts
+		puff.color = Color(0.85, 0.78, 0.62, 0.5)
+		puff.position = holders[id].position + Vector2(randf_range(-26, 26), randf_range(-6, 6))
+		puff.z_index = -1
+		stage.add_child(puff)
+		var tw := create_tween()
+		tw.tween_property(puff, "position", puff.position + Vector2(randf_range(-30, 30), randf_range(-34, -12)), 0.45)
+		tw.parallel().tween_property(puff, "scale", Vector2(1.8, 1.8), 0.45)
+		tw.parallel().tween_property(puff, "modulate:a", 0.0, 0.45)
+		tw.finished.connect(puff.queue_free)
+
+
+func _white_flash() -> void:
+	var f := ColorRect.new()
+	f.color = Color(1, 0.97, 0.88, 0.55)
+	f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.z_index = 60
+	add_child(f)
+	var tw := create_tween()
+	tw.tween_property(f, "color:a", 0.0, 0.35)
+	tw.finished.connect(f.queue_free)
 
 
 func _lunge(by: String, target: String, anim := "attack") -> void:
@@ -547,11 +653,14 @@ func _lunge(by: String, target: String, anim := "attack") -> void:
 		return
 	var from: Vector2 = home[by]
 	var dir := signf(holders[target].position.x - from.x)
+	_dust(by)
+	# A short wind-up back, then in fast.
 	var tw := create_tween()
-	tw.tween_property(holders[by], "position", from + Vector2(dir * view.x * 0.12, 0), 0.18)
+	tw.tween_property(holders[by], "position", from - Vector2(dir * view.x * 0.015, 0), 0.09).set_ease(Tween.EASE_OUT)
+	tw.tween_property(holders[by], "position", from + Vector2(dir * view.x * 0.13, 0), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished
 	_play_anim(by, anim)
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.22).timeout
 	var back := create_tween()
 	back.tween_property(holders[by], "position", from, 0.22)
 
@@ -563,10 +672,10 @@ func _flash(id: String) -> void:
 	tw.tween_property(s, "modulate", Color.WHITE, 0.25)
 
 
-func _pop(id: String, text: String, colour: Color) -> void:
+func _pop(id: String, text: String, colour: Color, size := 46) -> void:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", 46)
+	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", colour)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 10)
@@ -574,6 +683,10 @@ func _pop(id: String, text: String, colour: Color) -> void:
 	add_child(l)
 	var at: Vector2 = holders[id].position - Vector2(0, heights[id] + 30)
 	l.position = at - Vector2(l.get_minimum_size().x / 2.0, 0)
+	l.pivot_offset = l.get_minimum_size() / 2.0
+	l.scale = Vector2(1.6, 1.6)
+	var punch := create_tween()
+	punch.tween_property(l, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", at.y - 70, 1.0)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.4)
