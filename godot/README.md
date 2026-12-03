@@ -259,3 +259,9 @@ Escape to skip). A clue slides in as a notebook card and your partner may pass a
 the ones that matter (14 scenes so far). Filing is two steps: say what happened, then tick the notes that prove it
 (`_pick_proof`, `_judge_proof`); a wrong note gets the officer's reply and another go. A filed case gets a stamp
 and the merit and coins rise off your head. `tests/case_show.gd` walks the pilot (The Sack With Two Tags).
+
+Legwork (`data/case-extras.json`, `_start_trail`, `_start_watch`, `_tick_job`): four scenes are a **trail** you walk
+along (cart tracks, ruts, lights) and two are a **stake-out** (keep back, stand still, fill the bar while he goes
+about his business; get too close and he notices). A pointer shows over the rooftops. The clock counts while a
+case is open (`active.minutes`): filed within ten hours it earns +2 merit for prompt work, after thirty it has gone
+cold and earns 2 less. The Dis-organiser tells you where you stand. `tests/legwork.gd` plays one of each.

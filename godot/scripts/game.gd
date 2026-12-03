@@ -300,6 +300,10 @@ func choose(c: Dictionary, s: Dictionary, o: Dictionary) -> Dictionary:
 	return {"title": s["title"], "text": v.get("text", o["text"]), "notes": notes}
 
 
+const PROMPT_MINUTES := 600.0    # ten hours on the streets
+const COLD_MINUTES := 1800.0     # thirty
+
+
 func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 	## Files a report. Wrong or unproven findings come back with {ok: false, reject}.
 	var a: Dictionary = state["active"]
@@ -319,6 +323,15 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 				break
 	var paid_merit := int(f.get("merit", 0))
 	var paid_coins := int(f.get("coins", 0))
+	# Prompt work earns a little more; a case left to go cold earns less.
+	var timing := ""
+	if a.has("minutes") and paid_merit > 0:
+		if float(a["minutes"]) <= PROMPT_MINUTES:
+			paid_merit += 2
+			timing = "prompt"
+		elif float(a["minutes"]) >= COLD_MINUTES:
+			paid_merit = maxi(1, paid_merit - 2)
+			timing = "cold"
 	state["completed"][c["id"]] = {
 		"title": c["title"], "finding": f["id"], "outcome": f["outcome"], "choice": choice_key,
 		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
@@ -333,4 +346,4 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 	state["coins"] = coins() + paid_coins
 	state["active"] = null
 	save_game()
-	return {"ok": true, "reply": reply, "outcome": f["outcome"], "merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", "")}
+	return {"ok": true, "reply": reply, "outcome": f["outcome"], "merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""), "timing": timing}

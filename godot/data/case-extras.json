@@ -1,5 +1,5 @@
 {
- "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down.",
+ "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down. 'trail' makes you follow marks along the street to the scene; 'watch' is a stake-out: stand off and keep still while someone goes about their business.",
  "CW-NC-43": {
   "look-tags": {
    "search": {
@@ -98,6 +98,14 @@
       "text": "New and bright. The other nails in this door gave up shining a generation ago."
      }
     ]
+   }
+  },
+  "watch-collector": {
+   "watch": {
+    "who": "opening-collector",
+    "start": "There he is: long coat, tapping each notice. Keep your distance, stand still, and watch where he goes.",
+    "task": "Watch the collector: keep back and stand still",
+    "seen": "He glances your way. Back off before he knows he’s being watched."
    }
   }
  },
@@ -319,6 +327,54 @@
       "text": "Neither is pleased to find they agree."
      }
     ]
+   }
+  },
+  "route": {
+   "trail": {
+    "mark": "mud",
+    "length": 14,
+    "start": "The cart marks are unmistakable in several senses. Follow them, upwind if you can.",
+    "task": "Follow the cart tracks"
+   }
+  }
+ },
+ "CW-SC-01": {
+  "dealer": {
+   "trail": {
+    "mark": "mud",
+    "length": 15,
+    "start": "Muddy wheel marks lead away down the street. Follow them.",
+    "task": "Follow the muddy cart tracks"
+   }
+  }
+ },
+ "CW-SC-04": {
+  "lights": {
+   "trail": {
+    "mark": "light",
+    "length": 13,
+    "start": "Blue lights, low on the water, drifting along the quay. Keep them in sight.",
+    "task": "Follow the lights along the quay"
+   }
+  }
+ },
+ "CW-SC-10": {
+  "hold": {
+   "trail": {
+    "mark": "rut",
+    "length": 15,
+    "start": "Deep ruts, from a cart carrying something very heavy and rather wet. They go that way.",
+    "task": "Follow the cart ruts"
+   }
+  }
+ },
+ "CW-SC-07": {
+  "seen": {
+   "watch": {
+    "who": "young-citizen",
+    "start": "Loiter by the door. In a bookshop that takes no effort at all. Keep back and keep still.",
+    "task": "Watch the bookshop door: keep back and stand still",
+    "seen": "Too close. The apprentice looks up and pretends to dust something."
    }
   }
  }

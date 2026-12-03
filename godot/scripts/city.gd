@@ -894,6 +894,15 @@ func show_organiser() -> void:
 	var hour := int(_clock()) / 60
 	if hour < 6 or hour >= 22:
 		more += " Most shops are shut until six."
+	var gq = _game()
+	if gq != null and gq.active() != null and gq.active().has("minutes"):
+		var spent := float(gq.active()["minutes"])
+		if spent <= gq.PROMPT_MINUTES:
+			more += " Case open %d hours: file within %d more for prompt work." % [int(spent / 60.0), int(ceil((gq.PROMPT_MINUTES - spent) / 60.0))]
+		elif spent >= gq.COLD_MINUTES:
+			more += " This case has gone cold. File it anyway."
+		else:
+			more += " Case open %d hours. It goes cold at %d." % [int(spent / 60.0), int(gq.COLD_MINUTES / 60.0)]
 	imp_text.text = "%s\n\n%s\n%s" % [_clock_words(), lead, more]
 	imp_note.visible = true
 	imp_left = 9.0
@@ -1714,10 +1723,20 @@ func _tick_imp(delta: float) -> void:
 	imp_button.tooltip_text = "Dis-organiser · %s" % _clock_words()
 
 
+var _last_pos := Vector2.ZERO
+
+
 func _tick_clock(delta: float) -> void:
 	_tick_imp(delta)
 	_tick_talk(delta)
 	_case_witnesses(delta)
+	if player != null:
+		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
+		_last_pos = player.position
+	var gg = _game()
+	if gg != null and gg.active() != null and not talking():
+		# How long the case in hand has been open, in game minutes.
+		gg.active()["minutes"] = float(gg.active().get("minutes", 0.0)) + delta * MINUTES_PER_SECOND
 	_tick_fancy_light(delta)
 	var g = _game()
 	if g == null:
@@ -1878,9 +1897,16 @@ func _begin_scene(s: Dictionary, place: String) -> void:
 	if panel != null:
 		panel.visible = false
 	var extra := _case_extra(s)
-	if extra.has("search") and not s.has("choice"):
-		_start_search(s, place, extra["search"])
-		return
+	if not s.has("choice"):
+		if extra.has("search"):
+			_start_search(s, place, extra["search"])
+			return
+		if extra.has("trail"):
+			_start_trail(s, place, extra["trail"])
+			return
+		if extra.has("watch"):
+			_start_watch(s, place, extra["watch"])
+			return
 	_run_scene(s, place)
 
 
@@ -1965,6 +1991,246 @@ func _search_panel(s: Dictionary, place: String, search: Dictionary, seen: Dicti
 				_search_panel(s, place, search, seen, str(t["text"]))
 		_panel_button(mark + str(t["label"]), look)
 	_panel_button("Step back", func(): panel.visible = false)
+
+
+# ---------------------------------------------------------------- following a trail and keeping watch
+
+var job := {}            # the bit of legwork in hand: {"kind": "trail"/"watch", ...}
+var job_bar: ProgressBar
+var job_label: Label
+
+
+func _job_hud(text: String, show_bar: bool) -> void:
+	if job_label == null:
+		var root: Control = ui.get_child(0)
+		var box := VBoxContainer.new()
+		box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		box.offset_top = 150
+		box.offset_left = -330
+		box.offset_right = 330
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(box)
+		job_label = Label.new()
+		job_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		job_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		job_label.custom_minimum_size = Vector2(660, 0)
+		job_label.add_theme_font_size_override("font_size", 26)
+		job_label.add_theme_color_override("font_color", Color("fff4d6"))
+		job_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		job_label.add_theme_constant_override("outline_size", 8)
+		box.add_child(job_label)
+		job_bar = ProgressBar.new()
+		job_bar.custom_minimum_size = Vector2(420, 18)
+		job_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		job_bar.show_percentage = false
+		job_bar.max_value = 1.0
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0.08, 0.06, 0.04, 0.85)
+		bg.set_corner_radius_all(6)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("ffd36b")
+		fill.set_corner_radius_all(6)
+		job_bar.add_theme_stylebox_override("background", bg)
+		job_bar.add_theme_stylebox_override("fill", fill)
+		box.add_child(job_bar)
+	job_label.text = text
+	job_label.get_parent().visible = text != ""
+	job_bar.visible = show_bar
+
+
+var job_pin: Node2D
+
+
+func _pin_at(where: Vector2, colour: Color) -> void:
+	## A bobbing pointer that shows over the rooftops, so you never lose the trail or your man.
+	if job_pin == null:
+		job_pin = Node2D.new()
+		job_pin.z_index = 210
+		var tri := Polygon2D.new()
+		tri.polygon = PackedVector2Array([Vector2(-11, -26), Vector2(11, -26), Vector2(0, -6)])
+		job_pin.add_child(tri)
+		var rim := Line2D.new()
+		rim.points = PackedVector2Array([Vector2(-11, -26), Vector2(11, -26), Vector2(0, -6), Vector2(-11, -26)])
+		rim.width = 2.5
+		rim.default_color = Color(0.1, 0.07, 0.04, 0.9)
+		job_pin.add_child(rim)
+		add_child(job_pin)
+	(job_pin.get_child(0) as Polygon2D).color = colour
+	job_pin.visible = true
+	job_pin.position = where + Vector2(0, -44.0 + 5.0 * sin(Time.get_ticks_msec() / 180.0))
+
+
+func _end_job() -> void:
+	if job_pin != null:
+		job_pin.visible = false
+	for n in job.get("marks", []):
+		if is_instance_valid(n):
+			n.queue_free()
+	if job.has("node") and is_instance_valid(job["node"]):
+		job["node"].queue_free()
+	job = {}
+	if job_label != null:
+		_job_hud("", false)
+
+
+func _far_cell(from: Vector2i, want: int, seed_text: String) -> Array:
+	## A walk of about `want` squares from a spot, as a list of squares.
+	var came := {from: from}
+	var dist := {from: 0}
+	var q: Array = [from]
+	var ends: Array = []
+	while not q.is_empty():
+		var c: Vector2i = q.pop_front()
+		if dist[c] >= want:
+			ends.append(c)
+			continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if walkable.has(n) and not came.has(n):
+				came[n] = c
+				dist[n] = dist[c] + 1
+				q.append(n)
+	if ends.is_empty():
+		# A small patch of street: take the farthest square there is.
+		var far := from
+		for c in dist:
+			if dist[c] > dist[far]:
+				far = c
+		ends = [far]
+	# Prefer an end that is far as the crow flies, so the trail goes somewhere.
+	ends.sort_custom(func(x, y): return Vector2(x - from).length() > Vector2(y - from).length())
+	var end: Vector2i = ends[absi(seed_text.hash()) % mini(3, ends.size())]
+	var path: Array = [end]
+	while path[0] != from:
+		path.push_front(came[path[0]])
+	return path
+
+
+func _start_trail(s: Dictionary, place: String, t: Dictionary) -> void:
+	_end_job()
+	var from = _case_cell(place)
+	if from == null:
+		_run_scene(s, place)
+		return
+	var path := _far_cell(from, int(t.get("length", 14)), str(s["id"]))
+	if path.size() < 5:
+		_run_scene(s, place)
+		return
+	var marks: Array = []
+	var kind := str(t.get("mark", "mud"))
+	for i in range(1, path.size()):
+		var m := Node2D.new()
+		m.position = to_world(path[i])
+		m.z_index = -38
+		var along: Vector2 = (to_world(path[i]) - to_world(path[i - 1])).normalized()
+		var side := Vector2(-along.y, along.x)
+		for k in [-1.0, 1.0]:
+			var blob := Polygon2D.new()
+			var pts := PackedVector2Array()
+			for j in 10:
+				var ang := TAU * j / 10.0
+				pts.append(along * cos(ang) * (15.0 if kind != "light" else 8.0) + side * sin(ang) * (4.5 if kind != "light" else 8.0))
+			blob.polygon = pts
+			blob.position = side * k * (9.0 if kind != "light" else 0.0)
+			blob.color = {"mud": Color(0.42, 0.26, 0.1, 0.92), "rut": Color(0.05, 0.04, 0.03, 0.85), "light": Color(0.5, 0.82, 1.0, 0.95)}[kind]
+			m.add_child(blob)
+			if kind == "light":
+				break
+		add_child(m)
+		marks.append(m)
+	job = {"kind": "trail", "scene": s, "place": place, "path": path, "marks": marks, "i": 0, "task": str(t.get("task", "Follow the trail"))}
+	talk("", str(t.get("start", "")), null)
+
+
+func _start_watch(s: Dictionary, place: String, t: Dictionary) -> void:
+	_end_job()
+	var from = _case_cell(place)
+	if from == null:
+		_run_scene(s, place)
+		return
+	# He goes about his business between a few spots a little way off.
+	var path := _far_cell(from, 9, str(s["id"]))
+	var pts: Array = [path[path.size() - 1], path[maxi(0, path.size() - 5)], path[path.size() - 1]]
+	var side := _far_cell(path[path.size() - 1], 5, str(s["id"]) + "b")
+	pts.append(side[side.size() - 1])
+	# Better still, somewhere open, where you can actually see him.
+	var open_spots: Array = []
+	for cc in cart_cells:
+		var dd := Vector2(Vector2i(cc) - from).length()
+		if dd >= 4.5 and dd <= 9.0:
+			open_spots.append(Vector2i(cc))
+	if open_spots.size() >= 3:
+		open_spots.sort_custom(func(x, y): return x.x + x.y * 3 < y.x + y.y * 3)
+		pts = [open_spots[0], open_spots[open_spots.size() / 2], open_spots[open_spots.size() - 1], open_spots[open_spots.size() / 2]]
+	var fig := _figure("res://assets/people/%s.webp" % str(t.get("who", "p3_human_01")), Vector2i(320, 448), Vector2(160, 428), 340.0, 57.0)
+	fig.position = to_world(pts[0])
+	job = {"kind": "watch", "scene": s, "place": place, "node": fig, "pts": pts, "k": 1, "pause": 1.0, "meter": 0.0,
+		"task": str(t.get("task", "Keep watch: stand back and keep still")), "seen": str(t.get("seen", "He has noticed you. Back off.")), "warn": 0.0}
+	talk("", str(t.get("start", "")), null)
+
+
+func _tick_job(delta: float, moved: bool) -> void:
+	if job.is_empty() or talking():
+		return
+	delta = minf(delta, 0.1)   # a hitch in the frame rate must not skip the watch
+	if job["kind"] == "trail":
+		var path: Array = job["path"]
+		var i: int = job["i"]
+		_job_hud(str(job["task"]), false)
+		# Pick up the marks in order; being near any later one counts too, so corners don't snag.
+		var here := player.position
+		for k in range(i, mini(i + 3, job["marks"].size())):
+			if here.distance_to(to_world(path[k + 1])) < 40.0:
+				for z in range(i, k + 1):
+					var mk: Node2D = job["marks"][z]
+					var tw := create_tween()
+					tw.tween_property(mk, "modulate:a", 0.0, 0.5)
+				job["i"] = k + 1
+				var a = get_tree().root.get_node_or_null("Audio")
+				if a != null and (k + 1) % 3 == 0:
+					a.play("step", 0.5)
+				break
+		if job["i"] < job["marks"].size():
+			_pin_at(to_world(path[int(job["i"]) + 1]) + Vector2(0, 40), Color("ffd36b"))
+		if job["i"] >= job["marks"].size():
+			var s: Dictionary = job["scene"]
+			var place: String = job["place"]
+			_end_job()
+			_run_scene(s, place)
+		return
+	# A stake-out.
+	var fig: Node2D = job["node"]
+	var spr: AnimatedSprite2D = fig.get_child(0)
+	if job["pause"] > 0.0:
+		job["pause"] -= delta
+		spr.play("idle")
+	else:
+		var target: Vector2 = to_world(job["pts"][job["k"]])
+		var to_go := target - fig.position
+		if to_go.length() < 4.0:
+			job["k"] = (int(job["k"]) + 1) % job["pts"].size()
+			job["pause"] = 1.6
+		else:
+			fig.position += to_go.normalized() * minf(to_go.length(), 60.0 * delta)
+			spr.flip_h = to_go.x > 0
+			spr.play("walk")
+	_pin_at(fig.position + Vector2(0, -20), Color("ff8a5c") if float(job["warn"]) > 0.0 else Color("9fd0ff"))
+	var gap := Vector2(to_cell(player.position) - to_cell(fig.position)).length()
+	job["warn"] = maxf(0.0, float(job["warn"]) - delta)
+	if gap < 3.5:
+		job["meter"] = maxf(0.0, float(job["meter"]) - delta * 0.5)
+		job["warn"] = 1.5
+		spr.flip_h = player.position.x > fig.position.x
+		job["pause"] = maxf(float(job["pause"]), 0.6)
+	elif gap <= 11.0 and not moved:
+		job["meter"] = float(job["meter"]) + delta / 7.0
+	_job_hud(str(job["seen"]) if job["warn"] > 0.0 else (str(job["task"]) if gap <= 11.0 else "You’ve lost sight of him. Get a little closer."), true)
+	job_bar.value = job["meter"]
+	if job["meter"] >= 1.0:
+		var s2: Dictionary = job["scene"]
+		var place2: String = job["place"]
+		_end_job()
+		_run_scene(s2, place2)
 
 
 # ---------------------------------------------------------------- filing: say what happened, then show how you know
@@ -2060,7 +2326,7 @@ func _submit(finding: Dictionary) -> void:
 	var after := func():
 		_stamp("CASE CLOSED" if full else "REPORT FILED", Color("7a1f14") if full else Color("5a4426"))
 		if r["merit"] > 0:
-			_gain("+%d merit" % r["merit"], Color("ffd36b"), 0.0)
+			_gain("+%d merit" % r["merit"] + {"prompt": "  (prompt work +2)", "cold": "  (gone cold −2)"}.get(str(r.get("timing", "")), ""), Color("ffd36b"), 0.0)
 		if r["coins"] > 0:
 			_gain("+%d coins" % r["coins"], Color("e8e0c8"), 0.5)
 	talk(str(c["file"]["officer"]), str(r["reply"]), _witness_node(str(c["file"]["place"])), after)
