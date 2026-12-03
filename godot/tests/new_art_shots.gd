@@ -62,7 +62,6 @@ func _initialize() -> void:
 	for type in ["dog", "goose", "barrel"]:
 		game.state["incidents"] = {"done": 3, "merit": 0, "active": {"type": type, "stage": "open"}, "log": [], "walks": 7}
 		c2.show_incident()
-		c2.panel.visible = false
 		await _shot("inc-" + type)
 		for n in c2.incident_figs: n.queue_free()
 		c2.incident_figs.clear()

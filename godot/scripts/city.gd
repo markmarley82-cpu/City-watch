@@ -694,7 +694,7 @@ func _process(delta: float) -> void:
 	_try_cross(delta, moved)
 	since_incident += delta
 	# Every so often, between cases, something happens on your beat.
-	if walked > 900.0 and since_incident > 45.0 and (not _busy()):
+	if walked > 900.0 and since_incident > 45.0 and (not _busy()) and job.is_empty() and incident_stage == "":
 		_maybe_incident()
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
@@ -1188,7 +1188,7 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 		# Everything near is already on the ground. Far enough from where it was
 		# laid out, lay it out again around here: same spot, same view, no cut.
 		var off: Vector2 = player.position - home_pos
-		if (absf(off.x) > 1500.0 or absf(off.y) > 850.0) and job.is_empty():
+		if (absf(off.x) > 1500.0 or absf(off.y) > 850.0) and job.is_empty() and incident_stage == "" and lost_child == null:
 			var to0 := Districts.best_for(_near_walkable(here), "")
 			if to0 != "":
 				cross_cool = 1.0
@@ -1961,6 +1961,7 @@ func _tick_clock(delta: float) -> void:
 	_case_witnesses(delta)
 	if player != null:
 		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
+		_tick_incident()
 		_last_pos = player.position
 	var gg = _game()
 	if gg != null and gg.active() != null and not talking():
@@ -3000,7 +3001,26 @@ func _tick_meet() -> void:
 	var spr: AnimatedSprite2D = fig.get_child(0)
 	spr.flip_h = player.position.x > fig.position.x
 	if fig.position.distance_to(player.position) > 70.0:
+		# He has seen you too, and comes to meet you: nobody waits about like a signpost.
+		job["think"] = float(job.get("think", 0.0)) - get_process_delta_time()
+		if float(job["think"]) <= 0.0:
+			job["think"] = 0.6
+			job["route"] = pathfind(to_cell(fig.position), _near_walkable(to_cell(player.position)))
+		var route: Array = job.get("route", [])
+		if route.is_empty():
+			spr.play("idle")
+			return
+		var to_go: Vector2 = route[0] - fig.position
+		var step := 78.0 * minf(get_process_delta_time(), 0.1)
+		if to_go.length() <= step:
+			fig.position = route[0]
+			route.pop_front()
+		else:
+			fig.position += to_go.normalized() * step
+		if spr.animation != "walk":
+			spr.play("walk")
 		return
+	spr.play("idle")
 	job.erase("node")
 	_end_job()
 	if f.has("fight"):
@@ -3024,6 +3044,10 @@ func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 		var after := func():
 			_stamp(str(f.get("stamp", "NICKED")), Color("7a1f14") if str(f.get("stamp", "NICKED")) == "NICKED" else Color("2f5d2a"))
 			_gain("+1 merit", Color("ffd36b"), 0.2)
+			if has_method("_partner_remark"):
+				get_tree().create_timer(1.6).timeout.connect(func():
+					if not talking() and job.is_empty():
+						_partner_remark())
 			var tw := fig.create_tween()
 			tw.tween_interval(4.0)
 			tw.tween_property(fig, "modulate:a", 0.0, 0.8)
@@ -3046,7 +3070,8 @@ func _tick_chase(delta: float) -> void:
 	var gap := fig.position.distance_to(player.position)
 	var route: Array = job["route"]
 	var done := ""
-	if gap < 46.0:
+	job["head"] = float(job.get("head", 0.0)) + delta
+	if gap < 46.0 and float(job["head"]) > float(job.get("start", 0.0)):
 		done = "caught"
 	elif route.is_empty():
 		done = "caught" if gap < 200.0 else "lost"
@@ -3066,8 +3091,13 @@ func _tick_chase(delta: float) -> void:
 			spr.flip_h = to_go.x > 0
 		spr.play("walk")
 		return
+	var hook = job.get("on_done")
 	job.erase("node")      # he stays where he is, caught, or is already gone
 	_end_job()
+	if hook != null:
+		spr.play("idle")
+		hook.call(done, fig)
+		return
 	_finale_done(done, fig, f)
 
 
@@ -4107,47 +4137,159 @@ func _maybe_incident() -> void:
 	show_incident()
 
 
+const INCIDENT_FIGS := {"pickpocket": ["young-citizen", "townswoman"], "brawl": ["tavern-worker", "dwarf"], "cart": ["farmer"]}
+var incident_stage := ""          # "" none · "far" seen up the street · "near" you are there
+var incident_spot := Vector2i.ZERO
+var action_bar: HBoxContainer
+var action_ids: Array = []
+var _keys_down := {}
+
+
 func show_incident() -> void:
+	## Something is going on up the street. Nothing stops you: walk over, or walk on.
 	var a = incidents.active()
 	var t: Dictionary = incidents.TYPES[a["type"]]
-	if t.has("figures") and incident_figs.is_empty():
-		# The people involved turn up beside you.
+	if incident_figs.is_empty() and lost_child == null:
+		var here := _near_walkable(to_cell(player.position))
+		var path := _far_cell(here, 7, str(a["type"]) + str(incidents.data()["done"]))
+		incident_spot = path[path.size() - 1] if not path.is_empty() else here
 		var P = load("res://scripts/street_people.gd")
-		var spots := [Vector2i(2, -2), Vector2i(3, 0), Vector2i(0, -3), Vector2i(-2, -2)]
+		var spots := [Vector2i(0, 0), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
 		var k := 0
-		for id in t["figures"]:
+		for id in t.get("figures", INCIDENT_FIGS.get(a["type"], [])):
+			var fig: Node2D = null
 			if INCIDENT_EXTRAS.has(id):
 				var x: Array = INCIDENT_EXTRAS[id]
-				var fig2 := _figure("res://assets/people/%s.webp" % id, x[0], x[1], x[2], x[3])
-				var spot2: Vector2i = to_cell(player.position) + spots[k % spots.size()]
-				fig2.position = to_world(spot2 if walkable.has(spot2) else to_cell(player.position)) + Vector2(k * 6, 0)
-				(fig2.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > fig2.position.x
-				incident_figs.append(fig2)
-				k += 1
+				fig = _figure("res://assets/people/%s.webp" % id, x[0], x[1], x[2], x[3])
+			else:
+				for info in P.PEOPLE:
+					if info["id"] == id:
+						fig = _figure("res://assets/people/%s.webp" % id, info["cell"], info["foot"], info["visible"], info["height"])
+			if fig == null:
 				continue
-			for info in P.PEOPLE:
-				if info["id"] == id:
-					var fig := _figure("res://assets/people/%s.webp" % id, info["cell"], info["foot"], info["visible"], info["height"])
-					var spot: Vector2i = to_cell(player.position) + spots[k % spots.size()]
-					fig.position = to_world(spot if walkable.has(spot) else to_cell(player.position)) + Vector2(k * 6, 0)
-					(fig.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > fig.position.x
-					incident_figs.append(fig)
-					k += 1
-	if a["type"] == "lost" and lost_child == null:
-		lost_child = _figure("res://assets/people/lost-child.webp", Vector2i(96, 128), Vector2(48, 120), 64.0, 40.0)
-		var spot := to_cell(player.position) + Vector2i(1, -1)
-		lost_child.position = to_world(spot if walkable.has(spot) else to_cell(player.position))
-	_panel_clear(t["title"])
-	_panel_text(t["alert"], 24, Color("7a3b12"))
-	_panel_text((t["speaker"] + ": " if t["speaker"] != "" else "") + t["intro"], 22, Color("3a2a16"))
-	if a["stage"] == "fight":
-		_panel_button("Get stuck in (fight)", func(): fight_requested.emit("thief" if a["type"] == "pickpocket" else "brawl"))
+			var spot: Vector2i = incident_spot + spots[k % spots.size()]
+			fig.position = to_world(spot if walkable.has(spot) else incident_spot) + Vector2(k * 9, 0)
+			(fig.get_child(0) as AnimatedSprite2D).flip_h = k % 2 == 0
+			incident_figs.append(fig)
+			k += 1
+		if a["type"] == "lost":
+			lost_child = _figure("res://assets/people/lost-child.webp", Vector2i(96, 128), Vector2(48, 120), 64.0, 40.0)
+			lost_child.position = to_world(incident_spot)
+	incident_stage = "far"
+
+
+func _incident_lapse() -> void:
+	## You walked on. It sorts itself out without you, and nobody thinks the better of the Watch.
+	incident_stage = ""
+	_hide_actions()
+	for n in incident_figs:
+		if is_instance_valid(n):
+			n.queue_free()
+	incident_figs.clear()
+	if lost_child != null:
+		_clear_lost(0.1)
+	if incidents != null:
+		incidents.data()["active"] = null
+	if job_pin != null:
+		job_pin.visible = false
+	_job_hud("", false)
+
+
+func _tick_incident() -> void:
+	if incident_stage == "" or talking() or incidents == null:
 		return
-	for o in t["options"]:
-		_panel_button(o[1], _incident_choose.bind(o[0]))
+	var a = incidents.active()
+	if a == null:
+		incident_stage = ""
+		return
+	if not job.is_empty():
+		if job.get("incident", false):
+			return
+		_incident_lapse()      # you have a job on: the street will have to manage
+		return
+	var t: Dictionary = incidents.TYPES[a["type"]]
+	var at := to_world(incident_spot)
+	var gap := at.distance_to(player.position)
+	if incident_stage == "far":
+		_job_hud(str(t["alert"]), false)
+		_pin_at(at + Vector2(0, -34), Color("ff8a5c"))
+		if gap > 1150.0:
+			_incident_lapse()
+		elif gap < 95.0:
+			incident_stage = "near"
+			_job_hud("", false)
+			job_pin.visible = false
+			var who = incident_figs[0] if not incident_figs.is_empty() and is_instance_valid(incident_figs[0]) else lost_child
+			var said := str(t["intro"])
+			if a["stage"] == "fight":
+				talk(str(t["speaker"]), said, who, func(): fight_requested.emit("thief" if a["type"] == "pickpocket" else "brawl"))
+			elif a["type"] in ["pickpocket", "dog"] and who != null and _incident_bolt(who, a["type"]):
+				talk(str(t["speaker"]), said, incident_figs[1] if incident_figs.size() > 1 else who)
+			else:
+				talk(str(t["speaker"]), said, who, func(): _show_actions(t["options"]))
+		return
+	# near: the choices are things to do, on keys, and walking off is a choice too
+	if action_bar != null and action_bar.visible:
+		for i in action_ids.size():
+			var down := Input.is_physical_key_pressed(KEY_1 + i)
+			if down and not _keys_down.get(i, false):
+				_keys_down[i] = true
+				_incident_choose(str(action_ids[i]))
+				return
+			_keys_down[i] = down
+		if gap > 300.0:
+			_hide_actions()
+			incident_stage = "far"
+
+
+func _incident_bolt(who: Node2D, type: String) -> bool:
+	## The thief (or the dog) makes a run for it: catching him is up to your legs.
+	var path := _far_cell(_near_walkable(to_cell(who.position)), 20, type + "bolt")
+	if path.size() < 8:
+		return false
+	var route: Array = []
+	for i in range(1, path.size()):
+		route.append(to_world(path[i]))
+	job = {"kind": "chase", "incident": true, "node": who, "route": route, "far": 0.0, "f": {}, "start": 1.5,
+		"on_done": func(done: String, _fig):
+			if type == "pickpocket":
+				_incident_choose("grab" if done == "caught" else "shout")
+			else:
+				_incident_choose("corner" if done == "caught" else "paydog")}
+	return true
+
+
+func _show_actions(options: Array) -> void:
+	if action_bar == null:
+		action_bar = HBoxContainer.new()
+		action_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		action_bar.offset_bottom = -110
+		action_bar.offset_top = -170
+		action_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+		action_bar.add_theme_constant_override("separation", 18)
+		ui.get_child(0).add_child(action_bar)
+	for c in action_bar.get_children():
+		c.queue_free()
+	action_ids = []
+	_keys_down = {}
+	var UI = load("res://scripts/ui.gd")
+	for o in options:
+		var b: Button = UI.leather_button("%d   %s" % [action_ids.size() + 1, str(o[1])], _incident_choose.bind(str(o[0])), 22)
+		b.focus_mode = Control.FOCUS_NONE
+		action_bar.add_child(b)
+		action_ids.append(o[0])
+	action_bar.visible = true
+
+
+func _hide_actions() -> void:
+	if action_bar != null:
+		action_bar.visible = false
+	action_ids = []
 
 
 func _incident_choose(id: String) -> void:
+	_hide_actions()
 	var was_lost: bool = incidents.active() != null and incidents.active()["type"] == "lost"
 	var r: Dictionary = incidents.choose(id)
 	if not incident_figs.is_empty():
@@ -4173,14 +4315,17 @@ func _incident_choose(id: String) -> void:
 
 
 func incident_result(r: Dictionary) -> void:
-	_panel_clear(r["title"])
-	_panel_text(r["text"], 22, Color("3a2a16"))
-	if r["pay"] != "":
-		_panel_text(r["pay"] + ".", 22, Color("7a3b12"))
-		var a = get_tree().root.get_node_or_null("Audio")
-		if a != null:
-			a.play("reward")
-	_panel_button("Carry on", func(): panel.visible = false)
+	## How it came out, said once on the street, with what it earned you.
+	incident_stage = ""
+	_hide_actions()
+	if panel != null:
+		panel.visible = false
+	var au = get_tree().root.get_node_or_null("Audio")
+	talk("", str(r["text"]), null, func():
+		if str(r["pay"]) != "":
+			if au != null:
+				au.play("reward")
+			_gain(str(r["pay"]), Color("ffd36b"), 0.1))
 
 
 func after_fight(kind: String, result: String) -> void:

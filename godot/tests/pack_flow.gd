@@ -111,13 +111,10 @@ func _initialize() -> void:
 				f.finished.emit("won")
 				for i in 20: await process_frame
 			c = main.city
-			var texts: Array = []
-			for l in c.panel_box.get_children():
-				if l is Label: texts.append(l.text)
-			var ok: bool = c.panel.visible and texts.size() >= 2 and game.state["incidents"]["active"] == null
-			print("incident ", type, "/", o[0], " ", "ok" if ok else "PROBLEM", " figs ", c.incident_figs.size(), "" if ok else "  " + str(texts))
+			var ok: bool = c.talking() and (c.panel == null or not c.panel.visible) and game.state["incidents"]["active"] == null
+			print("incident ", type, "/", o[0], " ", "ok" if ok else "PROBLEM", " figs ", c.incident_figs.size())
 			if o == Inc.TYPES[type]["options"][0]: await _shot("incres-" + type)
-			c.panel.visible = false
+			c.skip_talk()
 			for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
 			c.incident_figs.clear()
 	# Night
