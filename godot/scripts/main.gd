@@ -26,7 +26,10 @@ const SHOP_DOORS := {"new-apothecary": "street-apothecary", "new-smithy": "stree
 	"guild-musicians": "guild-musicians", "guild-alchemists": "guild-alchemists", "guild-butchers": "guild-butchers",
 	"guild-bakers": "guild-bakers", "guild-lawyers": "guild-lawyers",
 	"drum": "landmark-drum", "bakery": "landmark-bakery", "books": "landmark-bookshop", "net": "landmark-netshack",
-	"post-office": "landmark-post-office", "market": "landmark-market", "warehouse": "landmark-warehouse", "opera": "landmark-opera"}
+	"post-office": "landmark-post-office", "market": "landmark-market", "warehouse": "landmark-warehouse", "opera": "landmark-opera",
+	"palace": "landmark-palace", "royal-bank": "landmark-bank", "royal-mint": "landmark-mint", "temple": "landmark-temple",
+	"archives": "landmark-archives", "crypt": "landmark-crypt", "service:shop:hide-park-cloth": "street-cloth", "treacle:dyer": "street-dyer",
+	"service:lodging:2": "street-parlour", "service:shop:tailor": "street-seamstress", "shades": "street-tenement"}
 
 ## Plain lodgings, small shops and workshops share the rooms the game already has,
 ## until they get paintings of their own. The door's own name goes over the room.
@@ -38,7 +41,8 @@ const SHARED_ROOMS := {"service:lodging:hide-park-north-0001": "street-lodging",
 	"service:shop:ironmonger": "street-smithy", "service:shop:hide-park-north-0008": "street-smithy",
 	"service:shop:lamp-supplier": "street-ship-chandler", "service:shop:used-goods": "street-pawnbroker",
 	"treacle:joinery": "street-timber-workshop", "original:e046-p03-workshop": "street-timber-workshop",
-	"scenic:e046-p06-dock-workshop": "street-rope-maker", "store": "street-bonded-warehouse"}
+	"scenic:e046-p06-dock-workshop": "street-rope-maker", "store": "street-bonded-warehouse",
+	"alley": "street-tenement", "original:s569-house": "street-tenement", "original:n568-house": "street-parlour"}
 
 
 func _room_for(door_id: String):

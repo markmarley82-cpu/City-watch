@@ -692,7 +692,7 @@ func _shut_for_night(d: Dictionary) -> bool:
 	if h >= 6.0 and h < 22.0:
 		return false
 	var n := str(d["name"]).to_lower()
-	for keep in ["watch", "drum", "tavern", "inn", "lodging", "guild", "outpost", "curry"]:
+	for keep in ["watch", "drum", "tavern", "inn", "lodging", "guild", "outpost", "curry", "temple", "tenement", "dwelling", " house"]:
 		if n.contains(keep):
 			return false
 	return true
@@ -800,7 +800,6 @@ func save_where() -> void:
 var info_open := false
 var book: Control
 var imp_button: TextureButton
-var imp_clock: Label
 var imp_note: PanelContainer
 var imp_text: Label
 var imp_left := 0.0
@@ -861,6 +860,7 @@ func show_organiser() -> void:
 	## The Dis-organiser: tap for the time and what you are meant to be doing.
 	if imp_note.visible:
 		imp_note.visible = false
+		_tick_imp(0.0)
 		return
 	var lead := "No case in hand. The duty desk in the Watch House has the list."
 	if task_label != null and task_label.get_parent().visible and task_label.text != "":
@@ -872,6 +872,7 @@ func show_organiser() -> void:
 	imp_text.text = "%s\n\n%s\n%s" % [_clock_words(), lead, more]
 	imp_note.visible = true
 	imp_left = 9.0
+	_tick_imp(0.0)
 
 
 func _clock_words() -> String:
@@ -1508,15 +1509,19 @@ func _apply_light() -> void:
 func _tick_imp(delta: float) -> void:
 	if imp_button == null:
 		return
-	imp_clock.text = _clock_words()
-	var mood := _imp_mood()
-	if mood != imp_mood_shown:
-		imp_mood_shown = mood
-		imp_button.texture_normal = load("res://assets/ui/book/organiser-%s.webp" % mood)
+	## The little box stays shut until you tap it; then the imp looks out.
 	if imp_note.visible:
 		imp_left -= delta
 		if imp_left <= 0.0 or _busy():
 			imp_note.visible = false
+	var mood := _imp_mood() if imp_note.visible else "closed"
+	if mood != imp_mood_shown:
+		imp_mood_shown = mood
+		var cell := AtlasTexture.new()
+		cell.atlas = load("res://assets/ui/watch-disorganiser-pocket.webp")
+		cell.region = Rect2(128 * ["closed", "alert", "tired", "exhausted"].find(mood), 0, 128, 128)
+		imp_button.texture_normal = cell
+	imp_button.tooltip_text = "Dis-organiser · %s" % _clock_words()
 
 
 func _tick_clock(delta: float) -> void:
@@ -2942,18 +2947,10 @@ func _build_ui() -> void:
 	imp_box.add_theme_constant_override("separation", 0)
 	imp_box.size_flags_vertical = Control.SIZE_SHRINK_END
 	kit.add_child(imp_box)
-	imp_clock = Label.new()
-	imp_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	imp_clock.add_theme_font_size_override("font_size", 24)
-	imp_clock.add_theme_color_override("font_color", UI.BRASS)
-	imp_clock.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	imp_clock.add_theme_constant_override("outline_size", 8)
-	imp_clock.text = _clock_words()
-	imp_box.add_child(imp_clock)
 	imp_button = TextureButton.new()
 	imp_button.ignore_texture_size = true
 	imp_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	imp_button.custom_minimum_size = Vector2(150, 150)
+	imp_button.custom_minimum_size = Vector2(112, 112)
 	imp_button.focus_mode = Control.FOCUS_NONE
 	imp_button.tooltip_text = "Dis-organiser: the time and your orders"
 	imp_button.pressed.connect(UI.click)
@@ -2966,7 +2963,7 @@ func _build_ui() -> void:
 	imp_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	imp_note.offset_left = -560
 	imp_note.offset_right = -24
-	imp_note.offset_bottom = -216
+	imp_note.offset_bottom = -150
 	imp_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	imp_note.visible = false
 	imp_note.mouse_filter = Control.MOUSE_FILTER_IGNORE

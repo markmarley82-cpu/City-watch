@@ -8,7 +8,8 @@ const News := preload("res://scripts/news.gd")
 const Wares := preload("res://scripts/wares.gd")
 const Partners := preload("res://scripts/partners.gd")
 const TABS := ["Cases", "Evidence", "Suspects", "Witnesses", "Timeline", "My Notes", "Clippings"]
-const S := 1.2                       # the book art is 1536x640; drawn at this scale on a 1920x1080 screen
+const BOOK := Vector2(1536, 1024) * 0.86   # the open ledger, drawn to fit a 1920x1080 screen
+const TAB_H := 62.0
 const INK := Color("3a2a16")
 const SOFT := Color("6b5434")
 const CLUE := Color("7a3b12")
@@ -51,26 +52,31 @@ func _ready() -> void:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
+	var whole := Control.new()
+	whole.custom_minimum_size = BOOK + Vector2(0, TAB_H)
+	centre.add_child(whole)
 	var book := Control.new()
-	book.custom_minimum_size = Vector2(1536, 640) * S
-	centre.add_child(book)
+	book.position = Vector2(0, TAB_H)
+	book.size = BOOK
+	whole.add_child(book)
 	var art := TextureRect.new()
-	art.texture = load("res://assets/ui/book/notebook-landscape.webp")
+	art.texture = load("res://assets/ui/watch-notebook-open.webp")
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_SCALE
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	book.add_child(art)
 
-	# Tabs along the leather band at the top.
+	# Tabs stick up from behind the top of the book.
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
-	row.position = Vector2(108, 50) * S
-	book.add_child(row)
+	row.position = Vector2(40, 10)
+	whole.add_child(row)
+	whole.move_child(row, 0)
 	for t in TABS:
 		var b := Button.new()
 		b.text = t
-		b.custom_minimum_size = Vector2(150, 78) * S
+		b.custom_minimum_size = Vector2(146, 78)
 		b.add_theme_font_size_override("font_size", 23)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(UI.click)
@@ -82,14 +88,15 @@ func _ready() -> void:
 	strap.texture_pressed = load("res://assets/ui/book/strap-down.webp")
 	strap.ignore_texture_size = true
 	strap.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	strap.position = Vector2(1262, 44) * S
-	strap.size = Vector2(210, 84) * S
+	strap.position = Vector2(BOOK.x - 215, 0)
+	strap.size = Vector2(190, 76)
 	strap.tooltip_text = "Close the notebook"
 	strap.pressed.connect(close)
-	book.add_child(strap)
+	whole.add_child(strap)
+	whole.move_child(strap, 0)
 	var strap_text := Label.new()
 	strap_text.text = "Close"
-	strap_text.add_theme_font_size_override("font_size", 24)
+	strap_text.add_theme_font_size_override("font_size", 23)
 	strap_text.add_theme_color_override("font_color", UI.BRASS)
 	strap_text.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02, 0.9))
 	strap_text.add_theme_constant_override("outline_size", 6)
@@ -99,24 +106,19 @@ func _ready() -> void:
 	strap_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strap.add_child(strap_text)
 
-	# The page: two columns.
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", int(40 * S))
-	cols.position = Vector2(172, 170) * S
-	cols.size = Vector2(1235, 352) * S
-	book.add_child(cols)
-	left = _column(cols)
-	right = _column(cols)
+	# The two pages. Text boxes as given with the art (left, top, right, bottom).
+	left = _column(book, Rect2(0.095, 0.15, 0.37, 0.71))
+	right = _column(book, Rect2(0.55, 0.15, 0.36, 0.71))
 	right_scroll = right.get_parent()
 	show_tab(tab)
 
 
-func _column(cols: HBoxContainer) -> VBoxContainer:
+func _column(book: Control, box: Rect2) -> VBoxContainer:
 	var sc := ScrollContainer.new()
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.position = box.position * BOOK
+	sc.size = box.size * BOOK
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	cols.add_child(sc)
+	book.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
@@ -358,7 +360,7 @@ func _notes() -> void:
 	notes.text = str(game.state.get("notes", ""))
 	notes.placeholder_text = "Write anything you want to remember. It is saved with your game."
 	notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	notes.custom_minimum_size = Vector2(0, 270 * S)
+	notes.custom_minimum_size = Vector2(0, 500)
 	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	notes.add_theme_font_size_override("font_size", 24)
 	notes.add_theme_color_override("font_color", INK)
@@ -385,8 +387,6 @@ func _clippings() -> void:
 	var i := 0
 	for s in stories:
 		var col: VBoxContainer = left if i % 2 == 0 else right
-		if i >= 2 or i == 1:
-			pass
 		_line(col, str(s["headline"]), 25)
 		_line(col, str(s["body"]), 23, SOFT)
 		i += 1

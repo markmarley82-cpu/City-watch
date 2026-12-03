@@ -49,6 +49,7 @@ func _initialize() -> void:
 	game.state["clock"] = 200.0
 	c.clock_shown = -1
 	for i in 10: await process_frame
-	print("mood ", c._imp_mood(), " ", c.imp_clock.text)
+	print("mood ", c._imp_mood(), " ", c._clock_words())
+	c.show_organiser()
 	await _save("night-imp")
 	quit()

@@ -126,6 +126,10 @@ func _update_status() -> void:
 # ---------------------------------------------------------------- page building
 
 func _clear() -> void:
+	if folio != null and is_instance_valid(folio):
+		folio.queue_free()
+	folio = null
+	scroll.get_parent().visible = true
 	for child in page.get_children():
 		child.queue_free()
 	first_button = null
@@ -497,25 +501,88 @@ var signup_name := ""
 var look_blurb: Label
 
 
+var folio: Control
+
+
 func show_oath() -> void:
-	## The oath gets a page to itself. The words come from data/oath.txt, which the
-	## build copies from the browser game's own file (Mark: it must stay the same).
+	## The oath gets its own signing folio. The words come from data/oath.txt, which
+	## the build copies from the browser game's own file (Mark: it must stay the same).
 	_clear()
 	name_edit = null
-	_heading("The Watchman's Oath")
-	_speech("The desk sergeant", "“Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (signup_name if signup_name != "" else "recruit"))
-	_gap()
+	scroll.get_parent().visible = false
+	folio = Control.new()
+	folio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	folio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(folio)
+	var size := Vector2(1120, 1400) * 0.72
+	var sheet := TextureRect.new()
+	sheet.texture = load("res://assets/ui/watch-oath-signing-folio.webp")
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.stretch_mode = TextureRect.STRETCH_SCALE
+	sheet.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	sheet.offset_left = -size.x / 2 - 230
+	sheet.offset_right = size.x / 2 - 230
+	sheet.offset_top = -size.y / 2
+	sheet.offset_bottom = size.y / 2
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	folio.add_child(sheet)
+	var title := Label.new()
+	title.text = "The Watchman’s Oath"
+	title.add_theme_font_size_override("font_size", 38)
+	title.add_theme_color_override("font_color", INK)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.position = Vector2(0.145, 0.2) * size
+	title.size = Vector2(0.71, 0.1) * size
+	sheet.add_child(title)
 	var t := _browser_oath()
-	var oath_label := _label(("“" + t + "”") if t != "" else "…", 27, INK)
+	var oath_label := Label.new()
+	oath_label.text = ("“" + t + "”") if t != "" else "…"
+	oath_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	oath_label.add_theme_font_size_override("font_size", 26)
+	oath_label.add_theme_color_override("font_color", INK)
+	oath_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	oath_label.position = Vector2(0.145, 0.315) * size
+	oath_label.size = Vector2(0.71, 0.44) * size
+	oath_label.clip_text = false
+	sheet.add_child(oath_label)
 	if t == "" and OS.has_feature("web"):
 		_fetch_web_oath(oath_label)
-	_gap()
-	var b := UI.link_button("Sign the oath", _sign)
-	b.custom_minimum_size = Vector2(TEXT_W, 0)
-	page.add_child(b)
-	var back := UI.link_button("Back", show_signup)
-	back.custom_minimum_size = Vector2(TEXT_W, 0)
-	page.add_child(back)
+	var sig := Label.new()
+	sig.text = "Signed,  " + (signup_name if signup_name != "" else "Recruit")
+	sig.add_theme_font_override("font", UI.serif_italic())
+	sig.add_theme_font_size_override("font_size", 36)
+	sig.add_theme_color_override("font_color", Color("2b2540"))
+	sig.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sig.position = Vector2(0.145, 0.77) * size
+	sig.size = Vector2(0.575, 0.14) * size
+	sig.clip_text = true
+	sheet.add_child(sig)
+
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 16)
+	side.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	side.offset_left = size.x / 2 - 190
+	side.offset_right = size.x / 2 + 250
+	side.offset_top = -170
+	side.offset_bottom = 170
+	folio.add_child(side)
+	var note := PanelContainer.new()
+	note.add_theme_stylebox_override("panel", UI.parchment_style())
+	side.add_child(note)
+	var said := Label.new()
+	said.text = "The desk sergeant: “Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (signup_name if signup_name != "" else "recruit")
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	said.custom_minimum_size = Vector2(380, 0)
+	said.add_theme_font_size_override("font_size", 23)
+	said.add_theme_color_override("font_color", INK)
+	note.add_child(said)
+	var b := UI.leather_button("Sign the oath", _sign, 26)
+	b.custom_minimum_size = Vector2(0, 64)
+	side.add_child(b)
+	var back := UI.leather_button("Back", show_signup, 24)
+	back.custom_minimum_size = Vector2(0, 56)
+	side.add_child(back)
 	b.call_deferred("grab_focus")
 
 

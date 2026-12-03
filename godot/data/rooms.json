@@ -8419,9 +8419,35 @@
      "text": "Heaped to the windowsill. One is addressed, in careful capitals, to ‘Him With The Dog’.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "landmark-post-office-talk",
+     "title": "Speak with the post boy",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Letters for the Watch go in the Watch’s box, sir. It’s the one with the dust on.” He hugs his bundle. “I can run one round for you. I’m quick. I have to be, on this round.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-post-office-hall",
+    "name": "The post boy",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/post-office-hall.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -8522,9 +8548,35 @@
      "text": "Empty, mostly. One has been turned over to make a seat, and one to make a table.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "landmark-market-talk",
+     "title": "Speak with the stallholder",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“You buying or just looking, officer? Looking’s free, but I charge for standing in front of the cabbages.” She folds her arms and waits to see which it is.",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-market-hall",
+    "name": "The stallholder",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/market-hall.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -8625,9 +8677,35 @@
      "text": "The rope is new. The hook is not. Somebody looks after the bit that matters.",
      "kind": "examine",
      "radius": 0.045
+    },
+    {
+     "id": "landmark-warehouse-talk",
+     "title": "Speak with the warehouseman",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Everything in here is in the book, and everything in the book is in here.” He taps the ledger. “Mostly. Ask me again at stock-taking.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
     }
    ],
-   "npc": null,
+   "npc": {
+    "actorId": "shop-dock-warehouse",
+    "name": "The warehouseman",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/dock-warehouse.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
    "humanHeight": 218,
    "foreground": []
   },
@@ -8726,6 +8804,1321 @@
       0.56727
      ],
      "text": "Gilded once. Now it is mostly the idea of gilt, held together by polish.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-opera-talk",
+     "title": "Speak with the doorman",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“No performance tonight, officer. There’s a rehearsal, which is the same thing but angrier.” He straightens his coat. “You can stand in the foyer. Everyone does.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-opera-house-foyer",
+    "name": "The doorman",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/opera-house-foyer.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-palace",
+   "name": "Patrician’s Palace · waiting room",
+   "image": "res://assets/rooms/palace-waiting-room.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-palace-0",
+     "title": "The clock",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "It ticks, but not evenly. After a minute you are listening for the next tick and nothing else. You suspect that is the point.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-palace-1",
+     "title": "The bench",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Hard, narrow and polished by generations of people with appointments.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-palace-2",
+     "title": "The desk",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "A ledger of names, each with a time beside it. None of the times has been crossed off.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-palace-talk",
+     "title": "Speak with the clerk",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“His lordship is aware that the Watch exists, constable. He will send for it when he wants it.” She does not look up from the ledger. “You may wait. Most people do.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-palace-waiting-room",
+    "name": "The clerk",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/palace-waiting-room.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-bank",
+   "name": "Royal Bank of Ankh-Morpork",
+   "image": "res://assets/rooms/royal-bank-hall.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-bank-0",
+     "title": "The counter",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Brass grilles, so that the money can see you but you can’t touch it.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bank-1",
+     "title": "The safe",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Taller than you and considerably better dressed.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bank-2",
+     "title": "The potted palms",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Somebody waters them. Nothing else in here is given anything for free.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-bank-talk",
+     "title": "Speak with the teller",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“An account, officer? On a constable’s pay?” He turns a coin over in his fingers, kindly. “Come back when you’re a sergeant. We’ll find you a very small drawer.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-royal-bank-hall",
+    "name": "The teller",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/royal-bank-hall.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-mint",
+   "name": "Royal Mint",
+   "image": "res://assets/rooms/royal-mint-floor.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-mint-0",
+     "title": "The coin press",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "A big iron screw with a long arm. It makes money one thump at a time, and each thump costs more than the coin.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-mint-1",
+     "title": "The furnace",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Hot enough to melt a penny, which nobody does on purpose.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-mint-2",
+     "title": "The trays",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Blank discs on one side, finished coins on the other, and a man’s whole day in between.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-mint-talk",
+     "title": "Speak with the coiner",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Count them if you like. I do, twice, and so does the man after me.” She wipes her hands on her apron. “It’s the only job in the city where you make money all day and go home skint.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-royal-mint-floor",
+    "name": "The coiner",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/royal-mint-floor.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-temple",
+   "name": "Temple of Small Gods",
+   "image": "res://assets/rooms/small-gods-temple.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-temple-0",
+     "title": "The big shrine",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Candles, flowers and a statue worn smooth. Nobody is sure whose it is, so everybody is polite to it.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-temple-1",
+     "title": "The little shrines",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "A shelf of gods the size of jam jars. Each has a candle. One has a biscuit.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-temple-2",
+     "title": "The offering box",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Locked, chained, and bolted to the floor. The gods trust people. The priests have met them.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-temple-talk",
+     "title": "Speak with the priest",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“All welcome, officer, and all gods too, provided they’re small and don’t make a fuss.” He lifts his mug. “Tea? It’s the one miracle we can manage daily.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-small-gods-temple",
+    "name": "The priest",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/small-gods-temple.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-archives",
+   "name": "Guild Archives",
+   "image": "res://assets/rooms/guild-archives.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-archives-0",
+     "title": "The shelves",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Every guild’s rules, and every guild’s amendments to every other guild’s rules.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-archives-1",
+     "title": "The ladder",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "On wheels. It has a brass plate that says it is not to be ridden.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-archives-2",
+     "title": "The reading desk",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "A green lamp, a ledger, and a pencil on a string so it can’t be stolen by anyone in a hurry.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-archives-talk",
+     "title": "Speak with the archivist",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“If it was written down, dear, it’s in here. If it wasn’t written down, it didn’t happen, and I’ve a form that says so.” She pats her armful of scrolls.",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-guild-archives",
+    "name": "The archivist",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/guild-archives.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "landmark-crypt",
+   "name": "Old Crypt",
+   "image": "res://assets/rooms/old-crypt.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "landmark-crypt-0",
+     "title": "The stone shelves",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Each arch holds a stone box. The names have worn off, which the occupants bear with patience.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-crypt-1",
+     "title": "The coffers",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Heavy lids, no locks. Nobody has ever broken in to a crypt for the conversation.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-crypt-2",
+     "title": "The lamp",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Kept lit. The keeper says it is for visitors. He does not say which.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "landmark-crypt-talk",
+     "title": "Speak with the crypt-keeper",
+     "stand": [
+      0.48086,
+      0.64641
+     ],
+     "text": "“Quiet lot, mine. No complaints in forty years.” He lifts his lantern to look at you. “You’re early, officer. I mean that kindly.”",
+     "kind": "talk",
+     "radius": 0.05,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "shop-old-crypt",
+    "name": "The crypt-keeper",
+    "position": [
+     0.58294,
+     0.59816
+    ],
+    "image": "res://assets/shopkeepers/old-crypt.webp",
+    "visibleHeight": 512,
+    "footX": 0,
+    "footY": 518,
+    "relativeHeight": 1,
+    "nativeFacing": "left",
+    "optional": true
+   },
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "street-cloth",
+   "name": "Cloth worker’s counter",
+   "image": "res://assets/rooms/cloth-workers-counter.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "street-cloth-0",
+     "title": "The bolts of cloth",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Red, blue, green, and a brown the label calls ‘practical’.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-cloth-1",
+     "title": "The cutting counter",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Shears, chalk and a brass measure nailed down at both ends, after an incident.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-cloth-2",
+     "title": "The sacks",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Raw wool, by the smell. The smell has been here longer than the shop.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "street-dyer",
+   "name": "Dye workshop",
+   "image": "res://assets/rooms/dye-workshop.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "street-dyer-0",
+     "title": "The vats",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Blue, red and yellow, steaming gently. The floor round them is all three.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-dyer-1",
+     "title": "The drying racks",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Skeins of every colour hung up like a rainbow that has been told to make itself useful.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-dyer-2",
+     "title": "The shelf of pots",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Powders and roots. One pot is labelled ‘NOT SOUP’ in a firm hand.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "street-parlour",
+   "name": "Lodging house parlour",
+   "image": "res://assets/rooms/lodging-house-parlour.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "street-parlour-0",
+     "title": "The key board",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "A row of hooks. Most of the keys are out, and one hook has a note instead.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-parlour-1",
+     "title": "The settee",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "It sags in the middle, where every lodger has sat to take their boots off.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-parlour-2",
+     "title": "The landlady’s desk",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "A rent book, a candle and a small bell that has been rung in anger.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "street-seamstress",
+   "name": "Seamstress’s workroom",
+   "image": "res://assets/rooms/seamstress-workroom.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "street-seamstress-0",
+     "title": "The cutting table",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Paper patterns pinned to good cloth. Somebody’s Sunday best, in pieces.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-seamstress-1",
+     "title": "The dress form",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Headless, armless and wearing half a jacket. It has still got better posture than Nobby.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-seamstress-2",
+     "title": "The thread rack",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Every colour in rows. This is the needle-and-thread kind of seamstress, and the sign says so twice.",
+     "kind": "examine",
+     "radius": 0.045
+    }
+   ],
+   "npc": null,
+   "humanHeight": 218,
+   "foreground": []
+  },
+  {
+   "id": "street-tenement",
+   "name": "Tenement room",
+   "image": "res://assets/rooms/shades-tenement-room.webp",
+   "floor": [
+    [
+     0.5,
+     0.38624
+    ],
+    [
+     0.819,
+     0.63455
+    ],
+    [
+     0.5,
+     0.87743
+    ],
+    [
+     0.181,
+     0.62912
+    ]
+   ],
+   "entry": [
+    0.74098,
+    0.65957
+   ],
+   "obstacles": [
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.77434,
+      0.59979
+     ],
+     [
+      0.7233,
+      0.63865
+     ],
+     [
+      0.44896,
+      0.4251
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.38624
+     ],
+     [
+      0.55104,
+      0.42597
+     ],
+     [
+      0.23204,
+      0.66885
+     ],
+     [
+      0.181,
+      0.62912
+     ]
+    ]
+   ],
+   "hotspots": [
+    {
+     "id": "street-tenement-0",
+     "title": "The stove",
+     "stand": [
+      0.56699,
+      0.55627
+     ],
+     "text": "Warm, just. A kettle sits on it, thinking about boiling.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-tenement-1",
+     "title": "The washing line",
+     "stand": [
+      0.41706,
+      0.56727
+     ],
+     "text": "Strung across the room, because anything hung outside in the Shades belongs to someone else by tea time.",
+     "kind": "examine",
+     "radius": 0.045
+    },
+    {
+     "id": "street-tenement-2",
+     "title": "The bed",
+     "stand": [
+      0.64674,
+      0.62817
+     ],
+     "text": "Narrow, neatly made, with a trunk at the foot that holds everything else.",
      "kind": "examine",
      "radius": 0.045
     }

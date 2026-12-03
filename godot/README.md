@@ -201,10 +201,16 @@ changes who is about and which incidents happen. Carts (`_move_carts`) deliver
 by trade. `audio.gd` `ambience()` layers street, crowd, river and hearth loops,
 quieter at night, plus footsteps. Test: `tests/city_life.gd`, `cart_shots.gd`.
 
-## Notebook and Dis-organiser
+## Notebook, Dis-organiser and oath folio
 
-`scripts/notebook.gd` is the browser game's leather Watch Notebook (art in `assets/ui/book`), with its seven tabs:
-Cases, Evidence, Suspects, Witnesses, Timeline, My Notes (typed, saved in `state["notes"]`) and Clippings.
-It opens over the streets (N) and the duty desk. On the streets the Dis-organiser sits bottom right with the
-clock; the imp is tired from midnight and exhausted from three, as in the browser game. Click it for the time
-and your orders. Check with `tests/book_shots.gd`.
+`scripts/notebook.gd` is the Watch Notebook: the open two-page ledger (`assets/ui/watch-notebook-open.webp`, art #67)
+with seven tabs: Cases, Evidence, Suspects, Witnesses, Timeline, My Notes (typed, saved in `state["notes"]`) and
+Clippings. It opens over the streets (N) and the duty desk. The Dis-organiser is the little box bottom right
+(`watch-disorganiser-pocket.webp`, four cells: closed, alert, tired, exhausted). It stays shut until clicked, then
+the imp gives the time and your orders; tired from midnight, exhausted from three, as in the browser game.
+The oath is signed on its own folio (`watch-oath-signing-folio.webp`); the words still come from `data/oath.txt`.
+Check with `tests/book_shots.gd` and `tests/oath_shot.gd`.
+
+Eleven more doors open (art #59-#62): Palace waiting room, Royal Bank, Royal Mint, Temple of Small Gods, Guild
+Archives, Old Crypt, cloth counter, dye works, lodging parlour, seamstress and a Shades tenement room; the Post
+Office, Market Hall, Dock Warehouse and Opera House now have keepers.
