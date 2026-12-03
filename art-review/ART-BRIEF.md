@@ -18,7 +18,16 @@ He stands in Watch Square handing out every case, and a desk constable is standi
 - Size: about **335 px** head to sole and about 190 px wide. For scale, Carrot is 365 px tall in his sheet, Nobby 270.
 - Who he is: a stout, red-faced Watch sergeant of very long service. Breastplate that no longer quite meets round the middle, sergeant's stripes, old Watch helmet, comfortable boots. The look of a man who has found the safest place to stand. Match the face in `godot/assets/portraits/colon.webp`.
 
-## Job 2 (one image): evidence you pick up in the street
+## Job 2 (one image): buttons that fit the game
+Mark does not like the current buttons (dark leather plate with brass studs and pale text, `godot/assets/ui/leather-plate.webp`): they look like a stock interface stuck over a painted game. Replace them with something that belongs to the title poster and the notebook art (`godot/assets/ui/watch-notebook-open.webp`).
+
+- File: `art-review/ui-v1/button-plates.webp`
+- Lossless transparent WebP, **340 × 440**: four plates stacked, each **340 × 110**, in this order top to bottom: **normal**, **hover** (a little brighter, as if catching lamplight), **pressed** (a little darker and pushed in), **key cap** (see below).
+- Each of the first three is the same plate in a different state. It is stretched to any width, so: all ornament lives in the **corners (40 px wide, 30 px tall)**; the edges between corners repeat cleanly; the middle is plain and even with **no texture that would smear when stretched**. No text, no icons.
+- Look: hand-painted like a small Ankh-Morpork shop sign or a worn Watch duty-board tag: aged cream or parchment-coloured face with a painted dark border and modest brass corner pins, slightly uneven like real signwriting. It must read well with **dark brown text** on it, over both day and night street scenes. Not glossy, not leather, not metal-heavy.
+- Fourth plate, the key cap: within its 340 × 110 strip, a single **96 × 96** square tile at the left (x 0 to 96, y 7 to 103), rest of the strip empty. A small painted wooden or brass tag for showing a key such as "E" or "1"; plain middle, no letter on it.
+
+## Job 3 (one image): evidence you pick up in the street
 Clues lying in the street are currently a gold glint. One sheet replaces all of them.
 
 - File: `art-review/evidence-v1/evidence-sheet.webp`
@@ -29,7 +38,7 @@ Clues lying in the street are currently a gold glint. One sheet replaces all of 
   - Row 2: permit with a red wax seal · blue-glass lantern · wage book, open · small brass pin and gear · slip of paper tucked in a book · worn Watch badge · big iron hinge on painted canvas
   - Row 3: very large fish under a sheet · two receipts side by side · pot of bilious green paint · thick ledger, closed · curl of brass filings · small toothed timing wheel · bronze handbell on its side
 
-## Job 3 (one image): street props for incidents and endings
+## Job 4 (one image): street props for incidents and endings
 Things that happen in the street currently have people but no objects.
 
 - File: `art-review/evidence-v1/street-props-sheet.webp`
@@ -39,10 +48,10 @@ Things that happen in the street currently have people but no objects.
   - Row 1: farm cart tipped over with one wheel off · big beer barrel on its side, rolling · ladder (leaning, drawn as if against a wall to its right) · washing line strung between two short poles, full of washing
   - Row 2: hawker's tray on a folding stand, steaming · handcart with a huge fish under a sheet · bronze temple bell upside down on a handcart · barrow loaded with four tied sacks
 
-## Job 4 (eight small strips): painted hit effects for fights
+## Job 5 (eight small strips): painted hit effects for fights
 Exactly as specified in issue #95. Do the first four first if credits are short: `hit-light`, `hit-heavy`, `hit-counter`, `block`.
 
-## Job 5 (one image, a test): a figure drawn from the city's viewpoint
+## Job 6 (one image, a test): a figure drawn from the city's viewpoint
 Mark's note on the current build: the figures "stand out like they don't belong". The cause is viewpoint. The city is painted from high up, looking down at an angle; the cast is drawn almost straight-on at eye level. This job is **one test sheet** so we can see the fix in the game before spending credits on the whole cast.
 
 - File: `art-review/characters-v2/pilot-topdown/recruit-human.webp` (new subfolder, so it does not replace anything).
@@ -51,7 +60,7 @@ Mark's note on the current build: the figures "stand out like they don't belong"
 - Light him the way the buildings in `godot/assets/city/watch-square/` are lit, and mute the colours a little toward the city's palette. Keep the caricature style; only the viewpoint and lighting change.
 - In the pull request, show his new idle frame pasted on a crop of a Watch Square ground tile next to the current one.
 
-## Job 6 (three sheets, the expensive one): Detritus and the Piecemaker
+## Job 7 (three sheets, the expensive one): Detritus and the Piecemaker
 Exactly as specified in issue #94. Leave this until everything above is done.
 
 ---

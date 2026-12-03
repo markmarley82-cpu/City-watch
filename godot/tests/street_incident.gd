@@ -110,6 +110,7 @@ func _initialize() -> void:
 	for i in 6: await process_frame
 	c.player.position = c.to_world(c.incident_spot) + Vector2(1300, 0)
 	for i in 6: await process_frame
+	c = main.city      # the ground may have been re-laid around the new spot
 	_check(c.incident_stage == "" and game.state["incidents"]["active"] == null and c.incident_figs.is_empty(), "goose: walk away and it is gone")
 	print("FAILS ", fails)
 	game.reset()
