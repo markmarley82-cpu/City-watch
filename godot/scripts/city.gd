@@ -95,7 +95,17 @@ func _warm_neighbours() -> void:
 	## Start reading the pictures of the districts you could walk into from here.
 	if OS.has_feature("web"):
 		return
-	for other in Districts.links(area):
+	var near: Array = Districts.links(area)
+	if parts.size() > 1:
+		# Whatever could be wanted the next time the ground is laid out, a walk away in any direction.
+		near = []
+		var reach := Rect2(home_pos - Vector2(3600, 2100), Vector2(7200, 4200))
+		for id in Districts.all():
+			if FileAccess.file_exists("res://data/city-" + id + ".json"):
+				var b: Array = _district_data(id)["bounds"]
+				if Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).intersects(reach):
+					near.append(id)
+	for other in near:
 		if _kept.has(other) or not FileAccess.file_exists("res://data/city-" + other + ".json"):
 			continue
 		var d := _district_data(other)
@@ -110,11 +120,133 @@ func _warm_neighbours() -> void:
 				ResourceLoader.load_threaded_request(path)
 
 
+static var _figure_mat: ShaderMaterial
+
+
+func _settle_figure(n: Node) -> void:
+	## Anyone who walks on to the street gets the street's colouring.
+	if _figure_mat == null:
+		_figure_mat = ShaderMaterial.new()
+		_figure_mat.shader = load("res://shaders/figure.gdshader")
+	for ch in n.get_children():
+		if ch is AnimatedSprite2D and ch.material == null:
+			ch.material = _figure_mat
+	if not n.child_entered_tree.is_connected(_settle_child):
+		n.child_entered_tree.connect(_settle_child)
+
+
+func _settle_child(ch: Node) -> void:
+	if ch is AnimatedSprite2D and ch.material == null:
+		ch.material = _figure_mat
+
+
+static var carry = null     # {"pos": Vector2}: where you stood when the view moved on, to the pixel
+var home_pos := Vector2.ZERO
+var parts: Array = []
+
+
+func _merged(city_name: String, start_door: String) -> Dictionary:
+	## One city, no joins: this district and every one near enough to see or walk
+	## into, laid on the same ground. They were all painted from the same map.
+	var d0: Dictionary = _district_data(city_name)
+	if OS.has_feature("web"):
+		parts = [city_name]
+		return d0.duplicate()
+	var at: Vector2
+	if carry != null:
+		at = carry["pos"]
+	elif start_door.begins_with("cell:"):
+		var xy := start_door.substr(5).split(",")
+		at = to_world(Vector2i(int(xy[0]), int(xy[1])))
+	else:
+		at = to_world(Districts.centre(city_name))
+		for d in d0["doors"]:
+			if d["id"] == start_door:
+				at = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+	home_pos = at
+	# Take as few districts as will cover the streets within reach, most useful first.
+	var want := Rect2(at - Vector2(2300, 1300), Vector2(4600, 2600))
+	var need := {}
+	var has := {}
+	for id in Districts.all():
+		if not FileAccess.file_exists("res://data/city-" + id + ".json"):
+			continue
+		var b: Array = _district_data(id)["bounds"]
+		if not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).intersects(want):
+			continue
+		var mine: Array = []
+		for c in Districts.walk_of(id):
+			if want.has_point(to_world(c)):
+				mine.append(c)
+				need[c] = true
+		has[id] = mine
+	parts = [city_name]
+	for c in has.get(city_name, []):
+		need.erase(c)
+	has.erase(city_name)
+	while not need.is_empty() and not has.is_empty():
+		var best := ""
+		var gain := 0
+		for id in has:
+			var n := 0
+			for c in has[id]:
+				if need.has(c):
+					n += 1
+			if n > gain:
+				gain = n
+				best = id
+		if best == "" or gain < 1:
+			break
+		for c in has[best]:
+			need.erase(c)
+		has.erase(best)
+		parts.append(best)
+	var out := {"name": d0["name"], "walk": [], "doors": [], "lights": [], "ground": [], "sprites": [], "bounds": (d0["bounds"] as Array).duplicate()}
+	var seen_cell := {}
+	var seen_door := {}
+	var seen_light := {}
+	var seen_sprite := {}
+	for id in parts:
+		var d: Dictionary = _district_data(id)
+		var b: Array = d["bounds"]
+		out["bounds"] = [minf(out["bounds"][0], b[0]), minf(out["bounds"][1], b[1]), maxf(out["bounds"][2], b[2]), maxf(out["bounds"][3], b[3])]
+		for c in d["walk"]:
+			var k := Vector2i(c[0], c[1])
+			if not seen_cell.has(k):
+				seen_cell[k] = true
+				out["walk"].append(c)
+		for dr in d["doors"]:
+			if not seen_door.has(dr["id"]):
+				seen_door[dr["id"]] = true
+				out["doors"].append(dr)
+		for l in d.get("lights", []):
+			var lk := Vector2i(int(l[0]) / 6, int(l[1]) / 6)
+			if not seen_light.has(lk):
+				seen_light[lk] = true
+				out["lights"].append(l)
+		for t in d["ground"]:
+			var t2: Dictionary = t.duplicate()
+			t2["area"] = id
+			out["ground"].append(t2)
+		for sp in d["sprites"]:
+			var dst: Array = sp["dst"]
+			var sk := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
+			if not seen_sprite.has(sk):
+				seen_sprite[sk] = true
+				var sp2: Dictionary = sp.duplicate()
+				sp2["area"] = id
+				out["sprites"].append(sp2)
+	return out
+
+
 func build(city_name: String, start_door := "watch") -> void:
-	data = _district_data(city_name).duplicate()
-	_kept_order.erase(city_name)
-	_kept_order.append(city_name)
-	while _kept_order.size() > (2 if OS.has_feature("web") else 4):
+	var _t0 := Time.get_ticks_msec()
+	data = _merged(city_name, start_door)
+	if OS.get_environment("BUILD_TIMES") != "": print("  merged ", Time.get_ticks_msec() - _t0)
+	for id in parts:
+		_kept_order.erase(id)
+		_kept_order.append(id)
+	while _kept_order.size() > (2 if OS.has_feature("web") else 27):
 		_kept.erase(_kept_order.pop_front())
 	for c in data["walk"]:
 		walkable[Vector2i(c[0], c[1])] = true
@@ -125,7 +257,7 @@ func build(city_name: String, start_door := "watch") -> void:
 
 	for t in data["ground"]:
 		var s := Sprite2D.new()
-		s.texture = _picture(city_name, t["file"])
+		s.texture = _picture(str(t.get("area", city_name)), t["file"])
 		s.centered = false
 		s.position = Vector2(t["x"], t["y"])
 		s.z_index = -100
@@ -133,12 +265,15 @@ func build(city_name: String, start_door := "watch") -> void:
 
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
+	# Figures are drawn far smaller than they were painted: smooth them, don't let them sparkle.
+	actors.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	actors.child_entered_tree.connect(_settle_figure)
 	add_child(actors)
 	var cache := {}
 	for sp in data["sprites"]:
 		var tex: Texture2D = cache.get(sp["tex"])
 		if tex == null:
-			tex = _picture(city_name, sp["tex"])
+			tex = _picture(str(sp.get("area", city_name)), sp["tex"])
 			cache[sp["tex"]] = tex
 		if tex == null:
 			continue
@@ -168,8 +303,11 @@ func build(city_name: String, start_door := "watch") -> void:
 			if dst[3] > 70:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])])
 
+	if OS.get_environment("BUILD_TIMES") != "": print("  sprites ", Time.get_ticks_msec() - _t0, " n ", data["sprites"].size())
 	_label_pieces()
+	if OS.get_environment("BUILD_TIMES") != "": print("  pieces ", Time.get_ticks_msec() - _t0)
 	_find_cart_runs()
+	if OS.get_environment("BUILD_TIMES") != "": print("  carts ", Time.get_ticks_msec() - _t0)
 	_add_street_life.call_deferred()
 	_warm_neighbours()
 	_add_door_marks()
@@ -182,8 +320,19 @@ func build(city_name: String, start_door := "watch") -> void:
 			seen_game.state["visited"] = visited
 	_add_lights()
 	_add_player(_door_cell(start_door))
+	if carry != null:
+		if can_stand(carry["pos"]):
+			player.position = carry["pos"]
+		carry = null
+	home_pos = player.position
+	# Street folk keep to the streets around you, not the whole of what's loaded.
 	for c in data["walk"]:
-		walk_cells.append(Vector2i(c[0], c[1]))
+		var wc := Vector2i(c[0], c[1])
+		var off: Vector2 = to_world(wc) - player.position
+		if parts.size() <= 1 or (absf(off.x) < 2300.0 and absf(off.y) < 1300.0):
+			walk_cells.append(wc)
+	if walk_cells.is_empty():
+		walk_cells.append(to_cell(player.position))
 	_add_people()
 	_add_partner()
 	bridge = load("res://scripts/bridge_case.gd").new(get_tree().root.get_node("Game"))
@@ -216,7 +365,9 @@ func build(city_name: String, start_door := "watch") -> void:
 	camera.limit_bottom = int(b[3])
 	player.add_child(camera)
 	camera.make_current()
+	if OS.get_environment("BUILD_TIMES") != "": print("  to ui ", Time.get_ticks_msec() - _t0)
 	_build_ui()
+	if OS.get_environment("BUILD_TIMES") != "": print("  done ", Time.get_ticks_msec() - _t0)
 
 
 # ---------------------------------------------------------------- cells
@@ -979,6 +1130,18 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 	if moved.length() > 0.01:
 		last_dir = moved.normalized()
 	var here := to_cell(player.position)
+	if parts.size() > 1:
+		# Everything near is already on the ground. Far enough from where it was
+		# laid out, lay it out again around here: same spot, same view, no cut.
+		var off: Vector2 = player.position - home_pos
+		if (absf(off.x) > 1500.0 or absf(off.y) > 850.0) and job.is_empty():
+			var to0 := Districts.best_for(_near_walkable(here), "")
+			if to0 != "":
+				cross_cool = 1.0
+				save_where()
+				carry = {"pos": player.position}
+				cross.emit(to0, here, route[route.size() - 1] if not route.is_empty() else null)
+		return
 	# Clicked somewhere past the edge and walked as far as this district goes?
 	if beyond != null and route.is_empty():
 		var goal: Vector2 = beyond
@@ -1104,7 +1267,7 @@ func _towards(target: Vector2i) -> Vector2i:
 	## on and the next district takes over).
 	var here := _near_walkable(to_cell(player.position))
 	_edge_next = null
-	var near = target if walkable.has(target) else (null if Districts.anywhere(target) else Districts.spot_in(area, target))
+	var near = target if walkable.has(target) else (null if Districts.anywhere(target) else Districts._nearest(walkable, target, 6))
 	if near != null and _same_piece(here, near):
 		return near
 	var far = Districts.spot_anywhere(target, 8)
@@ -1770,7 +1933,7 @@ func _case_cell(place: String) -> Variant:
 	var p = g.cases_data["places"].get(place)
 	if p == null:
 		return null
-	return Districts.spot_in(area, Vector2i(p["at"][0], p["at"][1]))
+	return Districts._nearest(walkable, Vector2i(p["at"][0], p["at"][1]), 6)
 
 
 func _case_leads_at(place: String) -> Array:
@@ -1849,15 +2012,14 @@ func _point_marker(cell: Vector2i) -> void:
 
 
 func case_interact(place: String) -> void:
-	## E at a case spot: with one thing to do, do it; with several, ask which.
+	## E at a case spot: do the next thing here. No list to pick from.
 	var leads := _case_leads_at(place)
-	if leads.size() == 1 and place != "desk":
-		if leads[0].has("file"):
-			_open_file(place)
-		else:
-			_begin_scene(leads[0]["scene"], place)
+	if leads.is_empty():
 		return
-	show_case_lead(place)
+	if leads[0].has("file"):
+		_open_file(place)
+	else:
+		_begin_scene(leads[0]["scene"], place)
 
 
 func show_case_lead(place: String) -> void:
@@ -1874,7 +2036,8 @@ func show_case_lead(place: String) -> void:
 			_panel_button(lead["label"], _begin_scene.bind(lead["scene"], place))
 	if place == "desk":
 		var go_in := func():
-			panel.visible = false
+			if panel != null:
+				panel.visible = false
 			save_where()
 			enter_door.emit("watch", "Watch House")
 		_panel_button("Go into the Watch House", go_in)
@@ -1892,22 +2055,50 @@ func _case_extra(s: Dictionary) -> Dictionary:
 	return _extras.get(c["id"], {}).get(s["id"], {})
 
 
+func _case_meta() -> Dictionary:
+	var c = _game().active_case()
+	if c == null:
+		return {}
+	_case_extra({"id": "_"})
+	return _extras.get(c["id"], {}).get("_case", {})
+
+
 func _begin_scene(s: Dictionary, place: String) -> void:
-	## Played from the street: scenes you look round yourself open the search first.
+	## Played from the street. Things are picked up, people say a line or two, and
+	## where the case has been written that way a choice is made by what you do.
 	if panel != null:
 		panel.visible = false
 	var extra := _case_extra(s)
-	if not s.has("choice"):
-		if extra.has("search"):
-			_start_search(s, place, extra["search"])
-			return
-		if extra.has("trail"):
-			_start_trail(s, place, extra["trail"])
-			return
-		if extra.has("watch"):
-			_start_watch(s, place, extra["watch"])
-			return
-	_run_scene(s, place)
+	var g = _game()
+	if s.has("choice"):
+		if extra.has("auto"):
+			for o in s["choice"]["options"]:
+				if o["id"] == extra["auto"]:
+					var r: Dictionary = g.choose(g.active_case(), s, o)
+					r["speaker"] = str(s.get("speaker", ""))
+					r["say"] = extra.get("say", [])
+					_step_result(r, place)
+					return
+		_run_scene(s, place)
+		return
+	if extra.has("trail"):
+		_start_trail(s, place, extra["trail"])
+		return
+	if extra.has("watch"):
+		_start_watch(s, place, extra["watch"])
+		return
+	var r2: Dictionary = g.play_scene(g.active_case(), s)
+	if extra.has("say"):
+		r2["say"] = extra["say"]
+	elif extra.has("search"):
+		# Something you pick up and turn over: what matters about it, in a line or two.
+		var lines: Array = []
+		for t in extra["search"]["things"]:
+			if t.get("key", false):
+				lines.append(str(t["text"]))
+		r2["say"] = lines.slice(0, 2)
+		r2["speaker"] = ""
+	_step_result(r2, place)
 
 
 func _run_scene(s: Dictionary, place: String) -> void:
@@ -1923,7 +2114,7 @@ func _run_scene(s: Dictionary, place: String) -> void:
 			_panel_button("Decide later", func(): panel.visible = false)
 		if panel != null:
 			panel.visible = false
-		talk(str(s.get("speaker", "")), str(s["text"]), _witness_node(place), ask)
+		talk(str(s.get("speaker", "")), _brief(s), _witness_node(place), ask)
 		return
 	var r: Dictionary = g.play_scene(c, s)
 	_step_result(r, place)
@@ -1945,7 +2136,17 @@ func _step_result(r: Dictionary, place: String) -> void:
 		_clue_cards(notes)
 		if not notes.is_empty():
 			_partner_remark()
-	talk(str(r.get("speaker", "")), str(r["text"]), _witness_node(place), after)
+	talk(str(r.get("speaker", "")), _brief(r), _witness_node(place), after)
+
+
+static func _brief(r: Dictionary) -> String:
+	## A line or two, not the whole page: the written lines if the scene has them,
+	## otherwise the opening of its text. The notebook card carries the rest.
+	var say: Array = r.get("say", [])
+	if not say.is_empty():
+		return " ".join(say.map(func(x): return str(x)))
+	var parts := _chunks(str(r.get("text", "")), 170)
+	return " ".join(parts.slice(0, 2))
 
 
 # ---------------------------------------------------------------- looking round a scene yourself
@@ -1978,7 +2179,8 @@ func _search_panel(s: Dictionary, place: String, search: Dictionary, seen: Dicti
 					still += 1
 			if still == 0:
 				# Seen what matters: it is written down, in the scene's own words.
-				panel.visible = false
+				if panel != null:
+					panel.visible = false
 				var g = _game()
 				var r: Dictionary = g.play_scene(g.active_case(), s)
 				var notes: Array = r.get("notes", [])
@@ -2173,6 +2375,9 @@ func _tick_job(delta: float, moved: bool) -> void:
 	if job.is_empty() or talking():
 		return
 	delta = minf(delta, 0.1)   # a hitch in the frame rate must not skip the watch
+	if job["kind"] == "chase":
+		_tick_chase(delta)
+		return
 	if job["kind"] == "trail":
 		var path: Array = job["path"]
 		var i: int = job["i"]
@@ -2238,11 +2443,29 @@ func _tick_job(delta: float, moved: bool) -> void:
 # ---------------------------------------------------------------- filing: say what happened, then show how you know
 
 func _open_file(_place := "") -> void:
+	## Reporting is walking up to the officer. They look at what you've got.
 	var c: Dictionary = _game().active_case()
 	var f: Dictionary = c["file"]
 	if panel != null:
 		panel.visible = false
-	talk(str(f["officer"]), str(f["prompt"]), _witness_node(str(f["place"])), _show_file.bind(""))
+	talk(str(f["officer"]), _brief({"text": str(f["prompt"])}), _witness_node(str(f["place"])), _auto_file)
+
+
+func _auto_file() -> void:
+	## The best report your notebook supports is the one that goes in.
+	var g = _game()
+	var c: Dictionary = g.active_case()
+	var a: Dictionary = g.active()
+	var best = null
+	for f in c["file"]["findings"]:
+		if not f.has("outcome") or not g.has_all(a, f.get("requires")):
+			continue
+		if best == null or (f["outcome"] == "full" and best["outcome"] != "full") or (f["outcome"] == best["outcome"] and int(f.get("merit", 0)) > int(best.get("merit", 0))):
+			best = f
+	if best == null:
+		talk(str(c["file"]["officer"]), "“That’s not enough to write up yet. Go and find out what happened.”", _witness_node(str(c["file"]["place"])))
+		return
+	_submit(best)
 
 
 func _show_file(message: String) -> void:
@@ -2331,7 +2554,7 @@ func _submit(finding: Dictionary) -> void:
 			_gain("+%d merit" % r["merit"] + {"prompt": "  (prompt work +2)", "cold": "  (gone cold −2)"}.get(str(r.get("timing", "")), ""), Color("ffd36b"), 0.0)
 		if r["coins"] > 0:
 			_gain("+%d coins" % r["coins"], Color("e8e0c8"), 0.5)
-	talk(str(c["file"]["officer"]), str(r["reply"]), _witness_node(str(c["file"]["place"])), after)
+	talk(str(c["file"]["officer"]), _brief({"text": str(r["reply"])}), _witness_node(str(c["file"]["place"])), after)
 
 
 # ---------------------------------------------------------------- talk on the street: a few lines at a time, over whoever is speaking
@@ -2539,8 +2762,10 @@ func _case_witnesses(delta: float) -> void:
 				witness_figs[place].queue_free()
 		witness_figs.clear()
 		witness_case = id
+	_case_props(c)
 	if c == null:
 		return
+	_case_finale(c)
 	var who := {}
 	for sc in c["scenes"]:
 		if str(sc.get("speaker", "")) != "" and not who.has(sc["place"]):
@@ -2568,6 +2793,154 @@ func _case_witnesses(delta: float) -> void:
 		fig.position = to_world(spot)
 		fig.set_meta("who", who[place])
 		witness_figs[place] = fig
+
+
+# ---------------------------------------------------------------- things to find lie where they are, and cases end on the street
+
+var prop_figs := {}       # place -> a glint on the ground
+
+
+var _opening_checked := false
+
+
+func _opening_line() -> void:
+	## A new recruit's first moment on the street: the alarm, said out loud.
+	if _opening_checked:
+		return
+	_opening_checked = true
+	var g = _game()
+	if g == null or bridge == null or not bridge.in_progress() or g.state.get("alarm_said", true):
+		return
+	if str(g.state["bridge"].get("stage", "")) != "robbery":
+		return
+	g.state["alarm_said"] = true
+	var who: String = str(g.state.get("recruit", {}).get("name", "recruit"))
+	talk("Sergeant Colon", "“Recruit %s, is it? Here’s your badge. Try not to lose it.” A runner skids into the yard: “Thief! On Brass Bridge! A carter’s been robbed!” Colon jerks a thumb. “Well, don’t stand there. Take Nobby. Follow the gold trail.”" % who, null)
+
+
+func _case_props(c) -> void:
+	_opening_line()
+	## Anything to be found or looked at shows as a glint on the cobbles: walk up to it.
+	var want := {}
+	if c != null:
+		var g = _game()
+		for lead in g.open_leads(c, g.active()):
+			if lead.has("file") or lead["scene"].has("choice"):
+				continue
+			var place: String = lead["place"]
+			if witness_figs.has(place) and str(lead["scene"].get("speaker", "")) != "":
+				continue
+			if _case_cell(place) != null:
+				want[place] = true
+	for place in prop_figs.keys():
+		if not want.has(place):
+			if is_instance_valid(prop_figs[place]):
+				prop_figs[place].queue_free()
+			prop_figs.erase(place)
+	for place in want:
+		if prop_figs.has(place):
+			continue
+		var n := Node2D.new()
+		n.position = to_world(_case_cell(place)) + Vector2(10, -6)
+		n.z_index = 195
+		for k in 2:
+			var star := Polygon2D.new()
+			var pts := PackedVector2Array()
+			for j in 8:
+				var ang := TAU * j / 8.0 + k * PI / 4.0
+				var rad := (15.0 if k == 0 else 9.0) if j % 2 == 0 else 3.0
+				pts.append(Vector2(cos(ang), sin(ang)) * rad)
+			star.polygon = pts
+			star.color = Color(1.0, 0.93, 0.62, 0.95 if k == 0 else 0.7)
+			n.add_child(star)
+		add_child(n)
+		var tw := n.create_tween().set_loops()
+		tw.tween_property(n, "scale", Vector2(1.35, 1.35), 0.55).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(n, "rotation", 0.5, 0.55)
+		tw.tween_property(n, "scale", Vector2(0.75, 0.75), 0.55).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(n, "rotation", 0.0, 0.55)
+		prop_figs[place] = n
+
+
+func _case_finale(c: Dictionary) -> void:
+	## How a case ends on the street: once you know enough, whoever did it shows up, and bolts.
+	var meta := _case_meta()
+	if not meta.has("finale") or not job.is_empty() or talking() or _busy():
+		return
+	var f: Dictionary = meta["finale"]
+	var g = _game()
+	var a: Dictionary = g.active()
+	if str(a.get("finale", "")) != "" or not g.has_all(a, f.get("needs", [])):
+		return
+	var from = _case_cell(str(f["place"]))
+	if from == null or Vector2(to_cell(player.position) - from).length() > 7.0:
+		return
+	var path := _far_cell(from, int(f.get("length", 20)), str(c["id"]) + "run")
+	if path.size() < 8:
+		return
+	var fig := _figure("res://assets/people/%s.webp" % str(f.get("who", "young-citizen")), Vector2i(320, 448), Vector2(160, 428), 340.0, float(f.get("height", 56.0)))
+	fig.position = to_world(path[2])
+	var route: Array = []
+	for i in range(3, path.size()):
+		route.append(to_world(path[i]))
+	job = {"kind": "chase", "node": fig, "route": route, "far": 0.0, "f": f}
+	talk("", str(f.get("see", "")), fig)
+
+
+func _tick_chase(delta: float) -> void:
+	var fig: Node2D = job["node"]
+	var spr: AnimatedSprite2D = fig.get_child(0)
+	var f: Dictionary = job["f"]
+	_job_hud("After him!  Hold %s to run." % _k("run"), false)
+	_pin_at(fig.position + Vector2(0, -20), Color("ff8a5c"))
+	var gap := fig.position.distance_to(player.position)
+	var route: Array = job["route"]
+	var done := ""
+	if gap < 46.0:
+		done = "caught"
+	elif route.is_empty():
+		done = "caught" if gap < 200.0 else "lost"
+	else:
+		job["far"] = float(job["far"]) + delta if gap > 620.0 else 0.0
+		if float(job["far"]) > 2.5:
+			done = "lost"
+	if done == "":
+		var target: Vector2 = route[0]
+		var to_go := target - fig.position
+		var step := 190.0 * delta
+		if to_go.length() <= step:
+			fig.position = target
+			route.pop_front()
+		else:
+			fig.position += to_go.normalized() * step
+			spr.flip_h = to_go.x > 0
+		spr.play("walk")
+		return
+	var g = _game()
+	g.active()["finale"] = done
+	var a = get_tree().root.get_node_or_null("Audio")
+	job.erase("node")      # he stays where he is, caught, or is already gone
+	_end_job()
+	if done == "caught":
+		spr.play("idle")
+		spr.flip_h = player.position.x > fig.position.x
+		if a != null:
+			a.play("arrest")
+		g.state["merit"] = g.merit() + 1
+		var after := func():
+			_stamp("NICKED", Color("7a1f14"))
+			_gain("+1 merit", Color("ffd36b"), 0.2)
+			var tw := fig.create_tween()
+			tw.tween_interval(4.0)
+			tw.tween_property(fig, "modulate:a", 0.0, 0.8)
+			tw.tween_callback(fig.queue_free)
+		talk(str(f.get("name", "")), str(f.get("caught", "")), fig, after)
+	else:
+		fig.queue_free()
+		if a != null:
+			a.play("whistle", 0.5)
+		talk("", str(f.get("lost", "")), null)
+	g.save_game()
 
 
 # ---------------------------------------------------------------- feedback: notebook cards, stamps and gains
@@ -2701,14 +3074,22 @@ func _gain(text: String, colour: Color, delay: float) -> void:
 
 
 func show_case_here() -> void:
+	## The Bridge case on the street: with one thing to do here, do it; a real
+	## decision gets a short list, and nothing else does.
 	var here := to_cell(player.position)
-	var acts: Array = bridge.actions_at(here)
-	var p: Dictionary = bridge.page()
-	_panel_clear(p["title"])
-	_panel_text(p["text"], 22, Color("3a2a16"))
+	var acts: Array = bridge.actions_at(here).filter(func(x): return x[0] != "alarm")
+	if acts.size() == 1:
+		_case_act(acts[0][0])
+		return
+	if acts.is_empty():
+		return
+	_bridge_choice(acts)
+
+
+func _bridge_choice(acts: Array) -> void:
+	_panel_clear("What now?")
 	for a in acts:
-		if a[0] != "alarm":
-			_panel_button(a[1], _case_act.bind(a[0]))
+		_panel_button(a[1], _case_act.bind(a[0]))
 	_panel_button("Not yet", func(): panel.visible = false)
 
 
@@ -2716,11 +3097,13 @@ func _case_act(id: String) -> void:
 	var r: Dictionary = bridge.act(id)
 	var a = get_tree().root.get_node_or_null("Audio")
 	if r.has("fight"):
-		panel.visible = false
+		if panel != null:
+			panel.visible = false
 		fight_requested.emit(r["fight"])
 		return
 	if id == "chase":
-		panel.visible = false
+		if panel != null:
+			panel.visible = false
 		_start_chase()
 		var F = load("res://scripts/footnotes.gd")
 		F.show(ui.get_child(0), F.for_event(get_tree().root.get_node("Game"), "chase", true), null)
@@ -2731,12 +3114,18 @@ func _case_act(id: String) -> void:
 
 
 func _case_result(r: Dictionary) -> void:
-	_panel_clear(r.get("title", bridge.TITLE))
-	_panel_text(((r["speaker"] + ": ") if r.get("speaker", "") != "" else "") + r.get("text", ""), 22, Color("3a2a16"))
-	var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
-	for x in here_acts:
-		_panel_button(x[1], _case_act.bind(x[0]))
-	_panel_button("Carry on", func(): panel.visible = false)
+	if panel != null:
+		panel.visible = false
+	var after := func():
+		var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
+		if here_acts.size() >= 2:
+			_bridge_choice(here_acts)
+	var who := str(r.get("speaker", ""))
+	var node = null
+	for id in case_figs:
+		if is_instance_valid(case_figs[id]) and who.to_lower().contains(str(id)):
+			node = case_figs[id]
+	talk(who, _brief({"text": str(r.get("text", ""))}), node, after)
 
 
 func _start_chase() -> void:
@@ -3648,7 +4037,8 @@ func _incident_choose(id: String) -> void:
 		else:
 			_clear_lost(6.0)
 	if r.has("fight"):
-		panel.visible = false
+		if panel != null:
+			panel.visible = false
 		fight_requested.emit(r["fight"])
 		return
 	incident_result(r)

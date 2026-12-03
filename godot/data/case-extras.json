@@ -1,5 +1,5 @@
 {
- "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down. 'trail' makes you follow marks along the street to the scene; 'watch' is a stake-out: stand off and keep still while someone goes about their business.",
+ "note": "Extras for the street version of the city cases, keyed by case id then scene id. 'search' turns a scene into one you look round yourself: every thing marked key must be looked at before the clue is written down. 'trail' makes you follow marks along the street to the scene; 'watch' is a stake-out: stand off and keep still while someone goes about their business. 'say' replaces a scene's long text with a line or two spoken on the street. 'auto' makes a choice by what you do instead of asking. '_case.finale' is how the case ends on the street: someone bolts and you chase him.",
  "CW-NC-43": {
   "look-tags": {
    "search": {
@@ -24,6 +24,48 @@
       "text": "Heavy, damp along one side from the quay steps, and stencilled with the Post Office’s mark."
      }
     ]
+   },
+   "say": [
+    "A crisp new tag: “Bonded warehouse, the Shades”. Under it, on different string, an old curled label: “Return to the Post Office”.",
+    "Two tags. One of them is lying. The seal hasn’t been touched."
+   ]
+  },
+  "ask-post": {
+   "say": [
+    "“Sent out this morning, for the Bonded warehouse. See our stamp? Pressed half over the tag, like always.”",
+    "“That old label’s stuck on top of the stamp. It went on after the sack left us.”"
+   ]
+  },
+  "ask-bonded": {
+   "say": [
+    "“One sack from the Post Office, due today. Same number as your tag.” He taps the bond book. “It’s ours.”"
+   ]
+  },
+  "ask-netmender": {
+   "say": [
+    "“That sack? Came down on the mail cart. The carter went round the back with the horse.”",
+    "“His mate, the lad in the red cap, pasted something on it on the quay steps. Thought nobody was looking.”"
+   ]
+  },
+  "decide-sack": {
+   "auto": "hold",
+   "say": [
+    "“Right. In the quay office it goes, under lock, with my name and yours in the book. Nobody opens it.”"
+   ]
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "switch",
+     "held"
+    ],
+    "place": "quay",
+    "who": "young-citizen",
+    "length": 22,
+    "see": "A lad in a red cap is trying the quay office door. He sees the uniform, and runs.",
+    "caught": "“All right, all right! A man gave me a penny to stick it on. Said the sack’d come back to him unopened. I never looked inside!”",
+    "lost": "He’s over a wall and gone. But the sack is locked up, and half the quay knows that red cap.",
+    "name": "The lad in the red cap"
    }
   }
  },
@@ -72,6 +114,9 @@
      }
     ]
    }
+  },
+  "decide-coat": {
+   "auto": "investigate"
   }
  },
  "CW-NC-12": {
@@ -106,6 +151,23 @@
     "start": "There he is: long coat, tapping each notice. Keep your distance, stand still, and watch where he goes.",
     "task": "Watch the collector: keep back and stand still",
     "seen": "He glances your way. Back off before he knows he’s being watched."
+   }
+  },
+  "decide-fines": {
+   "auto": "watch"
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "collector"
+    ],
+    "place": "market",
+    "who": "opening-collector",
+    "length": 22,
+    "name": "The collector",
+    "see": "The collector looks up from his takings, straight at your badge. Then he is off down the street.",
+    "caught": "“It’s only threepence a door! Where’s the harm in that?” He is holding eleven doors’ worth.",
+    "lost": "He knows these alleys better than you do. But the whole street has seen his face now, and nobody else will pay him."
    }
   }
  },
@@ -150,6 +212,9 @@
      }
     ]
    }
+  },
+  "decide-bread": {
+   "auto": "witness"
   }
  },
  "CW-SC-02": {
@@ -171,6 +236,22 @@
       "key": true
      }
     ]
+   }
+  },
+  "_case": {
+   "finale": {
+    "needs": [
+     "decoy",
+     "tins"
+    ],
+    "place": "market",
+    "who": "gaspode",
+    "height": 19,
+    "length": 20,
+    "name": "",
+    "see": "A small scruffy dog backs out from under the stall with an entire pie in its mouth. It looks at you. You look at it.",
+    "caught": "You get a hand on the pie. The dog lets go, sits down, and wags as if this had been the plan all along.",
+    "lost": "Under a cart, through a fence, and gone, pie and all. At least you have seen the thief."
    }
   }
  },
@@ -375,6 +456,23 @@
     "start": "Loiter by the door. In a bookshop that takes no effort at all. Keep back and keep still.",
     "task": "Watch the bookshop door: keep back and stand still",
     "seen": "Too close. The apprentice looks up and pretends to dust something."
+   }
+  }
+ },
+ "CW-SC-12": {
+  "_case": {
+   "finale": {
+    "needs": [
+     "roster",
+     "observed"
+    ],
+    "place": "outpost",
+    "who": "recruit-human-dark",
+    "length": 22,
+    "name": "The phantom watchman",
+    "see": "There: an old Watch helmet, a size too big, going round the corner at a trot.",
+    "caught": "“I only wanted to look the part! I carry messages. People get out of the way quicker for a uniform.” The badge on his chest is the lid of a jam jar.",
+    "lost": "Whoever he is, he can run. But you have seen the uniform close up now, and it is thirty years out of date."
    }
   }
  }

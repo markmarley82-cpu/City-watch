@@ -598,16 +598,8 @@ func _open_city(at_door: String) -> void:
 		# Walked off the edge of this district's ground: carry on in the next.
 		city_area = to_area
 		_open_city("cell:%d,%d" % [cell.x, cell.y])
-		if city != null:
-			# A quick dip to black, so the change of view reads as a cut and not a glitch.
-			var veil := ColorRect.new()
-			veil.color = Color.BLACK
-			veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-			veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			city.ui.add_child(veil)
-			var tw := veil.create_tween()
-			tw.tween_property(veil, "color:a", 0.0, 0.28)
-			tw.tween_callback(veil.queue_free)
+		if city != null and city.camera != null:
+			city.camera.reset_smoothing()
 		if goal != null and city != null:
 			city.walk_to(goal)
 			var far = load("res://scripts/districts.gd").spot_anywhere(city.to_cell(goal), 3)

@@ -701,13 +701,12 @@ func _sign() -> void:
 		n = "Recruit"
 	Game.state["recruit"] = {"name": n, "look": signup_look}
 	Game.save_game()
+	# Straight out on to the street: the alarm comes at the Watch House door, out loud.
 	bridge.start()
-	_clear()
-	_heading("Welcome to the Watch")
-	_speech("The desk sergeant", "“Recruit %s, is it? Here's your badge. Try not to lose it, it comes out of your wages.”" % n)
-	_info("You pin on badge No. %d. It's slightly bent." % (100 + (n.hash() % 800 + 800) % 800))
-	_gap()
-	_button("Carry on", show_bridge)
+	bridge.act("alarm")
+	Game.state["alarm_said"] = false
+	Game.save_game()
+	go_outside.emit()
 
 
 func show_bridge(result: Dictionary = {}) -> void:

@@ -44,10 +44,9 @@ func _initialize() -> void:
 	await _press("Take the oath")
 	await _shot("02-oath")
 	await _press("Sign the oath")
-	await _press("Carry on")
-	await _shot("03-alarm")
-	await _press("Run for Brass Bridge")
 	for i in 30: await process_frame
+	await _shot("03-alarm")
+	if main.city != null: main.city.skip_talk()
 	print("in city: ", main.city != null, " task: ", main.city.task_label.text if main.city != null else "")
 	var c = main.city
 	c.walk_to(c.to_world(Vector2i(128, 140)))
@@ -68,7 +67,9 @@ func _initialize() -> void:
 	main.duty.name_edit.text = "Second"
 	await _press("Take the oath")
 	await _press("Sign the oath")
-	await _press("Leave")
+	for i in 30: await process_frame
+	if main.city != null: main.city.skip_talk()
+	await _press("Menu")
 	await _shot("06-title-second")
 	await _press("Load game")
 	await _shot("07-load")

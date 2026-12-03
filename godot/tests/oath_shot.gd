@@ -16,5 +16,5 @@ func _initialize() -> void:
 	root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR").path_join("oath.png"))
 	main.duty._sign()
 	for i in 8: await process_frame
-	print("signed ", game.state["recruit"], " sheet ", main.duty.scroll.get_parent().visible, " folio ", main.duty.folio)
+	print("signed ", game.state["recruit"], " on the street ", main.city != null, " talking ", main.city != null and main.city.talking())
 	quit()

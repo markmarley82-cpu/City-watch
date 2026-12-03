@@ -1,0 +1,104 @@
+extends SceneTree
+## The Sack With Two Tags, played the new way: no lists. Walk, pick up, hear a line, chase, report.
+func _save(n: String) -> void:
+	for i in 4: await process_frame
+	root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR").path_join("pilot-" + n + ".png"))
+
+func _initialize() -> void:
+	await process_frame
+	Engine.time_scale = 3.0
+	var game = root.get_node("Game")
+	game.save_path = "user://test-save.json"
+	game.reset()
+	game.state["recruit"] = {"name": "Lindsay", "look": "human"}
+	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
+	game.state["clock"] = 600.0
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 5: await process_frame
+	var only := OS.get_environment("ONLY")
+	for kase in game.all_cases():
+		if only != "" and not only.split(",").has(kase["id"]): continue
+		if game.active() != null: game.abandon()
+		if main.city != null:
+			main.city.queue_free()
+			main.city = null
+		game.state["clock"] = 600.0
+		game.accept(kase)
+		var D = load("res://scripts/districts.gd")
+		var menus := 0
+		var ending := "-"
+		var shots := 0
+		main.city_area = "watch-square"
+		main._open_city("watch")
+		for i in 20: await process_frame
+		for step in 60:
+			if game.active() == null: break
+			var c = main.city
+			c.since_incident = -1e9
+			for i in 3: await process_frame
+			c = main.city
+			# A chase in hand? Run him down.
+			if c.job.get("kind", "") == "chase":
+				c.skip_talk()
+				if shots < 6:
+					shots += 1
+					await _save("chase-" + kase["id"])
+				Input.action_press("run")
+				for i in 900:
+					await process_frame
+					if main.city != c or c.job.is_empty(): break
+					if i % 6 == 0: c.walk_to(c.job["node"].position)
+				Input.action_release("run")
+				ending = str(game.active().get("finale"))
+				if shots < 6: await _save("caught-" + kase["id"])
+				c.skip_talk()
+				continue
+			if c.job.get("kind", "") == "trail":
+				if only != "": print("  trail ", c.job["path"].size())
+				c.skip_talk()
+				var path: Array = c.job["path"]
+				for k in range(1, path.size()):
+					c.walk_to(c.to_world(path[k]))
+					for i in 400:
+						await process_frame
+						if c.route.is_empty(): break
+				for i in 10: await process_frame
+				c.skip_talk()
+				continue
+			if c.job.get("kind", "") == "watch":
+				if only != "": print("  watch")
+				c.skip_talk()
+				for i in 3000:
+					await process_frame
+					if c.job.is_empty(): break
+				c.skip_talk()
+				continue
+			if not c.marker.visible:
+				print("no marker: ", c.task_label.text)
+				break
+			c.walk_to(c.marker.position)
+			for i in 4000:
+				await process_frame
+				if main.city != c or c.route.is_empty(): break
+			for i in 12: await process_frame
+			c = main.city
+			var place: String = c._case_place_here()
+			if place == "":
+				if only != "": print("  nothing here: task '", c.task_label.text, "' at ", c.to_cell(c.player.position), " marker ", c.to_cell(c.marker.position), " job ", c.job.get("kind", "-"), " area ", main.city_area)
+				continue
+			var before: Array = game.active()["clues"].duplicate()
+			if false: await _save("arrive-%d" % step)
+			c.case_interact(place)
+			for i in 6: await process_frame
+			if c.panel != null and c.panel.visible:
+				menus += 1
+				print("  MENU at ", place, ": ", c.panel_box.get_children().filter(func(x): return x is Button).map(func(b): return b.text))
+				c.panel.visible = false
+			if false: await _save("say-%d" % step)
+			if only != "": print("at ", place, ": said '", c.talk_text.text.left(70), "'  clues ", (game.active()["clues"] if game.active() != null else []).filter(func(x): return not before.has(x)) if game.active() != null else "filed")
+			c.skip_talk()
+			for i in 8: await process_frame
+		print("RESULT ", kase["id"], " ", kase["title"], ": ", game.state["completed"].get(kase["id"], {}).get("outcome", "NOT FILED"), "  menus ", menus, "  ending ", ending)
+	game.reset()
+	quit()

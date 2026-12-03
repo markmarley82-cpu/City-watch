@@ -29,8 +29,6 @@ func _initialize() -> void:
 	main._open_duty()
 	main.duty.signup_name = "Lindsay"
 	main.duty._sign()
-	main.duty.show_bridge()
-	main.duty._bridge_act("alarm")
 	for i in 30: await process_frame
 	var stuck := 0
 	for step in 60:
@@ -38,6 +36,9 @@ func _initialize() -> void:
 		if c == null: print("NO CITY at step ", step); break
 		if not c.bridge.in_progress(): break
 		c.since_incident = -1e9
+		c.skip_talk()
+		for i in 4: await process_frame
+		if main.city != c: continue
 		var f = _fight()
 		if f != null:
 			await _save("fight")
@@ -48,12 +49,14 @@ func _initialize() -> void:
 			c.walk_to(c.to_world(c.bridge.STOPS["clerk"]))
 			for i in 3000:
 				await process_frame
-				if c.route.is_empty(): break
+				if main.city != c or c.route.is_empty(): break
+			if main.city != c: continue
 		elif OS.get_environment("PICK") == "proof" and done.has("tally") and c.to_cell(c.player.position).distance_to(c.bridge.STOPS["bridge"]) > 3 and not c.bridge.page()["actions"].any(func(x): return x[0].begins_with("file")):
 			c.walk_to(c.to_world(c.bridge.STOPS["bridge"]))
 			for i in 3000:
 				await process_frame
-				if c.route.is_empty(): break
+				if main.city != c or c.route.is_empty(): break
+			if main.city != c: continue
 		var acts: Array = c.bridge.actions_at(c.to_cell(c.player.position)).filter(func(a): return a[0] != "alarm")
 		if acts.is_empty():
 			if not c.marker.visible:
@@ -62,7 +65,8 @@ func _initialize() -> void:
 			c.walk_to(c.marker.position)
 			for i in 3000:
 				await process_frame
-				if c.route.is_empty(): break
+				if main.city != c or c.route.is_empty(): break
+			if main.city != c: continue
 			stuck += 1
 			if stuck > 3: print("STUCK walking to marker at ", c.to_cell(c.marker.position), " from ", c.to_cell(c.player.position), " label ", c.task_label.text); break
 			continue
@@ -75,11 +79,12 @@ func _initialize() -> void:
 					a = hit[0]
 					done[want] = true
 					break
-		c.show_case_here()
+		c.skip_talk()
 		await _save("at-" + str(a[0]))
 		print("step ", step, " [", c.task_label.text, "] do ", a[0], "  figs ", c.case_figs.keys())
 		c._case_act(a[0])
 		for i in 20: await process_frame
+		if main.city != null: main.city.skip_talk()
 		if _fight() == null and main.city != null and main.city.panel != null and main.city.panel.visible:
 			await _save("after-" + str(a[0]))
 			main.city.panel.visible = false
