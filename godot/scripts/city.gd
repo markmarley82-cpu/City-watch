@@ -376,11 +376,15 @@ func pathfind(from: Vector2i, to: Vector2i) -> Array:
 
 # ---------------------------------------------------------------- the player
 
+var _player_armoured := false
+
+
 func _add_player(cell: Vector2i) -> void:
 	var Looks = load("res://scripts/looks.gd")
 	var g = get_tree().root.get_node_or_null("Game")
 	var look: Dictionary = Looks.current(g) if g != null else Looks.LIST["human"]
-	var tex: Texture2D = Looks.room_sheet(look)
+	_player_armoured = Looks.has_breastplate(g)
+	var tex: Texture2D = Looks.room_sheet(look, _player_armoured)
 	var frames := SpriteFrames.new()
 	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:
 		frames.add_animation(anim[0])
@@ -410,6 +414,20 @@ func _add_player(cell: Vector2i) -> void:
 	player.add_child(shadow)
 	player.add_child(player_sprite)
 	actors.add_child(player)
+	if g != null and not g.changed.is_connected(_refresh_player_armour):
+		g.changed.connect(_refresh_player_armour)
+
+
+func _refresh_player_armour() -> void:
+	if not is_instance_valid(player_sprite):
+		return
+	var g = get_tree().root.get_node_or_null("Game")
+	var Looks = load("res://scripts/looks.gd")
+	var armoured: bool = Looks.has_breastplate(g)
+	if armoured == _player_armoured:
+		return
+	_player_armoured = armoured
+	Looks.set_room_atlas(player_sprite.sprite_frames, Looks.room_sheet(Looks.current(g), armoured))
 
 
 var peek: ShaderMaterial

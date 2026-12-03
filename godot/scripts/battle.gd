@@ -87,7 +87,7 @@ func _recruit_frames() -> SpriteFrames:
 	var look: Dictionary = Looks.current(Game)
 	var frames := SpriteFrames.new()
 	for anim in RECRUIT_FOLDERS:
-		_add_anim(frames, anim, Looks.fight_sheet(look, RECRUIT_FOLDERS[anim]), 0, Vector2i(256, 192))
+		_add_anim(frames, anim, Looks.fight_sheet(look, RECRUIT_FOLDERS[anim], Looks.has_breastplate(Game)), 0, Vector2i(256, 192))
 	frames.set_meta("foot", Vector2(128, 184))
 	return frames
 

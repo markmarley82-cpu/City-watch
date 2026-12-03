@@ -656,7 +656,7 @@ func _look_card(id: String) -> Control:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	var a := AtlasTexture.new()
-	a.atlas = Looks.fight_sheet(look, "idle")
+	a.atlas = Looks.fight_sheet(look, "idle", false)
 	# Just the figure, feet at the bottom: humans fill the card, the dwarf stands
 	# shorter beside them and the troll fills it his own way.
 	a.region = RECRUIT_PREVIEW

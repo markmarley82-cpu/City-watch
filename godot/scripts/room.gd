@@ -112,9 +112,15 @@ func _add_npc(npc: Dictionary) -> void:
 	actors.add_child(holder)
 
 
+var _player_armoured := false
+
+
 func _add_player(at: Vector2) -> void:
 	var frames := SpriteFrames.new()
-	var tex := _recruit_texture()
+	var g = get_tree().root.get_node_or_null("Game")
+	var Looks = load("res://scripts/looks.gd")
+	_player_armoured = Looks.has_breastplate(g)
+	var tex: Texture2D = Looks.room_sheet(_look(), _player_armoured)
 	# Row 0 is the idle loop (200 ms a frame), row 1 the walk (100 ms a frame).
 	for anim in [["idle", 0, 5.0], ["walk", 1, 10.0]]:
 		frames.add_animation(anim[0])
@@ -138,10 +144,20 @@ func _add_player(at: Vector2) -> void:
 	player.add_child(_shadow())
 	player.add_child(player_sprite)
 	actors.add_child(player)
+	if g != null and not g.changed.is_connected(_refresh_player_armour):
+		g.changed.connect(_refresh_player_armour)
 
 
-func _recruit_texture() -> Texture2D:
-	return load("res://scripts/looks.gd").room_sheet(_look())
+func _refresh_player_armour() -> void:
+	if not is_instance_valid(player_sprite):
+		return
+	var g = get_tree().root.get_node_or_null("Game")
+	var Looks = load("res://scripts/looks.gd")
+	var armoured: bool = Looks.has_breastplate(g)
+	if armoured == _player_armoured:
+		return
+	_player_armoured = armoured
+	Looks.set_room_atlas(player_sprite.sprite_frames, Looks.room_sheet(_look(), armoured))
 
 
 func _look() -> Dictionary:
