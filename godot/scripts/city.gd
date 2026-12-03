@@ -169,6 +169,7 @@ func build(city_name: String, start_door := "watch") -> void:
 				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])])
 
 	_label_pieces()
+	_find_cart_runs()
 	_warm_neighbours()
 	_add_door_marks()
 	_add_trail()
@@ -540,6 +541,7 @@ func _process(delta: float) -> void:
 	_move_partner(delta)
 	_move_runner(delta)
 	_move_lost(delta)
+	_move_carts(delta)
 	_case_people(delta)
 	_partner_chatter(delta)
 	_update_assignment()
@@ -1794,6 +1796,136 @@ func _case_people(delta: float) -> void:
 			if is_instance_valid(case_figs[id]):
 				case_figs[id].queue_free()
 			case_figs.erase(id)
+
+
+# ---------------------------------------------------------------- carts on the long streets
+
+var cart_runs: Array = []     # straight stretches of street wide enough for a cart: [start cell, step, length]
+var carts: Array = []
+var cart_in := 3.0
+var cart_data = null
+const CART_HEADINGS := {Vector2i(1, 0): "down-right", Vector2i(-1, 0): "up-left", Vector2i(0, 1): "down-left", Vector2i(0, -1): "up-right"}
+const CART_SPEED := 62.0
+
+
+func _find_cart_runs() -> void:
+	## A cart needs a straight run at least 16 squares long and three wide.
+	for step in [Vector2i(1, 0), Vector2i(0, 1)]:
+		var side := Vector2i(step.y, step.x)
+		var seen := {}
+		for c in walkable:
+			if seen.has(c) or not (walkable.has(c + side) and walkable.has(c - side)):
+				continue
+			var a: Vector2i = c
+			while walkable.has(a - step) and walkable.has(a - step + side) and walkable.has(a - step - side):
+				a -= step
+			var n := 0
+			var at := a
+			while walkable.has(at) and walkable.has(at + side) and walkable.has(at - side):
+				seen[at] = true
+				at += step
+				n += 1
+			# Keep to the middle of wide streets and squares: one run per stretch.
+			if n >= 16 and not (walkable.has(a + side * 2) and walkable.has(a + side * 3) and seen.has(a + side * 2)):
+				cart_runs.append([a, step, n])
+
+
+func _spawn_cart() -> void:
+	if cart_runs.is_empty():
+		return
+	if cart_data == null:
+		cart_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/carts.json"))
+	var view := get_viewport_rect().size / camera.zoom
+	var best: Array = []
+	for tries in 12:
+		var r: Array = cart_runs[randi() % cart_runs.size()]
+		var forwards := randi() % 2 == 0
+		var from: Vector2i = r[0] if forwards else r[0] + r[1] * (r[2] - 1)
+		var step: Vector2i = r[1] if forwards else -r[1]
+		var start := to_world(from)
+		var mid := to_world(from + step * (r[2] / 2))
+		# Come from off screen, on a street that passes near you.
+		if absf(start.x - player.position.x) < view.x * 0.55 and absf(start.y - player.position.y) < view.y * 0.6:
+			continue
+		if mid.distance_to(player.position) > 1100.0:
+			continue
+		var clash := false
+		for c in carts:
+			if (c["node"] as Node2D).position.distance_to(start) < 260.0:
+				clash = true
+		if clash:
+			continue
+		best = [from, step, r[2]]
+		break
+	if best.is_empty():
+		return
+	var ids: Array = cart_data.keys()
+	var id: String = ids[randi() % ids.size()]
+	var row: Dictionary = cart_data[id][CART_HEADINGS[best[1]]]
+	var frames := SpriteFrames.new()
+	frames.add_animation("roll")
+	frames.set_animation_speed("roll", 7.0)
+	frames.set_animation_loop("roll", true)
+	var tex: Texture2D = load("res://assets/carts/%s.webp" % id)
+	for f in row["frames"]:
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(f[0], f[1], f[2], f[3])
+		frames.add_frame("roll", at)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	spr.centered = false
+	spr.offset = -Vector2(row["anchor"][0], row["anchor"][1])
+	var k: float = HUMAN / 60.0
+	spr.scale = Vector2(k, k)
+	spr.play("roll")
+	var node := Node2D.new()
+	var shadow := _ring(34.0, Color(0, 0, 0, 0.22))
+	node.add_child(shadow)
+	node.add_child(spr)
+	node.position = to_world(best[0])
+	actors.add_child(node)
+	carts.append({"node": node, "sprite": spr, "end": to_world(best[0] + best[1] * (best[2] - 1)), "waited": 0.0})
+
+
+func _move_carts(delta: float) -> void:
+	if cart_runs.is_empty() and carts.is_empty():
+		return
+	cart_in -= delta
+	if cart_in <= 0.0:
+		cart_in = randf_range(5.0, 11.0)
+		if carts.size() < (2 if night_amount() > 0.6 else 4):
+			_spawn_cart()
+	for c in carts.duplicate():
+		var node: Node2D = c["node"]
+		var to_go: Vector2 = c["end"] - node.position
+		var dir := to_go.normalized()
+		# Carters pull up for anyone standing in the road ahead.
+		var blocked := false
+		for who in [player, partner]:
+			var rel: Vector2 = (who as Node2D).position - node.position
+			var ahead := rel.dot(dir)
+			if ahead > 10.0 and ahead < 95.0 and absf(rel.dot(Vector2(-dir.y, dir.x))) < 34.0:
+				blocked = true
+		var spr: AnimatedSprite2D = c["sprite"]
+		if blocked and c["waited"] < 6.0:
+			c["waited"] += delta
+			spr.pause()
+			continue
+		if not spr.is_playing():
+			spr.play("roll")
+		if not blocked:
+			c["waited"] = maxf(0.0, c["waited"] - delta)
+		if to_go.length() <= CART_SPEED * delta:
+			# Out of sight at the end of the street: gone. Otherwise it fades out.
+			var tw: Tween = node.create_tween()
+			tw.tween_property(node, "modulate:a", 0.0, 0.6)
+			tw.tween_callback(node.queue_free)
+			carts.erase(c)
+		else:
+			node.position += dir * CART_SPEED * delta
+			if node.modulate.a < 1.0:
+				node.modulate.a = minf(1.0, node.modulate.a + delta * 2.0)
 
 
 # ---------------------------------------------------------------- your partner talks as you walk
