@@ -450,6 +450,10 @@ func show_notebook() -> void:
 
 # ---------------------------------------------------------------- sign-up and the Bridge case
 
+# One crop and foot line for every recruit. It includes the troll’s full outline
+# and keeps the dwarf shorter at the same preview scale.
+const RECRUIT_PREVIEW := Rect2(52, 22, 152, 169)
+
 var signup_look := "human"
 var look_cards := {}
 
@@ -459,13 +463,19 @@ func show_signup() -> void:
 	_heading("Ankh-Morpork City Watch · Recruitment")
 	_speech("The desk sergeant", "“Right. Stand where I can see you. Name? Speak up. And sign here. No, here. That's the bit that says you won't nick anything. Much.”")
 	_gap()
-	_info("Who's signing up? (Click to choose.)")
+	_info("Who's signing up? Click a look, or use the arrow keys and Enter.")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	page.add_child(row)
 	look_cards.clear()
 	for id in Looks.ORDER:
 		row.add_child(_look_card(id))
+	for i in Looks.ORDER.size():
+		var card: Button = look_cards[Looks.ORDER[i]]
+		if i > 0:
+			card.focus_neighbor_left = card.get_path_to(look_cards[Looks.ORDER[i - 1]])
+		if i + 1 < Looks.ORDER.size():
+			card.focus_neighbor_right = card.get_path_to(look_cards[Looks.ORDER[i + 1]])
 	_gap()
 	_info("Your name, as it'll go on the roll:")
 	name_edit = LineEdit.new()
@@ -482,7 +492,7 @@ func show_signup() -> void:
 	name_edit.add_theme_stylebox_override("normal", line)
 	name_edit.add_theme_stylebox_override("focus", line)
 	page.add_child(name_edit)
-	name_edit.call_deferred("grab_focus")
+	look_cards[signup_look].call_deferred("grab_focus")
 	look_blurb = _label("", 23, INK_SOFT)
 	_select_look(signup_look)
 	_gap()
@@ -550,8 +560,14 @@ func show_oath() -> void:
 		_fetch_web_oath(oath_label)
 	var sig := Label.new()
 	sig.text = "Signed,  " + (signup_name if signup_name != "" else "Recruit")
-	sig.add_theme_font_override("font", UI.serif_italic())
-	sig.add_theme_font_size_override("font_size", 36)
+	var signature_font := UI.serif_italic()
+	sig.add_theme_font_override("font", signature_font)
+	var signature_width := size.x * 0.575
+	var signature_font_size := 36
+	# Fit even the widest accepted 24-character name in the signature area.
+	while signature_font_size > 12 and signature_font.get_string_size(sig.text, HORIZONTAL_ALIGNMENT_LEFT, -1, signature_font_size).x > signature_width - 4:
+		signature_font_size -= 1
+	sig.add_theme_font_size_override("font_size", signature_font_size)
 	sig.add_theme_color_override("font_color", Color("2b2540"))
 	sig.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sig.position = Vector2(0.145, 0.77) * size
@@ -627,6 +643,14 @@ func _look_card(id: String) -> Control:
 	card.custom_minimum_size = Vector2(170, 262)
 	card.focus_mode = Control.FOCUS_ALL
 	card.pressed.connect(_select_look.bind(id))
+	card.tooltip_text = look["blurb"]
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = Color("503117")
+	focus.set_border_width_all(2)
+	focus.set_corner_radius_all(6)
+	focus.set_expand_margin_all(3)
+	card.add_theme_stylebox_override("focus", focus)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -635,9 +659,8 @@ func _look_card(id: String) -> Control:
 	a.atlas = Looks.fight_sheet(look, "idle")
 	# Just the figure, feet at the bottom: humans fill the card, the dwarf stands
 	# shorter beside them and the troll fills it his own way.
-	var tall: float = maxf(float(look["visible"]), 117.0) + 14.0
-	var wide: float = tall * 0.84
-	a.region = Rect2(128.0 - wide / 2.0, 186.0 - tall, wide, tall)
+	a.region = RECRUIT_PREVIEW
+	a.filter_clip = true
 	var pic := TextureRect.new()
 	pic.texture = a
 	pic.flip_h = true
@@ -665,7 +688,7 @@ func _select_look(id: String) -> void:
 		sb.bg_color = Color(0.55, 0.38, 0.18, 0.28) if k == id else Color(1, 1, 1, 0.12)
 		sb.border_color = Color("8a5a22") if k == id else Color(UI.RULE, 0.6)
 		sb.set_border_width_all(3 if k == id else 1)
-		for state in ["normal", "hover", "pressed", "focus"]:
+		for state in ["normal", "hover", "pressed"]:
 			look_cards[k].add_theme_stylebox_override(state, sb)
 	if look_blurb != null and is_instance_valid(look_blurb):
 		look_blurb.text = "%s. %s" % [Looks.LIST[id]["name"], Looks.LIST[id]["blurb"]]
