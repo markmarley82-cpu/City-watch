@@ -15,11 +15,16 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 SRC = os.path.join(ROOT, 'art-review/characters-v2')
 OUT = os.path.join(ROOT, 'godot/assets/cast')
 CELL = (320, 448)
+# Files that go in under the name the game already uses for that person.
+RENAME = {('street', 'street-pie-seller'): 'opening-trader'}
 cast = {'cell': list(CELL), 'street': {}, 'combat': {}}
 for kind, pattern in (('street', '*.webp'), ('combat', 'combat/*.webp')):
     os.makedirs(os.path.join(OUT, kind), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SRC, pattern))):
         name = os.path.basename(f)[:-5]
+        if kind == 'street' and name == 'opening-trader' and os.path.exists(os.path.join(SRC, 'street-pie-seller.webp')):
+            continue   # the street "opening-trader" is the pie seller, not Mr Hobb
+        name = RENAME.get((kind, name), name)
         im = Image.open(f).convert('RGBA')
         want = (1920, 896) if kind == 'street' else (1920, 4032)
         if im.size != want:
@@ -34,6 +39,9 @@ for kind, pattern in (('street', '*.webp'), ('combat', 'combat/*.webp')):
 n = 0
 for f in glob.glob(os.path.join(SRC, 'portraits/*.webp')):
     shutil.copyfile(f, os.path.join(ROOT, 'godot/assets/portraits', os.path.basename(f))); n += 1
+for src, dst in (('effects/death.png', 'godot/assets/battle/death.png'), ('effects/watch-disorganiser-pocket.webp', 'godot/assets/ui/watch-disorganiser-pocket.webp')):
+    if os.path.exists(os.path.join(SRC, src)):
+        shutil.copyfile(os.path.join(SRC, src), os.path.join(ROOT, dst))
 json.dump(cast, open(os.path.join(ROOT, 'godot/data/cast.json'), 'w'), indent=1, sort_keys=True)
 print(len(cast['street']), 'street sheets,', len(cast['combat']), 'combat sheets,', n, 'portraits')
 for kind in ('street', 'combat'):

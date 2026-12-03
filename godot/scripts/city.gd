@@ -3464,15 +3464,22 @@ func _add_people() -> void:
 		"grand": ["scholar", "opening-clerk", "townswoman", "igor", "p3_human_02"]}.get(mood(), [])
 	var fewer: Array = {"rough": ["scholar", "opening-clerk"], "grand": ["urchin", "goblin", "troll"]}.get(mood(), [])
 	pool = pool.filter(func(x): return not fewer.has(x["id"]))
+	# Named folk keep to their own patches, and there is only ever one of each.
+	pool = pool.filter(func(x): return (not x.has("only") or (x["only"] as Array).has(area)) and not (x.has("not") and (x["not"] as Array).has(mood())))
 	for x in P.PEOPLE:
 		if more.has(x["id"]):
 			pool.push_front(x)
+	var met_one := {}
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
 	var count := PEOPLE_COUNT if night_amount() < 0.6 else PEOPLE_COUNT / 2
 	var used: Array = []
 	for i in count:
 		var info: Dictionary = pool[i % pool.size()]
+		if info.get("one", false):
+			if met_one.has(info["id"]) or rng.randf() < 0.45:
+				continue   # one of a kind, and not on every street
+			met_one[info["id"]] = true
 		# Start somewhere near the player, but not on top of them.
 		var cell: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
 		for tries in 40:

@@ -246,6 +246,14 @@
    "visible": 340,
    "wide": 162
   },
+  "dibbler": {
+   "foot": [
+    156,
+    428
+   ],
+   "visible": 340,
+   "wide": 139
+  },
   "dock-warehouse": {
    "foot": [
     150,
@@ -285,6 +293,22 @@
    ],
    "visible": 340,
    "wide": 202
+  },
+  "foul-ole-ron": {
+   "foot": [
+    154,
+    428
+   ],
+   "visible": 340,
+   "wide": 252
+  },
+  "gaspode": {
+   "foot": [
+    171,
+    428
+   ],
+   "visible": 112,
+   "wide": 134
   },
   "goblin": {
    "foot": [
@@ -422,6 +446,14 @@
    "visible": 340,
    "wide": 162
   },
+  "moist-von-lipwig": {
+   "foot": [
+    148,
+    428
+   ],
+   "visible": 340,
+   "wide": 135
+  },
   "netmenders-shack": {
    "foot": [
     156,
@@ -456,11 +488,11 @@
   },
   "opening-trader": {
    "foot": [
-    151,
+    178,
     428
    ],
-   "visible": 339,
-   "wide": 215
+   "visible": 340,
+   "wide": 262
   },
   "opera-house-foyer": {
    "foot": [
