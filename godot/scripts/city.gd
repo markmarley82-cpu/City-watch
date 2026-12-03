@@ -2096,6 +2096,7 @@ func _add_people() -> void:
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
 	var count := PEOPLE_COUNT if night_amount() < 0.6 else PEOPLE_COUNT / 2
+	var used: Array = []
 	for i in count:
 		var info: Dictionary = pool[i % pool.size()]
 		# Start somewhere near the player, but not on top of them.
@@ -2103,9 +2104,17 @@ func _add_people() -> void:
 		for tries in 40:
 			var c: Vector2i = walk_cells[rng.randi() % walk_cells.size()]
 			var d := Vector2(c - here).length()
-			if d > 4 and d < (14 if i < 6 else 30):
+			var crowded := false
+			for u in used:
+				if Vector2(c - u).length() < 4.0:
+					crowded = true
+					break
+			if d > 4 and d < (14 if i < 6 else 34) and not crowded:
 				cell = c
 				break
+		if used.has(cell):
+			continue   # nowhere left that isn't on top of somebody
+		used.append(cell)
 		var spr := AnimatedSprite2D.new()
 		spr.sprite_frames = P.frames_for(info)
 		spr.centered = false

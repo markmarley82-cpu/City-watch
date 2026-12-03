@@ -12,7 +12,8 @@ func _initialize() -> void:
 	for i in 5: await process_frame
 	for area in [OS.get_environment("AREA")]:
 		main.city_area = area
-		main._open_city("watch" if area == "watch-square" else "exit:watch-square")
+		var mid: Vector2i = load("res://scripts/districts.gd").centre(area)
+		main._open_city("cell:%d,%d" % [mid.x, mid.y])
 		for i in 10: await process_frame
 		var c = main.city
 		c.since_incident = -1e9
@@ -22,6 +23,7 @@ func _initialize() -> void:
 		var moving := 0
 		var frames := 0
 		for trial in 40:
+			c.cross_cool = 1e9
 			c.player.position = c.to_world(cells[rng.randi() % cells.size()])
 			var key: String = ["move_up", "move_down", "move_left", "move_right"][trial % 4]
 			Input.action_press(key)
@@ -37,6 +39,7 @@ func _initialize() -> void:
 		var corners := 0
 		var total := 0.0
 		for trial in 40:
+			c.cross_cool = 1e9
 			c.player.position = c.to_world(cells[rng.randi() % cells.size()])
 			var target: Vector2 = c.to_world(cells[rng.randi() % cells.size()]) + Vector2(rng.randf_range(-200, 200), rng.randf_range(-120, 120))
 			c.walk_to(target)

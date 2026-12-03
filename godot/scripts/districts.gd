@@ -6,7 +6,7 @@ extends RefCounted
 const NAMES := {"watch-square": "Watch Square", "centre": "the city centre", "hidepark": "Hide Park", "shades": "the Shades",
 	"south": "the Temple and the guild yards", "northwest": "Lantern Row and the Old Crypt", "east": "the University quarter",
 	"d01": "the Bank and the Mint", "d02": "Least Gate", "d03": "the south-west streets", "d04": "the river bend",
-	"d05": "the east bank", "d06": "the Docks", "d07": "the north quays", "d08": "the east wall", "d09": "Broad Way",
+	"d05": "the east bank", "d06": "the Docks", "d07": "the north quays", "d08": "the University", "d09": "Broad Way",
 	"d10": "the riverside storehouses", "d11": "the guild yards", "d12": "the north-east wall", "d13": "the east wall",
 	"d14": "the University back streets", "d15": "Shambling Gate", "d16": "the west riverside", "d17": "the bookshop streets",
 	"d18": "the Opera quarter"}
