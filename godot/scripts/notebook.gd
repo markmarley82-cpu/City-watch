@@ -8,7 +8,7 @@ const News := preload("res://scripts/news.gd")
 const Wares := preload("res://scripts/wares.gd")
 const Partners := preload("res://scripts/partners.gd")
 const TABS := ["Cases", "Evidence", "Suspects", "Witnesses", "Timeline", "My Notes", "Clippings"]
-const S := 1.2                       # the book art is 1536x640; drawn at this scale on a 1920x1080 screen
+const S := 0.84                      # preserve the open book’s 3:2 aspect ratio
 const INK := Color("3a2a16")
 const SOFT := Color("6b5434")
 const CLUE := Color("7a3b12")
@@ -52,10 +52,10 @@ func _ready() -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
 	var book := Control.new()
-	book.custom_minimum_size = Vector2(1536, 640) * S
+	book.custom_minimum_size = Vector2(1536, 1024) * S
 	centre.add_child(book)
 	var art := TextureRect.new()
-	art.texture = load("res://assets/ui/book/notebook-landscape.webp")
+	art.texture = load("res://assets/ui/watch-notebook-open.webp")
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_SCALE
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -65,12 +65,12 @@ func _ready() -> void:
 	# Tabs along the leather band at the top.
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
-	row.position = Vector2(108, 50) * S
+	row.position = Vector2(132, 50) * S
 	book.add_child(row)
 	for t in TABS:
 		var b := Button.new()
 		b.text = t
-		b.custom_minimum_size = Vector2(150, 78) * S
+		b.custom_minimum_size = Vector2(150, 60) * S
 		b.add_theme_font_size_override("font_size", 23)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(UI.click)
@@ -82,8 +82,8 @@ func _ready() -> void:
 	strap.texture_pressed = load("res://assets/ui/book/strap-down.webp")
 	strap.ignore_texture_size = true
 	strap.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	strap.position = Vector2(1262, 44) * S
-	strap.size = Vector2(210, 84) * S
+	strap.position = Vector2(1220, 42) * S
+	strap.size = Vector2(190, 64) * S
 	strap.tooltip_text = "Close the notebook"
 	strap.pressed.connect(close)
 	book.add_child(strap)
@@ -99,30 +99,24 @@ func _ready() -> void:
 	strap_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strap.add_child(strap_text)
 
-	# The page: two columns.
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", int(40 * S))
-	cols.position = Vector2(172, 170) * S
-	cols.size = Vector2(1235, 352) * S
-	book.add_child(cols)
-	left = _column(cols)
-	right = _column(cols)
+	# Independent page rectangles leave the binding and leather edges clear.
+	left = _page_column(book, Rect2(146, 174, 568, 706))
+	right = _page_column(book, Rect2(845, 174, 553, 706))
 	right_scroll = right.get_parent()
 	show_tab(tab)
 
 
-func _column(cols: HBoxContainer) -> VBoxContainer:
+func _page_column(book: Control, rect: Rect2) -> VBoxContainer:
 	var sc := ScrollContainer.new()
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.position = rect.position * S
+	sc.size = rect.size * S
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	cols.add_child(sc)
+	book.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
 	sc.add_child(v)
 	return v
-
 
 func close() -> void:
 	_keep_notes()
@@ -392,3 +386,4 @@ func _clippings() -> void:
 		i += 1
 	if stories.size() == 1:
 		right_scroll.visible = false
+

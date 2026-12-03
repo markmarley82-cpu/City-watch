@@ -87,7 +87,7 @@ func _setup_input() -> void:
 	Audio.apply_keys()   # keys are settings: see audio.gd
 
 
-func _screen(poster := false) -> VBoxContainer:
+func _screen(_poster := false) -> VBoxContainer:
 	menu_layer = CanvasLayer.new()
 	add_child(menu_layer)
 	var root_ui := Control.new()
@@ -96,43 +96,58 @@ func _screen(poster := false) -> VBoxContainer:
 	menu_layer.add_child(root_ui)
 	root_ui.add_child(UI.cover("res://assets/ui/watch-desk.webp"))
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.35)
+	shade.color = Color(0, 0, 0, 0.45)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.add_child(shade)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.add_child(center)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 80)
-	center.add_child(row)
-	if poster:
-		var pic := TextureRect.new()
-		pic.texture = load("res://assets/ui/title-poster.webp")
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		pic.custom_minimum_size = Vector2(520, 920)
-		row.add_child(pic)
+	var book := Control.new()
+	book.custom_minimum_size = Vector2(1382.4, 921.6)
+	center.add_child(book)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/ui/watch-notebook-open.webp")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(art)
+	var pic := TextureRect.new()
+	pic.texture = load("res://assets/ui/title-poster.webp")
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.position = Vector2(142, 165)
+	pic.size = Vector2(480, 620)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(pic)
+	var reading := ScrollContainer.new()
+	reading.position = Vector2(760, 157)
+	reading.size = Vector2(495, 635)
+	reading.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	book.add_child(reading)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 16)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(box)
+	reading.add_child(box)
 	return box
 
-
-func _title_label(box: VBoxContainer, text: String, size: int, colour: Color) -> void:
+func _title_label(box: VBoxContainer, text: String, size: int, _colour: Color) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", colour)
+	l.add_theme_color_override("font_color", UI.INK)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 470
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	l.add_theme_constant_override("shadow_offset_y", 2)
 	box.add_child(l)
 
 
 func _menu_button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	var b := UI.leather_button(text, action, 28)
-	b.custom_minimum_size = Vector2(480, 76)
+	b.custom_minimum_size = Vector2(480, 64)
 	box.add_child(b)
 	return b
 
@@ -210,7 +225,7 @@ func _show_slots(new_game: bool) -> void:
 				Game.use_slot(n)
 				_show_title())
 			b.disabled = info == null
-		b.custom_minimum_size = Vector2(900, 76)
+		b.custom_minimum_size = Vector2(480, 64)
 		if first == null and not b.disabled:
 			first = b
 	var back := _menu_button(box, "Back", _show_title)
@@ -339,7 +354,7 @@ func _setting_label(box: VBoxContainer, text: String) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", 24)
-	l.add_theme_color_override("font_color", Color("e2c98f"))
+	l.add_theme_color_override("font_color", UI.INK)
 	box.add_child(l)
 
 
@@ -411,7 +426,7 @@ func _show_controls(waiting := "") -> void:
 			names.append(OS.get_keycode_string(code))
 		var text := "%s:   %s" % [row[1], "…" if waiting == row[0] else " / ".join(names)]
 		var b := _menu_button(box, text, _show_controls.bind(row[0]))
-		b.custom_minimum_size = Vector2(620, 58)
+		b.custom_minimum_size = Vector2(480, 58)
 	_title_label(box, "In a fight: 1–5 pick a move.  F11: fullscreen.", 22, Color("c9b58a"))
 	_menu_button(box, "Put the keys back as they were", func():
 		Audio.reset_keys()
@@ -661,3 +676,4 @@ func _on_city_door(id: String, door_name: String) -> void:
 
 func _city_ui() -> Control:
 	return city.ui.get_child(0)
+

@@ -24,8 +24,14 @@ static func current(game) -> Dictionary:
 	return LIST[id] if LIST.has(id) else LIST["human"]
 
 
+static var _composed := {}
+
+
 static func compose(body_path: String, plate_path: String) -> Texture2D:
 	## The body sheet with the Watch breastplate painted over it.
+	var key := body_path + "|" + plate_path
+	if _composed.has(key):
+		return _composed[key]
 	var img: Image = (load(body_path) as Texture2D).get_image()
 	if img.is_compressed():
 		img.decompress()
@@ -35,8 +41,20 @@ static func compose(body_path: String, plate_path: String) -> Texture2D:
 		if plate.is_compressed():
 			plate.decompress()
 		plate.convert(Image.FORMAT_RGBA8)
-		img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
-	return ImageTexture.create_from_image(img)
+		if plate.get_size() == img.get_size():
+			# The armour must never add a floating silhouette outside its wearer.
+			# Preserve the body's edge coverage, including antialiased pixels.
+			var coverage := img.get_data()
+			img.blend_rect(plate, Rect2i(Vector2i.ZERO, plate.get_size()), Vector2i.ZERO)
+			var pixels := img.get_data()
+			for i in range(3, pixels.size(), 4):
+				pixels[i] = coverage[i]
+			img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, pixels)
+		else:
+			push_error("Armour sheet dimensions do not match " + body_path)
+	var texture := ImageTexture.create_from_image(img)
+	_composed[key] = texture
+	return texture
 
 
 static func fight_sheet(look: Dictionary, folder: String) -> Texture2D:
@@ -47,3 +65,4 @@ static func fight_sheet(look: Dictionary, folder: String) -> Texture2D:
 static func room_sheet(look: Dictionary) -> Texture2D:
 	var base := "res://assets/recruit/" + str(look["file"])
 	return compose(base + "-body.webp", base + "-watch-breastplate.webp")
+

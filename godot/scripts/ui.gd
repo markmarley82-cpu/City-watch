@@ -180,3 +180,12 @@ static func portrait_for(speaker: String) -> Texture2D:
 		if s.contains(key):
 			return load("res://assets/portraits/" + PORTRAITS[key] + ".webp")
 	return null
+
+
+
+static func organiser_texture(mood: String) -> AtlasTexture:
+	var index: int = {"closed": 0, "alert": 1, "tired": 2, "exhausted": 3}.get(mood, 0)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load("res://assets/ui/watch-disorganiser-pocket.webp")
+	atlas.region = Rect2(index * 128, 0, 128, 128)
+	return atlas

@@ -865,11 +865,7 @@ func show_organiser() -> void:
 	var lead := "No case in hand. The duty desk in the Watch House has the list."
 	if task_label != null and task_label.get_parent().visible and task_label.text != "":
 		lead = task_label.text
-	var more := "What you have found so far is in the Notebook."
-	var hour := int(_clock()) / 60
-	if hour < 6 or hour >= 22:
-		more += " Most shops are shut until six."
-	imp_text.text = "%s\n\n%s\n%s" % [_clock_words(), lead, more]
+	imp_text.text = "%s. %s" % [_clock_words(), lead]
 	imp_note.visible = true
 	imp_left = 9.0
 
@@ -1509,10 +1505,10 @@ func _tick_imp(delta: float) -> void:
 	if imp_button == null:
 		return
 	imp_clock.text = _clock_words()
-	var mood := _imp_mood()
+	var mood := _imp_mood() if imp_note.visible else "closed"
 	if mood != imp_mood_shown:
 		imp_mood_shown = mood
-		imp_button.texture_normal = load("res://assets/ui/book/organiser-%s.webp" % mood)
+		imp_button.texture_normal = load("res://scripts/ui.gd").organiser_texture(mood)
 	if imp_note.visible:
 		imp_left -= delta
 		if imp_left <= 0.0 or _busy():
@@ -2953,7 +2949,7 @@ func _build_ui() -> void:
 	imp_button = TextureButton.new()
 	imp_button.ignore_texture_size = true
 	imp_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	imp_button.custom_minimum_size = Vector2(150, 150)
+	imp_button.custom_minimum_size = Vector2(80, 80)
 	imp_button.focus_mode = Control.FOCUS_NONE
 	imp_button.tooltip_text = "Dis-organiser: the time and your orders"
 	imp_button.pressed.connect(UI.click)
@@ -2962,18 +2958,24 @@ func _build_ui() -> void:
 	imp_button.mouse_exited.connect(func(): imp_button.modulate = Color.WHITE)
 	imp_box.add_child(imp_button)
 	imp_note = PanelContainer.new()
-	imp_note.add_theme_stylebox_override("panel", UI.parchment_style())
+	var bubble := StyleBoxFlat.new()
+	bubble.bg_color = Color("f3e6c4")
+	bubble.border_color = Color("8a5a22")
+	bubble.set_border_width_all(2)
+	bubble.set_corner_radius_all(8)
+	bubble.set_content_margin_all(16)
+	imp_note.add_theme_stylebox_override("panel", bubble)
 	imp_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	imp_note.offset_left = -560
+	imp_note.offset_left = -420
 	imp_note.offset_right = -24
-	imp_note.offset_bottom = -216
+	imp_note.offset_bottom = -140
 	imp_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	imp_note.visible = false
 	imp_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(imp_note)
 	imp_text = Label.new()
 	imp_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	imp_text.custom_minimum_size = Vector2(480, 0)
+	imp_text.custom_minimum_size = Vector2(340, 0)
 	imp_text.add_theme_font_size_override("font_size", 22)
 	imp_text.add_theme_color_override("font_color", Color("3a2a16"))
 	imp_note.add_child(imp_text)
@@ -3029,3 +3031,4 @@ func _build_ui() -> void:
 	prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	prompt.add_theme_constant_override("outline_size", 8)
 	root.add_child(prompt)
+

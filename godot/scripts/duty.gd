@@ -25,6 +25,7 @@ var first_button: Button
 var bridge
 var incidents
 var name_edit: LineEdit
+var oath_overlay: Control
 
 
 func _ready() -> void:
@@ -126,6 +127,9 @@ func _update_status() -> void:
 # ---------------------------------------------------------------- page building
 
 func _clear() -> void:
+	if is_instance_valid(oath_overlay):
+		oath_overlay.queue_free()
+	oath_overlay = null
 	for child in page.get_children():
 		child.queue_free()
 	first_button = null
@@ -470,6 +474,7 @@ func show_signup() -> void:
 	name_edit.custom_minimum_size = Vector2(TEXT_W, 56)
 	name_edit.add_theme_font_size_override("font_size", 28)
 	name_edit.add_theme_color_override("font_color", INK)
+	name_edit.add_theme_color_override("font_placeholder_color", INK_SOFT)
 	var line := StyleBoxFlat.new()
 	line.bg_color = Color(1, 1, 1, 0.25)
 	line.border_color = UI.RULE
@@ -502,22 +507,69 @@ func show_oath() -> void:
 	## build copies from the browser game's own file (Mark: it must stay the same).
 	_clear()
 	name_edit = null
-	_heading("The Watchman's Oath")
-	_speech("The desk sergeant", "“Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (signup_name if signup_name != "" else "recruit"))
-	_gap()
+	oath_overlay = Control.new()
+	oath_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(oath_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.015, 0.01, 0.88)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	oath_overlay.add_child(dim)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	oath_overlay.add_child(centre)
+	var folio := Control.new()
+	folio.custom_minimum_size = Vector2(688, 860)
+	centre.add_child(folio)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/ui/watch-oath-signing-folio.webp")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	folio.add_child(art)
+	var heading := Label.new()
+	heading.text = "The Watchman's Oath"
+	heading.position = Vector2(100, 196)
+	heading.size = Vector2(488, 50)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 34)
+	heading.add_theme_color_override("font_color", INK)
+	folio.add_child(heading)
+	var reading := ScrollContainer.new()
+	reading.position = Vector2(100, 271)
+	reading.size = Vector2(488, 378)
+	reading.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	folio.add_child(reading)
 	var t := _browser_oath()
-	var oath_label := _label(("“" + t + "”") if t != "" else "…", 27, INK)
+	var oath_label := Label.new()
+	oath_label.text = t if t != "" else "Loading the Watchman's oath…"
+	oath_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	oath_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	oath_label.add_theme_font_size_override("font_size", 22)
+	oath_label.add_theme_color_override("font_color", INK)
+	reading.add_child(oath_label)
 	if t == "" and OS.has_feature("web"):
 		_fetch_web_oath(oath_label)
-	_gap()
-	var b := UI.link_button("Sign the oath", _sign)
-	b.custom_minimum_size = Vector2(TEXT_W, 0)
-	page.add_child(b)
-	var back := UI.link_button("Back", show_signup)
-	back.custom_minimum_size = Vector2(TEXT_W, 0)
-	page.add_child(back)
-	b.call_deferred("grab_focus")
-
+	var signature := Label.new()
+	signature.text = signup_name if signup_name != "" else "Recruit"
+	signature.position = Vector2(100, 662)
+	signature.size = Vector2(390, 55)
+	signature.add_theme_font_override("font", UI.serif_italic())
+	signature.add_theme_font_size_override("font_size", 32)
+	signature.add_theme_color_override("font_color", INK)
+	folio.add_child(signature)
+	var actions := HBoxContainer.new()
+	actions.position = Vector2(40, 884)
+	actions.size = Vector2(608, 60)
+	actions.add_theme_constant_override("separation", 20)
+	folio.add_child(actions)
+	var back := UI.leather_button("Back", show_signup, 26)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(back)
+	var sign := UI.leather_button("Sign the oath", _sign, 26)
+	sign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(sign)
+	sign.call_deferred("grab_focus")
 
 func _browser_oath() -> String:
 	## The oath from data/oath.txt, or else straight from the browser game's own
@@ -557,7 +609,7 @@ func _fetch_web_oath(target: Label) -> void:
 func _look_card(id: String) -> Control:
 	var look: Dictionary = Looks.LIST[id]
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(170, 262)
+	card.custom_minimum_size = Vector2(170, 242)
 	card.focus_mode = Control.FOCUS_ALL
 	card.pressed.connect(_select_look.bind(id))
 	var box := VBoxContainer.new()
@@ -576,7 +628,7 @@ func _look_card(id: String) -> Control:
 	pic.flip_h = true
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.custom_minimum_size = Vector2(160, 212)
+	pic.custom_minimum_size = Vector2(160, 188)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(pic)
 	var l := Label.new()
@@ -828,3 +880,4 @@ func _pick_partner(id: String) -> void:
 	_gap()
 	_button("Walk your beat", show_beat)
 	_button("Back to the Watch House", show_home)
+
