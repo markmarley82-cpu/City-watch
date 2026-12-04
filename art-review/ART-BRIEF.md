@@ -1,72 +1,82 @@
-# Art brief for ChatGPT (kept in step with issue #114)
+# Art job: landmark buildings, so every street looks like itself
 
-## Read first
-Read `AGENTS.md`. **Image files only. Do not change any code, data, tests or tools, and do not wire the art in.** Claude does that.
+**Art only. No code, no game files, no changes outside `art-review/landmarks-v1/`.** Claude places everything in the game.
 
-This is the **next-level brief**: everything from the last brief (#96) is in the game. Jobs are in priority order; do them in order, finish each before the next, and stop when credits run out.
+Mark wants to tell the streets apart by their buildings. These are named places from the books that stand in the city in the game's period (the Post Office, Bank and Mint are open, the Times is printing, Carrot is Captain: roughly *Going Postal* to *Making Money*). Nothing here is later than that (no railway).
 
-Style for everything: the title-poster caricature look of the existing cast in `art-review/characters-v2/`. Original designs, not copied from any existing illustration.
+## Rules for every building (please follow exactly)
 
-**The standard street sheet** (used by Jobs 1 and 3): lossless transparent WebP, **1920 × 896**, 6 columns × 2 rows of **320 × 448** cells. Row 1 = idle (6 frames, breathing or a small fidget). Row 2 = **a real six-frame walk**: left foot forward, passing, right foot forward, passing, arms swinging opposite the legs, frame 6 leading back into frame 1. In every cell the figure is centred on **x = 156** with soles on **y = 428**, facing down-left, and nothing crosses into the next cell. For scale: Nobby is 270 px tall in his cell, Carrot 365.
+- **One building per file**, transparent background, WebP, painted in the same look as the city's existing houses. Match these three for angle, light, outline weight and colour: `godot/assets/city/centre/u-1c97f6c64cf2.webp`, `godot/assets/city/centre/u-93bb07589c6d.webp`, and `art-review/artisan-street-v1/smithy-day.webp`.
+- **View:** the city's fixed 2:1 isometric view. Draw at **2× game size**: one ground cell is a diamond **112 px wide and 56 px tall**. Light from the upper left: the left-front wall is the brighter one.
+- **Footprint and canvas** (w = cells along the left-front wall, d = cells along the right-front wall):
 
----
+| Class | Footprint w×d | Canvas (px) |
+|---|---|---|
+| S | 4×4 | 576 × 960 |
+| S-tall | 4×4 | 576 × 1400 |
+| M | 5×5 | 688 × 1104 |
+| L | 6×6 | 800 × 1200 |
+| Tower | 4×4 | 576 × 2048 |
 
-## Job 1 (six sheets + six portraits): the people each case ends with
-Every case now ends on the street with one particular person: someone you chase, or someone who walks up for the last word. At the moment they are played by ordinary townsfolk who do not look like the description the game speaks aloud. Six of them are described in so many words, so draw those six.
+- **Where the building sits on the canvas:** the **front (lowest) corner of the foundation** is at `x = 64 + 56 × w`, `y = canvas height − 64`. From there the left-front wall's foot runs up-left 56 px across / 28 px up per cell; the right-front wall's foot runs up-right the same. So for class S the front corner is at (288, 896), the left corner at (64, 784), the right corner at (512, 784). The foundation must fill that diamond and not go outside it; roofs, signs and chimneys may overhang.
+- **Scale:** an ordinary human door is **140 px tall**. Storey height about 190 px.
+- **These are corner buildings:** both front walls face a street. Put the main door on the **left-front wall**, windows on both, and **one hanging sign on a bracket at the front corner** so it reads from both streets.
+- **No lettering anywhere.** Signs are pictures only (the game writes the names).
+- **No people, no animals, no ground, no cast shadow on the ground**, nothing cut off at the canvas edge.
+- **Second file for night:** same name with `-lights`, same canvas, fully transparent except the window panes and lanterns that glow at night, painted warm yellow-orange. Pixel-aligned with the day file.
+- Game copy and designs must be our own: do not copy any published Discworld illustration or cover.
 
-Each needs a standard street sheet at `art-review/characters-v2/<name>.webp` **and** a portrait at `art-review/characters-v2/portraits/<name>.webp` (**256 × 256**, head and shoulders, same framing as the other portraits there, transparent background).
+Files go in `art-review/landmarks-v1/`, named exactly as below: `<name>.webp` and `<name>-lights.webp`.
+**One pull request per batch, titled "Art: landmarks batch A" / "batch B". Do batch A first, in the order listed; if credits run short, stop wherever you are and open the PR with what is finished.**
 
-1. `lad-red-cap`: a quay lad of about fifteen in a **bright red knitted cap**, too-short trousers, a paste brush sticking out of one pocket. Quick and shifty. About 285 px tall. His walk row is a **run**.
-2. `phantom-watchman`: a skinny message-runner dressed up as a watchman: a **Watch helmet thirty years out of date and a size too big** that slips over his eyes, a faded tunic, and a "badge" that is plainly **the lid of a jam jar**. Earnest, not sinister. About 300 px. His walk row is a **trot**.
-3. `tight-coat-man`: an embarrassed middle-aged man in an **oilskin raincoat two sizes too small**, brass buttons straining, sleeves ending well above the wrists. About 320 px. An awkward, apologetic walk.
-4. `barrow-man`: a heavy-set man with **flour up both sleeves** and a floury apron, baker's cap pulled low. About 325 px. His walk row is a **lumbering run**.
-5. `fish-debtor`: a big, aggrieved dock hand with rolled sleeves, a **fish-scale-spattered leather apron** and a docker's hook at his belt. About 335 px. His walk row is a **run**.
-6. `drawings-man`: a thin, nervous draughtsman in an ink-stained coat with a **long roll of technical drawings under one arm** and a pencil behind his ear. About 315 px. A quick, stiff walk, clutching the roll.
+## Batch A (most wanted)
 
-## Job 2 (eight sheets): the recruit runs and picks things up
-The player's own figure only has "stand" and "walk". When you hold Run they just walk faster, and when you pick up a clue nothing happens. One extra sheet per recruit fixes both.
+| # | File name | Class | Place | What it is and how it should look |
+|---|---|---|---|---|
+| A1 | `the-bucket` | S | Gleam Street, off Treacle Mine Road | The Watch's own pub: quiet, plain, a little shabby, nobody else drinks there. Two storeys, low door, small leaded windows. Sign: a wooden **bucket**. |
+| A2 | `times-office` | M | Gleam Street, beside the Bucket | The *Ankh-Morpork Times*: a big old shed turned print works. Wide double doors, tall windows black with ink, bundles of newspapers and a paper cart by the door, a stovepipe. Sign: a **printing press**. |
+| A3 | `inquirer-office` | S | Gleam Street, facing the Times | The rival paper, cheaper and louder: narrow front, gaudy red paintwork, stacks of papers tied with string, pasted bills on the wall (blank shapes, no words). Sign: a big **staring eye**. |
+| A4 | `treacle-mine-watch-house` | M | Treacle Mine Road | The old Night Watch station, rebuilt after it burned: squat, solid stone and brick, newer brick than its neighbours, barred ground-floor windows, a **blue lamp** over the door, a notice board. |
+| A5 | `seamstresses-guild` | M | Corner of Sheer Street and Treacle Mine Road | A surprisingly smart guild hall: clean painted front, flower boxes, lace curtains, a polished door with a brass knocker. Tasteful, nothing rude. Sign: a **needle and thread**. |
+| A6 | `gimlets-delicatessen` | S | Corner of Cable Street and Treacle Mine Road | A dwarf café: **low door and low windows** (dwarf height, about 100 px door), heavy stone lintels, iron shutters, a smoking flue, strings of sausages in the window. Sign: a **rat on a skewer**. |
+| A7 | `stab-in-the-back` | S | Pseudopolis Yard, corner of Salis Street, facing the Opera House | A stage-door pub for singers and scene-shifters: dark timber, bottle-glass windows, old playbills on the wall (blank shapes). Sign: a **dagger through a theatre mask**. |
+| A8 | `mrs-cakes-lodging-house` | S-tall | Elm Street | A tall, thin, respectable-but-odd boarding house for the undead and the unusual: four narrow storeys, heavy curtains, **shuttered attic**, a **large dog flap** in the front door, a bat box under the eaves. Sign: none; a brass plate by the door. |
+| A9 | `hargas-house-of-ribs` | S | The docks | A greasy all-night eating house: steamed-up windows, a fat chimney pouring smoke, barrels and crates by the wall, a stained awning. Sign: a **rack of ribs**. |
+| A10 | `dwarf-bread-museum` | S | Whirligig Alley | A tiny, dusty, earnest museum: narrow stone front, a glass case in the window holding one **loaf like a boulder** and a bread shaped like an axe head. Sign: a **loaf crossed with a hammer**. |
 
-For each of the eight existing recruit sheets (`recruit-human`, `recruit-human-plate`, `recruit-human-dark`, `recruit-human-dark-plate`, `recruit-human-female`, `recruit-human-female-plate`, `recruit-dwarf`, `recruit-dwarf-plate`; skip the troll for now) add a new file beside it: `art-review/characters-v2/<same name>-actions.webp`.
+## Batch B
 
-- Same format as the standard street sheet: 1920 × 896, 6 × 2 cells of 320 × 448, same centre (x = 156) and foot line (y = 428), same person, kit, colours and height as that recruit's existing sheet.
-- **Row 1 = run**, six frames: a proper leaning run, longer stride than the walk, one hand holding the helmet on or the truncheon steady.
-- **Row 2 = pick something up**, six frames, played once: (1) standing; (2) bending; (3) crouched, reaching down to the ground in front; (4) lifting a small object; (5) straightening, looking at it in the hand; (6) tucking it away, back to standing. The feet do not move.
+| # | File name | Class | Place | What it is and how it should look |
+|---|---|---|---|---|
+| B1 | `tower-of-art` | Tower | Unseen University | The oldest building in the city, 800 feet of it: a huge, ugly, crumbling round stone tower, no windows to speak of, small turrets and battlements at the top, moss, ivy and birds' nests growing out of the cracks. Fill the canvas height. No `-lights` file needed. |
+| B2 | `university-gates` | L | Sator Square | The great gates of the University: a massive stone gatehouse with two enormous octagon-studded doors (one with a small wicket door), carved owls, a porter's window. |
+| B3 | `gong-tower` | S-tall | Street of Bookkeepers at Audit Alley | A slim square clerk's time tower: a big bronze **gong** hanging in an open arch at the top with a striker, a ledger-neat front, a small door. |
+| B4 | `artificers-workshop` | S | Street of Cunning Artificers | A working craftsman's shop, open-fronted: benches under a propped shutter, clock faces, cogs, half-built instruments (a harp frame), tools on pegs. Sign: a **cogwheel and compasses**. |
+| B5 | `leonards-old-workshop` | S | Street of Cunning Artificers | A shuttered inventor's workshop, long locked up: boarded windows, odd contraptions rusting on the roof (a wind vane with wings, a pulley arm, a big brass lens), a padlocked door. No sign. |
+| B6 | `short-street-toy-shop` | S | Short Street | A bright bow-windowed toy shop: a window crowded with wooden soldiers, a rocking horse, a dolls' house, paper streamers. Sign: a **jack-in-the-box**. |
+| B7 | `trolls-head` | S | The Shades | The roughest pub in the city: leaning, soot-black, patched with planks, one window boarded, a door that has been kicked in and mended many times. Sign: a carved **stone troll's head**. |
+| B8 | `butchers-eagle` | S | The cattle market | A drovers' pub: broad low front, mounting block and hitching rail, hay and a water trough, sawdust at the door. Sign: an **eagle holding a cleaver**. |
+| B9 | `small-gods-cemetery` | M | Behind the Temple of Small Gods | Not a building: a small walled graveyard filling the 5×5 diamond. Low stone wall with an iron gate on the left-front side, crooked headstones, long grass, and a **lilac tree in bloom**. `-lights` file: one lantern at the gate. |
+| B10 | `singing-hippos` | S | Pseudopolis Yard, corner of Lower Broad Way, facing the Watch House | A cheerful, well-kept pub: cream plaster, green woodwork, window boxes. Sign: two **hippos singing**. |
+| B11 | `dragon-sanctuary` | M | Morphic Street, Ankh | The Sunshine Sanctuary for Sick Dragons: a sturdy brick building with **scorch marks round the windows and doors**, thick walls, iron shutters, a row of little kennels with stovepipes, buckets of coal. Sign: a small **dragon curled in a sun**. |
+| B12 | `clacks-tower` | S-tall | Any rooftop row | A message tower: a small square brick base with a tall timber lattice mast and a grid of **eight square shutters** at the top (some open, some shut), ladder and platform. `-lights` file: the shutter lamps. |
 
-## Job 3 (four sheets): street animals in the same style as the people
-The dog, goose, cat and pigeons are from an older, more realistic set and are very small. Redraw them as characters in the cast's style, each on a standard street sheet (the animal is small inside its 320 × 448 cell; keep feet or paws on **y = 428**, centred on x = 156).
+## Two prop sheets (after the buildings)
 
-- `art-review/characters-v2/sausage-dog.webp`: a small scruffy terrier with a **string of sausages in its mouth**. About 95 px tall. Row 1 sitting, wagging. Row 2 running flat out, sausages streaming behind.
-- `art-review/characters-v2/market-goose.webp`: a large, self-important white goose. About 125 px tall. Row 1 standing, head turning. Row 2 waddling, neck stretched forward.
-- `art-review/characters-v2/street-cat.webp`: a lean alley cat. About 75 px tall. Row 1 sitting, washing a paw. Row 2 trotting.
-- `art-review/characters-v2/street-pigeons.webp`: a group of three pigeons. About 60 px tall. Row 1 pecking at the cobbles. Row 2 taking off (wings up, lifting, gone by frame 6: frame 6 nearly empty).
+**`street-signs-sheet.webp`**: 2048 × 1024, a grid of **8 columns × 4 rows of 256 px cells**, transparent, one item centred in each cell with 12 px clear margin, same view and light as the buildings. Small things Claude scatters along a street so it reads at a glance. Row by row:
 
-## Job 4 (one image): map and fight furniture
-The big map and the bars in fights are still plain shapes drawn in code. One more sheet in the same hand as `art-review/ui-v1/hud-sheet.webp`.
+1. Street of Cunning Artificers: hanging cogwheel sign · clock-face sign · workbench with vice · crate of brass tubes · anvil on a block · rack of tools · half-built clock case · barrel of springs
+2. Street of Bookkeepers / Pleaders: hanging quill-and-ledger sign · abacus sign · stack of ledgers tied with tape · clerk's high stool and desk · scales sign · deed box · notice board (blank) · ink barrel
+3. Treacle Mine Road (dwarf quarter): hanging pick-and-loaf sign · iron brazier · rack of axes for sale (shop goods) · stack of dwarf bread · low stone bench · mine lantern on a post · treacle barrel with a tap · small ore cart
+4. Docks and cattle market: coil of rope · anchor · stack of fish crates · net on a drying frame · cattle pen hurdle · hay bale stack · water trough · tally board (blank)
 
-- File: `art-review/ui-v1/map-sheet.webp`, lossless transparent WebP, **1024 × 512**. Each piece exactly in its rectangle (x, y of top-left, then width × height); leave the rest empty. No text or letters.
-  1. **Map parchment**: (0, 0), 384 × 256. Aged map paper with faint stains and fold lines, slightly darker at the edges. It is stretched: all character in the **48 px corners and edges**, an even plain middle.
-  2. **Compass rose**: (400, 0), 160 × 160. Hand-inked, eight points, no letters.
-  3. **Marker, you**: (576, 0), 64 × 64. A tiny Watch helmet seen from the front.
-  4. **Marker, door**: (648, 0), 64 × 64. A small arched doorway.
-  5. **Marker, case**: (720, 0), 64 × 64. A small open notebook with a pencil.
-  6. **Marker, trouble**: (792, 0), 64 × 64. A small brass whistle.
-  7. **Marker, street name scroll**: (576, 80), 256 × 48. A small blank banner scroll, stretched: ends in the outer 24 px.
-  8. **Bar frame**: (0, 272), 320 × 40. An empty brass-and-wood frame for a health bar, **middle transparent**, stretched: caps in the outer 20 px.
-  9. **Bar fill, green**: (0, 320), 64 × 24, and **bar fill, amber**: (72, 320), 64 × 24. Painted enamel strips that tile sideways; no end caps.
-  10. **Turn banner**: (0, 360), 420 × 72. A painted ribbon banner for the words "Your turn", blank, stretched: tails in the outer 60 px.
+**`street-stalls-sheet.webp`**: 2048 × 1024, a grid of **4 columns × 2 rows of 512 px cells**, transparent, one market stall per cell, foot of the stall 40 px above the cell's bottom edge, no people: dwarf ironmonger's stall · dwarf bread and rat-on-a-stick stall · Sator Square vegetable stall · Sator Square second-hand book stall · charm and amulet stall · fishmonger's slab · old-clothes stall · hot chestnut brazier cart.
 
-## Job 5 (four sheets, last): the carts
-`godot/assets/carts/` holds four cart-and-driver sheets in the older style. Only if everything above is done: repaint each **at exactly the same size, grid and positions** (577 × 1153, 4 columns × 8 rows, one row per direction, four frames each) in the cast's painted style, drivers as caricatures, horses with more character. Save as `art-review/carts-v2/<same file name>`.
+## Check before you open the PR
 
----
-
-## Pass/fail for every job
-- Exact pixel sizes, grids, centres and foot lines as written; lossless transparent WebP; nothing outside its own cell or rectangle.
-- Walk and run rows really move: legs clearly in different positions frame to frame, feet alternating.
-- Same painted hand as the existing cast.
-- Files only in `art-review/`. No other files touched.
-
-## In the pull request
-One pull request per job, with a contact sheet PNG and one line per file confirming its size and grid.
+- Canvas sizes exactly as the table. Front corner exactly at the stated pixel.
+- Day and `-lights` files line up pixel for pixel.
+- No letters, no people, no ground, nothing clipped.
+- Include one contact sheet PNG per batch so Mark can look at them on his phone.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
