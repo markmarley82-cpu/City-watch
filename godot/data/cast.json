@@ -888,6 +888,15 @@
    "walks": true,
    "wide": 262
   },
+  "recruit-troll-actions": {
+   "foot": [
+    74,
+    425
+   ],
+   "visible": 410,
+   "walks": true,
+   "wide": 310
+  },
   "recruit-troll-plate": {
    "foot": [
     154,
@@ -896,6 +905,15 @@
    "visible": 419,
    "walks": true,
    "wide": 262
+  },
+  "recruit-troll-plate-actions": {
+   "foot": [
+    74,
+    425
+   ],
+   "visible": 410,
+   "walks": true,
+   "wide": 310
   },
   "rope-maker": {
    "foot": [
