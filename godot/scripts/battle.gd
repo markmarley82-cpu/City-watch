@@ -179,6 +179,11 @@ func _bar(colour: Color, width: float) -> ProgressBar:
 	fill.set_corner_radius_all(4)
 	b.add_theme_stylebox_override("background", back)
 	b.add_theme_stylebox_override("fill", fill)
+	if UI.has_map_art():
+		# Painted enamel in a brass frame, once that sheet has been delivered.
+		b.custom_minimum_size = Vector2(width, 24)
+		b.add_theme_stylebox_override("background", UI.bar_frame_style())
+		b.add_theme_stylebox_override("fill", UI.bar_fill_style(colour.r > colour.g))
 	return b
 
 
@@ -228,7 +233,7 @@ func _status_box(id: String, with_stamina: bool) -> PanelContainer:
 
 func _build_hud() -> void:
 	# Whose turn it is, top centre.
-	var top := _panel(UI.leather_style())
+	var top := _panel(UI.turn_banner_style() if UI.has_map_art() else UI.leather_style())
 	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	top.offset_top = 24
@@ -837,8 +842,12 @@ func _refresh() -> void:
 		var tw := create_tween()
 		tw.tween_property(b, "value", float(a["hp"]), 0.3)
 		var share: float = float(a["hp"]) / a["max_hp"]
-		var fill: StyleBoxFlat = b.get_theme_stylebox("fill")
-		fill.bg_color = Color("5fa043") if share > 0.5 else (Color("d1a23c") if share > 0.25 else Color("c8452f"))
+		var fill: StyleBox = b.get_theme_stylebox("fill")
+		if fill is StyleBoxFlat:
+			fill.bg_color = Color("5fa043") if share > 0.5 else (Color("d1a23c") if share > 0.25 else Color("c8452f"))
+		elif fill is StyleBoxTexture:
+			fill.texture = UI.map_piece("green" if share > 0.5 else "amber")
+			fill.modulate_color = Color.WHITE if share > 0.25 else Color(1.0, 0.55, 0.45)
 		hp_bars[id]["label"].text = "%d/%d" % [a["hp"], a["max_hp"]]
 	_refresh_tags()
 	var you: Dictionary = logic.get_actor("you")

@@ -258,7 +258,46 @@ static func icon_button(icon_path: String, text: String, action: Callable) -> Co
 
 static func portrait_for(speaker: String) -> Texture2D:
 	var s := speaker.to_lower()
+	# The people a case ends with have their own faces, once painted.
+	for key in ENDING_PORTRAITS:
+		if s.contains(key) and ResourceLoader.exists("res://assets/portraits/" + ENDING_PORTRAITS[key] + ".webp"):
+			return load("res://assets/portraits/" + ENDING_PORTRAITS[key] + ".webp")
 	for key in PORTRAITS:
 		if s.contains(key):
 			return load("res://assets/portraits/" + PORTRAITS[key] + ".webp")
 	return null
+
+
+const ENDING_PORTRAITS := {"red cap": "lad-red-cap", "phantom watchman": "phantom-watchman", "tight coat": "tight-coat-man",
+	"man with the barrow": "barrow-man", "took the fish": "fish-debtor", "work order": "drawings-man"}
+const MAP_SHEET := "res://assets/ui/map-sheet.webp"
+
+
+static func has_map_art() -> bool:
+	return ResourceLoader.exists(MAP_SHEET)
+
+
+static func map_piece(name: String) -> AtlasTexture:
+	## Pieces of the painted map and fight furniture sheet.
+	var r: Array = {"compass": [400, 0, 160, 160], "you": [576, 0, 64, 64], "door": [648, 0, 64, 64], "case": [720, 0, 64, 64],
+		"trouble": [792, 0, 64, 64], "green": [0, 320, 64, 24], "amber": [72, 320, 64, 24]}[name]
+	return atlas(MAP_SHEET, r[0], r[1], r[2], r[3])
+
+
+static func map_paper_style() -> StyleBoxTexture:
+	return _stretch(atlas(MAP_SHEET, 0, 0, 384, 256), 48, 48, 24, 24, 24)
+
+
+static func bar_frame_style() -> StyleBoxTexture:
+	return _stretch(atlas(MAP_SHEET, 0, 272, 320, 40), 20, 12, 0, 0, 0)
+
+
+static func bar_fill_style(amber := false) -> StyleBoxTexture:
+	var st := StyleBoxTexture.new()
+	st.texture = map_piece("amber" if amber else "green")
+	st.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	return st
+
+
+static func turn_banner_style() -> StyleBoxTexture:
+	return _stretch(atlas(MAP_SHEET, 0, 360, 420, 72), 60, 20, 64, 14, 18)

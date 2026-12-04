@@ -50,6 +50,16 @@ for f in glob.glob(os.path.join(SRC, 'portraits/*.webp')):
 for src, dst in (('effects/death.png', 'godot/assets/battle/death.png'), ('effects/watch-disorganiser-pocket.webp', 'godot/assets/ui/watch-disorganiser-pocket.webp')):
     if os.path.exists(os.path.join(SRC, src)):
         shutil.copyfile(os.path.join(SRC, src), os.path.join(ROOT, dst))
+# Other art that drops straight in when it has been delivered.
+for src, dst in (('art-review/ui-v1/map-sheet.webp', 'godot/assets/ui/map-sheet.webp'),):
+    if os.path.exists(os.path.join(ROOT, src)):
+        shutil.copyfile(os.path.join(ROOT, src), os.path.join(ROOT, dst)); print('installed', dst)
+for f in glob.glob(os.path.join(ROOT, 'art-review/carts-v2/*.webp')):
+    want = os.path.join(ROOT, 'godot/assets/carts', os.path.basename(f))
+    if os.path.exists(want) and Image.open(f).size == Image.open(want).size:
+        shutil.copyfile(f, want); print('installed cart', os.path.basename(f))
+    else:
+        print('SKIP cart', os.path.basename(f), Image.open(f).size)
 json.dump(cast, open(os.path.join(ROOT, 'godot/data/cast.json'), 'w'), indent=1, sort_keys=True)
 print(len(cast['street']), 'street sheets,', len(cast['combat']), 'combat sheets,', n, 'portraits')
 for kind in ('street', 'combat'):

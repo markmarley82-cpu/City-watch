@@ -778,8 +778,12 @@ func _add_player(cell: Vector2i) -> void:
 			a.atlas = tex
 			a.region = Rect2(c * Looks.CELL.x, anim[1] * Looks.CELL.y, Looks.CELL.x, Looks.CELL.y)
 			frames.add_frame(anim[0], a)
+	_add_player_actions(frames, look)
 	player_sprite = AnimatedSprite2D.new()
 	player_sprite.sprite_frames = frames
+	player_sprite.animation_finished.connect(func():
+		if player_sprite.animation == "pickup":
+			player_sprite.play("idle"))
 	player_sprite.centered = false
 	player_sprite.offset = -Looks.foot(look)
 	var k: float = HUMAN * float(look["size"]) / float(look["visible"])
@@ -795,6 +799,33 @@ func _add_player(cell: Vector2i) -> void:
 		g.changed.connect(_refresh_player_armour)
 
 
+func _add_player_actions(frames: SpriteFrames, look: Dictionary) -> void:
+	## A proper run and a crouch to pick things up, when that recruit's actions sheet has been painted.
+	var Cast = load("res://scripts/cast.gd")
+	var name := str(look["cast"]) + ("-plate" if _player_armoured else "") + "-actions"
+	if not Cast.has("street", name):
+		name = str(look["cast"]) + "-actions"      # the plain one will do until the armoured one is in
+	if not Cast.has("street", name):
+		return
+	var tex: Texture2D = load(Cast.sheet("street", name)["path"])
+	for anim in [["run", 0, 13.0, true], ["pickup", 1, 9.0, false]]:
+		if frames.has_animation(anim[0]):
+			frames.remove_animation(anim[0])
+		frames.add_animation(anim[0])
+		frames.set_animation_speed(anim[0], anim[2])
+		frames.set_animation_loop(anim[0], anim[3])
+		for c in 6:
+			var a := AtlasTexture.new()
+			a.atlas = tex
+			a.region = Rect2(c * 320, anim[1] * 448, 320, 448)
+			frames.add_frame(anim[0], a)
+
+
+func play_pickup() -> void:
+	if is_instance_valid(player_sprite) and player_sprite.sprite_frames.has_animation("pickup"):
+		player_sprite.play("pickup")
+
+
 func _refresh_player_armour() -> void:
 	if not is_instance_valid(player_sprite):
 		return
@@ -805,6 +836,7 @@ func _refresh_player_armour() -> void:
 		return
 	_player_armoured = armoured
 	Looks.set_room_atlas(player_sprite.sprite_frames, Looks.room_sheet(Looks.current(g), armoured))
+	_add_player_actions(player_sprite.sprite_frames, Looks.current(g))
 
 
 var peek: ShaderMaterial
@@ -941,9 +973,10 @@ func _process(delta: float) -> void:
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
 			player_sprite.flip_h = moved.x > 0
-		if player_sprite.animation != "walk":
-			player_sprite.play("walk")
-	elif player_sprite.animation != "idle":
+		var gait := "run" if Input.is_action_pressed("run") and player_sprite.sprite_frames.has_animation("run") else "walk"
+		if player_sprite.animation != gait:
+			player_sprite.play(gait)
+	elif player_sprite.animation != "idle" and player_sprite.animation != "pickup":
 		player_sprite.play("idle")
 
 	# Fade any building standing in front of the player, as the browser game does.
@@ -1667,7 +1700,11 @@ func _map_draw(on: Control, size: Vector2, names: bool) -> void:
 	var off := (size - drawn) / 2.0
 	on.draw_texture_rect(mini_tex, Rect2(off, drawn), false)
 	var at := func(world: Vector2) -> Vector2: return off + (world - mini_origin) * mini_scale * 3.0 * k
-	var font: Font = load("res://scripts/ui.gd").serif()
+	var MapArt = load("res://scripts/ui.gd")
+	var painted: bool = MapArt.has_map_art()
+	var font: Font = MapArt.serif()
+	if painted and names:
+		on.draw_texture_rect(MapArt.map_piece("compass"), Rect2(Vector2(size.x - 150, 14), Vector2(132, 132)), false, Color(1, 1, 1, 0.9))
 	for i in range(0, trail_pts.size(), 2):
 		on.draw_circle(at.call(trail_pts[i]), 2.0 if not names else 3.0, Color(1.0, 0.75, 0.2))
 	for d in doors:
@@ -1675,18 +1712,33 @@ func _map_draw(on: Control, size: Vector2, names: bool) -> void:
 			continue
 		var p: Vector2 = at.call(to_world(Vector2i(d["cell"][0], d["cell"][1])))
 		var is_exit: bool = d.get("exit", false)
-		on.draw_circle(p, 5.0 if names else 3.5, Color("1d1408"))
-		on.draw_circle(p, 3.6 if names else 2.4, Color("7fd0ff") if is_exit else Color("ffcf5a"))
+		if painted and names:
+			on.draw_texture_rect(MapArt.map_piece("door"), Rect2(p - Vector2(11, 11), Vector2(22, 22)), false)
+		else:
+			on.draw_circle(p, 5.0 if names else 3.5, Color("1d1408"))
+			on.draw_circle(p, 3.6 if names else 2.4, Color("7fd0ff") if is_exit else Color("ffcf5a"))
 		if names:
 			var text: String = str(d["name"]).replace("Walk back to ", "To ").replace("Walk to ", "To ")
 			on.draw_string_outline(font, p + Vector2(8, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 5, Color(0, 0, 0, 0.85))
 			on.draw_string(font, p + Vector2(8, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("bfe6ff") if is_exit else Color("fff0c8"))
 	if marker != null and marker.visible:
 		var m: Vector2 = at.call(marker.position)
-		on.draw_arc(m, 7.0 if names else 5.5, 0, TAU, 20, Color("ff5a3c"), 2.5)
+		if painted:
+			var ms := 30.0 if names else 18.0
+			on.draw_texture_rect(MapArt.map_piece("case"), Rect2(m - Vector2(ms, ms) / 2.0, Vector2(ms, ms)), false)
+		else:
+			on.draw_arc(m, 7.0 if names else 5.5, 0, TAU, 20, Color("ff5a3c"), 2.5)
+	if painted and incident_stage != "":
+		var tr: Vector2 = at.call(to_world(incident_spot))
+		var ts := 28.0 if names else 16.0
+		on.draw_texture_rect(MapArt.map_piece("trouble"), Rect2(tr - Vector2(ts, ts) / 2.0, Vector2(ts, ts)), false)
 	var me: Vector2 = at.call(player.position)
-	on.draw_circle(me, 6.0 if names else 4.5, Color("1d1408"))
-	on.draw_circle(me, 4.2 if names else 3.0, Color.WHITE)
+	if painted:
+		var ys := 30.0 if names else 18.0
+		on.draw_texture_rect(MapArt.map_piece("you"), Rect2(me - Vector2(ys, ys) / 2.0, Vector2(ys, ys)), false)
+	else:
+		on.draw_circle(me, 6.0 if names else 4.5, Color("1d1408"))
+		on.draw_circle(me, 4.2 if names else 3.0, Color.WHITE)
 
 
 func _map_click(on_size: Vector2, at: Vector2) -> void:
@@ -1741,9 +1793,11 @@ func show_map(whole_city := false) -> void:
 	info_open = true
 	var sheet := Control.new()
 	sheet.custom_minimum_size = Vector2(900, 560)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.1, 0.075, 0.05)
-	back.set_corner_radius_all(6)
+	var back: StyleBox = StyleBoxFlat.new()
+	(back as StyleBoxFlat).bg_color = Color(0.1, 0.075, 0.05)
+	(back as StyleBoxFlat).set_corner_radius_all(6)
+	if load("res://scripts/ui.gd").has_map_art():
+		back = load("res://scripts/ui.gd").map_paper_style()
 	sheet.draw.connect(func():
 		sheet.draw_style_box(back, Rect2(Vector2.ZERO, sheet.size))
 		_map_draw(sheet, sheet.size, true))
@@ -2455,6 +2509,8 @@ func _begin_scene(s: Dictionary, place: String) -> void:
 				lines.append(str(t["text"]))
 		r2["say"] = lines.slice(0, 2)
 		r2["speaker"] = ""
+	if extra.has("prop") and str(s.get("speaker", "")) == "":
+		play_pickup()       # down on one knee for it, when the recruit has those frames
 	_step_result(r2, place)
 
 
@@ -3287,7 +3343,11 @@ func _case_finale(c: Dictionary) -> void:
 			_stamp(str(f.get("stamp", "DONE")), Color("2f5d2a"))
 			_gain("+1 merit", Color("ffd36b"), 0.2))
 		return
-	var fig := _figure("res://assets/people/%s.webp" % str(f.get("who", "young-citizen")), Vector2i(320, 448), Vector2(160, 428), 340.0, float(f.get("height", 56.0)))
+	# Their own figure if it has been painted; otherwise the stand-in.
+	var who := str(f.get("who", "young-citizen"))
+	if f.has("art") and load("res://scripts/cast.gd").has("street", str(f["art"])):
+		who = str(f["art"])
+	var fig := _figure("res://assets/people/%s.webp" % who, Vector2i(320, 448), Vector2(160, 428), 340.0, float(f.get("height", 56.0)))
 	if kind == "chase":
 		fig.position = to_world(path[2])
 		var route: Array = []

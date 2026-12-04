@@ -66,7 +66,8 @@
     "see": "A lad in a red cap is trying the quay office door. He sees the uniform, and runs.",
     "caught": "“All right, all right! A man gave me a penny to stick it on. Said the sack’d come back to him unopened. I never looked inside!”",
     "lost": "He’s over a wall and gone. But the sack is locked up, and half the quay knows that red cap.",
-    "name": "The lad in the red cap"
+    "name": "The lad in the red cap",
+    "art": "lad-red-cap"
    }
   }
  },
@@ -134,7 +135,8 @@
     "task": "The man in the wrong coat: go and have a word.",
     "see": "Down the street a man is hovering in a raincoat two sizes too small, brass buttons straining. He keeps looking at the Drum and not going in.",
     "caught": "“Horn buttons? Mine’s got brass. Oh, gods. I sold a stranger’s coat.” He is already taking this one off. “I’ll buy it back off the stall myself. Tell him sorry about the pockets.”",
-    "stamp": "RETURNED"
+    "stamp": "RETURNED",
+    "art": "tight-coat-man"
    }
   }
  },
@@ -250,7 +252,8 @@
     "see": "A man with a barrow has stopped at the corner to see who is asking the net-mender questions. There is flour up both his sleeves. He leaves the barrow and goes.",
     "caught": "“Three loaves a sack! Who misses three loaves a sack?” Twelve people on the quay, as it turns out. You can hear some of them coming.",
     "lost": "He is gone between the sheds. The barrow isn’t, and it has a hire number painted on the side.",
-    "prop": 7
+    "prop": 7,
+    "art": "barrow-man"
    }
   }
  },
@@ -462,7 +465,8 @@
     "name": "The man with the work order",
     "see": "Someone has been keeping a careful distance behind you with a roll of drawings under his arm. When you turn round, he walks away. Quickly.",
     "caught": "“I draw what I’m paid to draw! Thirteen teeth, it said, so thirteen teeth I drew.” He holds the roll out at arm’s length. “The name of who paid is on the back.”",
-    "lost": "He is gone into the crowd, but he dropped a drawing: a striking wheel, neatly inked, with one tooth too many."
+    "lost": "He is gone into the crowd, but he dropped a drawing: a striking wheel, neatly inked, with one tooth too many.",
+    "art": "drawings-man"
    }
   },
   "ledger": {
@@ -654,7 +658,8 @@
     "see": "Somebody is watching you from the corner: the bloke who squared his debt with a fish. He sees you see him, and then he isn’t there.",
     "caught": "“He owed me!” How much? “…Four dollars.” It is, everyone agrees, considerably more fish than that.",
     "lost": "He is away up the quay steps. The fish, at least, is not going anywhere, and neither is the banquet.",
-    "prop": 5
+    "prop": 5,
+    "art": "fish-debtor"
    }
   }
  },
@@ -698,7 +703,8 @@
     "name": "The phantom watchman",
     "see": "There: an old Watch helmet, a size too big, going round the corner at a trot.",
     "caught": "“I only wanted to look the part! I carry messages. People get out of the way quicker for a uniform.” The badge on his chest is the lid of a jam jar.",
-    "lost": "Whoever he is, he can run. But you have seen the uniform close up now, and it is thirty years out of date."
+    "lost": "Whoever he is, he can run. But you have seen the uniform close up now, and it is thirty years out of date.",
+    "art": "phantom-watchman"
    }
   }
  },
