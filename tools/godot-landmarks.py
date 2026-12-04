@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Stands the named landmark buildings (art-review/landmarks-v1) in the Godot city.
+
+  python3 tools/godot-landmarks.py
+
+Sites are in tools/godot-landmark-sites.json: front = the map square at the building's front corner,
+size = squares along each front wall. Each landmark takes the place of the ordinary house standing
+there: that house's picture is taken out, the landmark's squares are closed to walking, and its
+picture is stored at 1.5x drawn size. Safe to run again: it first puts back what the last run took
+out (kept in godot/data/landmarks.json).
+"""
+import json, os, glob
+from collections import deque
+import numpy as np
+from PIL import Image
+
+ART = 'art-review/landmarks-v1/'
+OUT = 'godot/assets/city/landmarks/'
+DATA = 'godot/data/landmarks.json'
+CW, CH = 28.0, 14.0
+os.makedirs(OUT, exist_ok=True)
+sites = json.load(open('tools/godot-landmark-sites.json'))
+files = [f for f in sorted(glob.glob('godot/data/city-*.json')) if not f.endswith(('index.json', 'cases.json'))]
+maps = {f: json.load(open(f)) for f in files}
+index = json.load(open('godot/data/city-index.json'))
+
+# ---- put back whatever the last run changed
+if os.path.exists(DATA):
+    old = json.load(open(DATA)).get('undo', {})
+    for f, u in old.get('files', {}).items():
+        if f not in maps: continue
+        m = maps[f]
+        m['sprites'] = [s for s in m['sprites'] if 'landmark' not in s] + u['sprites']
+        m['sprites'].sort(key=lambda s: s.get('order', 0))
+        m['walk'] += u['walk']
+        m['lights'] = [l for l in m.get('lights', []) if l not in u['lights']]
+    for a, cells in old.get('index', {}).items():
+        index['areas'][a]['walk'] += cells
+
+def cell(x, y):
+    u, v = x / CW, y / CH
+    return (round((u + v) / 2), round((v - u) / 2))
+
+walk = set()
+for m in maps.values(): walk |= {tuple(c) for c in m['walk']}
+
+_base = {}
+def front_of(sp):
+    """The map square under a building picture's lowest point, and its rough footprint."""
+    key = (sp['tex'], tuple(sp['src']))
+    if key not in _base:
+        im = Image.open(sp['tex'].replace('res://', 'godot/')).convert('RGBA')
+        s = sp['src']; a = np.asarray(im.crop((s[0], s[1], s[0] + s[2], s[1] + s[3])))[..., 3] > 40
+        ys, xs = np.where(a)
+        _base[key] = None if len(xs) < 50 else (xs.min(), int(np.median(xs[ys >= ys.max() - 2])), xs.max(), ys.max(), ys.min())
+    b = _base[key]
+    if b is None: return None
+    d = sp['dst']; sx, sy = d[2] / sp['src'][2], d[3] / sp['src'][3]
+    lx, cx, rx, by, top = b
+    f = cell(d[0] + cx * sx, d[1] + by * sy - CH)
+    return f, round((cx - lx) * sx / CW), round((rx - cx) * sx / CW), (by - top) * sy
+
+def snap(f):
+    best = None
+    for dx in range(-3, 4):
+        for dy in range(-3, 4):
+            F = (f[0] + dx, f[1] + dy)
+            if F not in walk and (F[0] + 1, F[1]) in walk and (F[0], F[1] + 1) in walk:
+                k = abs(dx) + abs(dy)
+                if best is None or k < best[0]: best = (k, F)
+    return best[1] if best else f
+
+def reach(w, start):
+    seen = {start}; q = deque([start])
+    while q:
+        x, y = q.popleft()
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n in w and n not in seen: seen.add(n); q.append(n)
+    return seen
+
+undo = {'files': {f: {'sprites': [], 'walk': [], 'lights': []} for f in files}, 'index': {}}
+out = []
+order = 900000
+for s in sites:
+    name, F, n = s['name'], tuple(s['front']), s['size']
+    day = Image.open(ART + name + '.webp').convert('RGBA')
+    ax, ay = 64 + 56 * n, day.height - 64
+    if s.get('mirror'):
+        day = day.transpose(Image.FLIP_LEFT_RIGHT); ax = day.width - ax
+    box = day.getbbox()
+    crop = day.crop(box)
+    small = crop.resize((round(crop.width * .75), round(crop.height * .75)), Image.LANCZOS)
+    small.save(OUT + name + '.webp', 'WEBP', quality=90, method=6)
+    px, py = CW * (F[0] - F[1]), CH * (F[0] + F[1]) + CH          # the front corner on the ground
+    dst = [px - ax * .5 + box[0] * .5, py - ay * .5 + box[1] * .5, crop.width * .5, crop.height * .5]
+    cells = {(x, y) for x in range(F[0] - n + 1, F[0] + 1) for y in range(F[1] - n + 1, F[1] + 1)}
+    sprite = {'tex': 'res://assets/city/landmarks/' + name + '.webp', 'src': [0, 0, small.width, small.height],
+              'dst': [round(v, 2) for v in dst], 'flat': False, 'order': order, 'landmark': name}
+    order += 1
+    lights = [[round(px - CW * n / 2, 1), round(py - CH * n / 2 + 16, 1)], [round(px + CW * n / 2, 1), round(py - CH * n / 2 + 16, 1)]]
+    gone = 0
+    for f, m in maps.items():
+        b = m['bounds']
+        if not (dst[0] < b[2] and dst[0] + dst[2] > b[0] and dst[1] < b[3] and dst[1] + dst[3] > b[1]): continue
+        keep = []
+        for sp in m['sprites']:
+            hit = False
+            if not sp.get('flat') and sp['dst'][2] < 1000 and 'landmark' not in sp:
+                r = front_of(sp)
+                if r and r[1] >= 2 and r[2] >= 2 and snap(r[0]) in cells:
+                    assert r[1] <= 7 and r[2] <= 7 and r[3] <= 480, (name, 'would remove something big', sp['tex'])
+                    hit = True
+            if hit: undo['files'][f]['sprites'].append(sp); gone += 1
+            else: keep.append(sp)
+        m['sprites'] = keep + [sprite]
+        shut = [c for c in m['walk'] if tuple(c) in cells]
+        undo['files'][f]['walk'] += shut
+        m['walk'] = [c for c in m['walk'] if tuple(c) not in cells]
+        m.setdefault('lights', []).extend(lights); undo['files'][f]['lights'] += lights
+    for a, area in index['areas'].items():
+        shut = [c for c in area['walk'] if tuple(c) in cells]
+        if shut:
+            undo['index'].setdefault(a, []).extend(shut)
+            area['walk'] = [c for c in area['walk'] if tuple(c) not in cells]
+    # where you stand to look at it: outside the middle of the left-front wall (the door side)
+    stand = (F[0] - n // 2, F[1] + 2) if not s.get('mirror') else (F[0] + 2, F[1] - n // 2)
+    out.append({'name': name, 'label': s['label'], 'street': s['street'], 'front': list(F), 'size': n, 'stand': list(stand),
+                'pos': [round(px, 1), round(py - CH * n, 1)], 'lift': round(max(0.0, (py - CH * n) - dst[1] - 30), 1)})
+    print(f"{name}: at {F}, took out {gone} picture(s), closed {len(cells & walk)} walked square(s)")
+
+after = set()
+for m in maps.values(): after |= {tuple(c) for c in m['walk']}
+start = (127, 134)
+start = min(after, key=lambda c: abs(c[0] - start[0]) + abs(c[1] - start[1]))
+lost = len(reach(walk, start)) - len(reach(after, start)) - len(walk - after)
+assert lost <= 0, f'{lost} squares can no longer be reached'
+for st in out: assert tuple(st['stand']) in after, (st['name'], 'nowhere to stand')
+for f, m in maps.items(): json.dump(m, open(f, 'w'))
+json.dump(index, open('godot/data/city-index.json', 'w'))
+undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}
+json.dump({'landmarks': out, 'undo': undo}, open(DATA, 'w'))
+print('ok:', len(out), 'landmarks; streets still joined up')

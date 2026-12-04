@@ -2415,6 +2415,7 @@ func _tick_clock(delta: float) -> void:
 		_tick_far_goal(delta)
 		_tick_spot_choice(delta)
 		_move_walkers(delta)
+		_tick_landmarks()
 		_last_pos = player.position
 	var gg = _game()
 	if gg != null and gg.active() != null and not talking():
@@ -5127,6 +5128,48 @@ func _world_tag(at: Vector2, text: String) -> Node2D:
 	add_child(n)
 	incident_tags.append(n)
 	return n
+
+
+var landmark_list: Array = []      # the named buildings: {label, pos, tag}
+var _landmarks_read := false
+
+
+func _tick_landmarks() -> void:
+	## A named building's name hangs over its front corner while you are near it, and fades as you leave.
+	if not _landmarks_read:
+		_landmarks_read = true
+		var path := "res://data/landmarks.json"
+		if FileAccess.file_exists(path):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				for l in parsed.get("landmarks", []):
+					landmark_list.append({"label": str(l["label"]), "pos": Vector2(l["pos"][0], l["pos"][1]), "lift": minf(float(l.get("lift", 0.0)), 230.0), "tag": null})
+	for l in landmark_list:
+		var gap: float = player.position.distance_to(l["pos"])
+		var tag = l["tag"]
+		if gap > 620.0:
+			if tag != null and is_instance_valid(tag):
+				tag.queue_free()
+			l["tag"] = null
+			continue
+		if tag == null or not is_instance_valid(tag):
+			var n := Node2D.new()
+			n.position = l["pos"]
+			n.z_index = 214
+			var text := Label.new()
+			text.text = l["label"]
+			text.add_theme_font_override("font", load("res://scripts/ui.gd").serif())
+			text.add_theme_font_size_override("font_size", 16)
+			text.add_theme_color_override("font_color", Color("fff1c9"))
+			text.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
+			text.add_theme_constant_override("outline_size", 6)
+			n.add_child(text)
+			text.reset_size()
+			text.position = Vector2(-text.size.x / 2.0, -text.size.y - float(l["lift"]))
+			add_child(n)
+			l["tag"] = n
+			tag = n
+		(tag as Node2D).modulate.a = clampf((560.0 - gap) / 220.0, 0.0, 1.0)
 
 
 func _clear_tags() -> void:
