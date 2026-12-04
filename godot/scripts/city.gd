@@ -475,6 +475,7 @@ func _stream(delta: float) -> void:
 	if changed:
 		_parts_changed(false)
 	_move_far_people()
+	_refresh_street_life()
 
 
 func _move_far_people() -> void:
@@ -671,13 +672,51 @@ func _clear(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
-func walk_to(world: Vector2) -> void:
+var far_goal = null         # somewhere clicked beyond the streets laid out so far: keep going till you get there
+var far_wait := 0.0
+var far_tries := 0
+
+
+func _tick_far_goal(delta: float) -> void:
+	if far_goal == null:
+		return
+	if not route.is_empty():
+		far_tries = 0
+		return
+	far_wait -= delta
+	if far_wait > 0.0 or _busy():
+		return
+	far_wait = 0.4
+	far_tries += 1
+	if player.position.distance_to(far_goal) < 60.0 or far_tries > 30:
+		far_goal = null
+		return
+	walk_to(far_goal, true)
+
+
+func walk_to(world: Vector2, keep_far := false) -> void:
 	## Walk the player to a spot: straight lines where the way is clear, and if
 	## the spot itself can't be reached, the nearest place to it that can.
 	var from := to_cell(player.position)
 	if not walkable.has(from):
 		from = _near_walkable(from, 6)
 	var want := to_cell(world)
+	if not keep_far:
+		far_goal = null
+		far_tries = 0
+	if not walkable.has(want) and not walkable.has(_near_walkable(want, 10)):
+		# Past the streets on the ground just now: head along the way there, and carry on as more arrives.
+		var far = Districts.spot_anywhere(want, 6)
+		if far != null:
+			var last = null
+			for c in Districts.path(from, far):
+				if not walkable.has(c) or not _same_piece(from, c):
+					break
+				last = c
+			if last != null and last != from:
+				far_goal = to_world(far)
+				want = last
+				world = to_world(last)
 	# Straight to the square if it is street; otherwise to the nearest bit of street to it.
 	var best := want if walkable.has(want) else _near_walkable(want, 10)
 	var pts: Array = pathfind(from, best) if walkable.has(best) else []
@@ -936,6 +975,7 @@ func _process(delta: float) -> void:
 	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0) * (1.12 if _has("boots") else 1.0)
 	if dir != Vector2.ZERO:
 		pending = null
+		far_goal = null
 		beyond = null
 		mouse_walking = false
 		route.clear()
@@ -2312,6 +2352,7 @@ func _tick_clock(delta: float) -> void:
 		_stream(delta)
 		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
 		_tick_incident()
+		_tick_far_goal(delta)
 		_tick_spot_choice(delta)
 		_move_walkers(delta)
 		_last_pos = player.position
@@ -4053,9 +4094,37 @@ func _add_critter(kind: String, sheet: String, cell: Vector2i, foot: Vector2, vi
 	return c
 
 
-func _add_street_life() -> void:
+var life_home := Vector2(INF, INF)
+
+
+func _refresh_street_life() -> void:
+	## Cats, pigeons, the beggar and the stallholders belong to the streets round you: as you
+	## walk on, the ones left far behind go and new ones are found ahead, out of sight.
+	if life_home.x == INF:
+		life_home = player.position
+		return
+	if player.position.distance_to(life_home) < 1300.0:
+		return
+	life_home = player.position
+	for c in critters.duplicate():
+		var n = c["node"]
+		if not is_instance_valid(n) or (n as Node2D).position.distance_to(player.position) > 1000.0:
+			if is_instance_valid(n):
+				n.queue_free()
+			critters.erase(c)
+	_add_street_life(true)
+	for k in carts.duplicate():
+		var kn = k["node"]
+		if is_instance_valid(kn) and (kn as Node2D).position.distance_to(player.position) > 2400.0:
+			kn.queue_free()
+			carts.erase(k)
+
+
+func _add_street_life(ahead := false) -> void:
 	var here := to_cell(player.position)
 	var walls := _wall_cells(here, 26)
+	if ahead:
+		walls = walls.filter(func(c): return not _on_screen(to_world(c), 60.0))
 	walls.shuffle()
 	var m := mood()
 	# A beggar on his usual corner (not on the smart streets), a cat or two, pigeons in the open.
@@ -4064,7 +4133,7 @@ func _add_street_life() -> void:
 	for i in (2 if m == "rough" else 1):
 		if not walls.is_empty():
 			_add_critter("cat", "street-cat", Vector2i(64, 96), Vector2(32, 88), 35.0, 15.0, walls.pop_back())
-	var open: Array = cart_cells.keys().filter(func(c): return Vector2(c - here).length() < 26.0 and Vector2(c - here).length() > 5.0)
+	var open: Array = cart_cells.keys().filter(func(c): return Vector2(c - here).length() < 26.0 and Vector2(c - here).length() > 5.0 and not (ahead and _on_screen(to_world(c), 60.0)))
 	open.shuffle()
 	for i in mini(3, open.size()):
 		_add_critter("pigeons", "street-pigeons", Vector2i(96, 128), Vector2(48, 120), 28.0, 13.0, open[i])
@@ -4074,6 +4143,11 @@ func _add_street_life() -> void:
 			var n := str(d["name"]).to_lower()
 			if n.contains("market") or n.contains("provision") or n.contains("butcher") or n.contains("bakery"):
 				var spot := _near_walkable(Vector2i(d["cell"][0], d["cell"][1]) + Vector2i(2, 1), 3)
+				# Only the ones on the streets round you, one to a door, and never appearing while you look.
+				if Vector2(spot - here).length() > 34.0 or (ahead and _on_screen(to_world(spot), 60.0)):
+					continue
+				if critters.any(func(c): return c["kind"] == "stallholder" and Vector2(c["cell"] - spot).length() < 3.0):
+					continue
 				_add_critter("stallholder", "street-stallholder", Vector2i(128, 160), Vector2(64, 152), 104.0, 56.0, spot)
 	# Children playing chase (not after dark, not in the Shades).
 	if night_amount() < 0.5 and m != "rough" and open.size() > 4:
