@@ -141,29 +141,27 @@ static func area_of(at: Vector2i) -> String:
 	return best_for(spot) if spot != null else ""
 
 
+static var _grid: AStarGrid2D
+
+
 static func path(from: Vector2i, to: Vector2i) -> Array:
 	## The way on foot between two squares anywhere in the city (squares, in order).
 	_load()
 	if not _union.has(from) or not _union.has(to):
 		return []
-	var prev := {to: to}       # searched from the far end, so the result reads forwards
-	var queue: Array = [to]
-	var i := 0
-	while i < queue.size():
-		var c: Vector2i = queue[i]
-		i += 1
-		if c == from:
-			break
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + d
-			if _union.has(n) and not prev.has(n):
-				prev[n] = c
-				queue.append(n)
-	if not prev.has(from):
+	if _grid == null:
+		# One search grid for the whole city, built the first time a way is asked for.
+		_grid = AStarGrid2D.new()
+		_grid.region = Rect2i(-8, -8, 336, 400)
+		_grid.cell_size = Vector2(1, 1)
+		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+		_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+		_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+		_grid.update()
+		_grid.fill_solid_region(_grid.region, true)
+		for c in _union:
+			if _grid.region.has_point(c):
+				_grid.set_point_solid(c, false)
+	if not _grid.region.has_point(from) or not _grid.region.has_point(to):
 		return []
-	var out: Array = [from]
-	var at := from
-	while at != to:
-		at = prev[at]
-		out.append(at)
-	return out
+	return Array(_grid.get_id_path(from, to))

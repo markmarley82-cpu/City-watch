@@ -226,7 +226,8 @@ func _part_files(id: String) -> Array:
 	return paths.keys()
 
 
-var requested := {}        # districts whose pictures are being read, or have been and are waiting
+var requested := {}        # districts whose pictures are being read ahead of you
+var load_queue: Array = []  # [district, picture path] still to read, a few each frame
 
 
 func _drop_stale_requests() -> void:
@@ -234,34 +235,50 @@ func _drop_stale_requests() -> void:
 	for id in requested.keys():
 		if stream_want.has(id) or loaded.has(id) or adding.get("id", "") == id:
 			continue
-		var waiting := false
-		for path in _part_files(id):
-			if not _asked.has(path):
-				continue
-			if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				waiting = true
-				continue
-			ResourceLoader.load_threaded_get(path)      # take it and let it go
-			_asked.erase(path)
-		if not waiting:
-			requested.erase(id)
-			_kept.erase(id)
+		load_queue = load_queue.filter(func(x): return x[0] != id)
+		requested.erase(id)
+		_kept.erase(id)
 
 
 func _request_part(id: String) -> void:
-	## Start reading a district's pictures in the background.
+	## Queue a district's pictures to be read, ground first.
+	if requested.has(id):
+		return
 	requested[id] = true
-	for path in _part_files(id):
-		if not (_kept.get(id, {}) as Dictionary).has(path) and not _asked.has(path) and ResourceLoader.exists(path):
-			_asked[path] = true
-			ResourceLoader.load_threaded_request(path)
+	# Only what will actually be drawn: its ground, and the buildings nobody else has put up already.
+	var d: Dictionary = _district_data(id)
+	var need := {}
+	for t in d["ground"]:
+		need[t["file"]] = true
+	for sp in d["sprites"]:
+		var dst: Array = sp["dst"]
+		if not sprite_nodes.has("%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]):
+			need[sp["tex"]] = true
+	for path in need:
+		if not (_kept.get(id, {}) as Dictionary).has(path) and ResourceLoader.exists(path):
+			load_queue.append([id, path])
+
+
+func _load_some() -> void:
+	## Read pictures for the streets ahead, a few milliseconds' worth each frame, on the main
+	## thread. (Reading them on another thread makes the renderer complain and can leave a
+	## picture blank for a moment, which is a black patch in the street.)
+	if load_queue.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	while not load_queue.is_empty() and Time.get_ticks_usec() - t0 < 4000:
+		var item: Array = load_queue.pop_front()
+		if not _kept.has(item[0]):
+			_kept[item[0]] = {}
+		if not _kept[item[0]].has(item[1]):
+			_kept[item[0]][item[1]] = load(item[1])
 
 
 func _part_ready(id: String) -> bool:
-	for path in _part_files(id):
-		if (_kept.get(id, {}) as Dictionary).has(path):
-			continue
-		if _asked.has(path) and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED:
+	if not requested.has(id):
+		return true
+	for x in load_queue:
+		if x[0] == id:
 			return false
 	return true
 
@@ -334,11 +351,6 @@ func _add_step(budget: int) -> void:
 	parts = loaded.keys()
 	adding = {}
 	requested.erase(id)
-	# Pictures read for buildings another district had already drawn are not needed: let them go.
-	for path in _part_files(id):
-		if _asked.has(path) and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			ResourceLoader.load_threaded_get(path)
-			_asked.erase(path)
 
 
 func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
@@ -451,6 +463,7 @@ func _stream(delta: float) -> void:
 	## The city comes and goes round you as you walk. Nothing is rebuilt, so nothing jumps.
 	if OS.has_feature("web") or not built or player == null:
 		return
+	_load_some()
 	# Work in hand is done a little every frame, so no single frame carries it all.
 	if not adding.is_empty():
 		_add_step(45)
