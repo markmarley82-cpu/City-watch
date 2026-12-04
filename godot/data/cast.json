@@ -213,6 +213,15 @@
    "walks": false,
    "wide": 142
   },
+  "barrow-man": {
+   "foot": [
+    148,
+    425
+   ],
+   "visible": 325,
+   "walks": true,
+   "wide": 187
+  },
   "bonded-warehouse": {
    "foot": [
     154,
@@ -303,6 +312,15 @@
    "walks": false,
    "wide": 162
   },
+  "drawings-man": {
+   "foot": [
+    137,
+    425
+   ],
+   "visible": 315,
+   "walks": true,
+   "wide": 147
+  },
   "drayman": {
    "foot": [
     150,
@@ -329,6 +347,15 @@
    "visible": 340,
    "walks": true,
    "wide": 210
+  },
+  "fish-debtor": {
+   "foot": [
+    148,
+    424
+   ],
+   "visible": 333,
+   "walks": true,
+   "wide": 211
   },
   "fish-vendor": {
    "foot": [
@@ -464,6 +491,15 @@
    "visible": 340,
    "walks": true,
    "wide": 157
+  },
+  "lad-red-cap": {
+   "foot": [
+    154,
+    424
+   ],
+   "visible": 283,
+   "walks": true,
+   "wide": 121
   },
   "lantern-and-quill-bookshop": {
    "foot": [
@@ -653,6 +689,15 @@
    "visible": 340,
    "walks": true,
    "wide": 135
+  },
+  "phantom-watchman": {
+   "foot": [
+    157,
+    425
+   ],
+   "visible": 300,
+   "walks": true,
+   "wide": 127
   },
   "post-office-hall": {
    "foot": [
@@ -878,6 +923,15 @@
    "visible": 340,
    "walks": true,
    "wide": 168
+  },
+  "tight-coat-man": {
+   "foot": [
+    144,
+    425
+   ],
+   "visible": 319,
+   "walks": true,
+   "wide": 156
   },
   "timber-repair-workshop": {
    "foot": [
