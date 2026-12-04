@@ -90,9 +90,9 @@
     153,
     427
    ],
-   "visible": 419,
+   "visible": 399,
    "walks": true,
-   "wide": 259
+   "wide": 276
   },
   "partner-nobby": {
    "foot": [
@@ -417,7 +417,7 @@
     428
    ],
    "visible": 340,
-   "walks": false,
+   "walks": true,
    "wide": 126
   },
   "guild-lord-downey": {
@@ -632,9 +632,9 @@
     153,
     427
    ],
-   "visible": 419,
+   "visible": 399,
    "walks": true,
-   "wide": 259
+   "wide": 276
   },
   "partner-nobby": {
    "foot": [
@@ -651,7 +651,7 @@
     428
    ],
    "visible": 340,
-   "walks": false,
+   "walks": true,
    "wide": 135
   },
   "post-office-hall": {
@@ -831,7 +831,7 @@
     428
    ],
    "visible": 340,
-   "walks": false,
+   "walks": true,
    "wide": 146
   },
   "smithy": {
@@ -930,7 +930,7 @@
     428
    ],
    "visible": 340,
-   "walks": false,
+   "walks": true,
    "wide": 148
   },
   "worried-mother": {
