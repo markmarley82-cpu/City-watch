@@ -606,7 +606,7 @@
      "worker"
     ],
     "place": "netshack",
-    "who": "ship-chandler",
+    "who": "rig-owner",
     "far": 9,
     "name": "The rig’s owner",
     "task": "The rig’s owner: go and have a word.",
@@ -648,7 +648,7 @@
      "crews"
     ],
     "place": "quay",
-    "who": "butcher",
+    "who": "tavern-worker",
     "length": 22,
     "name": "The man who took the fish",
     "see": "Somebody is watching you from the corner: the bloke who squared his debt with a fish. He sees you see him, and then he isn’t there.",

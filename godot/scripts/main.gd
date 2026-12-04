@@ -608,6 +608,7 @@ func _open_city(at_door: String) -> void:
 		var mid: Vector2i = load("res://scripts/districts.gd").centre(to_area)
 		city_area = to_area
 		_open_city("cell:%d,%d" % [mid.x, mid.y]))
+	city.area_changed.connect(func(to_area: String): city_area = to_area)
 	city.cross.connect(func(to_area: String, cell: Vector2i, goal):
 		# Walked off the edge of this district's ground: carry on in the next.
 		city_area = to_area

@@ -27,7 +27,7 @@ static func sheet(kind: String, name: String) -> Dictionary:
 	_load()
 	var m: Dictionary = _data[kind][name]
 	return {"path": "res://assets/cast/%s/%s.webp" % [kind, name], "cell": CELL,
-		"foot": Vector2(float(m["foot"][0]), float(m["foot"][1])), "visible": float(m["visible"])}
+		"foot": Vector2(float(m["foot"][0]), float(m["foot"][1])), "visible": float(m["visible"]), "walks": bool(m.get("walks", true))}
 
 
 static func for_path(path: String, prefer := "street"):

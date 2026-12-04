@@ -1,9 +1,5 @@
 extends SceneTree
-## Walking a long way across the city: the ground is re-laid around you with no cut and no jump.
-func _grab() -> Image:
-	await RenderingServer.frame_post_draw
-	return root.get_texture().get_image()
-
+## Walking right across the city: the street is never rebuilt, you never jump, the view never leaves you.
 func _initialize() -> void:
 	await process_frame
 	var game = root.get_node("Game")
@@ -16,40 +12,60 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 5: await process_frame
 	main.city_area = "watch-square"
-	var t0 := Time.get_ticks_msec()
 	main._open_city("cell:136,158")
-	print("first build ms ", Time.get_ticks_msec() - t0, " parts ", main.city.parts)
-	for i in 15: await process_frame
-	var dir := OS.get_environment("SHOTS_DIR")
-	for round in 3:
-		var c = main.city
-		c.since_incident = -1e9
-		for p in c.people: p["node"].visible = false
-		for i in 30: await process_frame
-		var before: Image = await _grab()
-		var pos: Vector2 = c.player.position
-		c.home_pos = pos - Vector2(1600, 0)
-		c.cross_cool = 0.0
-		var t1 := Time.get_ticks_msec()
-		for i in 5:
-			await process_frame
-			if main.city != c: break
-		var ms := Time.get_ticks_msec() - t1
-		var n = main.city
-		for p in n.people: p["node"].visible = false
-		var after: Image = await _grab()
-		var a := before.duplicate(); a.resize(192, 108); var b := after.duplicate(); b.resize(192, 108)
-		var sum := 0.0
-		for y in 108:
-			for x in 192:
-				var p: Color = a.get_pixel(x, y); var q: Color = b.get_pixel(x, y)
-				sum += absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)
-		before.save_png("%s/seam-%d-a.png" % [dir, round]); after.save_png("%s/seam-%d-b.png" % [dir, round])
-		print("re-laid ", n != c, " ", ms, " ms  parts ", n.parts, "  player moved ", snappedf(n.player.position.distance_to(pos), 0.1), " px  picture change ", snappedf(sum / (192.0 * 108.0 * 3.0), 0.0001))
-		# and a real walk on, well past the next hand-over
-		var D = load("res://scripts/districts.gd")
-		var goal: Vector2i = D.spot_anywhere([Vector2i(115, 245), Vector2i(62, 250), Vector2i(126, 204)][round], 8)
-		main.city_area = D.best_for(goal, "")
-		main._open_city("cell:%d,%d" % [goal.x, goal.y])
+	for i in 30: await process_frame
+	var first = main.city
+	print("start parts ", first.parts)
+	var D = load("res://scripts/districts.gd")
+	var fails := 0
+	var changes := 0
+	var worst_jump := 0.0
+	var worst_cam := 0.0
+	var worst_ms := 0
+	var seen_parts := {}
+	for stop in [Vector2i(115, 245), Vector2i(62, 250), Vector2i(72, 62), Vector2i(136, 158)]:
+		var goal: Vector2i = D.spot_anywhere(stop, 8)
+		var way: Array = D.path(first.to_cell(first.player.position), goal)
+		var k := 0
+		Input.action_press("run")
+		while k < way.size() - 1:
+			k = mini(k + 5, way.size() - 1)
+			var c = main.city
+			if c != first:
+				print("FAIL the street was rebuilt"); fails += 1; first = c
+			c.since_incident = -1e9
+			c.skip_talk()
+			if not c.walkable.has(way[k]):
+				# not on the ground yet: wait for it to arrive
+				for i in 600:
+					await process_frame
+					if c.walkable.has(way[k]): break
+				if not c.walkable.has(way[k]):
+					print("FAIL the street ahead never arrived at ", way[k], " parts ", c.parts); fails += 1; break
+			c.walk_to(c.to_world(way[k]))
+			var last: Vector2 = c.player.position
+			var parts_before: int = c.parts.hash()
+			for i in 900:
+				var t := Time.get_ticks_msec()
+				await process_frame
+				var ms := Time.get_ticks_msec() - t
+				worst_ms = maxi(worst_ms, ms)
+				var step: float = c.player.position.distance_to(last)
+				worst_jump = maxf(worst_jump, step)
+				last = c.player.position
+				worst_cam = maxf(worst_cam, c.camera.get_screen_center_position().distance_to(c.player.position))
+				if c.parts.hash() != parts_before:
+					parts_before = c.parts.hash()
+					changes += 1
+					for id in c.parts: seen_parts[id] = true
+				if c.route.is_empty(): break
+		Input.action_release("run")
+		var end: Vector2i = main.city.to_cell(main.city.player.position)
+		print("reached ", end, " (wanted ", goal, ")  area ", main.city_area, "  parts down ", main.city.parts.size(), "  people ", main.city.people.size())
+		if Vector2(end - goal).length() > 8: fails += 1
+	print("districts added or dropped ", changes, " times; ", seen_parts.size(), " different districts seen")
+	print("biggest step in one frame ", snappedf(worst_jump, 0.1), " px;  view furthest from you ", snappedf(worst_cam, 0.1), " px;  slowest frame ", worst_ms, " ms")
+	if worst_jump > 40.0 or worst_cam > 140.0 or changes < 4: fails += 1
+	print("FAILS ", fails)
 	game.reset()
 	quit()

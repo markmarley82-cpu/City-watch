@@ -34,7 +34,15 @@ for kind, pattern in (('street', '*.webp'), ('combat', 'combat/*.webp')):
             print('EMPTY', kind, name); continue
         # Feet: the middle of the lowest band of the figure.
         low = im.crop((0, box[3] - 24, CELL[0], box[3])).split()[3].point(lambda a: 255 if a > 40 else 0).getbbox()
-        cast[kind][name] = {'visible': box[3] - box[1], 'foot': [round((low[0] + low[2]) / 2), box[3] - 4], 'wide': box[2] - box[0]}
+        # Does the walk row really walk? Compare the legs of neighbouring walk frames.
+        import numpy as np
+        arr = np.array(im).astype(int)
+        moves = []
+        for i in range(6):
+            a = arr[448 + 300:896, i * 320:(i + 1) * 320]; b = arr[448 + 300:896, ((i + 1) % 6) * 320:((i + 1) % 6 + 1) * 320]
+            m = (a[..., 3] > 40) | (b[..., 3] > 40)
+            moves.append(float(np.abs(a[..., :3] - b[..., :3])[m].mean()) if m.any() else 0.0)
+        cast[kind][name] = {'visible': box[3] - box[1], 'foot': [round((low[0] + low[2]) / 2), box[3] - 4], 'wide': box[2] - box[0], 'walks': sum(moves) / 6 > 8.0}
         shutil.copyfile(f, os.path.join(OUT, kind, name + '.webp'))
 n = 0
 for f in glob.glob(os.path.join(SRC, 'portraits/*.webp')):

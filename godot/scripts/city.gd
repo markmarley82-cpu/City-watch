@@ -96,6 +96,8 @@ func _warm_neighbours() -> void:
 	if OS.has_feature("web"):
 		return
 	var near: Array = Districts.links(area)
+	if not OS.has_feature("web"):
+		return      # on a PC the streets ahead are read as you walk (see _stream)
 	if parts.size() > 1:
 		# Whatever could be wanted the next time the ground is laid out, a walk away in any direction.
 		near = []
@@ -145,26 +147,23 @@ var home_pos := Vector2.ZERO
 var parts: Array = []
 
 
-func _merged(city_name: String, start_door: String) -> Dictionary:
-	## One city, no joins: this district and every one near enough to see or walk
-	## into, laid on the same ground. They were all painted from the same map.
-	var d0: Dictionary = _district_data(city_name)
+signal area_changed(to_area: String)
+
+var loaded := {}            # district id -> what it put on the street
+var sprite_nodes := {}      # a building's place on the map -> its node and which districts drew it
+var walk_count := {}        # square -> how many loaded districts have it
+var door_ids := {}
+var light_keys := {}
+var stream_pos := Vector2(INF, INF)
+var stream_wait := 0.0
+var stream_want: Array = []
+var built := false
+
+
+func _wanted_parts(first: String, at: Vector2) -> Array:
+	## As few districts as will cover the streets within reach of a spot, most useful first.
 	if OS.has_feature("web"):
-		parts = [city_name]
-		return d0.duplicate()
-	var at: Vector2
-	if carry != null:
-		at = carry["pos"]
-	elif start_door.begins_with("cell:"):
-		var xy := start_door.substr(5).split(",")
-		at = to_world(Vector2i(int(xy[0]), int(xy[1])))
-	else:
-		at = to_world(Districts.centre(city_name))
-		for d in d0["doors"]:
-			if d["id"] == start_door:
-				at = to_world(Vector2i(d["cell"][0], d["cell"][1]))
-	home_pos = at
-	# Take as few districts as will cover the streets within reach, most useful first.
+		return [first]
 	var want := Rect2(at - Vector2(2300, 1300), Vector2(4600, 2600))
 	var need := {}
 	var has := {}
@@ -180,10 +179,23 @@ func _merged(city_name: String, start_door: String) -> Dictionary:
 				mine.append(c)
 				need[c] = true
 		has[id] = mine
-	parts = [city_name]
-	for c in has.get(city_name, []):
-		need.erase(c)
-	has.erase(city_name)
+	var out: Array = []
+	# What is already down stays first choice, so the set does not churn as you walk.
+	var order: Array = [first] + loaded.keys()
+	for id in order:
+		if has.has(id) and not out.has(id):
+			var useful: bool = id == first
+			for c in has[id]:
+				if need.has(c):
+					useful = true
+					break
+			if useful:
+				for c in has[id]:
+					need.erase(c)
+				out.append(id)
+			has.erase(id)
+	if not out.has(first):
+		out.push_front(first)
 	while not need.is_empty() and not has.is_empty():
 		var best := ""
 		var gain := 0
@@ -195,90 +207,73 @@ func _merged(city_name: String, start_door: String) -> Dictionary:
 			if n > gain:
 				gain = n
 				best = id
-		if best == "" or gain < 1:
+		if best == "":
 			break
 		for c in has[best]:
 			need.erase(c)
 		has.erase(best)
-		parts.append(best)
-	var out := {"name": d0["name"], "walk": [], "doors": [], "lights": [], "ground": [], "sprites": [], "bounds": (d0["bounds"] as Array).duplicate()}
-	var seen_cell := {}
-	var seen_door := {}
-	var seen_light := {}
-	var seen_sprite := {}
-	for id in parts:
-		var d: Dictionary = _district_data(id)
-		var b: Array = d["bounds"]
-		out["bounds"] = [minf(out["bounds"][0], b[0]), minf(out["bounds"][1], b[1]), maxf(out["bounds"][2], b[2]), maxf(out["bounds"][3], b[3])]
-		for c in d["walk"]:
-			var k := Vector2i(c[0], c[1])
-			if not seen_cell.has(k):
-				seen_cell[k] = true
-				out["walk"].append(c)
-		for dr in d["doors"]:
-			if not seen_door.has(dr["id"]):
-				seen_door[dr["id"]] = true
-				out["doors"].append(dr)
-		for l in d.get("lights", []):
-			var lk := Vector2i(int(l[0]) / 6, int(l[1]) / 6)
-			if not seen_light.has(lk):
-				seen_light[lk] = true
-				out["lights"].append(l)
-		for t in d["ground"]:
-			var t2: Dictionary = t.duplicate()
-			t2["area"] = id
-			out["ground"].append(t2)
-		for sp in d["sprites"]:
-			var dst: Array = sp["dst"]
-			var sk := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
-			if not seen_sprite.has(sk):
-				seen_sprite[sk] = true
-				var sp2: Dictionary = sp.duplicate()
-				sp2["area"] = id
-				out["sprites"].append(sp2)
+		out.append(best)
 	return out
 
 
-func build(city_name: String, start_door := "watch") -> void:
-	var _t0 := Time.get_ticks_msec()
-	data = _merged(city_name, start_door)
-	if OS.get_environment("BUILD_TIMES") != "": print("  merged ", Time.get_ticks_msec() - _t0)
-	for id in parts:
-		_kept_order.erase(id)
-		_kept_order.append(id)
-	while _kept_order.size() > (2 if OS.has_feature("web") else 27):
-		_kept.erase(_kept_order.pop_front())
-	for c in data["walk"]:
-		walkable[Vector2i(c[0], c[1])] = true
-	area = city_name
-	doors = data["doors"].duplicate(true)
-	for e in data.get("exits", []):
-		doors.append({"id": "exit:" + str(e["to"]), "name": e["name"], "cell": e["cell"], "arrive": e["arrive"], "exit": true})
+func _part_files(id: String) -> Array:
+	var d: Dictionary = _district_data(id)
+	var paths := {}
+	for t in d["ground"]:
+		paths[t["file"]] = true
+	for sp in d["sprites"]:
+		paths[sp["tex"]] = true
+	return paths.keys()
 
-	for t in data["ground"]:
+
+func _request_part(id: String) -> void:
+	## Start reading a district's pictures in the background.
+	for path in _part_files(id):
+		if not (_kept.get(id, {}) as Dictionary).has(path) and not _asked.has(path) and ResourceLoader.exists(path):
+			_asked[path] = true
+			ResourceLoader.load_threaded_request(path)
+
+
+func _part_ready(id: String) -> bool:
+	for path in _part_files(id):
+		if (_kept.get(id, {}) as Dictionary).has(path):
+			continue
+		if _asked.has(path) and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED:
+			return false
+	return true
+
+
+func _add_part(id: String) -> void:
+	## Lay one district on the ground beside whatever is already there.
+	if loaded.has(id):
+		return
+	var d: Dictionary = _district_data(id)
+	var rec := {"ground": [], "keys": [], "cells": []}
+	for t in d["ground"]:
 		var s := Sprite2D.new()
-		s.texture = _picture(str(t.get("area", city_name)), t["file"])
+		s.texture = _picture(id, t["file"])
 		s.centered = false
 		s.position = Vector2(t["x"], t["y"])
 		s.z_index = -100
 		add_child(s)
-
-	actors = Node2D.new()
-	actors.y_sort_enabled = true
-	# Figures are drawn far smaller than they were painted: smooth them, don't let them sparkle.
-	actors.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	actors.child_entered_tree.connect(_settle_figure)
-	add_child(actors)
-	var cache := {}
-	for sp in data["sprites"]:
-		var tex: Texture2D = cache.get(sp["tex"])
+		rec["ground"].append(s)
+	for c in d["walk"]:
+		var cell := Vector2i(c[0], c[1])
+		walk_count[cell] = int(walk_count.get(cell, 0)) + 1
+		walkable[cell] = true
+		rec["cells"].append(cell)
+	for sp in d["sprites"]:
+		var dst: Array = sp["dst"]
+		var key := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
+		rec["keys"].append(key)
+		if sprite_nodes.has(key):
+			sprite_nodes[key]["owners"] += 1
+			continue
+		var tex: Texture2D = _picture(id, sp["tex"])
 		if tex == null:
-			tex = _picture(str(sp.get("area", city_name)), sp["tex"])
-			cache[sp["tex"]] = tex
-		if tex == null:
+			rec["keys"].pop_back()
 			continue
 		var src: Array = sp["src"]
-		var dst: Array = sp["dst"]
 		var region := AtlasTexture.new()
 		region.atlas = tex
 		region.region = Rect2(src[0], src[1], src[2], src[3])
@@ -286,9 +281,12 @@ func build(city_name: String, start_door := "watch") -> void:
 		s.texture = region
 		s.centered = false
 		s.scale = Vector2(dst[2] / maxf(1.0, src[2]), dst[3] / maxf(1.0, src[3]))
-		if sp["flat"]:
+		var node: Node = s
+		var entry = null
+		if sp["flat"] or _is_deck(dst):
+			# Flat things, and anything you walk on top of (a bridge), lie under everybody's feet.
 			s.position = Vector2(dst[0], dst[1])
-			s.z_index = -50
+			s.z_index = -50 if sp["flat"] else -45
 			add_child(s)
 		else:
 			# Sort by the middle of its ground footprint: in this 2:1 view a
@@ -300,11 +298,189 @@ func build(city_name: String, start_door := "watch") -> void:
 			s.position = Vector2(0, dst[1] - sort_y)
 			holder.add_child(s)
 			actors.add_child(holder)
+			node = holder
 			if dst[3] > 70:
-				tall.append([s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])])
+				entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
+				tall.append(entry)
+		sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry}
+	for dr in d["doors"]:
+		if not door_ids.has(dr["id"]):
+			door_ids[dr["id"]] = true
+			var dd: Dictionary = (dr as Dictionary).duplicate(true)
+			doors.append(dd)
+			if built:
+				_add_door_mark(dd)
+	for l in d.get("lights", []):
+		var lk := Vector2i(int(l[0]) / 6, int(l[1]) / 6)
+		if not light_keys.has(lk):
+			light_keys[lk] = true
+			data["lights"].append(l)
+			if built:
+				_add_lamp(l)
+	loaded[id] = rec
+	parts = loaded.keys()
+
+
+func _is_deck(dst: Array) -> bool:
+	## Is this something people walk across and not a building? The only things
+	## painted this wide in one piece are the river bridges.
+	return dst[2] >= 1000.0
+
+
+func _remove_part(id: String) -> void:
+	if not loaded.has(id):
+		return
+	var rec: Dictionary = loaded[id]
+	for n in rec["ground"]:
+		n.queue_free()
+	for key in rec["keys"]:
+		var e: Dictionary = sprite_nodes[key]
+		e["owners"] -= 1
+		if int(e["owners"]) <= 0:
+			if e["tall"] != null:
+				tall.erase(e["tall"])
+			(e["node"] as Node).queue_free()
+			sprite_nodes.erase(key)
+	for cell in rec["cells"]:
+		var n: int = int(walk_count.get(cell, 1)) - 1
+		if n <= 0:
+			walk_count.erase(cell)
+			walkable.erase(cell)
+		else:
+			walk_count[cell] = n
+	loaded.erase(id)
+	_kept.erase(id)        # let the pictures go; they are read again in the background if you come back
+	parts = loaded.keys()
+
+
+func _parts_changed() -> void:
+	## The streets on the ground have changed: redo what is worked out from them.
+	var b: Array = []
+	for id in loaded:
+		var x: Array = _district_data(id)["bounds"]
+		b = x.duplicate() if b.is_empty() else [minf(b[0], x[0]), minf(b[1], x[1]), maxf(b[2], x[2]), maxf(b[3], x[3])]
+	data["bounds"] = b
+	if camera != null:
+		camera.limit_left = int(b[0])
+		camera.limit_top = int(b[1])
+		camera.limit_right = int(b[2])
+		camera.limit_bottom = int(b[3])
+	_piece.clear()
+	_label_pieces()
+	if built:
+		_find_cart_runs()
+		_build_minimap_texture()
+		if minimap != null:
+			minimap.queue_redraw()
+
+
+func _stream(delta: float) -> void:
+	## The city comes and goes round you as you walk. Nothing is rebuilt, so nothing jumps.
+	if OS.has_feature("web") or not built or player == null:
+		return
+	stream_wait -= delta
+	if stream_wait > 0.0:
+		return
+	stream_wait = 0.25
+	var here := _near_walkable(to_cell(player.position))
+	if player.position.distance_to(stream_pos) > 320.0:
+		stream_pos = player.position
+		var home: String = Districts.best_for(here, "")
+		if home == "":
+			home = area
+		stream_want = _wanted_parts(home, player.position)
+		for id in stream_want:
+			if not loaded.has(id):
+				_request_part(id)
+		if home != area:
+			area = home
+			area_changed.emit(area)
+			if place_label != null:
+				place_label.text = _place_name()
+			var g = _game()
+			if g != null:
+				var visited: Array = g.state.get("visited", [])
+				if not visited.has(area):
+					visited.append(area)
+					g.state["visited"] = visited
+	var changed := false
+	# One district at a time, and only once its pictures are read, so there is no stall.
+	for id in stream_want:
+		if not loaded.has(id) and _part_ready(id):
+			_add_part(id)
+			changed = true
+			break
+	if not changed:
+		var keep := Rect2(player.position - Vector2(3400, 2000), Vector2(6800, 4000))
+		for id in loaded.keys():
+			if stream_want.has(id) or id == area:
+				continue
+			var x: Array = _district_data(id)["bounds"]
+			if not Rect2(x[0], x[1], x[2] - x[0], x[3] - x[1]).intersects(keep):
+				_remove_part(id)
+				changed = true
+				break
+	if changed:
+		_parts_changed()
+	_move_far_people()
+
+
+func _move_far_people() -> void:
+	## Folk you have left a long way behind turn up again on the streets ahead, out of sight.
+	for p in people:
+		var node: Node2D = p["node"]
+		if node.position.distance_to(player.position) < 1700.0 or p.get("talking", 0.0) > 0.0:
+			continue
+		for tries in 12:
+			var ang := randf() * TAU
+			var c: Vector2i = _near_walkable(to_cell(player.position + Vector2(cos(ang), sin(ang) * 0.6) * randf_range(950.0, 1400.0)))
+			if walkable.has(c) and to_world(c).distance_to(player.position) > 800.0:
+				node.position = to_world(c)
+				node.visible = true
+				p["home"] = c
+				p["route"] = []
+				p["wait"] = randf_range(0.5, 3.0)
+				p.erase("errand")
+				p["inside"] = 0.0
+				break
+
+
+func build(city_name: String, start_door := "watch") -> void:
+	var _t0 := Time.get_ticks_msec()
+	var d0: Dictionary = _district_data(city_name)
+	area = city_name
+	var at: Vector2 = to_world(Districts.centre(city_name))
+	if carry != null:
+		at = carry["pos"]
+	elif start_door.begins_with("cell:"):
+		var xy := start_door.substr(5).split(",")
+		at = to_world(Vector2i(int(xy[0]), int(xy[1])))
+	else:
+		for d in d0["doors"]:
+			if d["id"] == start_door:
+				at = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+	home_pos = at
+	data = {"name": d0["name"], "walk": d0["walk"], "doors": [], "lights": [], "bounds": (d0["bounds"] as Array).duplicate(), "exits": d0.get("exits", []) if OS.has_feature("web") else []}
+	actors = Node2D.new()
+	actors.y_sort_enabled = true
+	# Figures are drawn far smaller than they were painted: smooth them, don't let them sparkle.
+	actors.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	actors.child_entered_tree.connect(_settle_figure)
+	add_child(actors)
+	for id in _wanted_parts(city_name, at):
+		_add_part(id)
+	stream_want = loaded.keys()
+	for e in data.get("exits", []):
+		doors.append({"id": "exit:" + str(e["to"]), "name": e["name"], "cell": e["cell"], "arrive": e["arrive"], "exit": true})
+	if OS.has_feature("web"):
+		while _kept.size() > 2:
+			for k in _kept.keys():
+				if k != city_name:
+					_kept.erase(k)
+					break
 
 	if OS.get_environment("BUILD_TIMES") != "": print("  sprites ", Time.get_ticks_msec() - _t0, " n ", data["sprites"].size())
-	_label_pieces()
+	_parts_changed()
 	if OS.get_environment("BUILD_TIMES") != "": print("  pieces ", Time.get_ticks_msec() - _t0)
 	_find_cart_runs()
 	if OS.get_environment("BUILD_TIMES") != "": print("  carts ", Time.get_ticks_msec() - _t0)
@@ -326,8 +502,7 @@ func build(city_name: String, start_door := "watch") -> void:
 		carry = null
 	home_pos = player.position
 	# Street folk keep to the streets around you, not the whole of what's loaded.
-	for c in data["walk"]:
-		var wc := Vector2i(c[0], c[1])
+	for wc in walkable:
 		var off: Vector2 = to_world(wc) - player.position
 		if parts.size() <= 1 or (absf(off.x) < 2300.0 and absf(off.y) < 1300.0):
 			walk_cells.append(wc)
@@ -367,6 +542,8 @@ func build(city_name: String, start_door := "watch") -> void:
 	if OS.get_environment("BUILD_TIMES") != "": print("  to ui ", Time.get_ticks_msec() - _t0)
 	_build_ui()
 	if OS.get_environment("BUILD_TIMES") != "": print("  done ", Time.get_ticks_msec() - _t0)
+	built = true
+	stream_pos = player.position
 
 
 # ---------------------------------------------------------------- cells
@@ -642,25 +819,7 @@ func _e() -> String:
 	return "[%s]  " % _k("interact")
 
 
-var _angle_test := false
-var _v_down := false
-
-
-func _try_angle_test() -> void:
-	## V swaps you between the usual figure and the high-angle test drawing, to compare on a real street.
-	var down := Input.is_physical_key_pressed(KEY_V)
-	if down and not _v_down and is_instance_valid(player_sprite):
-		_angle_test = not _angle_test
-		var Looks = load("res://scripts/looks.gd")
-		var g = get_tree().root.get_node_or_null("Game")
-		var tex: Texture2D = load("res://assets/cast/pilot-topdown-recruit.webp") if _angle_test else Looks.room_sheet(Looks.current(g), _player_armoured)
-		Looks.set_room_atlas(player_sprite.sprite_frames, tex)
-		_gain("High-angle test figure" if _angle_test else "Usual figure", Color("ffd36b"), 0.0)
-	_v_down = down
-
-
 func _process(delta: float) -> void:
-	_try_angle_test()
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	var was_talking := talking()
@@ -983,16 +1142,20 @@ func _ring(radius: float, colour: Color) -> Node2D:
 func _add_door_marks() -> void:
 	## A faint ring on the cobbles at every door you can use, and a brighter one for pointing.
 	for d in doors:
-		if not _is_open(d):
-			continue
-		var mark := _ring(26.0, Color(1.0, 0.86, 0.5, 0.2) if not d.get("exit", false) else Color(0.6, 0.9, 1.0, 0.25))
-		mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
-		mark.z_index = -40
-		add_child(mark)
+		_add_door_mark(d)
 	hover_ring = _ring(28.0, Color(1.0, 0.9, 0.55, 0.42))
 	hover_ring.z_index = -39
 	hover_ring.visible = false
 	add_child(hover_ring)
+
+
+func _add_door_mark(d: Dictionary) -> void:
+	if not _is_open(d):
+		return
+	var mark := _ring(26.0, Color(1.0, 0.86, 0.5, 0.2) if not d.get("exit", false) else Color(0.6, 0.9, 1.0, 0.25))
+	mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+	mark.z_index = -40
+	add_child(mark)
 
 
 func _update_hover() -> void:
@@ -1213,18 +1376,8 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 	if moved.length() > 0.01:
 		last_dir = moved.normalized()
 	var here := to_cell(player.position)
-	if parts.size() > 1:
-		# Everything near is already on the ground. Far enough from where it was
-		# laid out, lay it out again around here: same spot, same view, no cut.
-		var off: Vector2 = player.position - home_pos
-		if (absf(off.x) > 1500.0 or absf(off.y) > 850.0) and job.is_empty() and incident_stage == "" and lost_child == null:
-			var to0 := Districts.best_for(_near_walkable(here), "")
-			if to0 != "":
-				cross_cool = 1.0
-				save_where()
-				carry = {"pos": player.position}
-				cross.emit(to0, here, route[route.size() - 1] if not route.is_empty() else null)
-		return
+	if not OS.has_feature("web"):
+		return      # on a PC there are no edges: see _stream
 	# Clicked somewhere past the edge and walked as far as this district goes?
 	if beyond != null and route.is_empty():
 		var goal: Vector2 = beyond
@@ -1931,20 +2084,10 @@ func _add_lights() -> void:
 	tex.height = 256
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_lamp_tex = tex
+	_lamp_add = add
 	for p in data.get("lights", []):
-		var pool := Sprite2D.new()   # the pool of light on the cobbles
-		pool.texture = tex
-		pool.material = add
-		pool.position = Vector2(p[0], p[1] + 64)
-		pool.scale = Vector2(0.95, 0.48)
-		pool.set_meta("pool", true)
-		glow_layer.add_child(pool)
-		var lamp := Sprite2D.new()   # the lantern itself
-		lamp.texture = tex
-		lamp.material = add
-		lamp.position = Vector2(p[0], p[1])
-		lamp.scale = Vector2(0.22, 0.22) if fancy_light else Vector2(0.16, 0.16)
-		glow_layer.add_child(lamp)
+		_add_lamp(p)
 	lantern_glow = Sprite2D.new()
 	lantern_glow.texture = tex
 	lantern_glow.material = add
@@ -1956,6 +2099,30 @@ func _add_lights() -> void:
 		var a = get_tree().root.get_node_or_null("Audio")
 		if a != null:
 			a.scene("night")
+
+
+var _lamp_tex: Texture2D
+var _lamp_add: CanvasItemMaterial
+
+
+func _add_lamp(p) -> void:
+	var pool := Sprite2D.new()   # the pool of light on the cobbles
+	pool.texture = _lamp_tex
+	pool.material = _lamp_add
+	pool.position = Vector2(p[0], p[1] + 64)
+	pool.scale = Vector2(0.95, 0.48)
+	pool.set_meta("pool", true)
+	glow_layer.add_child(pool)
+	var lamp := Sprite2D.new()   # the lantern itself
+	lamp.texture = _lamp_tex
+	lamp.material = _lamp_add
+	lamp.position = Vector2(p[0], p[1])
+	lamp.scale = Vector2(0.22, 0.22) if fancy_light else Vector2(0.16, 0.16)
+	glow_layer.add_child(lamp)
+	if built:
+		pool.modulate.a = night_amount()
+		lamp.modulate.a = night_amount()
+		pool.visible = not fancy_light
 
 
 func _apply_light() -> void:
@@ -2001,6 +2168,7 @@ func _tick_clock(delta: float) -> void:
 	_tick_talk(delta)
 	_case_witnesses(delta)
 	if player != null:
+		_stream(delta)
 		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
 		_tick_incident()
 		_last_pos = player.position
@@ -3071,6 +3239,8 @@ func _tick_meet() -> void:
 	var spr: AnimatedSprite2D = fig.get_child(0)
 	spr.flip_h = player.position.x > fig.position.x
 	if fig.position.distance_to(player.position) > 70.0:
+		if not fig.get_meta("walks", true):
+			return      # no walking frames painted for this one yet: he stands and waits rather than slides
 		# He has seen you too, and comes to meet you: nobody waits about like a signpost.
 		job["think"] = float(job.get("think", 0.0)) - get_process_delta_time()
 		if float(job["think"]) <= 0.0:
@@ -3788,6 +3958,9 @@ const CART_DRIVERS := {"ale": ["drayman"], "market": ["hawker", "carter-woman"],
 
 
 func _find_cart_runs() -> void:
+	cart_cells.clear()
+	cart_stops.clear()
+	cart_gates.clear()
 	for c in walkable:
 		var room := true
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
@@ -4130,6 +4303,7 @@ func _figure(sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, he
 	spr.scale = Vector2.ONE * (height / visible_px)
 	spr.play("idle")
 	var n := Node2D.new()
+	n.set_meta("walks", swap == null or bool(swap.get("walks", true)))
 	n.add_child(spr)
 	actors.add_child(n)
 	return n

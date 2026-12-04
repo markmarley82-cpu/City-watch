@@ -10,6 +10,7 @@
     428
    ],
    "visible": 339,
+   "walks": true,
    "wide": 187
   },
   "dockworker-combat-painted": {
@@ -18,6 +19,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 236
   },
   "dwarf-combat": {
@@ -26,6 +28,7 @@
     426
    ],
    "visible": 236,
+   "walks": true,
    "wide": 155
   },
   "opening-collector": {
@@ -34,6 +37,7 @@
     427
    ],
    "visible": 339,
+   "walks": true,
    "wide": 248
   },
   "opening-hobb": {
@@ -42,6 +46,7 @@
     428
    ],
    "visible": 339,
+   "walks": true,
    "wide": 215
   },
   "opening-lookout": {
@@ -50,6 +55,7 @@
     427
    ],
    "visible": 338,
+   "walks": true,
    "wide": 194
   },
   "partner-angua": {
@@ -58,6 +64,7 @@
     423
    ],
    "visible": 330,
+   "walks": true,
    "wide": 141
   },
   "partner-carrot": {
@@ -66,6 +73,7 @@
     428
    ],
    "visible": 365,
+   "walks": true,
    "wide": 196
   },
   "partner-cheery": {
@@ -74,6 +82,7 @@
     428
    ],
    "visible": 235,
+   "walks": true,
    "wide": 133
   },
   "partner-detritus": {
@@ -82,6 +91,7 @@
     427
    ],
    "visible": 419,
+   "walks": true,
    "wide": 276
   },
   "partner-nobby": {
@@ -90,6 +100,7 @@
     428
    ],
    "visible": 270,
+   "walks": true,
    "wide": 119
   },
   "recruit-dwarf": {
@@ -98,6 +109,7 @@
     428
    ],
    "visible": 240,
+   "walks": true,
    "wide": 143
   },
   "recruit-dwarf-plate": {
@@ -106,6 +118,7 @@
     428
    ],
    "visible": 240,
+   "walks": true,
    "wide": 143
   },
   "recruit-human": {
@@ -114,6 +127,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 154
   },
   "recruit-human-dark": {
@@ -122,6 +136,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 151
   },
   "recruit-human-dark-plate": {
@@ -130,6 +145,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 151
   },
   "recruit-human-female": {
@@ -138,6 +154,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 155
   },
   "recruit-human-female-plate": {
@@ -146,6 +163,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 155
   },
   "recruit-human-plate": {
@@ -154,6 +172,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 154
   },
   "recruit-troll": {
@@ -162,6 +181,7 @@
     428
    ],
    "visible": 419,
+   "walks": true,
    "wide": 262
   },
   "recruit-troll-plate": {
@@ -170,6 +190,7 @@
     428
    ],
    "visible": 419,
+   "walks": true,
    "wide": 262
   },
   "rig-owner": {
@@ -178,6 +199,7 @@
     425
    ],
    "visible": 339,
+   "walks": true,
    "wide": 223
   }
  },
@@ -188,6 +210,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 142
   },
   "bonded-warehouse": {
@@ -196,6 +219,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 96
   },
   "butcher": {
@@ -204,6 +228,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 176
   },
   "cobbler": {
@@ -212,6 +237,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 148
   },
   "cooper": {
@@ -220,6 +246,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 142
   },
   "cooper-workshop": {
@@ -228,6 +255,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 113
   },
   "corner-bakery": {
@@ -236,6 +264,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 173
   },
   "corner-provision-shop": {
@@ -244,6 +273,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 135
   },
   "curry-house": {
@@ -252,6 +282,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 162
   },
   "dibbler": {
@@ -260,6 +291,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 139
   },
   "dock-warehouse": {
@@ -268,6 +300,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 162
   },
   "drayman": {
@@ -276,6 +309,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 199
   },
   "dwarf": {
@@ -284,6 +318,7 @@
     426
    ],
    "visible": 236,
+   "walks": true,
    "wide": 155
   },
   "farmer": {
@@ -292,6 +327,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 210
   },
   "fish-vendor": {
@@ -300,6 +336,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 202
   },
   "foul-ole-ron": {
@@ -308,6 +345,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 252
   },
   "gaspode": {
@@ -316,6 +354,7 @@
     428
    ],
    "visible": 112,
+   "walks": true,
    "wide": 134
   },
   "goblin": {
@@ -324,6 +363,7 @@
     428
    ],
    "visible": 200,
+   "walks": true,
    "wide": 118
   },
   "guild-alchemists-assistant": {
@@ -332,6 +372,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 147
   },
   "guild-archives": {
@@ -340,6 +381,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 170
   },
   "guild-bakers-worker": {
@@ -348,6 +390,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 182
   },
   "guild-boggis": {
@@ -356,6 +399,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 162
   },
   "guild-butchers-worker": {
@@ -364,6 +408,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 188
   },
   "guild-lawyers-clerk": {
@@ -372,6 +417,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 126
   },
   "guild-lord-downey": {
@@ -380,6 +426,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 153
   },
   "guild-musicians-clerk": {
@@ -388,6 +435,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 150
   },
   "guild-queen-molly": {
@@ -396,6 +444,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 180
   },
   "guild-whiteface": {
@@ -404,6 +453,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 164
   },
   "igor": {
@@ -412,6 +462,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 157
   },
   "lantern-and-quill-bookshop": {
@@ -420,6 +471,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 111
   },
   "lodging": {
@@ -428,6 +480,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 177
   },
   "lost-child": {
@@ -436,6 +489,7 @@
     428
    ],
    "visible": 225,
+   "walks": true,
    "wide": 83
   },
   "market-hall": {
@@ -444,6 +498,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 139
   },
   "mended-drum-taproom": {
@@ -452,6 +507,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 162
   },
   "moist-von-lipwig": {
@@ -460,6 +516,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 135
   },
   "netmenders-shack": {
@@ -468,6 +525,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 135
   },
   "old-crypt": {
@@ -476,6 +534,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 142
   },
   "opening-carter": {
@@ -484,6 +543,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 192
   },
   "opening-clerk": {
@@ -492,6 +552,7 @@
     428
    ],
    "visible": 339,
+   "walks": true,
    "wide": 156
   },
   "opening-trader": {
@@ -500,6 +561,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 262
   },
   "opera-house-foyer": {
@@ -508,6 +570,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 127
   },
   "p3_human_01": {
@@ -516,6 +579,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 138
   },
   "p3_human_02": {
@@ -524,6 +588,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 193
   },
   "palace-waiting-room": {
@@ -532,6 +597,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 115
   },
   "partner-angua": {
@@ -540,6 +606,7 @@
     423
    ],
    "visible": 330,
+   "walks": true,
    "wide": 141
   },
   "partner-carrot": {
@@ -548,6 +615,7 @@
     428
    ],
    "visible": 365,
+   "walks": true,
    "wide": 196
   },
   "partner-cheery": {
@@ -556,6 +624,7 @@
     428
    ],
    "visible": 235,
+   "walks": true,
    "wide": 133
   },
   "partner-detritus": {
@@ -564,6 +633,7 @@
     427
    ],
    "visible": 419,
+   "walks": true,
    "wide": 276
   },
   "partner-nobby": {
@@ -572,6 +642,7 @@
     428
    ],
    "visible": 270,
+   "walks": true,
    "wide": 119
   },
   "pawnbroker": {
@@ -580,6 +651,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 135
   },
   "post-office-hall": {
@@ -588,6 +660,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 101
   },
   "produce-vendor": {
@@ -596,6 +669,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 207
   },
   "quay-lodging": {
@@ -604,6 +678,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 210
   },
   "recruit-dwarf": {
@@ -612,6 +687,7 @@
     428
    ],
    "visible": 240,
+   "walks": true,
    "wide": 143
   },
   "recruit-dwarf-plate": {
@@ -620,6 +696,7 @@
     428
    ],
    "visible": 240,
+   "walks": true,
    "wide": 143
   },
   "recruit-human": {
@@ -628,6 +705,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 154
   },
   "recruit-human-dark": {
@@ -636,6 +714,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 151
   },
   "recruit-human-dark-plate": {
@@ -644,6 +723,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 151
   },
   "recruit-human-female": {
@@ -652,6 +732,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 155
   },
   "recruit-human-female-plate": {
@@ -660,6 +741,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 155
   },
   "recruit-human-plate": {
@@ -668,6 +750,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 154
   },
   "recruit-troll": {
@@ -676,6 +759,7 @@
     428
    ],
    "visible": 419,
+   "walks": true,
    "wide": 262
   },
   "recruit-troll-plate": {
@@ -684,6 +768,7 @@
     428
    ],
    "visible": 419,
+   "walks": true,
    "wide": 262
   },
   "rope-maker": {
@@ -692,6 +777,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 185
   },
   "royal-bank-hall": {
@@ -700,6 +786,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 173
   },
   "royal-mint-floor": {
@@ -708,6 +795,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 183
   },
   "scholar": {
@@ -716,6 +804,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 178
   },
   "sergeant-colon": {
@@ -724,6 +813,7 @@
     424
    ],
    "visible": 335,
+   "walks": true,
    "wide": 192
   },
   "ship-chandler": {
@@ -732,6 +822,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 188
   },
   "small-gods-temple": {
@@ -740,6 +831,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 146
   },
   "smithy": {
@@ -748,6 +840,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 177
   },
   "street-beggar": {
@@ -756,6 +849,7 @@
     428
    ],
    "visible": 258,
+   "walks": true,
    "wide": 168
   },
   "street-children": {
@@ -764,6 +858,7 @@
     428
    ],
    "visible": 225,
+   "walks": true,
    "wide": 175
   },
   "street-stallholder": {
@@ -772,6 +867,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 188
   },
   "tavern-worker": {
@@ -780,6 +876,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 168
   },
   "timber-repair-workshop": {
@@ -788,6 +885,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 179
   },
   "townswoman": {
@@ -796,6 +894,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 197
   },
   "troll": {
@@ -804,6 +903,7 @@
     428
    ],
    "visible": 419,
+   "walks": true,
    "wide": 288
   },
   "upper-room-stationer": {
@@ -812,6 +912,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 128
   },
   "urchin": {
@@ -820,6 +921,7 @@
     428
    ],
    "visible": 225,
+   "walks": true,
    "wide": 99
   },
   "watch-outpost": {
@@ -828,6 +930,7 @@
     428
    ],
    "visible": 340,
+   "walks": false,
    "wide": 148
   },
   "worried-mother": {
@@ -836,6 +939,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 167
   },
   "young-citizen": {
@@ -844,6 +948,7 @@
     428
    ],
    "visible": 340,
+   "walks": true,
    "wide": 148
   }
  }
