@@ -28,7 +28,8 @@
    "say": [
     "A crisp new tag: “Bonded warehouse, the Shades”. Under it, on different string, an old curled label: “Return to the Post Office”.",
     "Two tags. One of them is lying. The seal hasn’t been touched."
-   ]
+   ],
+   "prop": 4
   },
   "ask-post": {
    "say": [
@@ -93,7 +94,8 @@
       "text": "A length of twine, half a biscuit and some sand. No hood, and nowhere to keep one."
      }
     ]
-   }
+   },
+   "prop": 0
   },
   "read-receipt": {
    "search": {
@@ -113,7 +115,8 @@
       "text": "A real name, written by a real person, about a different coat entirely."
      }
     ]
-   }
+   },
+   "prop": 1
   },
   "decide-coat": {
    "auto": "investigate"
@@ -159,7 +162,8 @@
       "text": "New and bright. The other nails in this door gave up shining a generation ago."
      }
     ]
-   }
+   },
+   "prop": 2
   },
   "watch-collector": {
    "watch": {
@@ -206,7 +210,8 @@
       "text": "He folds his arms like a man who has proved something."
      }
     ]
-   }
+   },
+   "prop": 3
   },
   "count-loaves": {
    "search": {
@@ -227,7 +232,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 3
   },
   "decide-bread": {
    "auto": "witness"
@@ -243,7 +249,8 @@
     "name": "The man with the barrow",
     "see": "A man with a barrow has stopped at the corner to see who is asking the net-mender questions. There is flour up both his sleeves. He leaves the barrow and goes.",
     "caught": "“Three loaves a sack! Who misses three loaves a sack?” Twelve people on the quay, as it turns out. You can hear some of them coming.",
-    "lost": "He is gone between the sheds. The barrow isn’t, and it has a hire number painted on the side."
+    "lost": "He is gone between the sheds. The barrow isn’t, and it has a hire number painted on the side.",
+    "prop": 7
    }
   }
  },
@@ -266,7 +273,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 6
   },
   "_case": {
    "finale": {
@@ -283,6 +291,9 @@
     "caught": "You get a hand on the pie. The dog lets go, sits down, and wags as if this had been the plan all along.",
     "lost": "Under a cart, through a fence, and gone, pie and all. At least you have seen the thief."
    }
+  },
+  "decoy": {
+   "prop": 6
   }
  },
  "CW-SC-06": {
@@ -304,7 +315,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 10
   },
   "_case": {
    "finale": {
@@ -317,6 +329,9 @@
     "see": "You reach in past the striking wheel and press the loose pin back into its hole. It clicks. The owner holds their breath, the clock strikes one, and stops at one.",
     "stamp": "FIXED"
    }
+  },
+  "chime": {
+   "prop": 10
   }
  },
  "CW-SC-09": {
@@ -339,7 +354,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 13
   },
   "_case": {
    "finale": {
@@ -373,7 +389,8 @@
       "text": "The same amount of oil booked each week. A lamp that isn’t lit doesn’t drink."
      }
     ]
-   }
+   },
+   "prop": 17
   },
   "_case": {
    "finale": {
@@ -408,7 +425,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 18
   },
   "workshop": {
    "search": {
@@ -429,7 +447,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 19
   },
   "_case": {
    "finale": {
@@ -445,6 +464,9 @@
     "caught": "“I draw what I’m paid to draw! Thirteen teeth, it said, so thirteen teeth I drew.” He holds the roll out at arm’s length. “The name of who paid is on the back.”",
     "lost": "He is gone into the crowd, but he dropped a drawing: a striking wheel, neatly inked, with one tooth too many."
    }
+  },
+  "ledger": {
+   "prop": 17
   }
  },
  "CW-SC-08": {
@@ -466,7 +488,8 @@
       "key": true
      }
     ]
-   }
+   },
+   "prop": 12
   },
   "_case": {
    "finale": {
@@ -506,7 +529,8 @@
       "text": "Neither is pleased to find they agree."
      }
     ]
-   }
+   },
+   "prop": 15
   },
   "route": {
    "trail": {
@@ -514,7 +538,8 @@
     "length": 14,
     "start": "The cart marks are unmistakable in several senses. Follow them, upwind if you can.",
     "task": "Follow the cart tracks"
-   }
+   },
+   "prop": 5
   },
   "_case": {
    "finale": {
@@ -541,7 +566,8 @@
     "length": 15,
     "start": "Muddy wheel marks lead away down the street. Follow them.",
     "task": "Follow the muddy cart tracks"
-   }
+   },
+   "prop": 5
   },
   "_case": {
    "finale": {
@@ -557,7 +583,8 @@
     "task": "The bell-ringer has followed you: tell him.",
     "see": "Someone has been following you through the streets, rather more slowly than you walk. The bell-ringer is leaning on a wall, getting his breath back.",
     "caught": "“Upside down? Full of spoons?” He looks more hurt by that than by the sale. “I’ll fetch a cart. And I’ll find out who signed for it, if I have to ring it outside their window.”",
-    "stamp": "FOUND"
+    "stamp": "FOUND",
+    "prop": 6
    }
   }
  },
@@ -568,7 +595,8 @@
     "length": 13,
     "start": "Blue lights, low on the water, drifting along the quay. Keep them in sight.",
     "task": "Follow the lights along the quay"
-   }
+   },
+   "prop": 8
   },
   "_case": {
    "finale": {
@@ -597,7 +625,8 @@
      "lost": [
       "Gone downriver",
       "He shoves past and is aboard before you can stop him. The blue lights bob away across the channel."
-     ]
+     ],
+     "sheet": "rig-owner"
     }
    }
   }
@@ -609,7 +638,8 @@
     "length": 15,
     "start": "Deep ruts, from a cart carrying something very heavy and rather wet. They go that way.",
     "task": "Follow the cart ruts"
-   }
+   },
+   "prop": 5
   },
   "_case": {
    "finale": {
@@ -623,7 +653,8 @@
     "name": "The man who took the fish",
     "see": "Somebody is watching you from the corner: the bloke who squared his debt with a fish. He sees you see him, and then he isn’t there.",
     "caught": "“He owed me!” How much? “…Four dollars.” It is, everyone agrees, considerably more fish than that.",
-    "lost": "He is away up the quay steps. The fish, at least, is not going anywhere, and neither is the banquet."
+    "lost": "He is away up the quay steps. The fish, at least, is not going anywhere, and neither is the banquet.",
+    "prop": 5
    }
   }
  },
@@ -634,7 +665,8 @@
     "start": "Loiter by the door. In a bookshop that takes no effort at all. Keep back and keep still.",
     "task": "Watch the bookshop door: keep back and stand still",
     "seen": "Too close. The apprentice looks up and pretends to dust something."
-   }
+   },
+   "prop": 11
   },
   "_case": {
    "finale": {
@@ -687,6 +719,9 @@
     "caught": "“The office seal went for mending a month ago. I have been using the spare. Nobody said not to.” He sees your notebook. “Is somebody saying not to?”",
     "stamp": "CHECKED"
    }
+  },
+  "seal": {
+   "prop": 7
   }
  },
  "CW-SC-05": {
@@ -706,6 +741,9 @@
     "caught": "“I held his money till the Watch had been. Thought he might have let them in.” He looks at the doorman’s boots, which are mostly string. “Right. Well. You’ve been. He can have it Friday.”",
     "stamp": "HEARD"
    }
+  },
+  "wagebook": {
+   "prop": 9
   }
  },
  "CW-SC-13": {
@@ -725,6 +763,9 @@
     "caught": "“Six weeks? The fee was approved in the spring.” He goes rather quiet. “It appears nobody sent it. He will be paid today. And then, I trust, he will paint the chin back out.”",
     "stamp": "SETTLED"
    }
+  },
+  "paint": {
+   "prop": 16
   }
  }
 }

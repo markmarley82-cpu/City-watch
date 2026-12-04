@@ -558,10 +558,10 @@ func _play(events: Array) -> void:
 				_pop(target, "Floored!", Color("ffd36b"))
 				_shake(7.0)
 			"warning":
-				_play_anim("partner", "guard")
+				_hoist()
 				_pop("partner", "Piecemaker!", Color("ffb04a"), 60)
-				_shake(14.0)
-				_white_flash()
+				await get_tree().create_timer(0.75).timeout
+				_shake(10.0)
 			"floor_mark":
 				_pop(target, "Opening!", Color("ffd36b"))
 				_spark(target, Color("ffd36b"), 0.9)
@@ -571,10 +571,11 @@ func _play(events: Array) -> void:
 			"stun":
 				_play_anim(target, "hit")
 				_shake(10.0)
-				_spark(target, Color("ffd36b"), 1.2)
+				_fx("hit-stun", holders[target].position - Vector2(0, heights[target] * 0.92), heights[target] / 170.0, 41)
 				_pop(target, "Stunned!", Color("ffd36b"))
 			"guard":
 				_play_anim("you", "guard")
+				_fx("block", holders["you"].position + Vector2(heights["you"] * 0.25, -heights["you"] * 0.6), heights["you"] / 170.0, 41, true)
 				_pop("you", "Guard", Color("9fd0ff"))
 			"item":
 				_pop("you", "+%d stamina" % e["amount"], Color("ffd36b"))
@@ -619,6 +620,8 @@ func _impact(by: String, target: String, amount: int, down: bool) -> void:
 		return
 	_shake(6.0 + minf(amount, 14.0) * 1.6 + (10.0 if down else 0.0))
 	_spark(target, Color("fff1c4"), 0.8 + minf(amount, 14.0) * 0.07 + (0.5 if down else 0.0))
+	if down:
+		_fx("floor-thud", holders[target].position - Vector2(0, 72.0 * heights[target] / 150.0), heights[target] / 150.0, -1)
 	# Knocked back a step, then finds their feet (unless they've gone down).
 	var dir := 1.0
 	if holders.has(by):
@@ -645,46 +648,95 @@ func _dodge(by: String, target: String) -> void:
 	tw.tween_property(holders[target], "position", from, 0.25)
 
 
+static var _fx_frames := {}
+
+
+func _fx(strip: String, at: Vector2, size: float, z := 40, mirror := false) -> void:
+	## One of the painted effect strips (six frames, played once).
+	if not _fx_frames.has(strip):
+		var path := "res://assets/fx/%s.webp" % strip
+		if not ResourceLoader.exists(path):
+			return
+		var frames := SpriteFrames.new()
+		frames.add_animation("go")
+		frames.set_animation_loop("go", false)
+		frames.set_animation_speed("go", 18.0)
+		var tex: Texture2D = load(path)
+		for i in 6:
+			var t := AtlasTexture.new()
+			t.atlas = tex
+			t.region = Rect2(i * 256, 0, 256, 256)
+			frames.add_frame("go", t)
+		_fx_frames[strip] = frames
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = _fx_frames[strip]
+	s.position = at
+	s.scale = Vector2(size, size)
+	s.flip_h = mirror
+	s.z_index = z
+	stage.add_child(s)
+	s.play("go")
+	s.animation_finished.connect(s.queue_free)
+
+
 func _spark(id: String, colour: Color, size: float) -> void:
-	## A burst of lines where the blow lands.
-	var burst := Node2D.new()
-	burst.position = holders[id].position - Vector2(0, heights[id] * 0.6)
-	burst.z_index = 40
-	stage.add_child(burst)
-	for i in 9:
-		var ray := Polygon2D.new()
-		var ang := TAU * i / 9.0 + randf_range(-0.25, 0.25)
-		var far := randf_range(46, 92) * size
-		var side := Vector2(cos(ang + PI / 2), sin(ang + PI / 2)) * 5.0 * size
-		var tip := Vector2(cos(ang), sin(ang))
-		ray.polygon = PackedVector2Array([tip * 14.0 * size + side, tip * far, tip * 14.0 * size - side])
-		ray.color = colour
-		burst.add_child(ray)
-	burst.scale = Vector2(0.4, 0.4)
-	var tw := create_tween()
-	tw.tween_property(burst, "scale", Vector2.ONE, 0.09).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(burst, "modulate:a", 0.0, 0.22).set_delay(0.06)
-	tw.finished.connect(burst.queue_free)
+	## Where the blow lands: green for a counter, otherwise by weight.
+	var at: Vector2 = holders[id].position - Vector2(0, heights[id] * 0.6)
+	var k: float = heights[id] / 170.0
+	var faces_left: bool = holders[id].position.x > view.x * 0.5
+	if colour.g > colour.r:
+		_fx("hit-counter", at, 1.8 * k * size, 40, faces_left)
+	else:
+		_fx("hit-heavy" if size >= 1.3 else "hit-light", at, 1.7 * k * size, 40, faces_left)
 
 
 func _dust(id: String) -> void:
 	## Kicked-up dust at the feet as someone charges in.
-	for i in 5:
-		var puff := Polygon2D.new()
-		var pts := PackedVector2Array()
-		var r := randf_range(9, 18)
-		for k in 10:
-			pts.append(Vector2(cos(TAU * k / 10.0), sin(TAU * k / 10.0) * 0.6) * r)
-		puff.polygon = pts
-		puff.color = Color(0.85, 0.78, 0.62, 0.5)
-		puff.position = holders[id].position + Vector2(randf_range(-26, 26), randf_range(-6, 6))
-		puff.z_index = -1
-		stage.add_child(puff)
-		var tw := create_tween()
-		tw.tween_property(puff, "position", puff.position + Vector2(randf_range(-30, 30), randf_range(-34, -12)), 0.45)
-		tw.parallel().tween_property(puff, "scale", Vector2(1.8, 1.8), 0.45)
-		tw.parallel().tween_property(puff, "modulate:a", 0.0, 0.45)
-		tw.finished.connect(puff.queue_free)
+	var k: float = heights[id] / 170.0
+	_fx("dust-step", holders[id].position - Vector2(0, 72.0 * 0.9 * k), 0.9 * k, -1, holders[id].position.x > view.x * 0.5)
+
+
+func _hoist() -> void:
+	## Detritus unslings the Piecemaker and levels it. Nobody fires anything.
+	var path := "res://assets/cast/combat/partner-detritus-piecemaker.webp"
+	if not holders.has("partner") or not ResourceLoader.exists(path):
+		_play_anim("partner", "guard")
+		return
+	var body: AnimatedSprite2D = sprites["partner"]
+	var frames := SpriteFrames.new()
+	frames.add_animation("up")
+	frames.set_animation_loop("up", false)
+	frames.set_animation_speed("up", 7.0)
+	frames.add_animation("hold")
+	frames.set_animation_loop("hold", true)
+	frames.set_animation_speed("hold", 3.0)
+	var tex: Texture2D = load(path)
+	for i in 6:
+		var t := AtlasTexture.new()
+		t.atlas = tex
+		t.region = Rect2(i * 480, 0, 480, 448)
+		if i < 5:
+			frames.add_frame("up", t)
+		if i >= 4:
+			frames.add_frame("hold", t)
+	var bow := AnimatedSprite2D.new()
+	bow.sprite_frames = frames
+	bow.centered = false
+	bow.offset = -Vector2(240, 432)
+	bow.scale = body.scale
+	bow.flip_h = body.flip_h
+	holders["partner"].add_child(bow)
+	body.visible = false
+	bow.play("up")
+	bow.animation_finished.connect(func():
+		if bow.animation == "up":
+			bow.play("hold")
+			_fx("warning-flare", holders["partner"].position + Vector2(heights["partner"] * 0.55, -heights["partner"] * 0.5), heights["partner"] / 150.0, 45))
+	get_tree().create_timer(2.6).timeout.connect(func():
+		if is_instance_valid(bow):
+			bow.queue_free()
+		if is_instance_valid(body):
+			body.visible = true)
 
 
 func _white_flash() -> void:

@@ -283,6 +283,9 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 			if act["team"] == "foe":
 				act["name"] = str(cf.get("name", act["name"]))
 		fight.logic.scene["intro"] = str(cf.get("intro", fight.logic.scene["intro"]))
+		if cf.has("sheet"):
+			for foe in fight.logic.scene["foes"]:
+				foe["sheet"] = "res://assets/cast/combat/%s.webp" % str(cf["sheet"])
 		var res: Dictionary = fight.logic.scene["results"]
 		res["won"] = cf.get("won", res["won"])
 		for k in ["escaped", "fled", "lost"]:

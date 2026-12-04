@@ -55,7 +55,7 @@ var panel_box: VBoxContainer
 var incidents
 var bridge
 var marker: Node2D
-var arrow: Polygon2D
+var arrow: Node2D
 var task_label: Label
 var runner: Node2D = null
 var runner_route: Array = []
@@ -338,18 +338,17 @@ func build(city_name: String, start_door := "watch") -> void:
 	bridge = load("res://scripts/bridge_case.gd").new(get_tree().root.get_node("Game"))
 	marker = Node2D.new()
 	marker.z_index = 200
-	var gem := Polygon2D.new()
-	gem.polygon = PackedVector2Array([Vector2(0, -16), Vector2(11, 0), Vector2(0, 16), Vector2(-11, 0)])
-	gem.color = Color(1.0, 0.82, 0.35, 0.95)
+	var HudArt = load("res://scripts/ui.gd")
+	var gem := Sprite2D.new()
+	gem.texture = HudArt.pointer(false)
+	gem.scale = Vector2(0.5, 0.5)
+	gem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	gem.position = Vector2(0, -86)
 	marker.add_child(gem)
-	var ring := Polygon2D.new()
-	var rp := PackedVector2Array()
-	for i in 24:
-		var t := TAU * i / 24.0
-		rp.append(Vector2(cos(t) * 30, sin(t) * 12))
-	ring.polygon = rp
-	ring.color = Color(1.0, 0.8, 0.3, 0.28)
+	var ring := Sprite2D.new()
+	ring.texture = HudArt.ground_ring()
+	ring.scale = Vector2(0.6, 0.6)
+	ring.modulate.a = 0.85
 	marker.add_child(ring)
 	add_child(marker)
 	camera = Camera2D.new()
@@ -929,7 +928,7 @@ func _shut_for_night(d: Dictionary) -> bool:
 
 var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
 var pending = null       # what you clicked, acted on when you get there
-var hover_ring: Polygon2D
+var hover_ring: Node2D
 var hover_label: Label
 var hovered_sprite: CanvasItem = null
 var save_timer := 0.0
@@ -940,14 +939,26 @@ func _mouse() -> Vector2:
 	return fake_mouse if fake_mouse != null else get_global_mouse_position()
 
 
-func _ring(radius: float, colour: Color) -> Polygon2D:
-	var ring := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 28:
-		var t := TAU * i / 28.0
-		pts.append(Vector2(cos(t) * radius, sin(t) * radius * 0.5))
-	ring.polygon = pts
-	ring.color = colour
+func _ring(radius: float, colour: Color) -> Node2D:
+	## A ring on the ground: the painted chalk ring, or a soft shadow when it is dark.
+	var ring := Sprite2D.new()
+	if colour.r < 0.2 and colour.g < 0.2:
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(1.0, 0.5)
+		var gr := Gradient.new()
+		gr.set_color(0, Color(0, 0, 0, colour.a * 1.6))
+		gr.set_color(1, Color(0, 0, 0, 0))
+		g.gradient = gr
+		g.width = 64
+		g.height = 64
+		ring.texture = g
+		ring.scale = Vector2(radius / 26.0, radius / 52.0)
+		return ring
+	ring.texture = load("res://scripts/ui.gd").ground_ring()
+	ring.scale = Vector2(radius / 58.0, radius / 58.0)
+	ring.modulate = Color(colour.r, colour.g, colour.b, minf(1.0, colour.a * 2.6))
 	return ring
 
 
@@ -1342,6 +1353,9 @@ func _towards(target: Vector2i) -> Vector2i:
 	return last
 
 
+var _trail_dot: Texture2D = load("res://scripts/ui.gd").ground_ring()
+
+
 func _add_trail() -> void:
 	## Gold dots along the cobbles from you to wherever the marker is.
 	trail = Node2D.new()
@@ -1351,7 +1365,7 @@ func _add_trail() -> void:
 		for i in range(2, trail_pts.size(), 2):
 			var p := trail_pts[i]
 			var fade := 0.9 if i > 4 else 0.4
-			trail.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -5), p + Vector2(10, 0), p + Vector2(0, 5), p + Vector2(-10, 0)]), Color(1.0, 0.86, 0.35, fade)))
+			trail.draw_texture_rect(_trail_dot, Rect2(p - Vector2(13, 7), Vector2(26, 13)), false, Color(1, 1, 1, fade)))
 	_build_minimap_texture()
 
 
@@ -1457,6 +1471,15 @@ func _add_minimap(root: Control) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and (not _busy()):
 			_map_click(minimap.size, e.position))
 	frame.add_child(minimap)
+	var rim := Panel.new()
+	rim.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").frame_style())
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rim.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	rim.offset_left = frame.offset_left - 10
+	rim.offset_top = frame.offset_top - 10
+	rim.offset_right = frame.offset_right + 10
+	rim.offset_bottom = frame.offset_bottom + 10
+	root.add_child(rim)
 
 
 func show_map(whole_city := false) -> void:
@@ -2315,16 +2338,16 @@ func _pin_at(where: Vector2, colour: Color) -> void:
 	if job_pin == null:
 		job_pin = Node2D.new()
 		job_pin.z_index = 210
-		var tri := Polygon2D.new()
-		tri.polygon = PackedVector2Array([Vector2(-11, -26), Vector2(11, -26), Vector2(0, -6)])
+		var tri := Sprite2D.new()
+		tri.scale = Vector2(0.45, 0.45)
+		tri.position = Vector2(0, -26)
 		job_pin.add_child(tri)
-		var rim := Line2D.new()
-		rim.points = PackedVector2Array([Vector2(-11, -26), Vector2(11, -26), Vector2(0, -6), Vector2(-11, -26)])
-		rim.width = 2.5
-		rim.default_color = Color(0.1, 0.07, 0.04, 0.9)
-		job_pin.add_child(rim)
 		add_child(job_pin)
-	(job_pin.get_child(0) as Polygon2D).color = colour
+	# Red for someone you are after, gold for anything else.
+	var hot := colour.r > 0.9 and colour.g < 0.7
+	if job_pin.get_meta("hot", null) != hot:
+		job_pin.set_meta("hot", hot)
+		(job_pin.get_child(0) as Sprite2D).texture = load("res://scripts/ui.gd").pointer(hot)
 	job_pin.visible = true
 	job_pin.position = where + Vector2(0, -44.0 + 5.0 * sin(Time.get_ticks_msec() / 180.0))
 
@@ -2393,18 +2416,19 @@ func _start_trail(s: Dictionary, place: String, t: Dictionary) -> void:
 		m.z_index = -38
 		var along: Vector2 = (to_world(path[i]) - to_world(path[i - 1])).normalized()
 		var side := Vector2(-along.y, along.x)
-		for k in [-1.0, 1.0]:
-			var blob := Polygon2D.new()
-			var pts := PackedVector2Array()
-			for j in 10:
-				var ang := TAU * j / 10.0
-				pts.append(along * cos(ang) * (15.0 if kind != "light" else 8.0) + side * sin(ang) * (4.5 if kind != "light" else 8.0))
-			blob.polygon = pts
-			blob.position = side * k * (9.0 if kind != "light" else 0.0)
-			blob.color = {"mud": Color(0.42, 0.26, 0.1, 0.92), "rut": Color(0.05, 0.04, 0.03, 0.85), "light": Color(0.5, 0.82, 1.0, 0.95)}[kind]
-			m.add_child(blob)
-			if kind == "light":
-				break
+		var mark := Sprite2D.new()
+		var mt := AtlasTexture.new()
+		mt.atlas = load("res://assets/props/evidence-sheet.webp")
+		var mi := 8 if kind == "light" else 5      # the blue lantern, or the cart ruts
+		mt.region = Rect2((mi % 7) * 256, (mi / 7) * 256, 256, 256)
+		mark.texture = mt
+		mark.scale = Vector2(0.13, 0.13) if kind == "light" else Vector2(0.2, 0.2)
+		if kind != "light":
+			mark.flip_h = along.x * along.y < 0.0
+			mark.modulate = Color(1, 1, 1, 0.9) if kind == "rut" else Color(1.0, 0.9, 0.78, 0.95)
+		else:
+			mark.position = Vector2(0, -8)
+		m.add_child(mark)
 		add_child(m)
 		marks.append(m)
 	job = {"kind": "trail", "scene": s, "place": place, "path": path, "marks": marks, "i": 0, "task": str(t.get("task", "Follow the trail"))}
@@ -2645,7 +2669,7 @@ const WITNESS_SHEETS := [["post office", "post-office-hall"], ["warehouse clerk"
 	["porter", "produce-vendor"], ["driver", "drayman"], ["apprentice", "young-citizen"], ["dealer", "pawnbroker"],
 	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["river", "rope-maker"],
 	["boat", "ship-chandler"], ["regular", "tavern-worker"], ["pigment", "apothecary"], ["bell", "small-gods-temple"],
-	["collector", "opening-collector"], ["doorman", "opera-house-foyer"], ["desk officer", "watch-outpost"], ["carrot", "partner-carrot"]]
+	["collector", "opening-collector"], ["doorman", "opera-house-foyer"], ["desk officer", "watch-outpost"], ["carrot", "partner-carrot"], ["colon", "sergeant-colon"]]
 
 
 static func _chunks(text: String, limit := 210) -> Array:
@@ -2752,15 +2776,7 @@ func _build_talk() -> void:
 		return
 	var UI = load("res://scripts/ui.gd")
 	talk_box = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.97, 0.93, 0.8, 0.98)
-	sb.border_color = Color("3a2a16")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(16)
-	sb.shadow_color = Color(0, 0, 0, 0.45)
-	sb.shadow_size = 10
-	talk_box.add_theme_stylebox_override("panel", sb)
+	talk_box.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").bubble_style())
 	talk_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	talk_box.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -2837,7 +2853,7 @@ func _case_witnesses(delta: float) -> void:
 		var off := _offer()
 		if not off.is_empty() and not witness_figs.has("__giver"):
 			var gc = _case_cell(off["place"])
-			var gsheet := "partner-carrot" if off["place"] == "carrot" else "watch-outpost"
+			var gsheet := "partner-carrot" if off["place"] == "carrot" else "sergeant-colon"
 			if gc != null and not (gsheet == "partner-carrot" and g.partner() == "carrot"):
 				var gf := _figure("res://assets/people/%s.webp" % gsheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
 				var gs: Vector2i = gc
@@ -2904,7 +2920,7 @@ func _opening_line() -> void:
 
 func _case_props(c) -> void:
 	_opening_line()
-	## Anything to be found or looked at shows as a glint on the cobbles: walk up to it.
+	## Anything to be found lies in the street where it is, with a small glint so you spot it.
 	var want := {}
 	if c != null:
 		var g = _game()
@@ -2914,36 +2930,64 @@ func _case_props(c) -> void:
 			var place: String = lead["place"]
 			if witness_figs.has(place) and str(lead["scene"].get("speaker", "")) != "":
 				continue
-			if _case_cell(place) != null:
-				want[place] = true
+			if _case_cell(place) != null and not want.has(place):
+				want[place] = lead["scene"]
 	for place in prop_figs.keys():
-		if not want.has(place):
+		var gone: bool = not want.has(place) or not is_instance_valid(prop_figs[place])
+		if not gone and prop_figs[place].get_meta("scene", "") != str(want[place]["id"]):
+			gone = true
+		if gone:
 			if is_instance_valid(prop_figs[place]):
 				prop_figs[place].queue_free()
 			prop_figs.erase(place)
 	for place in want:
 		if prop_figs.has(place):
 			continue
-		var n := Node2D.new()
-		n.position = to_world(_case_cell(place)) + Vector2(10, -6)
-		n.z_index = 195
-		for k in 2:
-			var star := Polygon2D.new()
-			var pts := PackedVector2Array()
-			for j in 8:
-				var ang := TAU * j / 8.0 + k * PI / 4.0
-				var rad := (15.0 if k == 0 else 9.0) if j % 2 == 0 else 3.0
-				pts.append(Vector2(cos(ang), sin(ang)) * rad)
-			star.polygon = pts
-			star.color = Color(1.0, 0.93, 0.62, 0.95 if k == 0 else 0.7)
-			n.add_child(star)
-		add_child(n)
-		var tw := n.create_tween().set_loops()
-		tw.tween_property(n, "scale", Vector2(1.35, 1.35), 0.55).set_trans(Tween.TRANS_SINE)
-		tw.parallel().tween_property(n, "rotation", 0.5, 0.55)
-		tw.tween_property(n, "scale", Vector2(0.75, 0.75), 0.55).set_trans(Tween.TRANS_SINE)
-		tw.parallel().tween_property(n, "rotation", 0.0, 0.55)
+		var idx := int(_case_extra(want[place]).get("prop", -1))
+		var n: Node2D
+		var glint_at := Vector2(10, -6)
+		if idx >= 0:
+			n = _prop("evidence", idx, 0.2)
+			n.position = to_world(_case_cell(place)) + Vector2(12, 4)
+			glint_at = Vector2(14, -34)
+		else:
+			n = Node2D.new()
+			n.position = to_world(_case_cell(place))
+			n.z_index = 195
+			add_child(n)
+		n.set_meta("scene", str(want[place]["id"]))
+		var glint := Node2D.new()
+		glint.position = glint_at
+		glint.z_index = 195
+		glint.z_as_relative = false
+		var tip := Sprite2D.new()
+		tip.texture = load("res://scripts/ui.gd").pointer(false)
+		tip.scale = Vector2(0.34, 0.34)
+		tip.position = Vector2(0, -16)
+		glint.add_child(tip)
+		n.add_child(glint)
+		var tw := glint.create_tween().set_loops()
+		tw.tween_property(glint, "position:y", glint_at.y - 7.0, 0.55).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(glint, "position:y", glint_at.y, 0.55).set_trans(Tween.TRANS_SINE)
 		prop_figs[place] = n
+
+
+func _prop(sheet: String, idx: int, size: float) -> Node2D:
+	## A painted object standing in the street: a clue to pick up, or a cart in the road.
+	var cell := 256 if sheet == "evidence" else 384
+	var cols := 7 if sheet == "evidence" else 4
+	var holder := Node2D.new()
+	var spr := Sprite2D.new()
+	var t := AtlasTexture.new()
+	t.atlas = load("res://assets/props/%s.webp" % ("evidence-sheet" if sheet == "evidence" else "street-props-sheet"))
+	t.region = Rect2((idx % cols) * cell, (idx / cols) * cell, cell, cell)
+	spr.texture = t
+	spr.scale = Vector2(size, size)
+	# Stand it on its own bottom edge, so people walk in front of and behind it properly.
+	spr.position = Vector2(0, -(cell * (0.34 if sheet == "evidence" else 0.39)) * size)
+	holder.add_child(spr)
+	actors.add_child(holder)
+	return holder
 
 
 func _case_finale(c: Dictionary) -> void:
@@ -2987,6 +3031,14 @@ func _case_finale(c: Dictionary) -> void:
 		# Someone to have a word with, a little way down the street.
 		fig.position = to_world(path[mini(path.size() - 1, int(f.get("far", 9)))])
 		job = {"kind": "meet", "node": fig, "f": f}
+	if f.has("prop"):
+		# What he had with him stays where he left it.
+		var thing := _prop("street", int(f["prop"]), 0.34)
+		thing.position = fig.position + Vector2(34, 8)
+		var fade := thing.create_tween()
+		fade.tween_interval(40.0)
+		fade.tween_property(thing, "modulate:a", 0.0, 1.0)
+		fade.tween_callback(thing.queue_free)
 	talk("", str(f.get("see", "")), fig)
 
 
@@ -3185,14 +3237,17 @@ func _stamp(text: String, colour: Color) -> void:
 	var UI = load("res://scripts/ui.gd")
 	var root: Control = ui.get_child(0)
 	var view := get_viewport().get_visible_rect().size
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", UI.serif_bold())
-	l.add_theme_font_size_override("font_size", 96)
-	l.add_theme_color_override("font_color", colour)
-	l.add_theme_color_override("font_outline_color", Color(0.98, 0.93, 0.8, 0.9))
-	l.add_theme_constant_override("outline_size", 14)
+	var l := PanelContainer.new()
+	l.add_theme_stylebox_override("panel", UI.stamp_style(colour))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var word := Label.new()
+	word.text = text
+	word.add_theme_font_override("font", UI.serif_bold())
+	word.add_theme_font_size_override("font_size", 92)
+	word.add_theme_color_override("font_color", colour)
+	word.add_theme_color_override("font_outline_color", Color(0.98, 0.93, 0.8, 0.55))
+	word.add_theme_constant_override("outline_size", 8)
+	l.add_child(word)
 	root.add_child(l)
 	l.reset_size()
 	l.pivot_offset = l.size / 2.0
@@ -4137,6 +4192,7 @@ func _maybe_incident() -> void:
 	show_incident()
 
 
+const INCIDENT_PROPS := {"cart": 0, "barrel": 1, "ladder": 2, "neighbours": 3, "hawker": 4}
 const INCIDENT_FIGS := {"pickpocket": ["young-citizen", "townswoman"], "brawl": ["tavern-worker", "dwarf"], "cart": ["farmer"]}
 var incident_stage := ""          # "" none · "far" seen up the street · "near" you are there
 var incident_spot := Vector2i.ZERO
@@ -4175,6 +4231,11 @@ func show_incident() -> void:
 		if a["type"] == "lost":
 			lost_child = _figure("res://assets/people/lost-child.webp", Vector2i(96, 128), Vector2(48, 120), 64.0, 40.0)
 			lost_child.position = to_world(incident_spot)
+		if INCIDENT_PROPS.has(a["type"]):
+			var thing := _prop("street", int(INCIDENT_PROPS[a["type"]]), 0.34)
+			var beside: Vector2i = incident_spot + Vector2i(-1, -1)
+			thing.position = to_world(beside if walkable.has(beside) else incident_spot) + Vector2(-18, -6)
+			incident_figs.append(thing)
 	incident_stage = "far"
 
 
@@ -4643,20 +4704,19 @@ func _build_ui() -> void:
 	root.add_child(duty_icon)
 
 	var task_plate := PanelContainer.new()
-	var ts := StyleBoxFlat.new()
-	ts.bg_color = Color(0.1, 0.07, 0.04, 0.8)
-	ts.set_corner_radius_all(6)
-	ts.set_content_margin_all(10)
-	task_plate.add_theme_stylebox_override("panel", ts)
+	task_plate.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").board_style())
 	task_plate.position = Vector2(24, 90)
 	root.add_child(task_plate)
 	task_label = Label.new()
 	task_label.add_theme_font_size_override("font_size", 22)
 	task_label.add_theme_color_override("font_color", Color("ffe3a0"))
 	task_plate.add_child(task_label)
-	arrow = Polygon2D.new()
-	arrow.polygon = PackedVector2Array([Vector2(26, 0), Vector2(-14, -18), Vector2(-6, 0), Vector2(-14, 18)])
-	arrow.color = Color(1.0, 0.82, 0.35, 0.95)
+	arrow = Node2D.new()
+	var arrow_art := Sprite2D.new()
+	arrow_art.texture = load("res://scripts/ui.gd").pointer(false)
+	arrow_art.rotation = -PI / 2.0     # painted pointing down; the arrow points along +x
+	arrow_art.scale = Vector2(0.7, 0.7)
+	arrow.add_child(arrow_art)
 	root.add_child(arrow)
 
 	_add_minimap(root)

@@ -82,7 +82,7 @@
     427
    ],
    "visible": 419,
-   "wide": 259
+   "wide": 276
   },
   "partner-nobby": {
    "foot": [
@@ -171,6 +171,14 @@
    ],
    "visible": 419,
    "wide": 262
+  },
+  "rig-owner": {
+   "foot": [
+    156,
+    425
+   ],
+   "visible": 339,
+   "wide": 223
   }
  },
  "street": {
@@ -556,7 +564,7 @@
     427
    ],
    "visible": 419,
-   "wide": 259
+   "wide": 276
   },
   "partner-nobby": {
    "foot": [
@@ -709,6 +717,14 @@
    ],
    "visible": 340,
    "wide": 178
+  },
+  "sergeant-colon": {
+   "foot": [
+    139,
+    424
+   ],
+   "visible": 335,
+   "wide": 192
   },
   "ship-chandler": {
    "foot": [

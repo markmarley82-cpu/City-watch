@@ -250,9 +250,9 @@ func _add_hotspots(list: Array) -> void:
 		var m := Node2D.new()
 		m.position = stand + Vector2(0, -human_height * 0.2)
 		m.z_index = 6
-		var d := Polygon2D.new()
-		d.polygon = PackedVector2Array([Vector2(0, -10), Vector2(10, 0), Vector2(0, 10), Vector2(-10, 0)])
-		d.color = Color("fff4d6") if h["kind"] == "talk" else Color("f0e2b6")
+		var d := Sprite2D.new()
+		d.texture = load("res://scripts/ui.gd").pointer(false)
+		d.scale = Vector2(0.36, 0.36)
 		m.add_child(d)
 		add_child(m)
 

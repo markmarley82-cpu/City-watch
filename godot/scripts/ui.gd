@@ -129,21 +129,79 @@ static func link_button(text: String, action: Callable, size := 26) -> Button:
 	return b
 
 
+static func atlas(path: String, x: int, y: int, w: int, h: int) -> AtlasTexture:
+	var t := AtlasTexture.new()
+	t.atlas = load(path)
+	t.region = Rect2(x, y, w, h)
+	return t
+
+
+static func _stretch(tex: Texture2D, mx: int, my: int, pad_x: int, pad_top: int, pad_bottom: int) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = tex
+	s.texture_margin_left = mx
+	s.texture_margin_right = mx
+	s.texture_margin_top = my
+	s.texture_margin_bottom = my
+	s.content_margin_left = pad_x
+	s.content_margin_right = pad_x
+	s.content_margin_top = pad_top
+	s.content_margin_bottom = pad_bottom
+	return s
+
+
+static func plate_style(state := 0) -> StyleBoxTexture:
+	## The painted sign-plate buttons: 0 normal, 1 hover, 2 pressed.
+	return _stretch(atlas("res://assets/ui/button-plates.webp", 0, state * 110, 340, 110), 40, 30, 34, 14, 16)
+
+
+static func keycap() -> AtlasTexture:
+	return atlas("res://assets/ui/button-plates.webp", 0, 337, 96, 96)
+
+
+static func bubble_style() -> StyleBoxTexture:
+	return _stretch(atlas("res://assets/ui/hud-sheet.webp", 0, 0, 300, 200), 40, 40, 24, 20, 22)
+
+
+static func board_style() -> StyleBoxTexture:
+	## The painted street-name board the case line sits on.
+	return _stretch(atlas("res://assets/ui/hud-sheet.webp", 0, 220, 340, 80), 30, 30, 22, 10, 12)
+
+
+static func frame_style() -> StyleBoxTexture:
+	var s := _stretch(atlas("res://assets/ui/hud-sheet.webp", 400, 0, 256, 256), 52, 52, 0, 0, 0)
+	s.draw_center = false
+	return s
+
+
+static func stamp_style(colour: Color) -> StyleBoxTexture:
+	var s := _stretch(atlas("res://assets/ui/hud-sheet.webp", 0, 320, 512, 192), 60, 60, 54, 30, 34)
+	s.draw_center = false
+	s.modulate_color = colour
+	return s
+
+
+static func pointer(red := false) -> AtlasTexture:
+	return atlas("res://assets/ui/hud-sheet.webp", 780 if red else 700, 0, 64, 80)
+
+
+static func ground_ring() -> AtlasTexture:
+	return atlas("res://assets/ui/hud-sheet.webp", 700, 100, 128, 64)
+
+
 static func leather_button(text: String, action: Callable, size := 28) -> Button:
+	## Every button in the game: a painted sign plate with ink lettering.
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", size)
-	var normal := leather_style()
-	var hover := leather_style()
-	hover.modulate_color = Color(1.25, 1.18, 1.05)
-	var pressed := leather_style()
-	pressed.modulate_color = Color(0.85, 0.8, 0.75)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("focus", hover)
-	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("normal", plate_style(0))
+	b.add_theme_stylebox_override("hover", plate_style(1))
+	b.add_theme_stylebox_override("focus", plate_style(1))
+	b.add_theme_stylebox_override("pressed", plate_style(2))
+	b.add_theme_stylebox_override("disabled", plate_style(2))
 	for key in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(key, BRASS)
+		b.add_theme_color_override(key, INK)
+	b.add_theme_color_override("font_disabled_color", INK_SOFT)
 	b.pressed.connect(click)
 	b.pressed.connect(action)
 	return b
