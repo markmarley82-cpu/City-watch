@@ -642,7 +642,25 @@ func _e() -> String:
 	return "[%s]  " % _k("interact")
 
 
+var _angle_test := false
+var _v_down := false
+
+
+func _try_angle_test() -> void:
+	## V swaps you between the usual figure and the high-angle test drawing, to compare on a real street.
+	var down := Input.is_physical_key_pressed(KEY_V)
+	if down and not _v_down and is_instance_valid(player_sprite):
+		_angle_test = not _angle_test
+		var Looks = load("res://scripts/looks.gd")
+		var g = get_tree().root.get_node_or_null("Game")
+		var tex: Texture2D = load("res://assets/cast/pilot-topdown-recruit.webp") if _angle_test else Looks.room_sheet(Looks.current(g), _player_armoured)
+		Looks.set_room_atlas(player_sprite.sprite_frames, tex)
+		_gain("High-angle test figure" if _angle_test else "Usual figure", Color("ffd36b"), 0.0)
+	_v_down = down
+
+
 func _process(delta: float) -> void:
+	_try_angle_test()
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	var was_talking := talking()
