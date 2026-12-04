@@ -4621,7 +4621,7 @@ func show_incident() -> void:
 				# Somewhere with room: a wide street or a square, not a back alley behind a roof.
 				var open_at := -1
 				for back in range(tryp.size() - 1, maxi(tryp.size() - 10, 3), -1):
-					if cart_cells.has(tryp[back]) and not _on_screen(to_world(tryp[back]), 90.0):
+					if _in_the_open(tryp[back]) and not _on_screen(to_world(tryp[back]), 90.0):
 						open_at = back
 						break
 				if open_at < 0:
@@ -4690,7 +4690,7 @@ func show_incident() -> void:
 			for dy in range(-4, 5):
 				for dx in range(-4, 5):
 					var oc: Vector2i = incident_spot + Vector2i(dx, dy)
-					if cart_cells.has(oc) and Vector2(dx, dy).length() >= 2.0:
+					if _in_the_open(oc) and Vector2(dx, dy).length() >= 2.0:
 						open_cells.append(oc)
 			var lc: Vector2i = _near_walkable(incident_spot + Vector2i(-3, 1))
 			var rc: Vector2i = _near_walkable(incident_spot + Vector2i(3, -1))
@@ -4864,6 +4864,17 @@ func _incident_after(id: String, figs: Array) -> void:
 		fade.tween_interval(7.0)
 		fade.tween_property(t, "modulate:a", 0.0, 1.0)
 		fade.tween_callback((t as Node2D).queue_free)
+
+
+func _in_the_open(c: Vector2i) -> bool:
+	## Wide street with nothing standing between it and the eye: the squares
+	## towards the bottom of the screen are street too, so no house hides it.
+	if not cart_cells.has(c):
+		return false
+	for k in range(1, 5):
+		if not walkable.has(c + Vector2i(k, k)):
+			return false
+	return true
 
 
 func _incident_lapse() -> void:
@@ -5107,20 +5118,39 @@ func _incident_play_tick(delta: float, type: String, gap: float) -> void:
 			_incident_lapse()
 			return
 		var spr: AnimatedSprite2D = who.get_child(0)
-		var to_go: Vector2 = player.position + Vector2(26, 10) - who.position
-		if to_go.length() > 30.0:
-			var next: Vector2 = who.position + to_go.normalized() * minf(to_go.length() - 24.0, 150.0 * delta)
-			if can_stand(next) or to_go.length() > 120.0:
-				who.position = next
-			spr.flip_h = to_go.x > 0
+		# He comes along the streets after you, round corners and all, and never gets left behind a wall.
+		incident_play["think"] = float(incident_play.get("think", 0.0)) - delta
+		var behind: float = who.position.distance_to(player.position)
+		if float(incident_play["think"]) <= 0.0:
+			incident_play["think"] = 0.35
+			incident_play["route"] = pathfind(to_cell(who.position), _near_walkable(to_cell(player.position))) if behind > 44.0 else []
+		var froute: Array = incident_play.get("route", [])
+		if behind > 44.0 and not froute.is_empty():
+			var to_go: Vector2 = froute[0] - who.position
+			var fstep: float = (185.0 if behind > 160.0 else 150.0) * delta
+			if to_go.length() <= fstep:
+				who.position = froute[0]
+				froute.pop_front()
+			else:
+				who.position += to_go.normalized() * fstep
+				spr.flip_h = to_go.x > 0
 			if spr.animation != "walk":
 				spr.play("walk")
 		elif spr.animation != "idle":
 			spr.play("idle")
+		if behind > 900.0:
+			who.position = player.position + Vector2(30, 12)      # lost him altogether: he turns up at your elbow
+		# Bring him there and stop: walking past a door on the way is not handing him in.
+		var on_the_move: bool = player.position.distance_to(incident_play.get("last", player.position)) > 0.4
+		incident_play["last"] = player.position
 		for d in incident_play["dests"]:
 			if (d["pos"] as Vector2).distance_to(player.position) < 70.0 and (d["pos"] as Vector2).distance_to(who.position) < 150.0:
-				_incident_choose(str(d["id"]))
-				return
+				d["dwell"] = 0.0 if on_the_move else float(d.get("dwell", 0.0)) + delta
+				if float(d["dwell"]) > 0.3:
+					_incident_choose(str(d["id"]))
+					return
+			else:
+				d["dwell"] = 0.0
 	elif mode == "flee":
 		var man = incident_play["who"]
 		if not is_instance_valid(man):

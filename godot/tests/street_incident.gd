@@ -108,6 +108,7 @@ func _initialize() -> void:
 	for i in 120:
 		await process_frame
 		if game.state["incidents"]["active"] == null: break
+	print("   child ", int(child.position.distance_to(c.player.position)) if is_instance_valid(child) else -1, " px from you; you ", int(c.player.position.distance_to(mum_at)), " px from mum; mode ", c.incident_play.get("mode", "-"), " route ", (c.incident_play.get("route", []) as Array).size(), " stage ", c.incident_stage, " talking ", c.talking(), " active ", game.state["incidents"]["active"])
 	_check(_done("shawl"), "lost child: led him to her")
 	_check(is_instance_valid(child) and child.position.distance_to(mum_at) < 220.0, "lost child: he came with you")
 
