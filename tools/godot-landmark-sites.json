@@ -8,5 +8,17 @@
  {"name": "stab-in-the-back", "label": "The Stab in the Back", "street": "Pseudopolis Yard", "front": [105, 128], "size": 4},
  {"name": "mrs-cakes-lodging-house", "label": "Mrs Cake's Lodging House", "street": "Elm Street", "front": [91, 246], "size": 4},
  {"name": "hargas-house-of-ribs", "label": "Harga's House of Ribs", "street": "the docks", "front": [28, 236], "size": 4},
- {"name": "dwarf-bread-museum", "label": "Dwarf Bread Museum", "street": "Whirligig Alley", "front": [52, 253], "size": 4}
+ {"name": "dwarf-bread-museum", "label": "Dwarf Bread Museum", "street": "Whirligig Alley", "front": [52, 253], "size": 4},
+ {"name": "tower-of-art", "label": "The Tower of Art", "street": "Unseen University", "front": [176, 247], "size": 4},
+ {"name": "university-gates", "label": "Unseen University", "street": "Sator Square", "front": [193, 244], "size": 6},
+ {"name": "gong-tower", "label": "The Gong Tower", "street": "Street of Bookkeepers", "front": [120, 283], "size": 4},
+ {"name": "artificers-workshop", "label": "Artificers' Workshop", "street": "Street of Cunning Artificers", "front": [105, 297], "size": 4},
+ {"name": "leonards-old-workshop", "label": "Leonard of Quirm's Old Workshop", "street": "Street of Cunning Artificers", "front": [106, 304], "size": 4},
+ {"name": "short-street-toy-shop", "label": "Short Street Toy Shop", "street": "Short Street", "front": [114, 264], "size": 4},
+ {"name": "trolls-head", "label": "The Troll's Head", "street": "the Shades", "front": [86, 259], "size": 4, "mirror": true},
+ {"name": "butchers-eagle", "label": "The Butcher's Eagle", "street": "the Cattle Market", "front": [78, 280], "size": 4},
+ {"name": "small-gods-cemetery", "label": "Small Gods Cemetery", "street": "Street of Small Gods", "front": [113, 285], "size": 5},
+ {"name": "singing-hippos", "label": "The Singing Hippos", "street": "Pseudopolis Yard", "front": [134, 157], "size": 4},
+ {"name": "dragon-sanctuary", "label": "Sunshine Sanctuary for Sick Dragons", "street": "Morphic Street", "front": [95, 67], "size": 5},
+ {"name": "clacks-tower", "label": "Clacks Tower", "street": "", "front": [129, 202], "size": 4}
 ]

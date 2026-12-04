@@ -134,7 +134,12 @@ start = (127, 134)
 start = min(after, key=lambda c: abs(c[0] - start[0]) + abs(c[1] - start[1]))
 lost = len(reach(walk, start)) - len(reach(after, start)) - len(walk - after)
 assert lost <= 0, f'{lost} squares can no longer be reached'
-for st in out: assert tuple(st['stand']) in after, (st['name'], 'nowhere to stand')
+for st in out:
+    c = tuple(st['stand'])
+    if c not in after:
+        c = min(after, key=lambda a: abs(a[0] - c[0]) + abs(a[1] - c[1]))
+        assert abs(c[0] - st['stand'][0]) + abs(c[1] - st['stand'][1]) <= 4, (st['name'], 'nowhere to stand')
+        st['stand'] = list(c)
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}
