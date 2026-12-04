@@ -705,10 +705,11 @@ func _hoist() -> void:
 	frames.set_animation_loop("hold", true)
 	frames.set_animation_speed("hold", 3.0)
 	var tex: Texture2D = load(path)
+	var cw: int = tex.get_width() / 6      # six frames, however wide the bow needs them
 	for i in 6:
 		var t := AtlasTexture.new()
 		t.atlas = tex
-		t.region = Rect2(i * 480, 0, 480, 448)
+		t.region = Rect2(i * cw, 0, cw, 448)
 		if i < 5:
 			frames.add_frame("up", t)
 		if i >= 4:
@@ -716,7 +717,7 @@ func _hoist() -> void:
 	var bow := AnimatedSprite2D.new()
 	bow.sprite_frames = frames
 	bow.centered = false
-	bow.offset = -Vector2(240, 432)
+	bow.offset = -Vector2(cw / 2.0, 432)
 	bow.scale = body.scale
 	bow.flip_h = body.flip_h
 	if body.flip_h:
