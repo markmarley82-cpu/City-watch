@@ -552,9 +552,20 @@ func build(city_name: String, start_door := "watch") -> void:
 		var xy := start_door.substr(5).split(",")
 		at = to_world(Vector2i(int(xy[0]), int(xy[1])))
 	else:
+		var found := false
 		for d in d0["doors"]:
 			if d["id"] == start_door:
 				at = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+				found = true
+		if not found:
+			# The door you came out of is on another district's list: lay the streets out round it all the same.
+			for other in Districts.all():
+				for d in Districts.doors_of(other):
+					if str(d["id"]) == start_door:
+						at = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+						found = true
+				if found:
+					break
 	home_pos = at
 	data = {"name": d0["name"], "walk": d0["walk"], "doors": [], "lights": [], "bounds": (d0["bounds"] as Array).duplicate(), "exits": d0.get("exits", []) if OS.has_feature("web") else []}
 	actors = Node2D.new()
@@ -566,6 +577,11 @@ func build(city_name: String, start_door := "watch") -> void:
 	for id in _wanted_parts(city_name, at):
 		_add_part(id)
 	stream_want = loaded.keys()
+	# Pictures kept from wherever you were last (before a room, a fight, a journey) are let go.
+	if not OS.has_feature("web"):
+		for k in _kept.keys():
+			if not loaded.has(k):
+				_kept.erase(k)
 	for e in data.get("exits", []):
 		doors.append({"id": "exit:" + str(e["to"]), "name": e["name"], "cell": e["cell"], "arrive": e["arrive"], "exit": true})
 	if OS.has_feature("web"):
@@ -668,7 +684,8 @@ func _door_cell(id: String) -> Vector2i:
 		if d["id"] == id:
 			var c: Array = d.get("arrive", d["cell"])
 			return Vector2i(c[0], c[1])
-	return Vector2i(data["walk"][0][0], data["walk"][0][1])
+	# Not a door on these streets: somewhere to stand near where the streets were laid out.
+	return _near_walkable(to_cell(home_pos), 12)
 
 
 var mouse_walking := false
