@@ -2,7 +2,7 @@
 
 **Art only. No code, no game files, no changes outside `art-review/landmarks-v1/`.** Claude places everything in the game.
 
-Mark wants to tell the streets apart by their buildings. These are named places from the books that stand in the city in the game's period (the Post Office, Bank and Mint are open, the Times is printing, Carrot is Captain: roughly *Going Postal* to *Making Money*). Nothing here is later than that (no railway).
+Mark wants to tell the streets apart by their buildings. These are named places from the books that stand in the city in the game's period. **Mark has set the period: the *Snuff* era** (after *Unseen Academicals*, before *Raising Steam*). So: the clacks is everywhere, the Post Office, Bank and Mint are busy, the Times is printing, there is **no railway and nothing steam-driven**, and goblins are only just starting to be seen in the city.
 
 ## Rules for every building (please follow exactly)
 
