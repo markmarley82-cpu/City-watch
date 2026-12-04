@@ -276,20 +276,6 @@ func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:
 	add_child(layer)
 	var fight = BattleScreen.new()
 	fight.logic = {"lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb, "thief": Logic.incident_thief, "brawl": Logic.incident_brawl}[kind].call()
-	if city.case_fight != null:
-		# The end of a case: same scrap, their name and their story.
-		var cf: Dictionary = city.case_fight["f"]["fight"]
-		for act in fight.logic.actors:
-			if act["team"] == "foe":
-				act["name"] = str(cf.get("name", act["name"]))
-		fight.logic.scene["intro"] = str(cf.get("intro", fight.logic.scene["intro"]))
-		if cf.has("sheet"):
-			for foe in fight.logic.scene["foes"]:
-				foe["sheet"] = "res://assets/cast/combat/%s.webp" % str(cf["sheet"])
-		var res: Dictionary = fight.logic.scene["results"]
-		res["won"] = cf.get("won", res["won"])
-		for k in ["escaped", "fled", "lost"]:
-			res[k] = cf.get("lost", res[k])
 	fight.logic.equip(Game.partner(), Game.rank_level())
 	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):
 		fight.logic.scene["intro"] = str(fight.logic.scene["intro"]) + "  " + line
@@ -643,6 +629,20 @@ func _city_fight(kind: String) -> void:
 	add_child(layer)
 	var fight = BattleScreen.new()
 	fight.logic = {"thief": Logic.incident_thief, "brawl": Logic.incident_brawl, "lookout": Logic.bridge_lookout, "hobb": Logic.bridge_hobb}[kind].call()
+	if city.case_fight != null:
+		# The end of a case: same scrap, their name and their story.
+		var cf: Dictionary = city.case_fight["f"]["fight"]
+		for act in fight.logic.actors:
+			if act["team"] == "foe":
+				act["name"] = str(cf.get("name", act["name"]))
+		fight.logic.scene["intro"] = str(cf.get("intro", fight.logic.scene["intro"]))
+		if cf.has("sheet"):
+			for foe in fight.logic.scene["foes"]:
+				foe["sheet"] = "res://assets/cast/combat/%s.webp" % str(cf["sheet"])
+		var res: Dictionary = fight.logic.scene["results"]
+		res["won"] = cf.get("won", res["won"])
+		for k in ["escaped", "fled", "lost"]:
+			res[k] = cf.get("lost", res[k])
 	fight.logic.equip(Game.partner(), Game.rank_level())
 	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):
 		fight.logic.scene["intro"] = str(fight.logic.scene["intro"]) + "  " + line

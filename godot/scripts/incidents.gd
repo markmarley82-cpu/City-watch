@@ -158,6 +158,9 @@ func choose(id: String) -> Dictionary:
 
 func fight_over(result: String) -> Dictionary:
 	var a = data()["active"]
+	if a == null:
+		# A scrap with nothing behind it (it was already dealt with): nothing more to say.
+		return {"title": "", "text": "You dust yourself down." if result == "won" else "You pick yourself up.", "pay": ""}
 	var won := result == "won"
 	if a["type"] == "pickpocket":
 		return _done(2 if won else 0, 0, "The purse goes back to its owner, who says the Watch isn’t so useless after all." if won else "He got away with the purse. Not your finest minute.", "won" if won else "lost")

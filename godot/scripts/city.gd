@@ -1813,18 +1813,18 @@ func _map_draw(on: Control, size: Vector2, names: bool) -> void:
 			on.draw_string(font, p + Vector2(8, 6), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("bfe6ff") if is_exit else Color("fff0c8"))
 	if marker != null and marker.visible:
 		var m: Vector2 = at.call(marker.position)
-		if painted:
-			var ms := 30.0 if names else 18.0
+		if painted and names:
+			var ms := 30.0
 			on.draw_texture_rect(MapArt.map_piece("case"), Rect2(m - Vector2(ms, ms) / 2.0, Vector2(ms, ms)), false)
 		else:
 			on.draw_arc(m, 7.0 if names else 5.5, 0, TAU, 20, Color("ff5a3c"), 2.5)
-	if painted and incident_stage != "":
+	if painted and names and incident_stage != "":
 		var tr: Vector2 = at.call(to_world(incident_spot))
 		var ts := 28.0 if names else 16.0
 		on.draw_texture_rect(MapArt.map_piece("trouble"), Rect2(tr - Vector2(ts, ts) / 2.0, Vector2(ts, ts)), false)
 	var me: Vector2 = at.call(player.position)
-	if painted:
-		var ys := 30.0 if names else 18.0
+	if painted and names:
+		var ys := 30.0
 		on.draw_texture_rect(MapArt.map_piece("you"), Rect2(me - Vector2(ys, ys) / 2.0, Vector2(ys, ys)), false)
 	else:
 		on.draw_circle(me, 6.0 if names else 4.5, Color("1d1408"))
