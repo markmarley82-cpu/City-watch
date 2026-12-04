@@ -37,12 +37,16 @@ func _initialize() -> void:
 			c.skip_talk()
 			if not c.walkable.has(way[k]):
 				# not on the ground yet: wait for it to arrive
-				for i in 600:
+				var t0 := Time.get_ticks_msec()
+				while Time.get_ticks_msec() - t0 < 20000:
 					await process_frame
 					if c.walkable.has(way[k]): break
 				if not c.walkable.has(way[k]):
 					print("FAIL the street ahead never arrived at ", way[k], " parts ", c.parts); fails += 1; break
 			c.walk_to(c.to_world(way[k]))
+			if c.route.is_empty() and c.to_cell(c.player.position) != way[k]:
+				print("FAIL no way from ", c.to_cell(c.player.position), " to ", way[k], "  both on the ground ", c.walkable.has(c.to_cell(c.player.position)), c.walkable.has(way[k]), "  same piece ", c._same_piece(c.to_cell(c.player.position), way[k])); fails += 1
+				break
 			var last: Vector2 = c.player.position
 			var parts_before: int = c.parts.hash()
 			for i in 900:
@@ -66,6 +70,7 @@ func _initialize() -> void:
 	print("districts added or dropped ", changes, " times; ", seen_parts.size(), " different districts seen")
 	print("biggest step in one frame ", snappedf(worst_jump, 0.1), " px;  view furthest from you ", snappedf(worst_cam, 0.1), " px;  slowest frame ", worst_ms, " ms")
 	if worst_jump > 40.0 or worst_cam > 140.0 or changes < 4: fails += 1
+	if OS.get_environment("PROFILE") != "": print("slowest single calls (ms): ", main.city._prof_max)
 	print("FAILS ", fails)
 	game.reset()
 	quit()

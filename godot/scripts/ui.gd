@@ -189,6 +189,30 @@ static func ground_ring() -> AtlasTexture:
 	return atlas("res://assets/ui/hud-sheet.webp", 700, 100, 128, 64)
 
 
+static var _shadow_tex: GradientTexture2D
+
+
+static func shadow(rx: float, ry: float, strength := 0.42) -> Sprite2D:
+	## A soft contact shadow under somebody's feet: dark in the middle, fading out, no hard edge.
+	if _shadow_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0, 1))
+		g.set_color(1, Color(0, 0, 0, 0))
+		g.add_point(0.55, Color(0, 0, 0, 0.55))
+		_shadow_tex = GradientTexture2D.new()
+		_shadow_tex.gradient = g
+		_shadow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_shadow_tex.fill_from = Vector2(0.5, 0.5)
+		_shadow_tex.fill_to = Vector2(1.0, 0.5)
+		_shadow_tex.width = 96
+		_shadow_tex.height = 96
+	var sp := Sprite2D.new()
+	sp.texture = _shadow_tex
+	sp.scale = Vector2(rx * 2.6 / 96.0, ry * 2.6 / 96.0)
+	sp.modulate = Color(1, 1, 1, strength)
+	return sp
+
+
 static func leather_button(text: String, action: Callable, size := 28) -> Button:
 	## Every button in the game: a painted sign plate with ink lettering.
 	var b := Button.new()

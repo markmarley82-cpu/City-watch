@@ -120,13 +120,7 @@ func _add_anim(frames: SpriteFrames, anim: String, tex: Texture2D, row: int, cel
 func _add_fighter(id: String, frames: SpriteFrames, visible_height: float, height: float, at: Vector2, faces_right: bool) -> void:
 	var holder := Node2D.new()
 	holder.position = at
-	var shadow := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 24:
-		var t := TAU * i / 24.0
-		pts.append(Vector2(cos(t) * height * 0.22, sin(t) * height * 0.06))
-	shadow.polygon = pts
-	shadow.color = Color(0, 0, 0, 0.35)
+	var shadow: Sprite2D = UI.shadow(height * 0.22, height * 0.06, 0.6)
 	holder.add_child(shadow)
 	var s := AnimatedSprite2D.new()
 	s.sprite_frames = frames
@@ -163,14 +157,14 @@ func _panel(style: StyleBox) -> PanelContainer:
 	return p
 
 
-func _dark_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.11, 0.08, 0.05, 0.88)
-	s.border_color = Color("8a6b3f")
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(6)
-	s.set_content_margin_all(16)
-	return s
+func _dark_style() -> StyleBox:
+	## The painted board the fight's names and bars sit on.
+	var st: StyleBoxTexture = UI.board_style()
+	st.content_margin_left = 20
+	st.content_margin_right = 20
+	st.content_margin_top = 14
+	st.content_margin_bottom = 16
+	return st
 
 
 func _bar(colour: Color, width: float) -> ProgressBar:
@@ -725,6 +719,9 @@ func _hoist() -> void:
 	bow.offset = -Vector2(240, 432)
 	bow.scale = body.scale
 	bow.flip_h = body.flip_h
+	if body.flip_h:
+		# Mirrored sheets turn about the middle of their cell; keep his boots where they were.
+		bow.position.x = (320.0 + 2.0 * body.offset.x) * body.scale.x
 	holders["partner"].add_child(bow)
 	body.visible = false
 	bow.play("up")

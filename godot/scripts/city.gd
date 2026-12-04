@@ -243,66 +243,56 @@ func _part_ready(id: String) -> bool:
 	return true
 
 
+var adding := {}            # the district being laid down a little each frame
+var after_add: Array = []   # what still has to be worked out once the streets have changed
+
+
 func _add_part(id: String) -> void:
-	## Lay one district on the ground beside whatever is already there.
+	## Lay one district on the ground beside whatever is already there, all at once.
 	if loaded.has(id):
 		return
-	var d: Dictionary = _district_data(id)
-	var rec := {"ground": [], "keys": [], "cells": []}
-	for t in d["ground"]:
-		var s := Sprite2D.new()
-		s.texture = _picture(id, t["file"])
-		s.centered = false
-		s.position = Vector2(t["x"], t["y"])
-		s.z_index = -100
-		add_child(s)
-		rec["ground"].append(s)
+	_begin_part(id)
+	while not adding.is_empty():
+		_add_step(100000)
+
+
+func _begin_part(id: String) -> void:
+	adding = {"id": id, "d": _district_data(id), "rec": {"ground": [], "keys": [], "cells": []}, "gi": 0, "si": 0}
+
+
+func _add_step(budget: int) -> void:
+	## A slice of the work: one ground picture, or a few dozen buildings, or the streets themselves.
+	var id: String = adding["id"]
+	var d: Dictionary = adding["d"]
+	var rec: Dictionary = adding["rec"]
+	var grounds: Array = d["ground"]
+	if int(adding["gi"]) < grounds.size():
+		var todo := mini(grounds.size(), int(adding["gi"]) + maxi(1, budget / 40))
+		for gi in range(int(adding["gi"]), todo):
+			var t: Dictionary = grounds[gi]
+			var s := Sprite2D.new()
+			s.texture = _picture(id, t["file"])
+			s.centered = false
+			s.position = Vector2(t["x"], t["y"])
+			s.z_index = -100
+			add_child(s)
+			rec["ground"].append(s)
+		adding["gi"] = todo
+		return
+	var sprites: Array = d["sprites"]
+	if int(adding["si"]) < sprites.size():
+		var upto := mini(sprites.size(), int(adding["si"]) + budget)
+		for si in range(int(adding["si"]), upto):
+			_add_sprite(id, sprites[si], rec)
+		adding["si"] = upto
+		return
+	_grid_ready()
 	for c in d["walk"]:
 		var cell := Vector2i(c[0], c[1])
 		walk_count[cell] = int(walk_count.get(cell, 0)) + 1
 		walkable[cell] = true
+		_grid.set_point_solid(cell, false)
 		rec["cells"].append(cell)
-	for sp in d["sprites"]:
-		var dst: Array = sp["dst"]
-		var key := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
-		rec["keys"].append(key)
-		if sprite_nodes.has(key):
-			sprite_nodes[key]["owners"] += 1
-			continue
-		var tex: Texture2D = _picture(id, sp["tex"])
-		if tex == null:
-			rec["keys"].pop_back()
-			continue
-		var src: Array = sp["src"]
-		var region := AtlasTexture.new()
-		region.atlas = tex
-		region.region = Rect2(src[0], src[1], src[2], src[3])
-		var s := Sprite2D.new()
-		s.texture = region
-		s.centered = false
-		s.scale = Vector2(dst[2] / maxf(1.0, src[2]), dst[3] / maxf(1.0, src[3]))
-		var node: Node = s
-		var entry = null
-		if sp["flat"] or _is_deck(dst):
-			# Flat things, and anything you walk on top of (a bridge), lie under everybody's feet.
-			s.position = Vector2(dst[0], dst[1])
-			s.z_index = -50 if sp["flat"] else -45
-			add_child(s)
-		else:
-			# Sort by the middle of its ground footprint: in this 2:1 view a
-			# building's footprint diamond is as tall as a quarter of its width,
-			# so its centre sits a quarter of the width above the bottom edge.
-			var holder := Node2D.new()
-			var sort_y: float = dst[1] + dst[3] - dst[2] / 4.0
-			holder.position = Vector2(dst[0], sort_y)
-			s.position = Vector2(0, dst[1] - sort_y)
-			holder.add_child(s)
-			actors.add_child(holder)
-			node = holder
-			if dst[3] > 70:
-				entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
-				tall.append(entry)
-		sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry}
 	for dr in d["doors"]:
 		if not door_ids.has(dr["id"]):
 			door_ids[dr["id"]] = true
@@ -319,6 +309,50 @@ func _add_part(id: String) -> void:
 				_add_lamp(l)
 	loaded[id] = rec
 	parts = loaded.keys()
+	adding = {}
+
+
+func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
+	var dst: Array = sp["dst"]
+	var key := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
+	if sprite_nodes.has(key):
+		sprite_nodes[key]["owners"] += 1
+		rec["keys"].append(key)
+		return
+	var tex: Texture2D = _picture(id, sp["tex"])
+	if tex == null:
+		return
+	rec["keys"].append(key)
+	var src: Array = sp["src"]
+	var region := AtlasTexture.new()
+	region.atlas = tex
+	region.region = Rect2(src[0], src[1], src[2], src[3])
+	var s := Sprite2D.new()
+	s.texture = region
+	s.centered = false
+	s.scale = Vector2(dst[2] / maxf(1.0, src[2]), dst[3] / maxf(1.0, src[3]))
+	var node: Node = s
+	var entry = null
+	if sp["flat"] or _is_deck(dst):
+		# Flat things, and anything you walk on top of (a bridge), lie under everybody's feet.
+		s.position = Vector2(dst[0], dst[1])
+		s.z_index = -50 if sp["flat"] else -45
+		add_child(s)
+	else:
+		# Sort by the middle of its ground footprint: in this 2:1 view a
+		# building's footprint diamond is as tall as a quarter of its width,
+		# so its centre sits a quarter of the width above the bottom edge.
+		var holder := Node2D.new()
+		var sort_y: float = dst[1] + dst[3] - dst[2] / 4.0
+		holder.position = Vector2(dst[0], sort_y)
+		s.position = Vector2(0, dst[1] - sort_y)
+		holder.add_child(s)
+		actors.add_child(holder)
+		node = holder
+		if dst[3] > 70:
+			entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
+			tall.append(entry)
+	sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry}
 
 
 func _is_deck(dst: Array) -> bool:
@@ -346,6 +380,7 @@ func _remove_part(id: String) -> void:
 		if n <= 0:
 			walk_count.erase(cell)
 			walkable.erase(cell)
+			_grid.set_point_solid(cell, true)
 		else:
 			walk_count[cell] = n
 	loaded.erase(id)
@@ -353,7 +388,7 @@ func _remove_part(id: String) -> void:
 	parts = loaded.keys()
 
 
-func _parts_changed() -> void:
+func _parts_changed(at_once := true) -> void:
 	## The streets on the ground have changed: redo what is worked out from them.
 	var b: Array = []
 	for id in loaded:
@@ -365,10 +400,19 @@ func _parts_changed() -> void:
 		camera.limit_top = int(b[1])
 		camera.limit_right = int(b[2])
 		camera.limit_bottom = int(b[3])
-	_piece.clear()
-	_label_pieces()
-	if built:
+	after_add = ["pieces", "carts", "minimap"]
+	while at_once and not after_add.is_empty():
+		_after_step()
+
+
+func _after_step() -> void:
+	var what: String = after_add.pop_front()
+	if what == "pieces":
+		_piece.clear()
+		_label_pieces()
+	elif built and what == "carts":
 		_find_cart_runs()
+	elif built and what == "minimap":
 		_build_minimap_texture()
 		if minimap != null:
 			minimap.queue_redraw()
@@ -377,6 +421,15 @@ func _parts_changed() -> void:
 func _stream(delta: float) -> void:
 	## The city comes and goes round you as you walk. Nothing is rebuilt, so nothing jumps.
 	if OS.has_feature("web") or not built or player == null:
+		return
+	# Work in hand is done a little every frame, so no single frame carries it all.
+	if not adding.is_empty():
+		_add_step(45)
+		if adding.is_empty():
+			_parts_changed(false)
+		return
+	if not after_add.is_empty():
+		_after_step()
 		return
 	stream_wait -= delta
 	if stream_wait > 0.0:
@@ -407,9 +460,8 @@ func _stream(delta: float) -> void:
 	# One district at a time, and only once its pictures are read, so there is no stall.
 	for id in stream_want:
 		if not loaded.has(id) and _part_ready(id):
-			_add_part(id)
-			changed = true
-			break
+			_begin_part(id)
+			return
 	if not changed:
 		var keep := Rect2(player.position - Vector2(3400, 2000), Vector2(6800, 4000))
 		for id in loaded.keys():
@@ -421,7 +473,7 @@ func _stream(delta: float) -> void:
 				changed = true
 				break
 	if changed:
-		_parts_changed()
+		_parts_changed(false)
 	_move_far_people()
 
 
@@ -626,33 +678,34 @@ func walk_to(world: Vector2) -> void:
 	if not walkable.has(from):
 		from = _near_walkable(from, 6)
 	var want := to_cell(world)
-	var prev := {from: from}
-	var queue: Array = [from]
-	var best := from
-	var best_d := INF
-	var i := 0
-	while i < queue.size():
-		var c: Vector2i = queue[i]
-		i += 1
-		if c == want:
-			best = c
-			break
-		var dd := to_world(c).distance_squared_to(world)
-		if dd < best_d:
-			best_d = dd
-			best = c
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
-			var n: Vector2i = c + d
-			if walkable.has(n) and not prev.has(n):
-				if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
-					continue
-				prev[n] = c
-				queue.append(n)
-	var pts: Array = []
-	var c2: Vector2i = best
-	while c2 != from:
-		pts.push_front(to_world(c2))
-		c2 = prev[c2]
+	# Straight to the square if it is street; otherwise to the nearest bit of street to it.
+	var best := want if walkable.has(want) else _near_walkable(want, 10)
+	var pts: Array = pathfind(from, best) if walkable.has(best) else []
+	if pts.is_empty() and best != from:
+		# Cut off from there (the far side of a wall): go as near as the streets you are on allow.
+		var prev := {from: from}
+		var queue: Array = [from]
+		best = from
+		var best_d := INF
+		var i := 0
+		while i < queue.size() and i < 4000:
+			var c: Vector2i = queue[i]
+			i += 1
+			var dd := to_world(c).distance_squared_to(world)
+			if dd < best_d:
+				best_d = dd
+				best = c
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+				var n: Vector2i = c + d
+				if walkable.has(n) and not prev.has(n):
+					if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
+						continue
+					prev[n] = c
+					queue.append(n)
+		var c2: Vector2i = best
+		while c2 != from:
+			pts.push_front(to_world(c2))
+			c2 = prev[c2]
 	if best == want and can_stand(world):
 		pts.append(world)   # the exact spot, not the middle of its square
 	# Pull the path straight: skip every corner you can see past.
@@ -673,31 +726,34 @@ func walk_to(world: Vector2) -> void:
 	route = out
 
 
+var _grid: AStarGrid2D
+
+
+func _grid_ready() -> void:
+	if _grid != null:
+		return
+	_grid = AStarGrid2D.new()
+	_grid.region = Rect2i(-8, -8, 336, 400)
+	_grid.cell_size = Vector2(1, 1)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grid.update()
+	_grid.fill_solid_region(_grid.region, true)
+
+
 func pathfind(from: Vector2i, to: Vector2i) -> Array:
-	if not walkable.has(to):
+	## The way along the streets from one square to another, as points to walk through.
+	if not walkable.has(to) or _grid == null or not _grid.region.has_point(to):
 		return []
-	var prev := {from: from}
-	var queue: Array = [from]
-	var i := 0
-	while i < queue.size() and i < 20000:
-		var c: Vector2i = queue[i]
-		i += 1
-		if c == to:
-			break
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
-			var n: Vector2i = c + d
-			if walkable.has(n) and not prev.has(n):
-				if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
-					continue
-				prev[n] = c
-				queue.append(n)
-	if not prev.has(to):
-		return []
+	if not walkable.has(from):
+		from = _near_walkable(from)
+		if not walkable.has(from):
+			return []
 	var out: Array = []
-	var c2: Vector2i = to
-	while c2 != from:
-		out.push_front(to_world(c2))
-		c2 = prev[c2]
+	var cells: Array = _grid.get_id_path(from, to)
+	for i in range(1, cells.size()):
+		out.append(to_world(cells[i]))
 	return out
 
 
@@ -731,13 +787,7 @@ func _add_player(cell: Vector2i) -> void:
 	player_sprite.play("idle")
 	player = Node2D.new()
 	player.position = to_world(cell)
-	var shadow := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 20:
-		var t := TAU * i / 20.0
-		pts.append(Vector2(cos(t) * 13, sin(t) * 5))
-	shadow.polygon = pts
-	shadow.color = Color(0, 0, 0, 0.3)
+	var shadow: Sprite2D = load("res://scripts/ui.gd").shadow(13, 5, 0.55)
 	player.add_child(shadow)
 	player.add_child(player_sprite)
 	actors.add_child(player)
@@ -819,15 +869,31 @@ func _e() -> String:
 	return "[%s]  " % _k("interact")
 
 
+static var _prof := OS.get_environment("PROFILE") != ""
+static var _prof_max := {}
+
+
+func _prof_add(name: String, t0: int) -> void:
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	if ms > float(_prof_max.get(name, 0.0)):
+		_prof_max[name] = ms
+
+
 func _process(delta: float) -> void:
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	var was_talking := talking()
+	var _p0 := Time.get_ticks_usec()
 	_tick_clock(delta)
+	if _prof: _prof_add("_tick_clock(delta)", _p0)
 	if was_talking or talking():
 		return   # someone is speaking: stand and listen
+	var _p1 := Time.get_ticks_usec()
 	_update_hover()
+	if _prof: _prof_add("_update_hover()", _p1)
+	var _p2 := Time.get_ticks_usec()
 	_update_trail(delta)
+	if _prof: _prof_add("_update_trail(delta)", _p2)
 	save_timer += delta
 	if save_timer > 15.0:
 		save_where()
@@ -893,18 +959,32 @@ func _process(delta: float) -> void:
 	if peek != null:
 		peek.set_shader_parameter("centre", player.position + Vector2(0, -HUMAN * 0.5))
 
+	var _p3 := Time.get_ticks_usec()
 	_move_people(delta)
+	if _prof: _prof_add("_move_people(delta)", _p3)
+	var _p4 := Time.get_ticks_usec()
 	_move_partner(delta)
+	if _prof: _prof_add("_move_partner(delta)", _p4)
 	_move_runner(delta)
 	_move_lost(delta)
+	var _p5 := Time.get_ticks_usec()
 	_move_carts(delta)
+	if _prof: _prof_add("_move_carts(delta)", _p5)
+	var _p6 := Time.get_ticks_usec()
 	_city_life(delta)
+	if _prof: _prof_add("_city_life(delta)", _p6)
+	var _p7 := Time.get_ticks_usec()
 	_move_street_life(delta)
+	if _prof: _prof_add("_move_street_life(delta)", _p7)
 	if lantern_glow != null and lantern_glow.visible:
 		lantern_glow.position = player.position + Vector2(0, -8)
+	var _p8 := Time.get_ticks_usec()
 	_case_people(delta)
+	if _prof: _prof_add("_case_people(delta)", _p8)
 	_partner_chatter(delta)
+	var _p9 := Time.get_ticks_usec()
 	_update_assignment()
+	if _prof: _prof_add("_update_assignment()", _p9)
 
 	# The nearest door within reach.
 	near_door = null
@@ -3980,16 +4060,18 @@ func _find_cart_runs() -> void:
 				if at != null:
 					cart_stops.append({"cell": at, "name": str(d["name"]), "kind": t[1]})
 				break
-	# Where the cart roads leave the district: wide street at the edge that carries on next door.
-	var seen := {}
-	for c in cart_cells:
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var out: Vector2i = c + d * 2
-			if not walkable.has(out) and Districts.anywhere(out) and Districts.anywhere(out + d):
-				var key := Vector2i(c.x / 6, c.y / 6)
-				if not seen.has(key):
-					seen[key] = true
-					cart_gates.append(c)
+	cart_list = cart_cells.keys()
+	if _cart_grid == null:
+		_cart_grid = AStarGrid2D.new()
+		_cart_grid.region = Rect2i(-8, -8, 336, 400)
+		_cart_grid.cell_size = Vector2(1, 1)
+		_cart_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+		_cart_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+		_cart_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+		_cart_grid.update()
+	_cart_grid.fill_solid_region(_cart_grid.region, true)
+	for c in cart_list:
+		_cart_grid.set_point_solid(c, false)
 
 
 func _on_screen(world: Vector2, margin := 90.0) -> bool:
@@ -4009,34 +4091,32 @@ func _near_cart_cell(c: Vector2i, reach: int):
 	return best
 
 
+var _cart_grid: AStarGrid2D
+var cart_list: Array = []
+
+
 func _cart_path(from: Vector2i, to: Vector2i) -> Array:
-	## The way for a cart, keeping to streets with room for it, with as few turns as it can.
-	if from == to or not cart_cells.has(from) or not cart_cells.has(to):
+	## The way for a cart, keeping to streets with room for it.
+	if from == to or not cart_cells.has(from) or not cart_cells.has(to) or _cart_grid == null:
 		return []
-	var prev := {to: to}
-	var queue: Array = [to]
-	var i := 0
-	while i < queue.size():
-		var c: Vector2i = queue[i]
-		i += 1
-		if c == from:
-			break
-		# Try straight on first, so the search favours long straight runs.
-		var back: Vector2i = c - prev[c]
-		var order: Array = [back, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] if back != Vector2i.ZERO else [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-		for d in order:
-			var n: Vector2i = c + d
-			if cart_cells.has(n) and not prev.has(n):
-				prev[n] = c
-				queue.append(n)
-	if not prev.has(from):
-		return []
+	var cells: Array = _cart_grid.get_id_path(from, to)
 	var out: Array = []
-	var at := from
-	while at != to:
-		at = prev[at]
-		out.append(at)
+	for i in range(1, cells.size()):
+		out.append(cells[i])
 	return out
+
+
+func _cart_edge_cell():
+	## A wide street a good way off and out of your sight: where carts come from and go to.
+	if cart_list.is_empty():
+		return null
+	for tries in 40:
+		var c: Vector2i = cart_list[randi() % cart_list.size()]
+		var w := to_world(c)
+		var far := w.distance_to(player.position)
+		if far > 900.0 and far < 1700.0 and not _on_screen(w, 140.0):
+			return c
+	return null
 
 
 func _cart_next_leg(c: Dictionary) -> bool:
@@ -4045,7 +4125,7 @@ func _cart_next_leg(c: Dictionary) -> bool:
 	var choices: Array = []
 	if c["calls"] > 0:
 		for st in cart_stops:
-			if st["kind"] == c["kind"] and st["cell"] != here and not c["been"].has(st["name"]):
+			if st["kind"] == c["kind"] and st["cell"] != here and not c["been"].has(st["name"]) and Vector2(st["cell"] - here).length() < 60.0:
 				choices.append(st)
 	choices.shuffle()
 	for st in choices:
@@ -4057,11 +4137,10 @@ func _cart_next_leg(c: Dictionary) -> bool:
 			c["going"] = st["name"]
 			c["leaving"] = false
 			return true
-	var gates := cart_gates.duplicate()
-	gates.shuffle()
-	for g in gates:
+	for tries in 5:
 		# Leave by a road that's out of your sight, so nothing vanishes in front of you.
-		if Vector2(g - here).length() < 10.0 or _on_screen(to_world(g)):
+		var g = _cart_edge_cell()
+		if g == null or Vector2(g - here).length() < 10.0:
 			continue
 		var way := _cart_path(here, g)
 		if not way.is_empty():
@@ -4073,23 +4152,16 @@ func _cart_next_leg(c: Dictionary) -> bool:
 
 
 func _spawn_cart() -> void:
-	if cart_gates.is_empty():
+	if cart_list.is_empty():
 		return
 	if cart_data == null:
 		cart_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/carts.json"))
 	# In by a road you can't see just now.
-	var gates := cart_gates.duplicate()
-	gates.shuffle()
-	var from = null
-	for g in gates:
-		var w := to_world(g)
-		if not _on_screen(w, 140.0):
-			var clash := false
-			for other in carts:
-				if (other["node"] as Node2D).position.distance_to(w) < 240.0:
-					clash = true
-			if not clash:
-				from = g
+	var from = _cart_edge_cell()
+	if from != null:
+		for other in carts:
+			if (other["node"] as Node2D).position.distance_to(to_world(from)) < 240.0:
+				from = null
 				break
 	if from == null:
 		return
@@ -4695,13 +4767,7 @@ func _add_people() -> void:
 		spr.frame = rng.randi() % 6
 		var node := Node2D.new()
 		node.position = to_world(cell)
-		var shadow := Polygon2D.new()
-		var pts := PackedVector2Array()
-		for j in 16:
-			var t := TAU * j / 16.0
-			pts.append(Vector2(cos(t) * 11, sin(t) * 4))
-		shadow.polygon = pts
-		shadow.color = Color(0, 0, 0, 0.25)
+		var shadow: Sprite2D = load("res://scripts/ui.gd").shadow(11, 4, 0.5)
 		node.add_child(shadow)
 		node.add_child(spr)
 		actors.add_child(node)

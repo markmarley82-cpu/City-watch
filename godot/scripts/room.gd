@@ -210,17 +210,8 @@ func _look() -> Dictionary:
 	return load("res://scripts/looks.gd").current(g) if g != null else load("res://scripts/looks.gd").LIST["human"]
 
 
-func _shadow() -> Polygon2D:
-	var p := Polygon2D.new()
-	var pts := PackedVector2Array()
-	var rx := human_height * 0.12
-	var ry := human_height * 0.045
-	for i in 24:
-		var t := TAU * i / 24.0
-		pts.append(Vector2(cos(t) * rx, sin(t) * ry))
-	p.polygon = pts
-	p.color = Color(0, 0, 0, 0.3)
-	return p
+func _shadow() -> Node2D:
+	return load("res://scripts/ui.gd").shadow(human_height * 0.12, human_height * 0.045, 0.55)
 
 
 func _add_foregrounds(list: Array) -> void:
