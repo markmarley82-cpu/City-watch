@@ -1,97 +1,72 @@
-# Art brief for ChatGPT (kept in step with issue #96)
+# Art brief for ChatGPT (kept in step with issue #114)
 
 ## Read first
 Read `AGENTS.md`. **Image files only. Do not change any code, data, tests or tools, and do not wire the art in.** Claude does that.
 
-Credits are limited, so this is the **one master art brief**, in priority order. Do the jobs in order and stop when you run out; a finished Job 1 is worth more than four half-done jobs. Each job is a small number of images.
+This is the **next-level brief**: everything from the last brief (#96) is in the game. Jobs are in priority order; do them in order, finish each before the next, and stop when credits run out.
 
-Style for everything: the **title poster** look (`godot/assets/ui/title-poster.webp`) and the existing cast in `art-review/characters-v2/`: painted storybook caricature. Not realistic, not anime. Original designs, not copied from any existing illustration.
+Style for everything: the title-poster caricature look of the existing cast in `art-review/characters-v2/`. Original designs, not copied from any existing illustration.
+
+**The standard street sheet** (used by Jobs 1 and 3): lossless transparent WebP, **1920 × 896**, 6 columns × 2 rows of **320 × 448** cells. Row 1 = idle (6 frames, breathing or a small fidget). Row 2 = **a real six-frame walk**: left foot forward, passing, right foot forward, passing, arms swinging opposite the legs, frame 6 leading back into frame 1. In every cell the figure is centred on **x = 156** with soles on **y = 428**, facing down-left, and nothing crosses into the next cell. For scale: Nobby is 270 px tall in his cell, Carrot 365.
 
 ---
 
-## Job 1 (one image): Sergeant Colon, street sheet
-He stands in Watch Square handing out every case, and a desk constable is standing in for him.
+## Job 1 (six sheets + six portraits): the people each case ends with
+Every case now ends on the street with one particular person: someone you chase, or someone who walks up for the last word. At the moment they are played by ordinary townsfolk who do not look like the description the game speaks aloud. Six of them are described in so many words, so draw those six.
 
-- File: `art-review/characters-v2/sergeant-colon.webp` (in that folder directly, **not** in a subfolder).
-- Lossless transparent WebP, **1920 × 896**: 6 columns × 2 rows of **320 × 448** cells. Row 1 = idle, 6 frames (breathing, a shift of weight). Row 2 = walk, 6 frames, feet alternating properly.
-- In every cell: figure centred on **x = 156**, soles on **y = 428**, facing down-left like the rest of the cast. Nothing crosses into the next cell.
-- Size: about **335 px** head to sole and about 190 px wide. For scale, Carrot is 365 px tall in his sheet, Nobby 270.
-- Who he is: a stout, red-faced Watch sergeant of very long service. Breastplate that no longer quite meets round the middle, sergeant's stripes, old Watch helmet, comfortable boots. The look of a man who has found the safest place to stand. Match the face in `godot/assets/portraits/colon.webp`.
+Each needs a standard street sheet at `art-review/characters-v2/<name>.webp` **and** a portrait at `art-review/characters-v2/portraits/<name>.webp` (**256 × 256**, head and shoulders, same framing as the other portraits there, transparent background).
 
-## Job 2 (one image): buttons that fit the game
-Mark does not like the current buttons (dark leather plate with brass studs and pale text, `godot/assets/ui/leather-plate.webp`): they look like a stock interface stuck over a painted game. Replace them with something that belongs to the title poster and the notebook art (`godot/assets/ui/watch-notebook-open.webp`).
+1. `lad-red-cap`: a quay lad of about fifteen in a **bright red knitted cap**, too-short trousers, a paste brush sticking out of one pocket. Quick and shifty. About 285 px tall. His walk row is a **run**.
+2. `phantom-watchman`: a skinny message-runner dressed up as a watchman: a **Watch helmet thirty years out of date and a size too big** that slips over his eyes, a faded tunic, and a "badge" that is plainly **the lid of a jam jar**. Earnest, not sinister. About 300 px. His walk row is a **trot**.
+3. `tight-coat-man`: an embarrassed middle-aged man in an **oilskin raincoat two sizes too small**, brass buttons straining, sleeves ending well above the wrists. About 320 px. An awkward, apologetic walk.
+4. `barrow-man`: a heavy-set man with **flour up both sleeves** and a floury apron, baker's cap pulled low. About 325 px. His walk row is a **lumbering run**.
+5. `fish-debtor`: a big, aggrieved dock hand with rolled sleeves, a **fish-scale-spattered leather apron** and a docker's hook at his belt. About 335 px. His walk row is a **run**.
+6. `drawings-man`: a thin, nervous draughtsman in an ink-stained coat with a **long roll of technical drawings under one arm** and a pencil behind his ear. About 315 px. A quick, stiff walk, clutching the roll.
 
-- File: `art-review/ui-v1/button-plates.webp`
-- Lossless transparent WebP, **340 × 440**: four plates stacked, each **340 × 110**, in this order top to bottom: **normal**, **hover** (a little brighter, as if catching lamplight), **pressed** (a little darker and pushed in), **key cap** (see below).
-- Each of the first three is the same plate in a different state. It is stretched to any width, so: all ornament lives in the **corners (40 px wide, 30 px tall)**; the edges between corners repeat cleanly; the middle is plain and even with **no texture that would smear when stretched**. No text, no icons.
-- Look: hand-painted like a small Ankh-Morpork shop sign or a worn Watch duty-board tag: aged cream or parchment-coloured face with a painted dark border and modest brass corner pins, slightly uneven like real signwriting. It must read well with **dark brown text** on it, over both day and night street scenes. Not glossy, not leather, not metal-heavy.
-- Fourth plate, the key cap: within its 340 × 110 strip, a single **96 × 96** square tile at the left (x 0 to 96, y 7 to 103), rest of the strip empty. A small painted wooden or brass tag for showing a key such as "E" or "1"; plain middle, no letter on it.
+## Job 2 (eight sheets): the recruit runs and picks things up
+The player's own figure only has "stand" and "walk". When you hold Run they just walk faster, and when you pick up a clue nothing happens. One extra sheet per recruit fixes both.
 
-## Job 3 (one image): the rest of the on-screen furniture
-Everything below is currently drawn in code as plain boxes and triangles. One sheet replaces it all, in the same hand-painted sign-and-parchment look as the button plates in Job 2.
+For each of the eight existing recruit sheets (`recruit-human`, `recruit-human-plate`, `recruit-human-dark`, `recruit-human-dark-plate`, `recruit-human-female`, `recruit-human-female-plate`, `recruit-dwarf`, `recruit-dwarf-plate`; skip the troll for now) add a new file beside it: `art-review/characters-v2/<same name>-actions.webp`.
 
-- File: `art-review/ui-v1/hud-sheet.webp`
-- Lossless transparent WebP, **1024 × 512**. Each piece sits exactly in the rectangle given (x, y of its top-left corner, then width × height). Leave the rest of the sheet empty. No text or letters on any piece.
-  1. **Speech bubble**: at (0, 0), 300 × 200. Cream paper with a thin dark painted edge, slightly uneven. It is stretched, so keep all character in the **40 px corners**, edges that repeat cleanly, plain middle.
-  2. **Bubble tail**: at (320, 0), 48 × 40. A small downward-pointing tail in the same paper and edge, flat along its top so it joins the bubble.
-  3. **Case line plate**: at (0, 220), 340 × 80. A long narrow dark plate for one line of pale text at the top of the screen, like a painted wooden street-name board. Stretched: 30 px corners, plain middle.
-  4. **Minimap frame**: at (400, 0), 256 × 256. A worn brass or dark wood frame, **32 px thick, with the middle fully transparent**. Stretched: all detail in the corners.
-  5. **Rubber stamp frame**: at (0, 320), 512 × 192. A blank office rubber-stamp impression: double ruled border with rounded corners, rough and patchy like real ink, **middle empty** (the word is added in code). Paint it in **pure white** on transparent so the game can tint it red or green. 48 px corners.
-  6. **Pointer, gold**: at (700, 0), 64 × 80. A small hanging lantern or brass arrow pointing down, tip at the bottom centre (x 32, y 78). It bobs over a person's head.
-  7. **Pointer, red**: at (780, 0), 64 × 80. The same pointer in a warm warning red, for someone you are chasing.
-  8. **Ground ring**: at (700, 100), 128 × 64. A soft glowing chalk-yellow ellipse seen in perspective, marking where to walk to. Soft edges, mostly transparent in the middle.
+- Same format as the standard street sheet: 1920 × 896, 6 × 2 cells of 320 × 448, same centre (x = 156) and foot line (y = 428), same person, kit, colours and height as that recruit's existing sheet.
+- **Row 1 = run**, six frames: a proper leaning run, longer stride than the walk, one hand holding the helmet on or the truncheon steady.
+- **Row 2 = pick something up**, six frames, played once: (1) standing; (2) bending; (3) crouched, reaching down to the ground in front; (4) lifting a small object; (5) straightening, looking at it in the hand; (6) tucking it away, back to standing. The feet do not move.
 
-## Job 4 (one sheet): a fight sheet for the salvage rig's owner
-The case "Lights on the River" ends in a fight with the rig's owner, and he is borrowing the pickpocket's body.
+## Job 3 (four sheets): street animals in the same style as the people
+The dog, goose, cat and pigeons are from an older, more realistic set and are very small. Redraw them as characters in the cast's style, each on a standard street sheet (the animal is small inside its 320 × 448 cell; keep feet or paws on **y = 428**, centred on x = 156).
 
-- File: `art-review/characters-v2/combat/rig-owner.webp`
-- Same format as every combat sheet in that folder: lossless transparent WebP, **1920 × 4032**, 6 columns × 9 rows of 320 × 448 cells. Rows in order: idle, walk, attack, guard, hit, shove, restrain, surrender, down. Six frames each. Centred on x = 156, soles on y = 428, facing down-left, nothing crossing into the next cell.
-- Who he is: the same man as the street sheet `art-review/characters-v2/ship-chandler.webp` (same face, build and height), dressed for the river: sea boots, oilskin, and a **boathook** held in both hands. He attacks with a wide sweep of the boathook, guards with it held across his body, and in "surrender" he has dropped it and sat down on a coil of rope.
+- `art-review/characters-v2/sausage-dog.webp`: a small scruffy terrier with a **string of sausages in its mouth**. About 95 px tall. Row 1 sitting, wagging. Row 2 running flat out, sausages streaming behind.
+- `art-review/characters-v2/market-goose.webp`: a large, self-important white goose. About 125 px tall. Row 1 standing, head turning. Row 2 waddling, neck stretched forward.
+- `art-review/characters-v2/street-cat.webp`: a lean alley cat. About 75 px tall. Row 1 sitting, washing a paw. Row 2 trotting.
+- `art-review/characters-v2/street-pigeons.webp`: a group of three pigeons. About 60 px tall. Row 1 pecking at the cobbles. Row 2 taking off (wings up, lifting, gone by frame 6: frame 6 nearly empty).
 
-## Job 5 (one image): evidence you pick up in the street
-Clues lying in the street are currently a gold glint. One sheet replaces all of them.
+## Job 4 (one image): map and fight furniture
+The big map and the bars in fights are still plain shapes drawn in code. One more sheet in the same hand as `art-review/ui-v1/hud-sheet.webp`.
 
-- File: `art-review/evidence-v1/evidence-sheet.webp`
-- Lossless transparent WebP, **1792 × 768**: 7 columns × 3 rows of **256 × 256** cells, one object per cell, centred, nothing touching the cell edge.
-- Each object is seen from **above and slightly in front**, to match the city's high viewpoint, sitting on a soft dark contact shadow, painted like the city's street clutter. They are shown small (about 45 px) on the cobbles, so each needs **one bold, readable shape and strong light-dark contrast**; no fine detail that vanishes when small. No text that needs reading.
-- Cells, in this exact order, left to right:
-  - Row 1: oilskin raincoat, folded · paper receipt · notice nailed to a scrap of board · tied bread sack · mail sack with two tags · muddy cart ruts · empty pie tin
-  - Row 2: permit with a red wax seal · blue-glass lantern · wage book, open · small brass pin and gear · slip of paper tucked in a book · worn Watch badge · big iron hinge on painted canvas
-  - Row 3: very large fish under a sheet · two receipts side by side · pot of bilious green paint · thick ledger, closed · curl of brass filings · small toothed timing wheel · bronze handbell on its side
+- File: `art-review/ui-v1/map-sheet.webp`, lossless transparent WebP, **1024 × 512**. Each piece exactly in its rectangle (x, y of top-left, then width × height); leave the rest empty. No text or letters.
+  1. **Map parchment**: (0, 0), 384 × 256. Aged map paper with faint stains and fold lines, slightly darker at the edges. It is stretched: all character in the **48 px corners and edges**, an even plain middle.
+  2. **Compass rose**: (400, 0), 160 × 160. Hand-inked, eight points, no letters.
+  3. **Marker, you**: (576, 0), 64 × 64. A tiny Watch helmet seen from the front.
+  4. **Marker, door**: (648, 0), 64 × 64. A small arched doorway.
+  5. **Marker, case**: (720, 0), 64 × 64. A small open notebook with a pencil.
+  6. **Marker, trouble**: (792, 0), 64 × 64. A small brass whistle.
+  7. **Marker, street name scroll**: (576, 80), 256 × 48. A small blank banner scroll, stretched: ends in the outer 24 px.
+  8. **Bar frame**: (0, 272), 320 × 40. An empty brass-and-wood frame for a health bar, **middle transparent**, stretched: caps in the outer 20 px.
+  9. **Bar fill, green**: (0, 320), 64 × 24, and **bar fill, amber**: (72, 320), 64 × 24. Painted enamel strips that tile sideways; no end caps.
+  10. **Turn banner**: (0, 360), 420 × 72. A painted ribbon banner for the words "Your turn", blank, stretched: tails in the outer 60 px.
 
-## Job 6 (one image): street props for incidents and endings
-Things that happen in the street currently have people but no objects.
-
-- File: `art-review/evidence-v1/street-props-sheet.webp`
-- Lossless transparent WebP, **1536 × 768**: 4 columns × 2 rows of **384 × 384** cells, one object per cell, centred, bottom of the object on **y = 340**, soft contact shadow, nothing touching the cell edge.
-- Same viewpoint and paint as the city's own street clutter (carts, barrels, stalls in `godot/assets/city/watch-square/`): seen from above and slightly in front. Shown at about 60 to 110 px, so bold shapes.
-- Cells, in this exact order:
-  - Row 1: farm cart tipped over with one wheel off · big beer barrel on its side, rolling · ladder (leaning, drawn as if against a wall to its right) · washing line strung between two short poles, full of washing
-  - Row 2: hawker's tray on a folding stand, steaming · handcart with a huge fish under a sheet · bronze temple bell upside down on a handcart · barrow loaded with four tied sacks
-
-## Job 7 (eight small strips): painted hit effects for fights
-Exactly as specified in issue #95. Do the first four first if credits are short: `hit-light`, `hit-heavy`, `hit-counter`, `block`.
-
-## Job 8 (one image, a test): a figure drawn from the city's viewpoint
-Mark's note on the current build: the figures "stand out like they don't belong". The cause is viewpoint. The city is painted from high up, looking down at an angle; the cast is drawn almost straight-on at eye level. This job is **one test sheet** so we can see the fix in the game before spending credits on the whole cast.
-
-- File: `art-review/characters-v2/pilot-topdown/recruit-human.webp` (new subfolder, so it does not replace anything).
-- Same format as every street sheet: lossless transparent WebP, **1920 × 896**, 6 × 2 cells of 320 × 448, row 1 idle, row 2 walk, centred on x = 156, soles on y = 428, facing down-left.
-- The same character as `art-review/characters-v2/recruit-human.webp` (same face, kit and colours), but **seen from the same high angle as the buildings**: you see the top of the helmet and shoulders, the body is foreshortened, and the feet are clearly planted on the ground. About 300 px tall in the cell because of the foreshortening.
-- Light him the way the buildings in `godot/assets/city/watch-square/` are lit, and mute the colours a little toward the city's palette. Keep the caricature style; only the viewpoint and lighting change.
-- In the pull request, show his new idle frame pasted on a crop of a Watch Square ground tile next to the current one.
-
-## Job 9 (three sheets, the expensive one): Detritus and the Piecemaker
-Exactly as specified in issue #94. Leave this until everything above is done.
+## Job 5 (four sheets, last): the carts
+`godot/assets/carts/` holds four cart-and-driver sheets in the older style. Only if everything above is done: repaint each **at exactly the same size, grid and positions** (577 × 1153, 4 columns × 8 rows, one row per direction, four frames each) in the cast's painted style, drivers as caricatures, horses with more character. Save as `art-review/carts-v2/<same file name>`.
 
 ---
 
 ## Pass/fail for every job
-- Exact pixel sizes and cell grids as written; transparent background; nothing outside its own cell.
-- Same painted hand as the existing cast and city.
+- Exact pixel sizes, grids, centres and foot lines as written; lossless transparent WebP; nothing outside its own cell or rectangle.
+- Walk and run rows really move: legs clearly in different positions frame to frame, feet alternating.
+- Same painted hand as the existing cast.
 - Files only in `art-review/`. No other files touched.
 
 ## In the pull request
-One contact sheet PNG per job, and one line per file confirming its size and grid.
+One pull request per job, with a contact sheet PNG and one line per file confirming its size and grid.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -3694,18 +3694,43 @@ func _add_partner() -> void:
 	actors.add_child(partner)
 
 
+var _partner_rest := 0.0
+
+
 func _move_partner(delta: float) -> void:
+	## Your partner keeps step a pace behind: one steady walk while you walk, not a string of little dashes.
 	var to_go := player.position + Vector2(-34, -12) - partner.position
-	if to_go.length() > 30:
-		var step := minf(to_go.length() - 20, SPEED * 1.15 * delta)
+	var far := to_go.length()
+	if far > 320.0:
+		partner.position = player.position + Vector2(-34, -12)     # left well behind (a door, a chase): catch up
+		return
+	# Close the gap at a pace that eases off as it closes, so the feet never stop and start.
+	var pace := clampf((far - 6.0) * 5.0, 0.0, SPEED * RUN * 1.1)
+	var moved := 0.0
+	if far > 8.0 and pace > 1.0:
+		var step := minf(far - 6.0, pace * delta)
 		var next := partner.position + to_go.normalized() * step
-		partner.position = next if can_stand(next) or to_go.length() > 140 else partner.position + to_go.normalized() * step
-		if to_go.length() > 260:
-			partner.position = player.position + Vector2(-34, -12)
-		partner_sprite.flip_h = to_go.x > 0
-		partner_sprite.play("walk")
+		if not can_stand(next) and far <= 140.0:
+			# A wall in the way of his usual place: fall in directly behind you instead.
+			var back: Vector2 = player.position - partner.position
+			next = partner.position + back.normalized() * minf(step, maxf(0.0, back.length() - 22.0))
+		if can_stand(next) or far > 140.0:
+			moved = partner.position.distance_to(next)
+			partner.position = next
+	var speed := moved / maxf(delta, 0.0001)
+	if speed > 28.0:
+		_partner_rest = 0.0
+		if absf(to_go.x) > 2.0:
+			partner_sprite.flip_h = to_go.x > 0
+		if partner_sprite.animation != "walk":
+			partner_sprite.play("walk")
+		# Feet keep time with the ground covered.
+		partner_sprite.speed_scale = clampf(speed / 150.0, 0.55, 1.9)
 	else:
-		partner_sprite.play("idle")
+		_partner_rest += delta
+		if _partner_rest > 0.4 and partner_sprite.animation != "idle":
+			partner_sprite.speed_scale = 1.0
+			partner_sprite.play("idle")
 
 
 # ---------------------------------------------------------------- the people of the Bridge case
