@@ -4474,9 +4474,21 @@ func show_incident() -> void:
 		var here := _near_walkable(to_cell(player.position))
 		# Round a corner or up the street, out of sight: nothing pops up in front of you.
 		var path: Array = []
-		for want in [26, 22, 30, 18, 14]:
-			path = _far_cell(here, want, str(a["type"]) + str(incidents.data()["done"]) + str(want))
-			if not path.is_empty() and not _on_screen(to_world(path[path.size() - 1]), 80.0):
+		var found := false
+		for want in [26, 32, 38, 22, 44]:
+			for seed_text in ["a", "b", "c"]:
+				var tryp: Array = _far_cell(here, want, str(a["type"]) + str(incidents.data()["done"]) + str(want) + seed_text)
+				if tryp.is_empty():
+					continue
+				var end_at: Vector2 = to_world(tryp[tryp.size() - 1])
+				if not _on_screen(end_at, 90.0):
+					path = tryp
+					found = true
+					break
+				# Failing that, the furthest there is.
+				if path.is_empty() or end_at.distance_to(player.position) > to_world(path[path.size() - 1]).distance_to(player.position):
+					path = tryp
+			if found:
 				break
 		incident_spot = path[path.size() - 1] if not path.is_empty() else here
 		incident_way = path
