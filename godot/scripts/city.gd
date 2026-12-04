@@ -2251,6 +2251,7 @@ func _tick_clock(delta: float) -> void:
 		_stream(delta)
 		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
 		_tick_incident()
+		_move_walkers(delta)
 		_last_pos = player.position
 	var gg = _game()
 	if gg != null and gg.active() != null and not talking():
@@ -4471,8 +4472,14 @@ func show_incident() -> void:
 	var t: Dictionary = incidents.TYPES[a["type"]]
 	if incident_figs.is_empty() and lost_child == null:
 		var here := _near_walkable(to_cell(player.position))
-		var path := _far_cell(here, 7, str(a["type"]) + str(incidents.data()["done"]))
+		# Round a corner or up the street, out of sight: nothing pops up in front of you.
+		var path: Array = []
+		for want in [26, 22, 30, 18, 14]:
+			path = _far_cell(here, want, str(a["type"]) + str(incidents.data()["done"]) + str(want))
+			if not path.is_empty() and not _on_screen(to_world(path[path.size() - 1]), 80.0):
+				break
 		incident_spot = path[path.size() - 1] if not path.is_empty() else here
+		incident_way = path
 		var P = load("res://scripts/street_people.gd")
 		var spots := [Vector2i(0, 0), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
 		var k := 0
@@ -4499,8 +4506,166 @@ func show_incident() -> void:
 			var thing := _prop("street", int(INCIDENT_PROPS[a["type"]]), 0.34)
 			var beside: Vector2i = incident_spot + Vector2i(-1, -1)
 			thing.position = to_world(beside if walkable.has(beside) else incident_spot) + Vector2(-18, -6)
+			thing.set_meta("prop", true)
 			incident_figs.append(thing)
+			if a["type"] == "barrel":
+				# It starts well up the street and comes down it towards you.
+				var run: Array = []
+				for seed_text in ["top-a", "top-b", "top-c", "top-d"]:
+					var tryrun: Array = _far_cell(incident_spot, 12, seed_text)
+					if run.is_empty() or (not tryrun.is_empty() and Vector2(tryrun[tryrun.size() - 1] - here).length() > Vector2(run[run.size() - 1] - here).length()):
+						run = tryrun
+				if run.size() > 4:
+					thing.position = to_world(run[run.size() - 1])
+					var down: Array = []
+					for i in range(run.size() - 2, -1, -1):
+						down.append(to_world(run[i]))
+					for i in range(incident_way.size() - 2, -1, -1):
+						down.append(to_world(incident_way[i]))     # and on past you, if nobody stops it
+					thing.set_meta("roll", down)
+		if a["type"] == "ladder" and not incident_figs.is_empty():
+			# He is up the ladder, not standing next to it.
+			var man: Node2D = incident_figs[0]
+			var ladder: Node2D = incident_figs[incident_figs.size() - 1]
+			man.position = ladder.position + Vector2(6, 2)
+			(man.get_child(0) as Node2D).position.y = -58.0
+		if a["type"] == "brawl" and incident_figs.size() >= 2:
+			# Squaring up: in at each other and back again.
+			for i in 2:
+				var f: Node2D = incident_figs[i]
+				(f.get_child(0) as AnimatedSprite2D).flip_h = i == 0
+				var sc: Tween = f.create_tween().set_loops()
+				sc.tween_property(f, "position:x", f.position.x + (9.0 if i == 0 else -9.0), 0.22).set_delay(0.1 * i)
+				sc.tween_property(f, "position:x", f.position.x, 0.3)
+				sc.tween_interval(0.35)
+				f.set_meta("scuffle", sc)
 	incident_stage = "far"
+
+
+var incident_way: Array = []
+var walkers: Array = []      # people and things leaving a scene: [{"node", "route", "speed", "spin"}]
+
+
+func _send_off(n: Node2D, squares: int, speed: float, wait := 0.0) -> void:
+	## Whoever it was goes on their way up the street, and is gone round the corner.
+	if not is_instance_valid(n):
+		return
+	if n.has_meta("scuffle"):
+		(n.get_meta("scuffle") as Tween).kill()
+		n.remove_meta("scuffle")
+	var from := _near_walkable(to_cell(n.position))
+	var best: Array = []
+	for seed_text in ["off-a", "off-b", "off-c"]:
+		var path: Array = _far_cell(from, squares, seed_text + str(n.get_instance_id()))
+		# Away from you, for choice.
+		if best.is_empty() or (not path.is_empty() and to_world(path[path.size() - 1]).distance_to(player.position) > to_world(best[best.size() - 1]).distance_to(player.position)):
+			best = path
+	var route: Array = []
+	for i in range(1, best.size()):
+		route.append(to_world(best[i]))
+	walkers.append({"node": n, "route": route, "speed": speed, "wait": wait})
+
+
+func _move_walkers(delta: float) -> void:
+	delta = minf(delta, 0.1)
+	for w in walkers.duplicate():
+		var n = w["node"]
+		if not is_instance_valid(n):
+			walkers.erase(w)
+			continue
+		if float(w.get("wait", 0.0)) > 0.0:
+			w["wait"] = float(w["wait"]) - delta
+			continue
+		var spr = n.get_child(0) if n.get_child_count() > 0 else null
+		var route: Array = w["route"]
+		if route.is_empty():
+			walkers.erase(w)
+			if w.get("stay", false):
+				continue
+			var fade: Tween = n.create_tween()
+			fade.tween_property(n, "modulate:a", 0.0, 0.7)
+			fade.tween_callback(n.queue_free)
+			continue
+		var to_go: Vector2 = route[0] - n.position
+		var step: float = float(w["speed"]) * delta
+		if to_go.length() <= step:
+			n.position = route[0]
+			route.pop_front()
+		else:
+			n.position += to_go.normalized() * step
+		if w.get("spin", false) and spr != null:
+			(spr as Node2D).rotation += delta * 7.0 * signf(to_go.x if absf(to_go.x) > 0.1 else 1.0)
+		elif spr is AnimatedSprite2D:
+			spr.flip_h = to_go.x > 0
+			if spr.animation != "walk" and n.get_meta("walks", true):
+				spr.play("walk")
+		# Gone from view is as good as gone.
+		if not w.get("stay", false) and not _on_screen(n.position, 60.0) and n.position.distance_to(player.position) > 700.0:
+			walkers.erase(w)
+			n.queue_free()
+
+
+func _incident_after(id: String, figs: Array) -> void:
+	## What you chose, shown on the street: people go, things move.
+	var things: Array = figs.filter(func(x): return is_instance_valid(x) and x.get_meta("prop", false))
+	var folk: Array = figs.filter(func(x): return is_instance_valid(x) and not x.get_meta("prop", false))
+	var thing: Node2D = things[0] if not things.is_empty() else null
+	var k := 0
+	match id:
+		"stopit":
+			# The barrel stops dead where you are.
+			for w in walkers.duplicate():
+				if w["node"] == thing:
+					walkers.erase(w)
+			if thing != null:
+				thing.position = player.position + Vector2(26, 4)
+				var settle: Tween = thing.create_tween()
+				settle.tween_property(thing.get_child(0), "rotation", 0.0, 0.3)
+				settle.tween_interval(6.0)
+				settle.tween_property(thing, "modulate:a", 0.0, 1.0)
+				settle.tween_callback(thing.queue_free)
+			for f in folk:
+				_send_off(f, 12, 80.0, 4.0)
+			return
+		"clear":
+			for f in folk:
+				_send_off(f, 14, 150.0, 0.5)      # the drayman, still running after it
+			return
+		"push":
+			if thing != null:
+				var shove: Tween = thing.create_tween()
+				shove.tween_property(thing, "position", thing.position + Vector2(-46, -14), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				shove.tween_interval(5.0)
+				shove.tween_property(thing, "modulate:a", 0.0, 1.0)
+				shove.tween_callback(thing.queue_free)
+			for f in folk:
+				_send_off(f, 10, 70.0, 3.0)
+			return
+		"askdown", "knock":
+			# Down the ladder he comes: slowly if asked, a good deal quicker if the door opens.
+			for f in folk:
+				var body: Node2D = f.get_child(0)
+				var climb: Tween = (f as Node2D).create_tween()
+				climb.tween_property(body, "position:y", 0.0, 1.1 if id == "askdown" else 0.35)
+				_send_off(f, 14, 70.0 if id == "askdown" else 190.0, 1.4 if id == "askdown" else 0.5)
+		"moveon", "licence", "pie":
+			for f in folk:
+				_send_off(f, 8 if id == "moveon" else 12, 75.0, 0.6 if id == "moveon" else 3.5)
+			if thing != null and id == "moveon":
+				var gone: Tween = thing.create_tween()
+				gone.tween_property(thing, "modulate:a", 0.0, 0.6)
+				gone.tween_callback(thing.queue_free)
+				return
+		_:
+			for f in folk:
+				# Off they go, one one way and one the other where there are two.
+				_send_off(f, 12 + 3 * k, 60.0 + 20.0 * k, 2.5 + 0.8 * k)
+				k += 1
+	for t in things:
+		var fade: Tween = (t as Node2D).create_tween()
+		fade.tween_interval(7.0)
+		fade.tween_property(t, "modulate:a", 0.0, 1.0)
+		fade.tween_callback((t as Node2D).queue_free)
 
 
 func _incident_lapse() -> void:
@@ -4537,8 +4702,20 @@ func _tick_incident() -> void:
 	var gap := at.distance_to(player.position)
 	if incident_stage == "far":
 		_job_hud(str(t["alert"]), false)
-		_pin_at(at + Vector2(0, -34), Color("ff8a5c"))
-		if gap > 1150.0:
+		# The pointer hangs over the spot, or at the edge of your view in its direction when it is out of sight.
+		var pin_at := at
+		var away := at - player.position
+		var reach := Vector2(560.0, 300.0)
+		if absf(away.x) > reach.x or absf(away.y) > reach.y:
+			pin_at = player.position + away * minf(reach.x / maxf(1.0, absf(away.x)), reach.y / maxf(1.0, absf(away.y)))
+		_pin_at(pin_at + Vector2(0, -34), Color("ff8a5c"))
+		# The barrel sets off down the hill once you are near enough to see it coming.
+		if gap < 560.0:
+			for n in incident_figs:
+				if is_instance_valid(n) and n.has_meta("roll"):
+					walkers.append({"node": n, "route": n.get_meta("roll"), "speed": 150.0, "spin": true, "stay": true})
+					n.remove_meta("roll")
+		if gap > 1500.0:
 			_incident_lapse()
 		elif gap < 95.0:
 			incident_stage = "near"
@@ -4617,15 +4794,10 @@ func _incident_choose(id: String) -> void:
 	_hide_actions()
 	var was_lost: bool = incidents.active() != null and incidents.active()["type"] == "lost"
 	var r: Dictionary = incidents.choose(id)
-	if not incident_figs.is_empty():
+	if not incident_figs.is_empty() and not r.has("fight"):
 		var figs := incident_figs.duplicate()
 		incident_figs.clear()
-		get_tree().create_timer(7.0).timeout.connect(func():
-			for n in figs:
-				if is_instance_valid(n):
-					var tw: Tween = n.create_tween()
-					tw.tween_property(n, "modulate:a", 0.0, 1.0)
-					tw.tween_callback(n.queue_free))
+		_incident_after(id, figs)
 	if was_lost and lost_child != null:
 		if id == "shawl":
 			_mum_comes()
@@ -4645,6 +4817,11 @@ func incident_result(r: Dictionary) -> void:
 	_hide_actions()
 	if panel != null:
 		panel.visible = false
+	if not incident_figs.is_empty():
+		# After a scrap: whoever is left takes themselves off.
+		var left := incident_figs.duplicate()
+		incident_figs.clear()
+		_incident_after("", left)
 	var au = get_tree().root.get_node_or_null("Audio")
 	talk("", str(r["text"]), null, func():
 		if str(r["pay"]) != "":

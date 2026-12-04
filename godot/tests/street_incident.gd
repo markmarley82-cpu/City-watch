@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_check(c.incident_stage == "far" and (c.panel == null or not c.panel.visible), "hawker: up the street, no panel")
 	_check(c.job_label.text.contains("tray"), "hawker: the alert is on the street: " + c.job_label.text.left(50))
 	_check(c.to_world(c.incident_spot).distance_to(c.player.position) > 120.0, "hawker: it is somewhere to walk to")
+	_check(not c._on_screen(c.to_world(c.incident_spot), 0.0), "hawker: it does not pop up in view")
 	await _walk(c, c.to_world(c.incident_spot))
 	_check(c.talking(), "hawker: he speaks when you arrive")
 	c.skip_talk()
@@ -56,6 +57,7 @@ func _initialize() -> void:
 	c.skip_talk()
 	for i in 6: await process_frame
 	_check(game.state["incidents"]["active"] == null and c.incident_stage == "", "hawker: done")
+	_check(not c.walkers.is_empty(), "hawker: he walks off afterwards")
 
 	# 2. A pickpocket: he runs, you chase.
 	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
@@ -102,13 +104,32 @@ func _initialize() -> void:
 	c._clear_lost(0.01)
 	for i in 120: await process_frame
 
+	# 2c. The barrel really rolls down the street at you.
+	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
+	c.incident_figs.clear()
+	c.skip_talk()
+	game.state["incidents"]["active"] = {"type": "barrel", "stage": "open"}
+	c.show_incident()
+	for i in 6: await process_frame
+	var barrel = c.incident_figs[c.incident_figs.size() - 1]
+	var b0: Vector2 = barrel.position
+	await _walk(c, c.to_world(c.incident_spot))
+	_check(barrel.position.distance_to(b0) > 60.0, "barrel: it has rolled " + str(int(barrel.position.distance_to(b0))) + " px towards you")
+	c.skip_talk()
+	for i in 6: await process_frame
+	c._incident_choose("stopit")
+	for i in 6: await process_frame
+	_check(barrel.position.distance_to(c.player.position) < 60.0, "barrel: stopped at your feet")
+	c.skip_talk()
+	for i in 6: await process_frame
+
 	# 3. Walk on, and it lapses.
 	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
 	c.incident_figs.clear()
 	game.state["incidents"]["active"] = {"type": "goose", "stage": "open"}
 	c.show_incident()
 	for i in 6: await process_frame
-	c.player.position = c.to_world(c.incident_spot) + Vector2(1300, 0)
+	c.player.position = c.to_world(c.incident_spot) + Vector2(1700, 0)
 	for i in 6: await process_frame
 	c = main.city      # the ground may have been re-laid around the new spot
 	_check(c.incident_stage == "" and game.state["incidents"]["active"] == null and c.incident_figs.is_empty(), "goose: walk away and it is gone")
