@@ -528,6 +528,15 @@
    "walks": true,
    "wide": 83
   },
+  "market-goose": {
+   "foot": [
+    152,
+    425
+   ],
+   "visible": 125,
+   "walks": true,
+   "wide": 80
+  },
   "market-hall": {
    "foot": [
     162,
@@ -735,6 +744,15 @@
    "walks": true,
    "wide": 143
   },
+  "recruit-dwarf-actions": {
+   "foot": [
+    96,
+    425
+   ],
+   "visible": 222,
+   "walks": true,
+   "wide": 184
+  },
   "recruit-dwarf-plate": {
    "foot": [
     158,
@@ -743,6 +761,15 @@
    "visible": 240,
    "walks": true,
    "wide": 143
+  },
+  "recruit-dwarf-plate-actions": {
+   "foot": [
+    96,
+    425
+   ],
+   "visible": 222,
+   "walks": true,
+   "wide": 180
   },
   "recruit-human": {
    "foot": [
@@ -753,6 +780,15 @@
    "walks": true,
    "wide": 154
   },
+  "recruit-human-actions": {
+   "foot": [
+    72,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 259
+  },
   "recruit-human-dark": {
    "foot": [
     160,
@@ -761,6 +797,15 @@
    "visible": 340,
    "walks": true,
    "wide": 151
+  },
+  "recruit-human-dark-actions": {
+   "foot": [
+    56,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 285
   },
   "recruit-human-dark-plate": {
    "foot": [
@@ -771,6 +816,15 @@
    "walks": true,
    "wide": 151
   },
+  "recruit-human-dark-plate-actions": {
+   "foot": [
+    78,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 240
+  },
   "recruit-human-female": {
    "foot": [
     156,
@@ -779,6 +833,15 @@
    "visible": 340,
    "walks": true,
    "wide": 155
+  },
+  "recruit-human-female-actions": {
+   "foot": [
+    68,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 265
   },
   "recruit-human-female-plate": {
    "foot": [
@@ -789,6 +852,15 @@
    "walks": true,
    "wide": 155
   },
+  "recruit-human-female-plate-actions": {
+   "foot": [
+    64,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 267
+  },
   "recruit-human-plate": {
    "foot": [
     160,
@@ -797,6 +869,15 @@
    "visible": 340,
    "walks": true,
    "wide": 154
+  },
+  "recruit-human-plate-actions": {
+   "foot": [
+    76,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 242
   },
   "recruit-troll": {
    "foot": [
@@ -842,6 +923,15 @@
    "visible": 340,
    "walks": false,
    "wide": 183
+  },
+  "sausage-dog": {
+   "foot": [
+    156,
+    425
+   ],
+   "visible": 95,
+   "walks": true,
+   "wide": 76
   },
   "scholar": {
    "foot": [
@@ -897,6 +987,15 @@
    "walks": true,
    "wide": 168
   },
+  "street-cat": {
+   "foot": [
+    159,
+    425
+   ],
+   "visible": 75,
+   "walks": true,
+   "wide": 59
+  },
   "street-children": {
    "foot": [
     150,
@@ -905,6 +1004,15 @@
    "visible": 225,
    "walks": true,
    "wide": 175
+  },
+  "street-pigeons": {
+   "foot": [
+    156,
+    425
+   ],
+   "visible": 60,
+   "walks": true,
+   "wide": 76
   },
   "street-stallholder": {
    "foot": [
