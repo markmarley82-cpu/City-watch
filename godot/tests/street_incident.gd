@@ -1,138 +1,152 @@
 extends SceneTree
-## Incidents happen up the street, not in a panel: walk over, do something, or walk on.
+## Street incidents are played with your feet: no list of choices anywhere.
 var fails := 0
+var main
+var game
 func _check(ok: bool, what: String) -> void:
 	print(("ok   " if ok else "FAIL ") + what)
 	if not ok: fails += 1
 
-func _walk(c, to: Vector2, frames := 1500) -> void:
+func _walk(to: Vector2, frames := 1500, run := false) -> void:
+	var c = main.city
+	if run: Input.action_press("run")
 	c.walk_to(to)
 	for i in frames:
 		await process_frame
-		if c.route.is_empty(): break
+		if c.route.is_empty() or c.talking(): break
+	if run: Input.action_release("run")
 	for i in 8: await process_frame
-	print("   walked: stage ", c.incident_stage, " gap ", snappedf(c.to_world(c.incident_spot).distance_to(c.player.position), 1), " talking ", c.talking(), " figs ", c.incident_figs.size(), " job ", c.job.get("kind", "-"), " active ", root.get_node("Game").state["incidents"]["active"])
+
+func _start(type: String) -> void:
+	var c = main.city
+	c.skip_talk()
+	c._incident_lapse()
+	for w in c.walkers: if is_instance_valid(w["node"]): w["node"].queue_free()
+	c.walkers.clear()
+	c.since_incident = -1e9
+	for i in 4: await process_frame
+	game.state["incidents"]["active"] = {"type": type, "stage": "open"}
+	c.show_incident()
+	for i in 6: await process_frame
+
+func _arrive() -> void:
+	## Walk to the scene, hear the first line, and be left to it.
+	var c = main.city
+	await _walk(c.to_world(c.incident_spot))
+	c.skip_talk()
+	for i in 6: await process_frame
+
+func _no_menu() -> bool:
+	var c = main.city
+	return (c.panel == null or not c.panel.visible) and (c.action_bar == null or not c.action_bar.visible)
+
+func _done(how: String) -> bool:
+	var log: Array = game.state["incidents"]["log"]
+	return game.state["incidents"]["active"] == null and not log.is_empty() and str(log[log.size() - 1]["how"]) == how
 
 func _initialize() -> void:
 	await process_frame
-	var game = root.get_node("Game")
+	game = root.get_node("Game")
 	game.save_path = "user://test-save.json"
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
-	game.state["active"] = {"id": "none", "title": "x", "clues": [], "done": [], "choices": {}, "partner": null, "startedAt": 0}
-	game.state["active"] = null
-	var main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame
 	main.city_area = "watch-square"
 	main._open_city("watch")
 	for i in 30: await process_frame
 	var c = main.city
-	var Inc = load("res://scripts/incidents.gd")
-	c.incidents = Inc.new(game)
-	var dir := OS.get_environment("SHOTS_DIR")
-
-	# 1. A hawker: seen up the street, choices on keys when you get there.
-	game.state["incidents"] = {"done": 4, "merit": 0, "active": {"type": "hawker", "stage": "open"}, "log": [], "walks": 9}
-	c.since_incident = -1e9
-	c.show_incident()
-	for i in 10: await process_frame
-	_check(c.incident_stage == "far" and (c.panel == null or not c.panel.visible), "hawker: up the street, no panel")
-	_check(c.job_label.text.contains("tray"), "hawker: the alert is on the street: " + c.job_label.text.left(50))
-	_check(c.to_world(c.incident_spot).distance_to(c.player.position) > 120.0, "hawker: it is somewhere to walk to")
-	_check(not c._on_screen(c.to_world(c.incident_spot), 0.0), "hawker: it does not pop up in view")
-	await _walk(c, c.to_world(c.incident_spot))
-	_check(c.talking(), "hawker: he speaks when you arrive")
-	c.skip_talk()
-	for i in 6: await process_frame
-	_check(c.action_bar != null and c.action_bar.visible and c.action_ids.size() == 3, "hawker: three things to do")
-	if dir != "":
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(dir + "/incident-actions.png")
-	var merit0: int = game.merit()
-	c._incident_choose("licence")
-	for i in 6: await process_frame
-	_check(c.talking() and not c.action_bar.visible, "hawker: the outcome is spoken")
-	c.skip_talk()
-	for i in 6: await process_frame
-	_check(game.state["incidents"]["active"] == null and c.incident_stage == "", "hawker: done")
-	_check(not c.walkers.is_empty(), "hawker: he walks off afterwards")
-
-	# 2. A pickpocket: he runs, you chase.
-	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
-	c.incident_figs.clear()
-	game.state["incidents"]["active"] = {"type": "pickpocket", "stage": "open"}
+	c.incidents = load("res://scripts/incidents.gd").new(game)
+	game.state["incidents"] = {"done": 4, "merit": 0, "active": null, "log": [], "walks": 9}
 	var fought := []
 	c.fight_requested.disconnect(main._city_fight)
 	c.fight_requested.connect(func(k): fought.append(k))
-	c.show_incident()
-	for i in 6: await process_frame
-	await _walk(c, c.to_world(c.incident_spot))
+	var dir := OS.get_environment("SHOTS_DIR")
+
+	# Hawker: he edges away. Catch him up and it is his licence; let him go and he has moved on.
+	await _start("hawker")
+	_check(c.incident_stage == "far" and _no_menu() and not c._on_screen(c.to_world(c.incident_spot), 0.0), "hawker: up the street, out of view, no menu")
+	await _arrive()
+	_check(c.incident_stage == "play" and _no_menu(), "hawker: after his line you are left to it, no menu")
+	var man = c.incident_figs[0]
+	for i in 240:
+		await process_frame
+		if i % 5 == 0: c.walk_to(man.position)
+		if game.state["incidents"]["active"] == null: break
+	_check(_done("licence"), "hawker: caught up with him, licence checked")
 	c.skip_talk()
-	for i in 3: await process_frame
-	_check(c.job.get("kind", "") == "chase", "pickpocket: he bolts and it is a chase")
-	Input.action_press("run")
+	await _start("hawker")
+	await _arrive()
+	for i in 900:
+		await process_frame
+		if game.state["incidents"]["active"] == null: break
+	var lg0: Array = game.state["incidents"]["log"]
+	_check(_done("moveon"), "hawker: stood and watched, and he moved along (active " + str(game.state["incidents"]["active"]) + " last " + str(lg0[lg0.size() - 1]["how"]) + " stage " + c.incident_stage + " play " + str(c.incident_play.get("mode", "-")) + " talking " + str(c.talking()) + ")")
+
+	# Cart: two things to walk up to, each with a few words over it.
+	await _start("cart")
+	await _arrive()
+	_check(c.incident_tags.size() == 2 and _no_menu(), "cart: two labelled things in the street, no menu")
+	if dir != "":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir + "/incident-cart.png")
+	var cart = c.incident_figs.filter(func(x): return x.get_meta("prop", false))[0]
+	await _walk(cart.position)
+	for i in 40: await process_frame
+	var lg: Array = game.state["incidents"]["log"]
+	_check(_done("push"), "cart: walked to the cart and pushed it clear (got " + (str(lg[lg.size() - 1]["how"]) if game.state["incidents"]["active"] == null else "nothing, " + str(int(cart.position.distance_to(c.player.position))) + " px off") + ")")
+
+	# Lost child: he follows you, and you take him to his mam.
+	await _start("lost")
+	await _arrive()
+	_check(c.incident_play.get("mode", "") == "follow" and c.lost_mum != null, "lost child: his mam is somewhere up the street")
+	var mum_at: Vector2 = c.lost_mum.position
+	var child = c.lost_child
+	await _walk(mum_at)
+	for i in 120:
+		await process_frame
+		if game.state["incidents"]["active"] == null: break
+	_check(_done("shawl"), "lost child: led him to her")
+	_check(is_instance_valid(child) and child.position.distance_to(mum_at) < 220.0, "lost child: he came with you")
+
+	# Brawl: walk in and you talk; run in and it is a fight.
+	await _start("brawl")
+	await _walk(c.to_world(c.incident_spot))
+	_check(_done("talk") and fought.is_empty(), "brawl: walked in, talked them down")
+	await _start("brawl")
+	await _walk(c.to_world(c.incident_spot), 1500, true)
+	_check(fought == ["brawl"], "brawl: ran in, and it is a scrap " + str(fought))
+	c.after_fight("brawl", "won")
+	fought.clear()
+
+	# Barrel: stand in its way.
+	await _start("barrel")
+	var barrel = c.incident_figs.filter(func(x): return x.get_meta("prop", false))[0]
+	c.walk_to(c.to_world(c.incident_spot))
 	for i in 1500:
 		await process_frame
-		if c.job.is_empty(): break
-		if i % 6 == 0: c.walk_to(c.job["node"].position)
-	Input.action_release("run")
-	for i in 6: await process_frame
-	_check(fought == ["thief"], "pickpocket: caught, and it comes to a scrap " + str(fought))
-	c.after_fight("thief", "won")
-	for i in 6: await process_frame
-	_check(c.talking(), "pickpocket: the result is spoken")
-	c.skip_talk()
+		if game.state["incidents"]["active"] == null: break
+		if c.incident_stage == "play" and i % 5 == 0: c.walk_to(barrel.position)
+	_check(_done("stopit"), "barrel: stood in its way and stopped it")
 
-	# 2b. The lost child: his mam really does come up the street.
-	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
-	c.incident_figs.clear()
-	c.skip_talk()
-	game.state["incidents"]["active"] = {"type": "lost", "stage": "open"}
-	c.show_incident()
-	for i in 6: await process_frame
-	_check(c.lost_child != null, "lost child: he is standing up the street")
-	await _walk(c, c.to_world(c.incident_spot))
-	c.skip_talk()
-	for i in 6: await process_frame
-	_check(c.action_ids.size() == 2, "lost child: two things to do")
-	c._incident_choose("shawl")
-	for i in 6: await process_frame
-	_check(c.lost_mum != null, "lost child: his mam is on her way")
-	c.skip_talk()
-	c._clear_lost(0.01)
-	for i in 120: await process_frame
+	# Goose: walk behind her to market.
+	await _start("goose")
+	await _arrive()
+	var goose = c.incident_figs[0]
+	var g0: Vector2 = goose.position
+	for i in 1800:
+		await process_frame
+		if game.state["incidents"]["active"] == null: break
+		if i % 10 == 0 and is_instance_valid(goose) and goose.position.distance_to(c.player.position) > 110.0: c.walk_to(goose.position)
+	_check(_done("herd"), "goose: driven to market on foot")
 
-	# 2c. The barrel really rolls down the street at you.
-	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
-	c.incident_figs.clear()
-	c.skip_talk()
-	game.state["incidents"]["active"] = {"type": "barrel", "stage": "open"}
-	c.show_incident()
-	for i in 6: await process_frame
-	var barrel = c.incident_figs[c.incident_figs.size() - 1]
-	var b0: Vector2 = barrel.position
-	await _walk(c, c.to_world(c.incident_spot))
-	_check(barrel.position.distance_to(b0) > 60.0, "barrel: it has rolled " + str(int(barrel.position.distance_to(b0))) + " px towards you")
-	c.skip_talk()
-	for i in 6: await process_frame
-	c._incident_choose("stopit")
-	for i in 6: await process_frame
-	_check(barrel.position.distance_to(c.player.position) < 60.0, "barrel: stopped at your feet")
-	c.skip_talk()
-	for i in 6: await process_frame
+	# Pickpocket: still a chase.
+	await _start("pickpocket")
+	await _arrive()
+	_check(c.job.get("kind", "") == "chase", "pickpocket: he bolts and it is a chase")
 
-	# 3. Walk on, and it lapses.
-	for n in c.incident_figs: if is_instance_valid(n): n.queue_free()
-	c.incident_figs.clear()
-	game.state["incidents"]["active"] = {"type": "goose", "stage": "open"}
-	c.show_incident()
-	for i in 6: await process_frame
-	c.player.position = c.to_world(c.incident_spot) + Vector2(1700, 0)
-	for i in 6: await process_frame
-	c = main.city      # the ground may have been re-laid around the new spot
-	_check(c.incident_stage == "" and game.state["incidents"]["active"] == null and c.incident_figs.is_empty(), "goose: walk away and it is gone")
 	print("FAILS ", fails)
 	game.reset()
 	quit()

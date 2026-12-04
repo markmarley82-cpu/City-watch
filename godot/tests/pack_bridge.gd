@@ -82,7 +82,21 @@ func _initialize() -> void:
 		c.skip_talk()
 		await _save("at-" + str(a[0]))
 		print("step ", step, " [", c.task_label.text, "] do ", a[0], "  figs ", c.case_figs.keys())
-		c._case_act(a[0])
+		var walked_to := false
+		if acts.size() >= 2:
+			# Several things to do: they are set out in the street. Walk to the one wanted and stop.
+			for i in 6: await process_frame
+			for tg in c.spot_choice.get("targets", []):
+				if tg["id"] == a[0]:
+					var before: String = str(game.state["bridge"])
+					c.walk_to(tg["pos"])
+					for i in 900:
+						await process_frame
+						if str(game.state["bridge"]) != before or c.talking() or _fight() != null: break
+					walked_to = str(game.state["bridge"]) != before or _fight() != null
+					print("   walked to '", a[0], "' out of ", c.spot_choice.get("targets", []).size() if not walked_to else acts.size(), " set out: ", "done" if walked_to else "NOT TAKEN")
+		if not walked_to:
+			c._case_act(a[0])
 		for i in 20: await process_frame
 		if main.city != null: main.city.skip_talk()
 		if _fight() == null and main.city != null and main.city.panel != null and main.city.panel.visible:

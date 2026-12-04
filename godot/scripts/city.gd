@@ -1059,6 +1059,13 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			case_interact(case_place)
 		return
+	if here_actions.size() >= 2 and (not _busy()):
+		# Several things to do here: they are set out round you, each a few paces off. Walk to one.
+		if spot_choice.is_empty():
+			show_case_here()
+		prompt.text = ""
+		enter_button.visible = false
+		return
 	if not here_actions.is_empty() and (not _busy()):
 		prompt.text = _e() + str(here_actions[0][1])
 		enter_button.text = str(here_actions[0][1])
@@ -2305,6 +2312,7 @@ func _tick_clock(delta: float) -> void:
 		_stream(delta)
 		_tick_job(delta, player.position.distance_to(_last_pos) > 0.5)
 		_tick_incident()
+		_tick_spot_choice(delta)
 		_move_walkers(delta)
 		_last_pos = player.position
 	var gg = _game()
@@ -3628,14 +3636,59 @@ func show_case_here() -> void:
 	_bridge_choice(acts)
 
 
+var spot_choice := {}      # things to do here, laid out in the street: walk up to one
+
+
 func _bridge_choice(acts: Array) -> void:
-	_panel_clear("What now?")
-	for a in acts:
-		_panel_button(a[1], _case_act.bind(a[0]))
-	_panel_button("Not yet", func(): panel.visible = false)
+	## More than one thing to do here: each gets its own spot a few paces off, with a few words over it.
+	_end_spot_choice()
+	var here := _near_walkable(to_cell(player.position))
+	var used := {here: true}
+	var targets: Array = []
+	var rings: Array = [Vector2i(3, -1), Vector2i(-3, 1), Vector2i(2, 3), Vector2i(-2, -3), Vector2i(4, 2)]
+	for i in acts.size():
+		var cell: Vector2i = here
+		for k in rings.size():
+			var c2: Vector2i = _near_walkable(here + rings[(i + k) % rings.size()], 2)
+			if walkable.has(c2) and not used.has(c2) and Vector2(c2 - here).length() >= 2.0:
+				cell = c2
+				break
+		used[cell] = true
+		var tag := _world_tag(to_world(cell), str(acts[i][1]))
+		incident_tags.erase(tag)
+		targets.append({"pos": to_world(cell), "id": str(acts[i][0]), "tag": tag})
+	spot_choice = {"targets": targets, "at": player.position}
+
+
+func _end_spot_choice() -> void:
+	for tg in spot_choice.get("targets", []):
+		if is_instance_valid(tg["tag"]):
+			tg["tag"].queue_free()
+	spot_choice = {}
+
+
+func _tick_spot_choice(delta: float) -> void:
+	if spot_choice.is_empty() or talking():
+		return
+	var moving: bool = player.position.distance_to(spot_choice.get("last", player.position)) > 0.4
+	spot_choice["last"] = player.position
+	for tg in spot_choice["targets"]:
+		if (tg["pos"] as Vector2).distance_to(player.position) < 40.0:
+			tg["dwell"] = 0.0 if moving else float(tg.get("dwell", 0.0)) + minf(delta, 0.1)
+			if float(tg["dwell"]) > 0.3:
+				var id: String = tg["id"]
+				_end_spot_choice()
+				_case_act(id)
+				return
+		else:
+			tg["dwell"] = 0.0
+	# Wander off and the offer is withdrawn; come back and it is made again.
+	if player.position.distance_to(spot_choice["at"]) > 420.0:
+		_end_spot_choice()
 
 
 func _case_act(id: String) -> void:
+	_end_spot_choice()
 	var r: Dictionary = bridge.act(id)
 	var a = get_tree().root.get_node_or_null("Audio")
 	if r.has("fight"):
@@ -4565,6 +4618,17 @@ func show_incident() -> void:
 				var tryp: Array = _far_cell(here, want, str(a["type"]) + str(incidents.data()["done"]) + str(want) + seed_text)
 				if tryp.is_empty():
 					continue
+				# Somewhere with room: a wide street or a square, not a back alley behind a roof.
+				var open_at := -1
+				for back in range(tryp.size() - 1, maxi(tryp.size() - 10, 3), -1):
+					if cart_cells.has(tryp[back]) and not _on_screen(to_world(tryp[back]), 90.0):
+						open_at = back
+						break
+				if open_at < 0:
+					if path.is_empty():
+						path = tryp
+					continue
+				tryp = tryp.slice(0, open_at + 1)
 				var end_at: Vector2 = to_world(tryp[tryp.size() - 1])
 				if not _on_screen(end_at, 90.0):
 					path = tryp
@@ -4620,6 +4684,38 @@ func show_incident() -> void:
 					for i in range(incident_way.size() - 2, -1, -1):
 						down.append(to_world(incident_way[i]))     # and on past you, if nobody stops it
 					thing.set_meta("roll", down)
+		if str(INCIDENT_MODE.get(a["type"], "targets")) == "targets":
+			# Two spots in the open, a few paces apart, so both can be seen and walked to.
+			var open_cells: Array = []
+			for dy in range(-4, 5):
+				for dx in range(-4, 5):
+					var oc: Vector2i = incident_spot + Vector2i(dx, dy)
+					if cart_cells.has(oc) and Vector2(dx, dy).length() >= 2.0:
+						open_cells.append(oc)
+			var lc: Vector2i = _near_walkable(incident_spot + Vector2i(-3, 1))
+			var rc: Vector2i = _near_walkable(incident_spot + Vector2i(3, -1))
+			var widest := 0.0
+			for i in open_cells.size():
+				for j in range(i + 1, open_cells.size()):
+					var apart: float = Vector2(open_cells[i] - open_cells[j]).length()
+					if apart > widest and apart <= 7.0:
+						widest = apart
+						lc = open_cells[i]
+						rc = open_cells[j]
+			var left: Vector2 = to_world(lc)
+			var right: Vector2 = to_world(rc)
+			var people: Array = incident_figs.filter(func(x): return not x.get_meta("prop", false))
+			var stuff: Array = incident_figs.filter(func(x): return x.get_meta("prop", false))
+			if a["type"] == "cart" and not stuff.is_empty() and not people.is_empty():
+				stuff[0].position = left
+				people[0].position = right
+			elif a["type"] == "ladder" and not stuff.is_empty():
+				stuff[0].position = left
+			elif people.size() >= 2:
+				people[0].position = left
+				people[1].position = right
+				if not stuff.is_empty():
+					stuff[0].position = to_world(incident_spot)
 		if a["type"] == "ladder" and not incident_figs.is_empty():
 			# He is up the ladder, not standing next to it.
 			var man: Node2D = incident_figs[0]
@@ -4727,6 +4823,11 @@ func _incident_after(id: String, figs: Array) -> void:
 		"clear":
 			for f in folk:
 				_send_off(f, 14, 150.0, 0.5)      # the drayman, still running after it
+			if thing != null:
+				var rest: Tween = thing.create_tween()
+				rest.tween_interval(8.0)
+				rest.tween_property(thing, "modulate:a", 0.0, 1.0)
+				rest.tween_callback(thing.queue_free)
 			return
 		"push":
 			if thing != null:
@@ -4768,6 +4869,8 @@ func _incident_after(id: String, figs: Array) -> void:
 func _incident_lapse() -> void:
 	## You walked on. It sorts itself out without you, and nobody thinks the better of the Watch.
 	incident_stage = ""
+	incident_play = {}
+	_clear_tags()
 	_hide_actions()
 	for n in incident_figs:
 		if is_instance_valid(n):
@@ -4812,33 +4915,271 @@ func _tick_incident() -> void:
 				if is_instance_valid(n) and n.has_meta("roll"):
 					walkers.append({"node": n, "route": n.get_meta("roll"), "speed": 150.0, "spin": true, "stay": true})
 					n.remove_meta("roll")
+		var mode := str(INCIDENT_MODE.get(a["type"], "targets"))
+		var hint := str(INCIDENT_HINT.get(a["type"], ""))
+		if hint != "" and gap < 620.0:
+			_job_hud(hint, false)
+		if mode == "roll" and gap < 560.0 and not incident_play.has("mode"):
+			incident_play = {"mode": "roll"}
+			incident_stage = "play"
+			if job_pin != null:
+				job_pin.visible = false
+			return
 		if gap > 1500.0:
 			_incident_lapse()
-		elif gap < 95.0:
-			incident_stage = "near"
+		elif gap < (150.0 if mode in ["targets", "follow"] else 95.0):
 			_job_hud("", false)
 			job_pin.visible = false
 			var who = incident_figs[0] if not incident_figs.is_empty() and is_instance_valid(incident_figs[0]) else lost_child
 			var said := str(t["intro"])
 			if a["stage"] == "fight":
+				incident_stage = "near"
 				talk(str(t["speaker"]), said, who, func(): fight_requested.emit("thief" if a["type"] == "pickpocket" else "brawl"))
 			elif a["type"] in ["pickpocket", "dog"] and who != null and _incident_bolt(who, a["type"]):
+				incident_stage = "near"
 				talk(str(t["speaker"]), said, incident_figs[1] if incident_figs.size() > 1 else who)
+			elif mode == "brawl":
+				# How you arrive is the choice: at a walk you talk, at a run you wade in.
+				incident_stage = "near"
+				_incident_choose("break" if Input.is_action_pressed("run") else "talk")
 			else:
-				talk(str(t["speaker"]), said, who, func(): _show_actions(t["options"]))
+				incident_stage = "near"
+				var kind: String = a["type"]
+				talk(str(t["speaker"]), said, who, func(): _incident_begin_play(kind))
 		return
-	# near: the choices are things to do, on keys, and walking off is a choice too
-	if action_bar != null and action_bar.visible:
-		for i in action_ids.size():
-			var down := Input.is_physical_key_pressed(KEY_1 + i)
-			if down and not _keys_down.get(i, false):
-				_keys_down[i] = true
-				_incident_choose(str(action_ids[i]))
+	if incident_stage == "play":
+		_incident_play_tick(get_process_delta_time(), str(a["type"]), gap)
+
+
+const INCIDENT_MODE := {"brawl": "brawl", "cart": "targets", "weights": "targets", "ladder": "targets", "neighbours": "targets",
+	"lost": "follow", "singer": "follow", "hawker": "flee", "goose": "herd", "barrel": "roll"}
+const INCIDENT_HINT := {"brawl": "Walk in to talk them down. Run in to break it up.",
+	"barrel": "Stand in its way to stop it, or keep well clear."}
+var incident_play := {}
+var incident_tags: Array = []
+
+
+func _world_tag(at: Vector2, text: String) -> Node2D:
+	## A few words hanging over something in the street: what walking up to it will do.
+	var n := Node2D.new()
+	n.position = at + Vector2(0, -78)
+	n.z_index = 215
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", load("res://scripts/ui.gd").serif())
+	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_color_override("font_color", Color("fff1c9"))
+	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
+	l.add_theme_constant_override("outline_size", 6)
+	n.add_child(l)
+	l.reset_size()
+	l.position = Vector2(-l.size.x / 2.0, -l.size.y)
+	var tip := Sprite2D.new()
+	tip.texture = load("res://scripts/ui.gd").pointer(false)
+	tip.scale = Vector2(0.3, 0.3)
+	tip.position = Vector2(0, 14)
+	n.add_child(tip)
+	add_child(n)
+	incident_tags.append(n)
+	return n
+
+
+func _clear_tags() -> void:
+	for n in incident_tags:
+		if is_instance_valid(n):
+			n.queue_free()
+	incident_tags.clear()
+
+
+func _incident_begin_play(type: String) -> void:
+	## After the first word, it is up to your feet: who you walk up to, where you lead them, whether you give chase.
+	var mode := str(INCIDENT_MODE.get(type, "targets"))
+	var spot := to_world(incident_spot)
+	incident_stage = "play"
+	incident_play = {"mode": mode}
+	if mode == "targets":
+		var folk: Array = incident_figs.filter(func(x): return is_instance_valid(x) and not x.get_meta("prop", false))
+		var things: Array = incident_figs.filter(func(x): return is_instance_valid(x) and x.get_meta("prop", false))
+		var list: Array = []
+		if type == "cart" and not things.is_empty() and not folk.is_empty():
+			list = [[things[0].position, "push", "Put your shoulder to it"], [folk[0].position, "ticket", "Book the carter"]]
+		elif type == "weights" and folk.size() >= 2:
+			list = [[folk[1].position, "testscale", "Weigh her bag yourself"], [folk[0].position, "warn", "A quiet word with him"]]
+		elif type == "ladder" and not things.is_empty():
+			list = [[things[0].position, "askdown", "Call him down"], [to_world(_near_walkable(incident_spot + Vector2i(3, -2))), "knock", "Knock at the door"]]
+		elif type == "neighbours" and folk.size() >= 2:
+			list = [[spot, "measure", "Pace out the alley"], [folk[0].position, "share", "Tell them to take turns"]]
+		if list.is_empty():
+			_incident_choose(str(incidents.TYPES[type]["options"][0][0]))
+			return
+		var targets: Array = []
+		for x in list:
+			_world_tag(x[0], x[2])
+			targets.append({"pos": x[0], "id": x[1]})
+		incident_play["targets"] = targets
+	elif mode == "follow":
+		var who: Node2D = lost_child if type == "lost" else (incident_figs[0] if not incident_figs.is_empty() else null)
+		if who == null:
+			_incident_choose(str(incidents.TYPES[type]["options"][0][0]))
+			return
+		var dests: Array = []
+		var way: Array = []
+		for seed_text in ["home-a", "home-b", "home-c"]:
+			var tryway: Array = _far_cell(incident_spot, 15, type + seed_text)
+			if way.is_empty() or (not tryway.is_empty() and to_world(tryway[tryway.size() - 1]).distance_to(player.position) > to_world(way[way.size() - 1]).distance_to(player.position)):
+				way = tryway
+		var end_at: Vector2 = to_world(way[way.size() - 1]) if not way.is_empty() else spot
+		if type == "lost":
+			# His mam is a few streets off, looking the wrong way. Take him to her.
+			lost_mum = _figure("res://assets/people/worried-mother.webp", Vector2i(128, 160), Vector2(64, 152), 98.0, 56.0)
+			lost_mum.position = end_at
+			mum_route = []
+			_world_tag(end_at, "Brown shawl, loud voice")
+			dests.append({"pos": end_at, "id": "shawl"})
+		else:
+			_world_tag(end_at, "His front door")
+			dests.append({"pos": end_at, "id": "home"})
+		for d in doors:
+			if str(d["id"]) == "watch":
+				var wh: Vector2 = to_world(Vector2i(d["cell"][0], d["cell"][1]))
+				if wh.distance_to(player.position) < 1500.0:
+					_world_tag(wh, "The Watch House")
+					dests.append({"pos": wh, "id": "house" if type == "lost" else "cell"})
+		incident_play["who"] = who
+		incident_play["dests"] = dests
+		_job_hud("He will follow you. Lead him where he ought to be.", false)
+	elif mode == "flee":
+		# He starts to edge away. Let him go, or step in front of him.
+		var man: Node2D = incident_figs[0]
+		var path: Array = []
+		for seed_text in ["edge-a", "edge-b", "edge-c"]:
+			var tryp: Array = _far_cell(_near_walkable(to_cell(man.position)), 16, seed_text)
+			if path.is_empty() or (not tryp.is_empty() and to_world(tryp[tryp.size() - 1]).distance_to(player.position) > to_world(path[path.size() - 1]).distance_to(player.position)):
+				path = tryp
+		var route: Array = []
+		for i in range(1, path.size()):
+			route.append(to_world(path[i]))
+		incident_play["who"] = man
+		incident_play["t"] = 0.0
+		walkers.append({"node": man, "route": route, "speed": 60.0, "stay": true, "wait": 0.8})
+		for n in incident_figs:
+			if is_instance_valid(n) and n.get_meta("prop", false):
+				var fade: Tween = (n as Node2D).create_tween()
+				fade.tween_property(n, "modulate:a", 0.0, 0.8)
+		_job_hud("Let him move along, or catch him up and see that licence.", false)
+	elif mode == "herd":
+		var goose: Node2D = incident_figs[0]
+		var path2: Array = []
+		for seed_text in ["mkt-a", "mkt-b", "mkt-c"]:
+			var tryp2: Array = _far_cell(_near_walkable(to_cell(goose.position)), 14, seed_text)
+			if path2.is_empty() or (not tryp2.is_empty() and to_world(tryp2[tryp2.size() - 1]).distance_to(player.position) > to_world(path2[path2.size() - 1]).distance_to(player.position)):
+				path2 = tryp2
+		var route2: Array = []
+		for i in range(1, path2.size()):
+			route2.append(to_world(path2[i]))
+		incident_play["who"] = goose
+		incident_play["route"] = route2
+		if not route2.is_empty():
+			_world_tag(route2[route2.size() - 1], "Market")
+		_job_hud("Walk behind her and she goes where you drive her. Or run in and grab her.", false)
+
+
+func _incident_play_tick(delta: float, type: String, gap: float) -> void:
+	delta = minf(delta, 0.1)
+	var mode := str(incident_play.get("mode", ""))
+	if mode == "targets":
+		# Walk up to one and stop there: brushing past somebody on the way does not count.
+		var moving: bool = player.position.distance_to(incident_play.get("last", player.position)) > 0.4
+		incident_play["last"] = player.position
+		for tg in incident_play["targets"]:
+			if (tg["pos"] as Vector2).distance_to(player.position) < 40.0:
+				tg["dwell"] = 0.0 if moving else float(tg.get("dwell", 0.0)) + delta
+				if float(tg["dwell"]) > 0.3:
+					_incident_choose(str(tg["id"]))
+					return
+			else:
+				tg["dwell"] = 0.0
+		if gap > 700.0:
+			_incident_lapse()
+	elif mode == "follow":
+		var who = incident_play["who"]
+		if not is_instance_valid(who):
+			_incident_lapse()
+			return
+		var spr: AnimatedSprite2D = who.get_child(0)
+		var to_go: Vector2 = player.position + Vector2(26, 10) - who.position
+		if to_go.length() > 30.0:
+			var next: Vector2 = who.position + to_go.normalized() * minf(to_go.length() - 24.0, 150.0 * delta)
+			if can_stand(next) or to_go.length() > 120.0:
+				who.position = next
+			spr.flip_h = to_go.x > 0
+			if spr.animation != "walk":
+				spr.play("walk")
+		elif spr.animation != "idle":
+			spr.play("idle")
+		for d in incident_play["dests"]:
+			if (d["pos"] as Vector2).distance_to(player.position) < 70.0 and (d["pos"] as Vector2).distance_to(who.position) < 150.0:
+				_incident_choose(str(d["id"]))
 				return
-			_keys_down[i] = down
-		if gap > 300.0:
-			_hide_actions()
-			incident_stage = "far"
+	elif mode == "flee":
+		var man = incident_play["who"]
+		if not is_instance_valid(man):
+			_incident_choose("moveon")
+			return
+		incident_play["t"] = float(incident_play["t"]) + delta
+		var far: float = man.position.distance_to(player.position)
+		# Stopping him is something you do: he can shuffle past you standing still and you have let him go.
+		var stepping: bool = player.position.distance_to(incident_play.get("last", player.position)) > 0.4
+		incident_play["last"] = player.position
+		if far < 40.0 and float(incident_play["t"]) > 1.2 and stepping:
+			for w in walkers.duplicate():
+				if w["node"] == man:
+					walkers.erase(w)
+			_incident_choose("licence")
+		elif far > 270.0 or not walkers.any(func(w): return w["node"] == man):
+			_incident_choose("moveon")
+	elif mode == "herd":
+		var goose = incident_play["who"]
+		if not is_instance_valid(goose):
+			_incident_lapse()
+			return
+		var gs: AnimatedSprite2D = goose.get_child(0)
+		var route: Array = incident_play["route"]
+		var near: float = goose.position.distance_to(player.position)
+		if near < 36.0 and Input.is_action_pressed("run"):
+			_incident_choose("coat")
+			return
+		if route.is_empty():
+			_incident_choose("herd")
+			return
+		if near < 190.0:
+			# She keeps ahead of you, at her own pace, down the street.
+			var to_go2: Vector2 = route[0] - goose.position
+			var step: float = 62.0 * delta
+			if to_go2.length() <= step:
+				goose.position = route[0]
+				route.pop_front()
+			else:
+				goose.position += to_go2.normalized() * step
+				gs.flip_h = to_go2.x > 0
+			if gs.animation != "walk":
+				gs.play("walk")
+		elif gs.animation != "idle":
+			gs.play("idle")
+		if near > 800.0:
+			_incident_lapse()
+	elif mode == "roll":
+		var barrel = null
+		for n in incident_figs:
+			if is_instance_valid(n) and n.get_meta("prop", false):
+				barrel = n
+		if barrel == null:
+			_incident_lapse()
+			return
+		if barrel.position.distance_to(player.position) < 46.0:
+			_incident_choose("stopit")
+		elif not walkers.any(func(w): return w["node"] == barrel):
+			_incident_choose("clear")       # it ran out of hill on its own
 
 
 func _incident_bolt(who: Node2D, type: String) -> bool:
@@ -4858,29 +5199,6 @@ func _incident_bolt(who: Node2D, type: String) -> bool:
 	return true
 
 
-func _show_actions(options: Array) -> void:
-	if action_bar == null:
-		action_bar = HBoxContainer.new()
-		action_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		action_bar.offset_bottom = -110
-		action_bar.offset_top = -170
-		action_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-		action_bar.add_theme_constant_override("separation", 18)
-		ui.get_child(0).add_child(action_bar)
-	for c in action_bar.get_children():
-		c.queue_free()
-	action_ids = []
-	_keys_down = {}
-	var UI = load("res://scripts/ui.gd")
-	for o in options:
-		var b: Button = UI.leather_button("%d   %s" % [action_ids.size() + 1, str(o[1])], _incident_choose.bind(str(o[0])), 22)
-		b.focus_mode = Control.FOCUS_NONE
-		action_bar.add_child(b)
-		action_ids.append(o[0])
-	action_bar.visible = true
-
-
 func _hide_actions() -> void:
 	if action_bar != null:
 		action_bar.visible = false
@@ -4889,6 +5207,10 @@ func _hide_actions() -> void:
 
 func _incident_choose(id: String) -> void:
 	_hide_actions()
+	_clear_tags()
+	_job_hud("", false)
+	var led_to_mum: bool = id == "shawl" and lost_mum != null
+	incident_play = {}
 	var was_lost: bool = incidents.active() != null and incidents.active()["type"] == "lost"
 	var r: Dictionary = incidents.choose(id)
 	if not incident_figs.is_empty() and not r.has("fight"):
@@ -4896,7 +5218,9 @@ func _incident_choose(id: String) -> void:
 		incident_figs.clear()
 		_incident_after(id, figs)
 	if was_lost and lost_child != null:
-		if id == "shawl":
+		if led_to_mum:
+			_clear_lost(8.0)        # you brought him to her: there they both are
+		elif id == "shawl":
 			_mum_comes()
 		else:
 			_clear_lost(6.0)
