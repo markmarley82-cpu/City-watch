@@ -226,8 +226,31 @@ func _part_files(id: String) -> Array:
 	return paths.keys()
 
 
+var requested := {}        # districts whose pictures are being read, or have been and are waiting
+
+
+func _drop_stale_requests() -> void:
+	## Pictures read for a district you then turned away from are let go again, not hoarded.
+	for id in requested.keys():
+		if stream_want.has(id) or loaded.has(id) or adding.get("id", "") == id:
+			continue
+		var waiting := false
+		for path in _part_files(id):
+			if not _asked.has(path):
+				continue
+			if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				waiting = true
+				continue
+			ResourceLoader.load_threaded_get(path)      # take it and let it go
+			_asked.erase(path)
+		if not waiting:
+			requested.erase(id)
+			_kept.erase(id)
+
+
 func _request_part(id: String) -> void:
 	## Start reading a district's pictures in the background.
+	requested[id] = true
 	for path in _part_files(id):
 		if not (_kept.get(id, {}) as Dictionary).has(path) and not _asked.has(path) and ResourceLoader.exists(path):
 			_asked[path] = true
@@ -310,6 +333,12 @@ func _add_step(budget: int) -> void:
 	loaded[id] = rec
 	parts = loaded.keys()
 	adding = {}
+	requested.erase(id)
+	# Pictures read for buildings another district had already drawn are not needed: let them go.
+	for path in _part_files(id):
+		if _asked.has(path) and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			ResourceLoader.load_threaded_get(path)
+			_asked.erase(path)
 
 
 func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
@@ -463,7 +492,7 @@ func _stream(delta: float) -> void:
 			_begin_part(id)
 			return
 	if not changed:
-		var keep := Rect2(player.position - Vector2(3400, 2000), Vector2(6800, 4000))
+		var keep := Rect2(player.position - Vector2(2900, 1700), Vector2(5800, 3400))
 		for id in loaded.keys():
 			if stream_want.has(id) or id == area:
 				continue
@@ -474,6 +503,7 @@ func _stream(delta: float) -> void:
 				break
 	if changed:
 		_parts_changed(false)
+	_drop_stale_requests()
 	_move_far_people()
 	_refresh_street_life()
 
@@ -2717,7 +2747,7 @@ func _pin_at(where: Vector2, colour: Color) -> void:
 		add_child(job_pin)
 	# Red for someone you are after, gold for anything else.
 	var hot := colour.r > 0.9 and colour.g < 0.7
-	if job_pin.get_meta("hot", null) != hot:
+	if not job_pin.has_meta("hot") or job_pin.get_meta("hot") != hot:
 		job_pin.set_meta("hot", hot)
 		(job_pin.get_child(0) as Sprite2D).texture = load("res://scripts/ui.gd").pointer(hot)
 	job_pin.visible = true

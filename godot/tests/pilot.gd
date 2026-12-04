@@ -1,6 +1,8 @@
 extends SceneTree
 ## The Sack With Two Tags, played the new way: no lists. Walk, pick up, hear a line, chase, report.
 func _save(n: String) -> void:
+	if OS.get_environment("SHOTS_DIR") == "":
+		return
 	for i in 4: await process_frame
 	await RenderingServer.frame_post_draw
 	var mc = root.get_child(root.get_child_count() - 1).city
@@ -39,7 +41,15 @@ func _initialize() -> void:
 		for step in 60:
 			if game.active() == null: break
 			var c = main.city
-			c.since_incident = -1e9
+			if OS.get_environment("INCIDENTS") == "":
+				c.since_incident = -1e9
+			elif c.incident_stage == "" and c.job.is_empty():
+				# Trouble on the beat as often as the game allows, to shake out anything that breaks.
+				c.walked = 1000.0
+				c.since_incident = 60.0
+				if c.fight_requested.is_connected(main._city_fight):
+					c.fight_requested.disconnect(main._city_fight)
+					c.fight_requested.connect(func(k): c.after_fight(k, "won"))
 			for i in 3: await process_frame
 			c = main.city
 			for i in 50: await process_frame      # long enough for an ending to turn up

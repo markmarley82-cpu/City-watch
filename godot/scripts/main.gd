@@ -593,6 +593,10 @@ func _open_city(at_door: String) -> void:
 	if city != null:
 		city.queue_free()
 		city = null
+	if not FileAccess.file_exists("res://data/city-%s.json" % city_area):
+		# A district name from an older save or a slip elsewhere: start from the Watch House instead of failing.
+		city_area = "watch-square"
+		at_door = "watch"
 	if not _district_ready(city_area):
 		_fetch_district(city_area, at_door)
 		return
