@@ -10493,8 +10493,8 @@
      "id": "lm-bucket-taproom-talk",
      "title": "Speak with Mr Cheese",
      "stand": [
-      0.48662,
-      0.60637
+      0.49339,
+      0.64489
      ],
      "text": "Evening. It is quiet in here because the customers like it quiet, and the customers are all your lot. The usual, or are you asking questions? Questions are extra.",
      "kind": "talk",
@@ -10667,8 +10667,8 @@
      "id": "lm-times-pressroom-talk",
      "title": "Speak with the editor",
      "stand": [
-      0.48662,
-      0.60637
+      0.49339,
+      0.64489
      ],
      "text": "The Watch! Good. Is it true about the business at the bridge? No, don\u2019t tell me what I can\u2019t print, tell me what I can. Start with your name, and spell it.",
      "kind": "talk",
@@ -10841,8 +10841,8 @@
      "id": "lm-gimlets-cafe-talk",
      "title": "Speak with Gimlet",
      "stand": [
-      0.48662,
-      0.60637
+      0.49339,
+      0.64489
      ],
      "text": "Rat and chips, rat and cream cheese, or rat. It\u2019s all rat, copper. Some of it is very nearly all rat. You eating or looming?",
      "kind": "talk",
@@ -11297,8 +11297,8 @@
      "id": "lm-dwarf-bread-museum-hall-talk",
      "title": "Speak with the keeper",
      "stand": [
-      0.48662,
-      0.60637
+      0.49339,
+      0.64489
      ],
      "text": "A visitor! Mind the rope. Everything in here is battle bread or travelling bread, and all of it is harder than your helmet. Would you like the tour? It is very short. People leave.",
      "kind": "talk",
@@ -11612,8 +11612,8 @@
      "id": "lm-toy-shop-room-talk",
      "title": "Speak with the toymaker",
      "stand": [
-      0.48662,
-      0.60637
+      0.49339,
+      0.64489
      ],
      "text": "Careful round the horse, officer, he kicks. Wood, paint and patience, that\u2019s all it is. Children can tell if you skimp on the patience.",
      "kind": "talk",

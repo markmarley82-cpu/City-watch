@@ -68,7 +68,7 @@ for file, name, keeper, keeper_name, spots, line in ROOMS:
         room['npc'] = {'actorId': 'lm-' + keeper, 'name': keeper_name[0].upper() + keeper_name[1:], 'position': P(0.36, 0.34),
                        'image': 'res://assets/cast/street/' + keeper + '.webp', 'visibleHeight': 340, 'footX': 148, 'footY': 428,
                        'relativeHeight': 1, 'nativeFacing': 'left', 'region': [0, 0, 320, 448], 'optional': True}
-        hs.append({'id': 'lm-%s-talk' % file, 'title': 'Speak with ' + keeper_name, 'stand': P(0.44, 0.42), 'text': line, 'kind': 'talk', 'radius': 0.05, 'needs_npc': True})
+        hs.append({'id': 'lm-%s-talk' % file, 'title': 'Speak with ' + keeper_name, 'stand': P(0.52, 0.5), 'text': line, 'kind': 'talk', 'radius': 0.05, 'needs_npc': True})
     rooms.append(room); n += 1
 data['rooms'] = rooms
 json.dump(data, open(p, 'w'), indent=1)
