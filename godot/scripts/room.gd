@@ -50,14 +50,20 @@ func build(room: Dictionary) -> void:
 	data = room
 	human_height = float(room.get("humanHeight", 240))
 	speed = human_height * 1.1
-	for v in room["floor"]:
+	for v in room.get("floor", []):
 		floor_poly.append(Vector2(float(v[0]), float(v[1])))
-	for poly in room["obstacles"]:
+	for poly in room.get("obstacles", []):
 		var o := PackedVector2Array()
 		for v in poly:
 			o.append(Vector2(float(v[0]), float(v[1])))
 		obstacles.append(o)
 
+	if room.has("walk"):
+		# The room came with its own floor plan: a picture the same shape as the painting.
+		var plan: Texture2D = load(room["walk"])
+		walk_mask = plan.get_image()
+		if walk_mask.is_compressed():
+			walk_mask.decompress()
 	painting = load(room["image"])
 	W = float(painting.get_width())
 	H = float(painting.get_height())
@@ -75,6 +81,13 @@ func build(room: Dictionary) -> void:
 	_add_patrons(room.get("patrons", []))
 	_add_player(_px(room["entry"]))
 	_add_foregrounds(room.get("foreground", []))
+	if room.has("front"):
+		# Whatever stands between you and the floor (front walls, door frames, pillars), painted on its own sheet.
+		var front := Sprite2D.new()
+		front.texture = load(room["front"])
+		front.centered = false
+		front.z_index = 60
+		add_child(front)
 	_add_hotspots(room["hotspots"])
 	_build_grid()
 
@@ -260,7 +273,16 @@ func _px(v) -> Vector2:
 	return Vector2(float(v[0]) * W, float(v[1]) * H)
 
 
+var walk_mask: Image       # for rooms painted with a floor plan: white where you can stand
+
+
 func _inside(q: Vector2) -> bool:
+	if walk_mask != null:
+		var x := int(q.x * walk_mask.get_width())
+		var y := int(q.y * walk_mask.get_height())
+		if x < 0 or y < 0 or x >= walk_mask.get_width() or y >= walk_mask.get_height():
+			return false
+		return walk_mask.get_pixel(x, y).r > 0.5
 	if not Geometry2D.is_point_in_polygon(q, floor_poly):
 		return false
 	for o in obstacles:

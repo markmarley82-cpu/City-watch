@@ -113,3 +113,49 @@ Folder `art-review/landmarks-v2/`.
 | `docks-smokehouse` | The docks | Squat brick smokehouse with a tall smoking chimney, racks of split fish under an awning, barrels. Sign: a **fish on a hook**. |
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: proper rooms, each a different shape
+
+**Art only. No code.** Period: the *Snuff* era. No lettering anywhere. **This replaces the eight small rooms from issue #125 job 1.** Mark's verdict on those: "all the same layout, one tiny room". That was the brief's fault (it said copy the barrel-maker's room). These must each be **a different shape, and much bigger**.
+
+Do them in the order listed, **one pull request per room** (three files each), so nothing is lost if credits run short.
+
+## Rules for every room
+
+- Folder `art-review/rooms-v4/`. **Three files per room, all exactly the same pixel size** (the size given in the table):
+  1. `<name>.webp`: **the painting.** Cut-away isometric interior on plain black, same view, light and paint style as `godot/assets/rooms/cooper.webp` and `godot/assets/rooms/mended-drum.webp`. Back walls standing, front walls cut down low so the floor is seen. No people, no animals.
+  2. `<name>-walk.png`: **the floor plan.** Same canvas. **Pure white (#FFFFFF) exactly where a person's feet can stand, pure black (#000000) everywhere else** (walls, furniture, the footprint of every object, outside the room). Hard edges, no grey. On it, three kinds of marker dot, each a filled circle 36 px across:
+     - **one pure red (#FF0000) dot** on the floor just inside the street door (where the player arrives);
+     - **one pure blue (#0000FF) dot** where the keeper stands (behind the bar or counter; it may be on black);
+     - **three to five pure green (#00FF00) dots**, each on white floor right in front of something worth looking at.
+  3. `<name>-front.webp`: **the front layer.** Same canvas, transparent, holding **only** the parts of the painting a person walks *behind*: the cut-down front walls, door frames, pillars, bannisters, hanging lamps, and any furniture that stands between the viewer and walkable floor. Pixel-for-pixel the same as those parts of the painting.
+- **Scale: a standing human is 228 px tall. An ordinary door is 260 px tall.** Do not shrink the furniture to fit more in; make the room bigger.
+- Every walkway at least **110 px wide** on the plan. Every part of the room reachable from the red dot.
+- **Do not make floor white directly behind a tall object** (a bar, a press, a pillar) for the height of that object: either leave it black or put the object in the front layer.
+- In the pull request text, say what each green dot is in front of, left to right.
+
+## The rooms
+
+| # | Name | Canvas | Shape and contents |
+|---|---|---|---|
+| 1 | `bucket` | 2304 × 1536 | **L-shaped** taproom. Long arm: a plain bar with three pumps and a slate along the back wall, four scrubbed tables with stools, a rack of Watch helmets and a row of truncheons on pegs. Short arm: a snug with a small fire, two settles and a dartboard (no numbers). Stairs going up in the corner. Quiet and worn, not rowdy. |
+| 2 | `times` | 2560 × 1536 | **Long print hall in three bays.** Left bay: the big iron hand press on a stone base, ink drums, drying lines of printed sheets overhead. Middle bay: composing tables and tall cases of type, bundles of papers tied with string. Right bay: a glassed-in editor's office in the corner with a desk heaped with paper and a spike of notes, and wide cart doors with a hand truck. |
+| 3 | `gimlets` | 2048 × 1280 | **Two low vaulted cellar rooms joined by a wide arch.** Front room: low stone tables and benches at dwarf height, a brazier. Back room: a stone counter with a griddle and a hood, hanging sausages, racks of battle-bread, barrels. Everything low; a human would stoop. |
+| 4 | `stab-in-the-back` | 2304 × 1536 | **Wide room with a horseshoe bar in the middle** (people walk right round it; the bar's inside is black on the plan). A tiny stage with a battered upright piano at one end, three velvet booths along the back wall, playbills (blank shapes) and crossed stage swords, a coat stand of costumes. |
+| 5 | `trolls-head` | 2048 × 1536 | **Split level.** You come in on an upper landing with a plank bar on barrels and a stone troll's head mounted above it; five broad steps go down to a sunken pit with rope-mended tables, an upturned bench and a boarded window. A cracked mirror, a low fire. |
+| 6 | `dwarf-bread-museum` | 2560 × 1280 | **Long narrow gallery with three alcoves** off the back wall. Six glass cases (a boulder of a loaf, throwing buns, a bread axe, drop scones like shields, a very old crust on velvet, a broken loaf with a helmet dent), velvet ropes on brass posts, a central plinth, a ticket desk and donation box by the door. Dusty and earnest. |
+| 7 | `artificers-workshop` | 2048 × 1536 | **Workshop and glass-roofed yard side by side.** Workshop: long benches with vices, clock movements, brass tubes, a wall of tools, a small forge and bellows. Yard through a wide opening: a half-built machine with wings and pulleys under a skylight, a harp frame, timber racks, a wooden gallery above reached by a ladder (gallery is not walkable). |
+| 8 | `toy-shop` | 2048 × 1280 | **Shop in front, workroom behind through an arch.** Shop: bow window, counter and till, shelves of wooden soldiers, dolls and tops, a rocking horse, a big dolls' house on a stand. Workroom: a bench with half-painted toys, pots of paint, a lathe, shavings. |
+| 9 | `treacle-mine-watch-house` | 2304 × 1536 | **Charge room with two cells and a back office.** A duty desk and day book facing the door, a bench for the public, wanted posters (blank faces only), a weapons rack, two barred cells along one wall, a stove with a kettle, stairs up. |
+| 10 | `seamstresses-guild` | 2304 × 1536 | **A grand front hall with a parlour off it.** Sweeping staircase with a polished bannister, a reception desk with a bell, potted palms; parlour with sofas, a card table, a harpsichord, heavy curtains. Tasteful, nothing rude. |
+| 11 | `mrs-cakes` | 2048 × 1536 | **Hall, parlour and kitchen in a row.** Hall with a hat stand and a board of room keys; parlour with a round table under a fringed lamp, a crystal ball under a cloth, antimacassars; kitchen with a black range and a very large dog basket. |
+| 12 | `hargas` | 2304 × 1280 | **Long greasy eating room with a kitchen behind a serving hatch.** Two rows of bare tables and benches, a counter with a tea urn, a slate (blank); kitchen with a huge range, frying pans, a stock pot, a back door. Steam and fat-shine. |
+
+## Check before each PR
+
+All three files the same size as the table. Plan is pure black and white plus the red, blue and green dots only. Front layer lines up with the painting. Human scale 228 px. No letters.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
