@@ -42,7 +42,9 @@ const SHARED_ROOMS := {"service:lodging:hide-park-north-0001": "street-lodging",
 	"service:shop:lamp-supplier": "street-ship-chandler", "service:shop:used-goods": "street-pawnbroker",
 	"treacle:joinery": "street-timber-workshop", "original:e046-p03-workshop": "street-timber-workshop",
 	"scenic:e046-p06-dock-workshop": "street-rope-maker", "store": "street-bonded-warehouse",
-	"alley": "street-tenement", "original:s569-house": "street-tenement", "original:n568-house": "street-parlour"}
+	"alley": "street-tenement", "original:s569-house": "street-tenement", "original:n568-house": "street-parlour",
+	"landmark:seamstresses-guild": "street-seamstress", "landmark:mrs-cakes-lodging-house": "street-parlour",
+	"landmark:treacle-mine-watch-house": "street-watch-outpost", "landmark:hargas-house-of-ribs": "street-curry-house"}
 
 
 func _room_for(door_id: String):

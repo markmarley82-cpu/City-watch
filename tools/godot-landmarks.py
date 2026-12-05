@@ -34,8 +34,11 @@ if os.path.exists(DATA):
         m['sprites'].sort(key=lambda s: s.get('order', 0))
         m['walk'] += u['walk']
         m['lights'] = [l for l in m.get('lights', []) if l not in u['lights']]
+        m['doors'] = [d for d in m['doors'] if not str(d['id']).startswith('landmark:')]
     for a, cells in old.get('index', {}).items():
         index['areas'][a]['walk'] += cells
+for a in index['areas'].values():
+    a['doors'] = [d for d in a['doors'] if not str(d['id']).startswith('landmark:')]
 
 def cell(x, y):
     u, v = x / CW, y / CH
@@ -127,6 +130,132 @@ for s in sites:
     out.append({'name': name, 'label': s['label'], 'street': s['street'], 'front': list(F), 'size': n, 'stand': list(stand),
                 'pos': [round(px, 1), round(py - CH * n, 1)], 'lift': round(max(0.0, (py - CH * n) - dst[1] - 30), 1)})
     print(f"{name}: at {F}, took out {gone} picture(s), closed {len(cells & walk)} walked square(s)")
+
+# ---- small things along the streets, and market stalls
+dress = json.load(open('tools/godot-street-dressing.json'))
+SC = 0.32
+def sheet(name, cell_px):
+    im = Image.open(ART + name + '.webp').convert('RGBA')
+    k = 0.75
+    small = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    small.save(OUT + name + '.webp', 'WEBP', quality=90, method=6)
+    return im, k
+def now_walk():
+    w = set()
+    for m in maps.values(): w |= {tuple(c) for c in m['walk']}
+    return w
+def shut(cells):
+    for f, m in maps.items():
+        gone = [c for c in m['walk'] if tuple(c) in cells]
+        if gone:
+            undo['files'][f]['walk'] += gone
+            m['walk'] = [c for c in m['walk'] if tuple(c) not in cells]
+    for a, area in index['areas'].items():
+        gone = [c for c in area['walk'] if tuple(c) in cells]
+        if gone:
+            undo['index'].setdefault(a, []).extend(gone)
+            area['walk'] = [c for c in area['walk'] if tuple(c) not in cells]
+def put(sp):
+    d = sp['dst']
+    for f, m in maps.items():
+        b = m['bounds']
+        if d[0] < b[2] and d[0] + d[2] > b[0] and d[1] < b[3] and d[1] + d[3] > b[1]:
+            m['sprites'].append(sp)
+def piece(im, k, name, cell_px, row, col, foot, scale):
+    a = np.asarray(im.crop((col * cell_px, row * cell_px, (col + 1) * cell_px, (row + 1) * cell_px)))[..., 3] > 40
+    ys, xs = np.where(a)
+    x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    low = xs[ys >= y1 - 6]
+    cx = (low.min() + low.max()) / 2
+    global order
+    order += 1
+    return {'tex': 'res://assets/city/landmarks/' + name + '.webp',
+            'src': [round((col * cell_px + x0) * k), round((row * cell_px + y0) * k), round((x1 - x0) * k), round((y1 - y0) * k)],
+            'dst': [round(foot[0] - (cx - x0) * scale, 2), round(foot[1] - (y1 - y0) * scale, 2), round((x1 - x0) * scale, 2), round((y1 - y0) * scale, 2)],
+            'flat': False, 'order': order, 'landmark': 'dressing'}
+# four old houses that could be walked through: their insides are closed
+for (fx, fy, w, d) in dress.get('solid', []):
+    shut({(x, y) for x in range(fx - w + 2, fx) for y in range(fy - d + 2, fy)})
+rects = []
+for m in maps.values():
+    for sp in m['sprites']:
+        if not sp.get('flat') and sp['dst'][2] < 1000 and sp.get('landmark') != 'dressing':
+            if front_of(sp) is None: continue
+            lx, cx, rx, by, top = _base[(sp['tex'], tuple(sp['src']))]
+            d = sp['dst']; sx, sy = d[2] / sp['src'][2], d[3] / sp['src'][3]
+            rects.append([d[0] + lx * sx, d[1] + top * sy, (rx - lx) * sx, (by - top) * sy])
+def hidden(pt):
+    """Would something standing here be drawn across a building's picture?"""
+    return any(r[0] + 10 < pt[0] < r[0] + r[2] - 10 and r[1] < pt[1] < r[1] + r[3] - 20 for r in rects)
+keep_clear = [tuple(d['cell']) for m in maps.values() for d in m['doors']] + [tuple(o['stand']) for o in out]
+def clear_of(c, gap):
+    return all(abs(c[0] - k[0]) + abs(c[1] - k[1]) > gap for k in keep_clear)
+def seg_dist(c, line):
+    best = 1e9
+    for (a, b) in zip(line, line[1:]):
+        ax, ay, bx, by = a[0], a[1], b[0], b[1]
+        t = max(0, min(1, ((c[0] - ax) * (bx - ax) + (c[1] - ay) * (by - ay)) / max(1, (bx - ax) ** 2 + (by - ay) ** 2)))
+        best = min(best, abs(c[0] - ax - t * (bx - ax)) + abs(c[1] - ay - t * (by - ay)))
+    return best
+signs, ks = sheet('street-signs-sheet', 256)
+stalls, kt = sheet('street-stalls-sheet', 512)
+placed = []
+count = 0
+for job in dress['props']:
+    w = now_walk()
+    spots = []
+    for c in sorted(w):
+        if seg_dist(c, job['line']) > job['reach'] or not clear_of(c, 3): continue
+        x, y = c
+        if ((x - 1, y) in w and (x, y - 1) in w): continue                      # must stand against a wall behind it
+        if not all(n in w for n in ((x + 1, y), (x, y + 1), (x + 1, y + 1), (x + 2, y), (x, y + 2))): continue
+        if hidden((CW * (x - y), CH * (x + y) + 9)): continue
+        spots.append(c)
+    spots.sort(key=lambda c: (seg_dist(c, job['line']), c))
+    todo = list(job['cells'])
+    for c in spots:
+        if not todo: break
+        if any(abs(c[0] - p[0]) + abs(c[1] - p[1]) < 5 for p in placed): continue
+        row, col = todo.pop(0)
+        wx, wy = CW * (c[0] - c[1]), CH * (c[0] + c[1])
+        put(piece(signs, ks, 'street-signs-sheet', 256, row, col, (wx, wy + 9), SC))
+        shut({c}); placed.append(c); count += 1
+    if todo: print('  no room for', len(todo), 'thing(s) on', job['street'])
+for job in dress['stalls']:
+    w = now_walk()
+    best = None
+    tx, ty = job['near']
+    for fx in range(tx - 12, tx + 13):
+        for fy in range(ty - 12, ty + 13):
+            cells = {(fx, fy), (fx - 1, fy), (fx, fy - 1), (fx - 1, fy - 1)}
+            ring = {(x, y) for x in range(fx - 3, fx + 3) for y in range(fy - 3, fy + 3)}
+            if not ring <= w or not clear_of((fx, fy), 5): continue
+            if hidden((CW * (fx - fy), CH * (fx + fy) + CH - 3)) or hidden((CW * (fx - fy), CH * (fx + fy) - 30)): continue
+            if any(abs(fx - p[0]) + abs(fy - p[1]) < 6 for p in placed): continue
+            k = abs(fx - tx) + abs(fy - ty)
+            if best is None or k < best[0]: best = (k, (fx, fy), cells)
+    if best is None:
+        print('  no room for a stall near', job['near']); continue
+    _, F2, cells = best
+    px, py = CW * (F2[0] - F2[1]), CH * (F2[0] + F2[1]) + CH
+    put(piece(stalls, kt, 'street-stalls-sheet', 512, job['cell'][0], job['cell'][1], (px, py - 3), SC))
+    shut(cells); placed.append(F2); count += 1
+print(count, 'street things placed')
+
+# ---- doors for the landmarks that have a room to go into
+for st, s in zip(out, sites):
+    if 'room' not in s: continue
+    F, n = tuple(s['front']), s['size']
+    c = (F[0] - n // 2, F[1] + 1) if not s.get('mirror') else (F[0] + 1, F[1] - n // 2)
+    if c not in now_walk(): print('  no door square for', s['name']); continue
+    door = {'id': 'landmark:' + s['name'], 'name': s['label'], 'cell': list(c), 'door': list(c)}
+    wx, wy = CW * (c[0] - c[1]), CH * (c[0] + c[1])
+    for f, m in maps.items():
+        b = m['bounds']
+        if b[0] <= wx <= b[2] and b[1] <= wy <= b[3]: m['doors'].append(door)
+    for a in index['areas'].values():
+        if any(tuple(k) == c for k in a['walk']): a['doors'].append({'id': door['id'], 'name': door['name'], 'cell': list(c)})
+    st['door'] = door['id']; st['room'] = s['room']
 
 after = set()
 for m in maps.values(): after |= {tuple(c) for c in m['walk']}

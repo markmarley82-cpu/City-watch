@@ -1,82 +1,78 @@
-# Art job: landmark buildings, so every street looks like itself
+# Art jobs: go inside the landmarks, meet who runs them, and ten more named places
 
-**Art only. No code, no game files, no changes outside `art-review/landmarks-v1/`.** Claude places everything in the game.
+**Art only. No code, no game files.** Claude places everything. Period: the ***Snuff* era** (clacks everywhere, the Times printing, **no railway, nothing steam-driven**). All designs our own: do not copy any published Discworld illustration. **No lettering anywhere** (the game writes names).
 
-Mark wants to tell the streets apart by their buildings. These are named places from the books that stand in the city in the game's period. **Mark has set the period: the *Snuff* era** (after *Unseen Academicals*, before *Raising Steam*). So: the clacks is everywhere, the Post Office, Bank and Mint are busy, the Times is printing, there is **no railway and nothing steam-driven**, and goblins are only just starting to be seen in the city.
+Do the jobs **in this order**, one pull request per job, titled "Art: job 1 rooms" and so on. If credits run short, stop and open the PR with what is finished. Add one contact-sheet PNG per PR.
 
-## Rules for every building (please follow exactly)
+---
 
-- **One building per file**, transparent background, WebP, painted in the same look as the city's existing houses. Match these three for angle, light, outline weight and colour: `godot/assets/city/centre/u-1c97f6c64cf2.webp`, `godot/assets/city/centre/u-93bb07589c6d.webp`, and `art-review/artisan-street-v1/smithy-day.webp`.
-- **View:** the city's fixed 2:1 isometric view. Draw at **2× game size**: one ground cell is a diamond **112 px wide and 56 px tall**. Light from the upper left: the left-front wall is the brighter one.
-- **Footprint and canvas** (w = cells along the left-front wall, d = cells along the right-front wall):
+## Job 1: eight rooms, so the player can walk into the new landmarks
 
-| Class | Footprint w×d | Canvas (px) |
+Folder `art-review/rooms-v3/`. One file per room, **1536 × 1024 WebP**.
+
+**Template: copy the layout of `godot/assets/rooms/cooper.webp` exactly.** Same canvas, same plain black background, same cut-away view (two back walls standing, two front walls cut down to a low stone kerb), **same floor outline in the same place**, and **the same open door frame in the same place on the right-hand wall**. The player walks on this floor, so:
+
+- Furniture only **against the two back walls, within about 150 px of the wall foot**, plus any "island" named below, which must stay in the **back half** of the floor.
+- Keep the **front half of the floor and a clear path from the door** completely empty.
+- No people, no animals. Warm lamp light like the template.
+
+| File | Room | What is in it |
 |---|---|---|
-| S | 4×4 | 576 × 960 |
-| S-tall | 4×4 | 576 × 1400 |
-| M | 5×5 | 688 × 1104 |
-| L | 6×6 | 800 × 1200 |
-| Tower | 4×4 | 576 × 2048 |
+| `bucket-taproom.webp` | The Bucket, the Watch's pub | A short plain bar along the back-left wall with three pumps and a slate (blank); a small fire on the back-right wall; two scrubbed tables with stools against the wall; a rack of Watch helmets and a row of truncheons on pegs. Quiet and worn, not rowdy. |
+| `times-pressroom.webp` | The Ankh-Morpork Times | Island: one big iron **hand printing press** in the back corner. Type cases along the back-left wall; an editor's desk heaped with paper and a spike of notes on the back-right; bundles of printed papers tied with string; an inky apron on a hook. |
+| `gimlets-cafe.webp` | Gimlet's Hole Food Delicatessen | Dwarf café: **low** stone counter along the back-left wall with a griddle and hanging sausages; low benches and tables by the back-right wall; a rack of battle-bread; a brazier. Everything dwarf height. |
+| `stab-in-the-back-bar.webp` | The Stab in the Back | Theatre pub: dark wood bar on the back-left with bottles; old playbills (blank shapes) and a pair of crossed prop swords on the back-right wall; a battered upright piano; velvet stools. |
+| `trolls-head-bar.webp` | The Troll's Head | The roughest bar in the city: a plank bar on barrels along the back-left, a cracked mirror, a boarded window on the back-right, one table mended with rope, a stone troll's head mounted over the bar. |
+| `dwarf-bread-museum-hall.webp` | The Dwarf Bread Museum | Three glass cases against the back walls: a boulder of a loaf, a row of throwing buns, a bread axe-head on a stand. A velvet rope on brass posts, a donation box, dust. |
+| `artificers-workshop-room.webp` | Artificers' workshop | Long bench along the back-left with a vice, clock movements and brass tubes; a wall of hung tools on the back-right; a half-built harp frame; a small forge with bellows in the back corner. |
+| `toy-shop-room.webp` | Short Street toy shop | Shelves of wooden soldiers, dolls and spinning tops on both back walls; a counter on the back-left with a till; a rocking horse and a big dolls' house against the back-right wall. |
 
-- **Where the building sits on the canvas:** the **front (lowest) corner of the foundation** is at `x = 64 + 56 × w`, `y = canvas height − 64`. From there the left-front wall's foot runs up-left 56 px across / 28 px up per cell; the right-front wall's foot runs up-right the same. So for class S the front corner is at (288, 896), the left corner at (64, 784), the right corner at (512, 784). The foundation must fill that diamond and not go outside it; roofs, signs and chimneys may overhang.
-- **Scale:** an ordinary human door is **140 px tall**. Storey height about 190 px.
-- **These are corner buildings:** both front walls face a street. Put the main door on the **left-front wall**, windows on both, and **one hanging sign on a bracket at the front corner** so it reads from both streets.
-- **No lettering anywhere.** Signs are pictures only (the game writes the names).
-- **No people, no animals, no ground, no cast shadow on the ground**, nothing cut off at the canvas edge.
-- **Second file for night:** same name with `-lights`, same canvas, fully transparent except the window panes and lanterns that glow at night, painted warm yellow-orange. Pixel-aligned with the day file.
-- Game copy and designs must be our own: do not copy any published Discworld illustration or cover.
+## Job 2: eight people who run them
 
-Files go in `art-review/landmarks-v1/`, named exactly as below: `<name>.webp` and `<name>-lights.webp`.
-**One pull request per batch, titled "Art: landmarks batch A" / "batch B". Do batch A first, in the order listed; if credits run short, stop wherever you are and open the PR with what is finished.**
+Same format as every street character already in `art-review/characters-v2/` (use `sergeant-colon.webp` there as the template): **1920 × 896 WebP, transparent, grid 6 columns × 2 rows, each cell 320 × 448. Row 1 = six idle frames, row 2 = six walking frames that really step** (legs move), feet on the same ground line as the template, facing down-right. Title-poster caricature look, same as the rest of the cast.
 
-## Batch A (most wanted)
+Plus a portrait for each: `art-review/characters-v2/portraits/<same name>.webp`, **256 × 256**, head and shoulders, same framing as the portraits already in that folder.
 
-| # | File name | Class | Place | What it is and how it should look |
-|---|---|---|---|---|
-| A1 | `the-bucket` | S | Gleam Street, off Treacle Mine Road | The Watch's own pub: quiet, plain, a little shabby, nobody else drinks there. Two storeys, low door, small leaded windows. Sign: a wooden **bucket**. |
-| A2 | `times-office` | M | Gleam Street, beside the Bucket | The *Ankh-Morpork Times*: a big old shed turned print works. Wide double doors, tall windows black with ink, bundles of newspapers and a paper cart by the door, a stovepipe. Sign: a **printing press**. |
-| A3 | `inquirer-office` | S | Gleam Street, facing the Times | The rival paper, cheaper and louder: narrow front, gaudy red paintwork, stacks of papers tied with string, pasted bills on the wall (blank shapes, no words). Sign: a big **staring eye**. |
-| A4 | `treacle-mine-watch-house` | M | Treacle Mine Road | The old Night Watch station, rebuilt after it burned: squat, solid stone and brick, newer brick than its neighbours, barred ground-floor windows, a **blue lamp** over the door, a notice board. |
-| A5 | `seamstresses-guild` | M | Corner of Sheer Street and Treacle Mine Road | A surprisingly smart guild hall: clean painted front, flower boxes, lace curtains, a polished door with a brass knocker. Tasteful, nothing rude. Sign: a **needle and thread**. |
-| A6 | `gimlets-delicatessen` | S | Corner of Cable Street and Treacle Mine Road | A dwarf café: **low door and low windows** (dwarf height, about 100 px door), heavy stone lintels, iron shutters, a smoking flue, strings of sausages in the window. Sign: a **rat on a skewer**. |
-| A7 | `stab-in-the-back` | S | Pseudopolis Yard, corner of Salis Street, facing the Opera House | A stage-door pub for singers and scene-shifters: dark timber, bottle-glass windows, old playbills on the wall (blank shapes). Sign: a **dagger through a theatre mask**. |
-| A8 | `mrs-cakes-lodging-house` | S-tall | Elm Street | A tall, thin, respectable-but-odd boarding house for the undead and the unusual: four narrow storeys, heavy curtains, **shuttered attic**, a **large dog flap** in the front door, a bat box under the eaves. Sign: none; a brass plate by the door. |
-| A9 | `hargas-house-of-ribs` | S | The docks | A greasy all-night eating house: steamed-up windows, a fat chimney pouring smoke, barrels and crates by the wall, a stained awning. Sign: a **rack of ribs**. |
-| A10 | `dwarf-bread-museum` | S | Whirligig Alley | A tiny, dusty, earnest museum: narrow stone front, a glass case in the window holding one **loaf like a boulder** and a bread shaped like an axe head. Sign: a **loaf crossed with a hammer**. |
+| File (in `art-review/characters-v2/`) | Who |
+|---|---|
+| `mr-cheese.webp` | Landlord of the Bucket: thin, mild, aproned, drying a tankard, used to coppers and silence. |
+| `times-editor.webp` | Editor of the Times: neat young man in a slightly-too-good coat, notebook and pencil, ink on his cuffs. |
+| `times-iconographer.webp` | The Times's picture-taker: a thin vampire in black with **dark glasses**, opera cape, carrying a boxy picture-box on a tripod. Cheerful, not frightening. |
+| `gimlet.webp` | Dwarf café owner: stout, one hard eye, greasy apron over mail, a ladle. |
+| `mrs-cake.webp` | Small round landlady in an enormous flowery hat, shawl, handbag held like a weapon. |
+| `harga.webp` | Greasy-spoon cook: huge, stained vest and apron, a frying pan, a rag over one shoulder. |
+| `museum-keeper.webp` | Elderly dwarf curator: spectacles, tidy beard, duster and a ring of keys. |
+| `toymaker.webp` | Stooped, kindly toymaker in a leather apron, a wooden soldier in one hand and a small brush in the other. |
 
-## Batch B
+## Job 3: ten more landmark buildings (batch C)
+
+**Exactly the same rules, canvas sizes, front-corner position, `-lights` file and corner-sign rule as batch A and B** (see `art-review/landmarks-v1/BRIEF.md`). Folder `art-review/landmarks-v2/`, files `<name>.webp` and `<name>-lights.webp`. Classes: S = 4×4 cells, 576 × 960 · M = 5×5, 688 × 1104 · L = 6×6, 800 × 1200. Front corner of the foundation at `x = 64 + 56 × w`, `y = height − 64`.
+
+**New this time:** keep each building's own picture **low in front and tall at the back**, and put nothing important on the lowest 150 px of the right-front wall: neighbours often overlap that corner in the game.
 
 | # | File name | Class | Place | What it is and how it should look |
 |---|---|---|---|---|
-| B1 | `tower-of-art` | Tower | Unseen University | The oldest building in the city, 800 feet of it: a huge, ugly, crumbling round stone tower, no windows to speak of, small turrets and battlements at the top, moss, ivy and birds' nests growing out of the cracks. Fill the canvas height. No `-lights` file needed. |
-| B2 | `university-gates` | L | Sator Square | The great gates of the University: a massive stone gatehouse with two enormous octagon-studded doors (one with a small wicket door), carved owls, a porter's window. |
-| B3 | `gong-tower` | S-tall | Street of Bookkeepers at Audit Alley | A slim square clerk's time tower: a big bronze **gong** hanging in an open arch at the top with a striker, a ledger-neat front, a small door. |
-| B4 | `artificers-workshop` | S | Street of Cunning Artificers | A working craftsman's shop, open-fronted: benches under a propped shutter, clock faces, cogs, half-built instruments (a harp frame), tools on pegs. Sign: a **cogwheel and compasses**. |
-| B5 | `leonards-old-workshop` | S | Street of Cunning Artificers | A shuttered inventor's workshop, long locked up: boarded windows, odd contraptions rusting on the roof (a wind vane with wings, a pulley arm, a big brass lens), a padlocked door. No sign. |
-| B6 | `short-street-toy-shop` | S | Short Street | A bright bow-windowed toy shop: a window crowded with wooden soldiers, a rocking horse, a dolls' house, paper streamers. Sign: a **jack-in-the-box**. |
-| B7 | `trolls-head` | S | The Shades | The roughest pub in the city: leaning, soot-black, patched with planks, one window boarded, a door that has been kicked in and mended many times. Sign: a carved **stone troll's head**. |
-| B8 | `butchers-eagle` | S | The cattle market | A drovers' pub: broad low front, mounting block and hitching rail, hay and a water trough, sawdust at the door. Sign: an **eagle holding a cleaver**. |
-| B9 | `small-gods-cemetery` | M | Behind the Temple of Small Gods | Not a building: a small walled graveyard filling the 5×5 diamond. Low stone wall with an iron gate on the left-front side, crooked headstones, long grass, and a **lilac tree in bloom**. `-lights` file: one lantern at the gate. |
-| B10 | `singing-hippos` | S | Pseudopolis Yard, corner of Lower Broad Way, facing the Watch House | A cheerful, well-kept pub: cream plaster, green woodwork, window boxes. Sign: two **hippos singing**. |
-| B11 | `dragon-sanctuary` | M | Morphic Street, Ankh | The Sunshine Sanctuary for Sick Dragons: a sturdy brick building with **scorch marks round the windows and doors**, thick walls, iron shutters, a row of little kennels with stovepipes, buckets of coal. Sign: a small **dragon curled in a sun**. |
-| B12 | `clacks-tower` | S-tall | Any rooftop row | A message tower: a small square brick base with a tall timber lattice mast and a grid of **eight square shutters** at the top (some open, some shut), ladder and platform. `-lights` file: the shutter lamps. |
+| C1 | `ramkin-house` | L | Scoone Avenue, Ankh | The Commander's home: a big, old, comfortable mansion gone slightly shabby. Ivy, tall chimneys, a gravel sweep, stone dragons on the gateposts, one window with fresh glass and scorch marks. |
+| C2 | `lady-sybil-hospital` | L | Goose Gate | The Lady Sybil Free Hospital: plain, clean, new brick, tall windows, a covered porch with a bench, a lamp with a **white** glass. Sign: a **hand holding a lamp**. |
+| C3 | `the-tanty` | L | Off the Yard | The old city prison: a squat grey block with tiny barred windows, a heavy studded gate, a gallows platform on the flat roof, rooks. |
+| C4 | `royal-art-museum` | L | Broad Way | Grand columns, wide steps, a carved pediment (figures only, no letters), tall doors, banners with a **picture-frame** device. |
+| C5 | `hobsons-livery-stable` | L | Morpork | A stable built upward: a huge ugly multi-storey block with ramps instead of stairs, open arches on every level, hay hoists, a dung cart. Sign: a **horse's head**. |
+| C6 | `harry-kings-yard` | M | Down by the river | The yard gate of the city's muck-and-recycling king: high brick wall, wide double gate, sorted heaps and barrels seen over the wall, a smart painted gatehouse. Sign: a **crowned bucket**. |
+| C7 | `biers` | S | A back lane | The bar for the undead: steps going **down** to a basement door under an ordinary shuttered house, a bat-shaped iron lamp bracket, no sign at all. |
+| C8 | `boffo-joke-shop` | S | Tenth Egg Street | A joke and novelty shop: bright peeling paint, a window of false noses, masks, wigs and a pointy hat on a stand. Sign: a **grinning mask with a red nose**. |
+| C9 | `shatta` | S | The Maul | A very smart dwarf fashion shop: polished stone front, a big plate window with fine mail and gowns on dummies, velvet curtains, brass lamps. Sign: a **silver hammer and needle**. |
+| C10 | `curry-gardens` | S | Corner of God Street and Blood Alley | A Klatchian eating house: yellow plaster, a striped awning, lanterns, clay ovens smoking in a side yard, strings of chillies. Sign: a **steaming bowl**. |
 
-## Two prop sheets (after the buildings)
+## Job 4: one sheet of street furniture
 
-**`street-signs-sheet.webp`**: 2048 × 1024, a grid of **8 columns × 4 rows of 256 px cells**, transparent, one item centred in each cell with 12 px clear margin, same view and light as the buildings. Small things Claude scatters along a street so it reads at a glance. Row by row:
+`art-review/landmarks-v2/street-furniture-sheet.webp`: **2048 × 512**, grid **8 columns × 2 rows of 256 px cells**, transparent, one free-standing item centred in each cell with 16 px clear margin, same view and light as the buildings. **Everything stands on its own foot (no wall brackets).** Leave every board blank.
 
-1. Street of Cunning Artificers: hanging cogwheel sign · clock-face sign · workbench with vice · crate of brass tubes · anvil on a block · rack of tools · half-built clock case · barrel of springs
-2. Street of Bookkeepers / Pleaders: hanging quill-and-ledger sign · abacus sign · stack of ledgers tied with tape · clerk's high stool and desk · scales sign · deed box · notice board (blank) · ink barrel
-3. Treacle Mine Road (dwarf quarter): hanging pick-and-loaf sign · iron brazier · rack of axes for sale (shop goods) · stack of dwarf bread · low stone bench · mine lantern on a post · treacle barrel with a tap · small ore cart
-4. Docks and cattle market: coil of rope · anchor · stack of fish crates · net on a drying frame · cattle pen hurdle · hay bale stack · water trough · tally board (blank)
+Row 1: street-name post (one blank plank on a post) · two-armed finger post (blank arms) · Watch notice board on legs (blank) · horse trough with a pump · iron water pump · public bench · Times seller's stand with stacked papers (blank board) · Inquirer seller's stand, gaudier (blank board)
 
-**`street-stalls-sheet.webp`**: 2048 × 1024, a grid of **4 columns × 2 rows of 512 px cells**, transparent, one market stall per cell, foot of the stall 40 px above the cell's bottom edge, no people: dwarf ironmonger's stall · dwarf bread and rat-on-a-stick stall · Sator Square vegetable stall · Sator Square second-hand book stall · charm and amulet stall · fishmonger's slab · old-clothes stall · hot chestnut brazier cart.
+Row 2: pillar post box · small clacks relay pole with four shutters · stack of night-soil buckets with a crowned-bucket mark · dragon kennel with a stovepipe · brazier with a night-watchman's stool · handcart of coal · barrel-organ on wheels · row of three dustbins with a cat-sized gap
 
-## Check before you open the PR
+## Check before each PR
 
-- Canvas sizes exactly as the table. Front corner exactly at the stated pixel.
-- Day and `-lights` files line up pixel for pixel.
-- No letters, no people, no ground, nothing clipped.
-- Include one contact sheet PNG per batch so Mark can look at them on his phone.
+Sizes exactly as stated. Rooms match the cooper template's floor and door. Character walk rows really step. No letters, nothing clipped.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
