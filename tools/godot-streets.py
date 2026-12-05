@@ -30,6 +30,18 @@ for r in d['relations']:
 extra = [('Gleam Street', [[24, 209], [48, 209]], 3), ('Elm Street', [[86, 247], [94, 247]], 3), ('Whirligig Alley', [[48, 254], [54, 254]], 3),
          ('Morphic Street', [[90, 68], [98, 68]], 3), ('Sator Square', [[186, 246], [194, 246]], 5), ('The Docks', [[24, 236], [42, 246]], 5)]
 for n, line, reach in extra: out[n] = {'name': n, 'line': line, 'reach': reach}
+# A landmark whose street the old plan never drew gets a short lane of that name at its own door.
+LANES = {'the-bucket': 'Gleam Street', 'gimlets-delicatessen': 'Cable Street', 'ramkin-house': 'Scoone Avenue', 'lady-sybil-hospital': 'Goose Gate',
+         'the-tanty': 'Lag Lane', 'boffo-joke-shop': 'Tenth Egg Street', 'crumleys': 'The Maul', 'curry-gardens': 'God Street',
+         'morecombe-slant-honeyplace': 'Pleaders\u2019 Row', 'cockbill-street-house': 'Cockbill Street', 'dolly-sisters-watch-house': 'Dolly Sisters',
+         'mrs-cakes-lodging-house': 'Elm Street', 'dwarf-bread-museum': 'Whirligig Alley', 'dragon-sanctuary': 'Morphic Street', 'stab-in-the-back': 'Pseudopolis Yard'}
+import os
+if os.path.exists('tools/godot-landmark-sites.json'):
+    for site in json.load(open('tools/godot-landmark-sites.json')):
+        lane = LANES.get(site['name'])
+        if lane and 'front' in site:
+            fx, fy = site['front']
+            out[lane] = {'name': lane, 'line': [[fx - 7, fy + 2], [fx + 3, fy + 2]], 'reach': 4}
 FOLK = [(('Treacle', 'Gleam', 'Cable', 'Whirligig'), ['dwarf', 'dwarf', 'troll', 'dwarf']),
         (('Artificers',), ['dwarf', 'young-citizen', 'p3_human_01']),
         (('Bookkeepers', 'Pleaders', 'Audit'), ['opening-clerk', 'scholar']),

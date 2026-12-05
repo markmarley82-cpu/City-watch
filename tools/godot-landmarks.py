@@ -17,6 +17,7 @@ from PIL import Image
 ART = 'art-review/landmarks-v1/'
 ART2 = 'art-review/landmarks-v2/'
 ART3 = 'art-review/landmarks-v3/'
+ART_DIRS = (ART, ART2, ART3, 'art-review/landmarks-v4/', 'art-review/landmarks-v5/')
 OUT = 'godot/assets/city/landmarks/'
 DATA = 'godot/data/landmarks.json'
 CW, CH = 28.0, 14.0
@@ -91,13 +92,48 @@ def claim(F, n):
         for y in range(F[1] - n - 2, F[1] + 4): claimed.add((x, y))
 for s in sites:
     if 'front' in s: claim(tuple(s['front']), s['size'])
-def open_site(n, cx, cy):
+# The named streets, so a building that belongs on a street is put on that street.
+street_lines = {}
+if os.path.exists('godot/data/streets.json'):
+    for st in json.load(open('godot/data/streets.json'))['streets']:
+        street_lines[st['name']] = [st['line']] + st.get('more', [])
+STREET_ALIAS = {'the docks': 'The Docks', 'the Shades': 'The Shades', 'the Cattle Market': 'The Cattle Market'}
+def off_street(c, lines):
+    best = 1e9
+    for line in lines:
+        for a, b in zip(line, line[1:]):
+            t = max(0, min(1, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / max(1, (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)))
+            best = min(best, ((c[0] - a[0] - t * (b[0] - a[0])) ** 2 + (c[1] - a[1] - t * (b[1] - a[1])) ** 2) ** 0.5)
+    return best
+def box_of(lines, near, pad):
+    pts = [q for line in lines for q in line] if lines else [near]
+    return (min(q[0] for q in pts) - pad, min(q[1] for q in pts) - pad, max(q[0] for q in pts) + pad, max(q[1] for q in pts) + pad)
+_houses = None
+def houses():
+    """Every ordinary house: the square at its front corner, snapped to the real corner of the closed ground."""
+    global _houses
+    if _houses is None:
+        _houses = []
+        seen = set()
+        for m in maps.values():
+            for sp in m['sprites']:
+                if sp.get('flat') or sp['dst'][2] >= 1000 or 'landmark' in sp: continue
+                k = tuple(round(v) for v in sp['dst'])
+                if k in seen: continue
+                seen.add(k)
+                r = front_of(sp)
+                if not r: continue
+                _houses.append((snap(r[0]), r[1], r[2], r[3]))
+    return _houses
+def open_site(n, near, lines, limit):
+    """Open ground with a clear front: on the building's own street if it has one, else by the spot given."""
+    x0, y0, x1, y1 = box_of(lines, near, limit)
     best = None
-    for deep, reach in ((5, 14), (4, 24), (3, 34)):
-        for fx in range(cx - reach, cx + reach + 1):
-            for fy in range(cy - reach, cy + reach + 1):
-                k = abs(fx - cx) + abs(fy - cy)
-                if best is not None and k >= best[0]: continue
+    for deep in (5, 4, 3):
+        for fx in range(x0, x1 + 1):
+            for fy in range(y0, y1 + 1):
+                k = off_street((fx, fy), lines) if lines else abs(fx - near[0]) + abs(fy - near[1])
+                if k > limit or (best is not None and k >= best[0]): continue
                 cells = {(x, y) for x in range(fx - n + 1, fx + 1) for y in range(fy - n + 1, fy + 1)}
                 if not cells <= walk or cells & claimed: continue
                 if not all((fx + a, fy + b) in walk for a in range(0, deep + 1) for b in range(0, deep + 1)): continue
@@ -107,23 +143,49 @@ def open_site(n, cx, cy):
                 best = (k, (fx, fy))
         if best: return best[1]
     return None
+def house_site(n, near, lines, limit):
+    """No open ground on the street: take the place of an ordinary house that fronts it."""
+    best = None
+    for F, w, d, h in houses():
+        if not (3 <= w <= 6 and 3 <= d <= 6 and h <= 470): continue
+        k = off_street(F, lines) if lines else abs(F[0] - near[0]) + abs(F[1] - near[1])
+        if k > limit or (best is not None and k >= best[0]): continue
+        cells = {(x, y) for x in range(F[0] - n + 1, F[0] + 1) for y in range(F[1] - n + 1, F[1] + 1)}
+        if cells & claimed or len(cells & walk) > n + 1: continue
+        if min(abs(c[0] - F[0]) + abs(c[1] - F[1]) for c in all_doors) < 6: continue
+        # nothing big may stand in it, and the door side must face the street
+        if any((not (3 <= w2 <= 6 and 3 <= d2 <= 6 and h2 <= 470)) and w2 >= 2 and F2 in cells for F2, w2, d2, h2 in houses()): continue
+        left = sum(1 for x in range(F[0] - n + 1, F[0] + 1) if (x, F[1] + 1) in walk and (x, F[1] + 2) in walk) / n
+        if left < 0.75: continue
+        best = (k, F)
+    return best[1] if best else None
 found_new = False
 for s in sites:
     if 'front' in s: continue
-    F = open_site(s['size'], s['near'][0], s['near'][1])
+    if not any(os.path.exists(d + s['name'] + '.webp') for d in ART_DIRS): continue      # its picture has not arrived yet
+    lines = street_lines.get(STREET_ALIAS.get(s.get('street', ''), s.get('street', '')), [])
+    near = s.get('near') or (lines[0][len(lines[0]) // 2] if lines else None)
+    F = None
+    for limit in ((7, 11) if lines else (14, 24, 34)):
+        F = open_site(s['size'], near, lines, limit) or house_site(s['size'], near, lines, limit)
+        if F: break
+    for limit in (20, 30, 40):
+        if F is None and lines:
+            F = open_site(s['size'], near, lines, limit)
     if F is None:
-        print('  no open ground for', s['name']); continue
+        print('  nowhere on', s.get('street') or 'the map', 'for', s['name']); continue
     s['front'] = list(F); claim(F, s['size']); found_new = True
+    if lines: print('  %s: %d square(s) from %s' % (s['name'], round(off_street(F, lines)), s['street']))
 if found_new:
     open('tools/godot-landmark-sites.json', 'w').write('[\n' + ',\n'.join(' ' + json.dumps(x) for x in sites) + '\n]\n')
-sites = [s for s in sites if 'front' in s]
+sites = [s for s in sites if 'front' in s and any(os.path.exists(d + s['name'] + '.webp') for d in ART_DIRS)]
 
 undo = {'files': {f: {'sprites': [], 'walk': [], 'lights': []} for f in files}, 'index': {}}
 out = []
 order = 900000
 for s in sites:
     name, F, n = s['name'], tuple(s['front']), s['size']
-    day = Image.open(next(d for d in (ART, ART2, ART3) if os.path.exists(d + name + '.webp')) + name + '.webp').convert('RGBA')
+    day = Image.open(next(d for d in ART_DIRS if os.path.exists(d + name + '.webp')) + name + '.webp').convert('RGBA')
     ax, ay = 64 + 56 * n, day.height - 64
     if s.get('mirror'):
         day = day.transpose(Image.FLIP_LEFT_RIGHT); ax = day.width - ax
@@ -137,7 +199,7 @@ for s in sites:
     sprite = {'tex': 'res://assets/city/landmarks/' + name + '.webp', 'src': [0, 0, small.width, small.height],
               'dst': [round(v, 2) for v in dst], 'flat': False, 'order': order, 'landmark': name}
     order += 1
-    lit_src = next((d + name + '-lights.webp' for d in (ART, ART2, ART3) if os.path.exists(d + name + '-lights.webp')), None)
+    lit_src = next((d + name + '-lights.webp' for d in ART_DIRS if os.path.exists(d + name + '-lights.webp')), None)
     if lit_src:
         lit = Image.open(lit_src).convert('RGBA')
         if lit.size == day.size or s.get('mirror'):

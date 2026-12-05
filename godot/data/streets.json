@@ -47,6 +47,26 @@
    ]
   },
   {
+   "name": "Cable Street",
+   "line": [
+    [
+     42,
+     233
+    ],
+    [
+     52,
+     233
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "dwarf",
+    "dwarf",
+    "troll",
+    "dwarf"
+   ]
+  },
+  {
    "name": "Cheapside",
    "line": [
     [
@@ -64,6 +84,20 @@
     "produce-vendor",
     "young-citizen"
    ]
+  },
+  {
+   "name": "Cockbill Street",
+   "line": [
+    [
+     97,
+     287
+    ],
+    [
+     107,
+     287
+    ]
+   ],
+   "reach": 4
   },
   {
    "name": "Contract Bridge",
@@ -96,6 +130,20 @@
     "fish-vendor",
     "urchin"
    ]
+  },
+  {
+   "name": "Dolly Sisters",
+   "line": [
+    [
+     157,
+     305
+    ],
+    [
+     167,
+     305
+    ]
+   ],
+   "reach": 4
   },
   {
    "name": "Don't Look Back Lane",
@@ -133,15 +181,15 @@
    "name": "Elm Street",
    "line": [
     [
-     86,
-     247
+     84,
+     248
     ],
     [
      94,
-     247
+     248
     ]
    ],
-   "reach": 3,
+   "reach": 4,
    "folk": [
     "urchin",
     "goblin",
@@ -184,21 +232,49 @@
    "name": "Gleam Street",
    "line": [
     [
-     24,
+     26,
      209
     ],
     [
-     48,
+     36,
      209
     ]
    ],
-   "reach": 3,
+   "reach": 4,
    "folk": [
     "dwarf",
     "dwarf",
     "troll",
     "dwarf"
    ]
+  },
+  {
+   "name": "God Street",
+   "line": [
+    [
+     120,
+     264
+    ],
+    [
+     130,
+     264
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Goose Gate",
+   "line": [
+    [
+     140,
+     249
+    ],
+    [
+     150,
+     249
+    ]
+   ],
+   "reach": 4
   },
   {
    "name": "Hide Park",
@@ -251,6 +327,20 @@
    "reach": 4
   },
   {
+   "name": "Lag Lane",
+   "line": [
+    [
+     137,
+     121
+    ],
+    [
+     147,
+     121
+    ]
+   ],
+   "reach": 4
+  },
+  {
    "name": "Lower Broad Way",
    "line": [
     [
@@ -286,15 +376,15 @@
    "name": "Morphic Street",
    "line": [
     [
-     90,
-     68
+     94,
+     54
     ],
     [
-     98,
-     68
+     104,
+     54
     ]
    ],
-   "reach": 3,
+   "reach": 4,
    "folk": [
     "townswoman",
     "igor"
@@ -347,6 +437,24 @@
    "reach": 4
   },
   {
+   "name": "Pleaders\u2019 Row",
+   "line": [
+    [
+     91,
+     280
+    ],
+    [
+     101,
+     280
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "opening-clerk",
+    "scholar"
+   ]
+  },
+  {
    "name": "Polestaff Lane",
    "line": [
     [
@@ -373,6 +481,24 @@
     ]
    ],
    "reach": 4
+  },
+  {
+   "name": "Pseudopolis Yard",
+   "line": [
+    [
+     98,
+     130
+    ],
+    [
+     108,
+     130
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "young-citizen",
+    "townswoman"
+   ]
   },
   {
    "name": "Quilldaisy Street",
@@ -421,6 +547,24 @@
    "reach": 5,
    "folk": [
     "scholar"
+   ]
+  },
+  {
+   "name": "Scoone Avenue",
+   "line": [
+    [
+     103,
+     43
+    ],
+    [
+     113,
+     43
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "igor"
    ]
   },
   {
@@ -517,6 +661,20 @@
    ]
   },
   {
+   "name": "Tenth Egg Street",
+   "line": [
+    [
+     108,
+     221
+    ],
+    [
+     118,
+     221
+    ]
+   ],
+   "reach": 4
+  },
+  {
    "name": "The Cattle Market",
    "line": [
     [
@@ -569,6 +727,20 @@
     "fish-vendor",
     "urchin"
    ]
+  },
+  {
+   "name": "The Maul",
+   "line": [
+    [
+     129,
+     217
+    ],
+    [
+     139,
+     217
+    ]
+   ],
+   "reach": 4
   },
   {
    "name": "The Shades",
@@ -672,15 +844,15 @@
    "name": "Whirligig Alley",
    "line": [
     [
-     48,
-     254
+     45,
+     255
     ],
     [
-     54,
-     254
+     55,
+     255
     ]
    ],
-   "reach": 3,
+   "reach": 4,
    "folk": [
     "dwarf",
     "dwarf",
