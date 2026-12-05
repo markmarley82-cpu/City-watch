@@ -20,5 +20,15 @@
  {"name": "small-gods-cemetery", "label": "Small Gods Cemetery", "street": "Street of Small Gods", "front": [113, 285], "size": 5},
  {"name": "singing-hippos", "label": "The Singing Hippos", "street": "Pseudopolis Yard", "front": [134, 157], "size": 4},
  {"name": "dragon-sanctuary", "label": "Sunshine Sanctuary for Sick Dragons", "street": "Morphic Street", "front": [95, 67], "size": 5},
- {"name": "clacks-tower", "label": "Clacks Tower", "street": "", "front": [129, 202], "size": 4}
+ {"name": "clacks-tower", "label": "Clacks Tower", "street": "", "front": [129, 202], "size": 4},
+ {"name": "ramkin-house", "label": "Ramkin House", "street": "Scoone Avenue", "front": [110, 41], "size": 6},
+ {"name": "lady-sybil-hospital", "label": "Lady Sybil Free Hospital", "street": "Goose Gate", "front": [147, 247], "size": 6},
+ {"name": "the-tanty", "label": "The Tanty", "street": "Lag Lane", "front": [144, 119], "size": 6},
+ {"name": "royal-art-museum", "label": "Royal Art Museum", "street": "Broad Way", "front": [128, 291], "size": 6},
+ {"name": "hobsons-livery-stable", "label": "Hobson's Livery Stable", "street": "", "front": [100, 206], "size": 6},
+ {"name": "harry-kings-yard", "label": "Harry King's Yard", "street": "", "front": [41, 239], "size": 5},
+ {"name": "biers", "label": "Biers", "street": "", "front": [96, 255], "size": 4},
+ {"name": "boffo-joke-shop", "label": "Boffo Novelty and Joke Emporium", "street": "Tenth Egg Street", "front": [115, 219], "size": 4},
+ {"name": "shatta", "label": "Shatta", "street": "The Maul", "front": [119, 241], "size": 4},
+ {"name": "curry-gardens", "label": "The Curry Gardens", "street": "God Street", "front": [127, 262], "size": 4}
 ]

@@ -5260,11 +5260,15 @@ func _tick_landmarks() -> void:
 			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if parsed is Dictionary:
 				for l in parsed.get("landmarks", []):
-					landmark_list.append({"label": str(l["label"]), "pos": Vector2(l["pos"][0], l["pos"][1]), "lift": minf(float(l.get("lift", 0.0)), 230.0), "tag": null})
+					landmark_list.append({"label": str(l["label"]), "pos": Vector2(l["pos"][0], l["pos"][1]), "lift": minf(float(l.get("lift", 0.0)), 230.0), "tag": null, "far": 620.0, "size": 16})
+				# The street-name posts: the name is lettered small over the plank.
+				for l in parsed.get("posts", []):
+					landmark_list.append({"label": str(l["name"]), "pos": Vector2(l["pos"][0], l["pos"][1]), "lift": -2.0, "tag": null, "far": 430.0, "size": 12})
 	for l in landmark_list:
 		var gap: float = player.position.distance_to(l["pos"])
 		var tag = l["tag"]
-		if gap > 620.0:
+		var far: float = l["far"]
+		if gap > far:
 			if tag != null and is_instance_valid(tag):
 				tag.queue_free()
 			l["tag"] = null
@@ -5276,17 +5280,17 @@ func _tick_landmarks() -> void:
 			var text := Label.new()
 			text.text = l["label"]
 			text.add_theme_font_override("font", load("res://scripts/ui.gd").serif())
-			text.add_theme_font_size_override("font_size", 16)
+			text.add_theme_font_size_override("font_size", int(l["size"]))
 			text.add_theme_color_override("font_color", Color("fff1c9"))
 			text.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
-			text.add_theme_constant_override("outline_size", 6)
+			text.add_theme_constant_override("outline_size", 6 if int(l["size"]) > 13 else 4)
 			n.add_child(text)
 			text.reset_size()
 			text.position = Vector2(-text.size.x / 2.0, -text.size.y - float(l["lift"]))
 			add_child(n)
 			l["tag"] = n
 			tag = n
-		(tag as Node2D).modulate.a = clampf((560.0 - gap) / 220.0, 0.0, 1.0)
+		(tag as Node2D).modulate.a = clampf((far - 60.0 - gap) / 220.0, 0.0, 1.0)
 
 
 func _clear_tags() -> void:

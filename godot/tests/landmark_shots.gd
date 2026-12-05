@@ -15,7 +15,11 @@ func _initialize() -> void:
 	var marks: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))["landmarks"]
 	var dir: String = OS.get_environment("SHOTS_DIR")
 	var n := 0
+	var only: String = OS.get_environment("ONLY")
 	for l in marks:
+		if only != "" and not only.split(",").has(str(l["name"])):
+			n += 1
+			continue
 		var cell := Vector2i(l["stand"][0], l["stand"][1])
 		game.state["clock"] = 600.0 if n != 1 else 1350.0
 		if main.city != null:

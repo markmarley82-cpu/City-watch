@@ -384,6 +384,15 @@
    "walks": true,
    "wide": 134
   },
+  "gimlet": {
+   "foot": [
+    162,
+    425
+   ],
+   "visible": 234,
+   "walks": true,
+   "wide": 148
+  },
   "goblin": {
    "foot": [
     161,
@@ -483,6 +492,15 @@
    "walks": false,
    "wide": 164
   },
+  "harga": {
+   "foot": [
+    162,
+    425
+   ],
+   "visible": 345,
+   "walks": true,
+   "wide": 209
+  },
   "igor": {
    "foot": [
     156,
@@ -563,6 +581,33 @@
    "visible": 340,
    "walks": true,
    "wide": 135
+  },
+  "mr-cheese": {
+   "foot": [
+    166,
+    424
+   ],
+   "visible": 320,
+   "walks": true,
+   "wide": 130
+  },
+  "mrs-cake": {
+   "foot": [
+    165,
+    425
+   ],
+   "visible": 277,
+   "walks": true,
+   "wide": 143
+  },
+  "museum-keeper": {
+   "foot": [
+    156,
+    425
+   ],
+   "visible": 235,
+   "walks": true,
+   "wide": 136
   },
   "netmenders-shack": {
    "foot": [
@@ -1068,6 +1113,24 @@
    "walks": false,
    "wide": 179
   },
+  "times-editor": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 335,
+   "walks": true,
+   "wide": 128
+  },
+  "times-iconographer": {
+   "foot": [
+    179,
+    425
+   ],
+   "visible": 355,
+   "walks": true,
+   "wide": 194
+  },
   "townswoman": {
    "foot": [
     144,
@@ -1076,6 +1139,15 @@
    "visible": 340,
    "walks": true,
    "wide": 197
+  },
+  "toymaker": {
+   "foot": [
+    161,
+    425
+   ],
+   "visible": 314,
+   "walks": true,
+   "wide": 171
   },
   "troll": {
    "foot": [

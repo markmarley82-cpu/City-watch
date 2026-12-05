@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 ART = 'art-review/landmarks-v1/'
+ART2 = 'art-review/landmarks-v2/'
 OUT = 'godot/assets/city/landmarks/'
 DATA = 'godot/data/landmarks.json'
 CW, CH = 28.0, 14.0
@@ -86,7 +87,7 @@ out = []
 order = 900000
 for s in sites:
     name, F, n = s['name'], tuple(s['front']), s['size']
-    day = Image.open(ART + name + '.webp').convert('RGBA')
+    day = Image.open((ART if os.path.exists(ART + name + '.webp') else ART2) + name + '.webp').convert('RGBA')
     ax, ay = 64 + 56 * n, day.height - 64
     if s.get('mirror'):
         day = day.transpose(Image.FLIP_LEFT_RIGHT); ax = day.width - ax
@@ -197,6 +198,11 @@ def seg_dist(c, line):
         t = max(0, min(1, ((c[0] - ax) * (bx - ax) + (c[1] - ay) * (by - ay)) / max(1, (bx - ax) ** 2 + (by - ay) ** 2)))
         best = min(best, abs(c[0] - ax - t * (bx - ax)) + abs(c[1] - ay - t * (by - ay)))
     return best
+def sheet2(name, cell_px):
+    im = Image.open(ART2 + name + '.webp').convert('RGBA')
+    small = im.resize((round(im.width * 0.75), round(im.height * 0.75)), Image.LANCZOS)
+    small.save(OUT + name + '.webp', 'WEBP', quality=90, method=6)
+    return im, 0.75
 signs, ks = sheet('street-signs-sheet', 256)
 stalls, kt = sheet('street-stalls-sheet', 512)
 placed = []
@@ -240,7 +246,45 @@ for job in dress['stalls']:
     px, py = CW * (F2[0] - F2[1]), CH * (F2[0] + F2[1]) + CH
     put(piece(stalls, kt, 'street-stalls-sheet', 512, job['cell'][0], job['cell'][1], (px, py - 3), SC))
     shut(cells); placed.append(F2); count += 1
-print(count, 'street things placed')
+# ---- street furniture: single pieces by the places they belong to, and a name post at each end of every named street
+furn, kf = sheet2('street-furniture-sheet', 256)
+def free_spot(target, reach, gap=4):
+    w = now_walk()
+    best = None
+    tx, ty = target
+    for x in range(tx - reach, tx + reach + 1):
+        for y in range(ty - reach, ty + reach + 1):
+            c = (x, y)
+            if c not in w or not clear_of(c, 2): continue
+            if not all(n in w for n in ((x + 1, y), (x, y + 1), (x + 1, y + 1))): continue
+            if (x - 1, y) in w and (x, y - 1) in w and (x - 1, y - 1) in w and not ((x - 2, y) not in w or (x, y - 2) not in w): continue   # near a wall, not mid-street
+            if hidden((CW * (x - y), CH * (x + y) + 9)): continue
+            if any(abs(x - p[0]) + abs(y - p[1]) < gap for p in placed): continue
+            k = abs(x - tx) + abs(y - ty)
+            if best is None or k < best[0]: best = (k, c)
+    return best[1] if best else None
+door_cells = {str(d['id']): tuple(d['cell']) for m in maps.values() for d in m['doors']}
+stands = {o['name']: tuple(o['stand']) for o in out}
+for job in dress.get('singles', []):
+    target = stands.get(job.get('at', '')) or door_cells.get(job.get('door', '')) or (tuple(job['near']) if 'near' in job else None)
+    if target is None: continue
+    c = free_spot(target, 8)
+    if c is None: continue
+    wx, wy = CW * (c[0] - c[1]), CH * (c[0] + c[1])
+    put(piece(furn, kf, 'street-furniture-sheet', 256, job['cell'][0], job['cell'][1], (wx, wy + 9), SC))
+    shut({c}); placed.append(c); count += 1
+posts = []
+for st in json.load(open('godot/data/streets.json'))['streets']:
+    if 'Bridge' in st['name']: continue
+    ends = [st['line'][0], st['line'][-1]] if len(st['line']) > 1 and (abs(st['line'][0][0] - st['line'][-1][0]) + abs(st['line'][0][1] - st['line'][-1][1])) > 10 else [st['line'][0]]
+    for e in ends:
+        c = free_spot(tuple(e), 7, 5)
+        if c is None: continue
+        wx, wy = CW * (c[0] - c[1]), CH * (c[0] + c[1])
+        sp = piece(furn, kf, 'street-furniture-sheet', 256, 0, 0, (wx, wy + 9), SC)
+        put(sp); shut({c}); placed.append(c); count += 1
+        posts.append({'name': st['name'], 'pos': [round(sp['dst'][0] + sp['dst'][2] / 2, 1), round(sp['dst'][1], 1)]})
+print(count, 'street things placed,', len(posts), 'of them street-name posts')
 
 # ---- doors for the landmarks that have a room to go into
 for st, s in zip(out, sites):
@@ -272,5 +316,5 @@ for st in out:
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}
-json.dump({'landmarks': out, 'undo': undo}, open(DATA, 'w'))
+json.dump({'landmarks': out, 'posts': posts, 'undo': undo}, open(DATA, 'w'))
 print('ok:', len(out), 'landmarks; streets still joined up')
