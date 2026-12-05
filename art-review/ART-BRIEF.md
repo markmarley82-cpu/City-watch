@@ -365,3 +365,99 @@ Row 2: milk churn pair · stack of egg crates · basket of live crabs · ladder 
 Sizes exactly as stated. Room plans pure black and white plus the dots, four green dots each, walkways 120 px or more. Front layers line up with their paintings. Walk rows really step. Light sheets have lit windows. No letters, nothing clipped.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: round after #152
+
+**Art only. No code.** Period: the *Snuff* era (no railway, nothing steam-driven). No lettering anywhere. All designs our own. Jobs in order; pull requests as each job says; a contact-sheet PNG in each. If credits run short, stop and open the PR with what is finished.
+
+---
+
+## Job 1: ten more landmark rooms
+
+**One pull request per room.** Exactly the three-file format and rules of issue #152 job 1 (painting, `-walk.png` plan with one red, one blue and **exactly four green** dots, `-front.webp` front layer holding every thing a person can walk behind; human 228 px, door 260 px, walkways 120 px or wider, floor behind furniture may be white, unclimbable stairs black). Style reference `art-review/rooms-v4/bucket.webp`. Folder `art-review/rooms-v6/`.
+
+| # | Name | Canvas | Shape and contents |
+|---|---|---|---|
+| 1 | `university-great-hall` | 2560 × 1536 | **Vast dining hall.** Two long tables with benches running the length, a high table across the far end on a dais (dais walkable), a huge fireplace, banners (plain), a gallery above (not walkable), a trolley of covered dishes, an organ's pipes in one corner. |
+| 2 | `ramkin-house` | 2560 × 1536 | **Hall, drawing room and library in a row** through wide doorways. Hall with a suit of armour and a dragon-proof umbrella stand; drawing room with worn sofas, a portrait wall (vague faces), a tea table; library with ladders, a globe and a desk heaped with Watch paperwork. |
+| 3 | `lady-sybil-hospital` | 2304 × 1536 | **A ward and a dispensary.** Ward: two rows of iron beds with screens, a stove, a nurse's desk. Dispensary through an arch: shelves of bottles, a marble counter, scales, a sink, a row of clean white coats. Plain and very clean. |
+| 4 | `the-tanty` | 2304 × 1536 | **Prison block round a central yard.** A gatehouse lobby with a desk and key board, a corridor of four cells with heavy doors (two open, showing a cot and bucket), and a small stone yard with a drain and a gallows platform's steps (steps not walkable). |
+| 5 | `temple-of-blind-io` | 2560 × 1536 | **Round domed nave.** A ring of pillars you can walk between, a great statue on a central plinth (robed, face smooth where the eyes would be, small eyes carved round the plinth), an altar with offerings, rows of low benches, candle stands. |
+| 6 | `hobsons-livery-stable` | 2304 × 1536 | **Stable built on ramps.** A ground-floor aisle between stalls (half-doors, no horses painted), a wide ramp going up (not walkable), a tack room with saddles and harness, a hay hoist, a tally desk by the door. |
+| 7 | `inquirer-office` | 2048 × 1280 | **Cramped, loud newsroom.** A smaller, flashier press than the Times's; desks crammed at angles; walls papered with lurid picture proofs (blank shapes); a speaking tube; a dog basket; a locked cupboard. |
+| 8 | `burleigh-and-stronginthearm` | 2048 × 1536 | **Showroom in front, proving range behind.** Showroom: crossbows and swords on velvet-lined wall racks, a glass counter, a ledger. Range through an open door: a long narrow alley with straw butts at the end and a firing bench. |
+| 9 | `teemer-and-spools` | 2304 × 1536 | **Printing works in two halls.** Front office with a counter and sample books; works with two big presses, guillotine, drying racks, reams on trolleys, a strong room with a barred door at the back. |
+| 10 | `bearhuggers-distillery` | 2304 × 1536 | **Still room and barrel store.** Two tall copper pot stills with swan necks and a tangle of pipe, a mash tun, a furnace door; store with barrels racked three high you can walk between, a tasting table with one glass. |
+
+## Job 2: six shared shop interiors, each a different shape
+
+**One pull request per room.** Same three-file format and rules. These serve the plain shopfronts on each street, so keep them free of any one shop's goods where the table says "bare". Folder `art-review/rooms-v6/`.
+
+| # | Name | Canvas | Shape and contents |
+|---|---|---|---|
+| 11 | `shop-craft` | 2048 × 1280 | **Workshop with a counter across the front third.** Bench along the back with a vice and hand tools, a small forge or stove, shelves of part-made work, wood and metal stock in a rack. |
+| 12 | `shop-fine` | 2048 × 1280 | **L-shaped showroom.** Glass counter, velvet display stands (bare), a tall mirror, a cushioned chair for the customer, a strongbox behind the counter. |
+| 13 | `shop-food` | 2048 × 1280 | **Shop with a serving hatch to a back kitchen.** Marble slab counter, hooks and shelves (bare), a chopping block, an oven in the back room, flour sacks, a cat-sized gap under the door. |
+| 14 | `shop-eating-house` | 2304 × 1280 | **Narrow eating room with booths down one side** and a counter with an urn down the other; a slate (blank); a stove; a coat rack. |
+| 15 | `shop-dockside` | 2304 × 1280 | **Long shed store.** Open rafters, coils of rope and nets hung from beams, crates and barrels in rows you can walk between, a clerk's high desk by the door, wide cart doors at the far end. |
+| 16 | `shop-office` | 2048 × 1280 | **Front office with two clerk's desks and an inner room.** High stools, ledgers on shelves, a letter press, a safe in the inner room, a bench for clients, a clock with no numerals. |
+
+## Job 3: eight more keepers
+
+**One pull request.** Same format as issue #152 job 2 (1920 × 896 sheet, 6 × 2 cells of 320 × 448, row 2 a real six-frame walk, lowest pixel at y = 428, template `sergeant-colon.webp`; plus a 256 × 256 portrait each in `art-review/characters-v2/portraits/`).
+
+| File (in `art-review/characters-v2/`) | Who |
+|---|---|
+| `university-bledlow.webp` | A University bledlow (porter): bowler hat, striped waistcoat, huge ring of keys, immovable. |
+| `ramkin-butler.webp` | The Ramkin butler: tall, grave, tailcoat, white gloves, a silver tray under one arm. |
+| `hospital-doctor.webp` | A brisk doctor: rolled sleeves, long apron, black bag, spectacles on his forehead. |
+| `tanty-warder.webp` | An old prison warder: stooped, kindly, enormous keys, a mug of tea, a tin of rat poison under one arm. |
+| `priest-of-io.webp` | A plump priest: robes with small eye emblems, a staff, a collecting plate held hopefully. |
+| `stable-hand.webp` | A stable lad: flat cap, straw in his hair, pitchfork, boots two sizes too big. |
+| `inquirer-hack.webp` | A tabloid newsman: loud checked coat, bowler pushed back, notebook, a grin with too many teeth. |
+| `weaponsmith.webp` | A dwarf weaponsmith in a fine waistcoat over mail, measuring callipers, a crossbow stock under one arm. |
+
+## Job 4: outsides for the last named streets and for Hide Park
+
+**One pull request.** Buildings: same rules as issue #152 job 3 (class S, footprint 4×4, **canvas exactly 576 × 960, front corner at exactly (288, 896)**, door on the left-front wall, one picture sign at the corner, `-lights` file with real lit windows). Folder `art-review/landmarks-v6/`.
+
+| File name | Street | What it is |
+|---|---|---|
+| `holofernes-bookbinder` | Holofernes Street | Bookbinder: presses seen through the window, leather skins hung to dry, gold-tooled spines in a rack. Sign: a **closed book**. |
+| `holofernes-engraver` | Holofernes Street | Engraver: copper plates and a magnifier in the window, proofs pegged on a line (blank). Sign: a **burin and plate**. |
+| `polestaff-pole-shop` | Polestaff Lane | Seller of poles, staves and walking sticks: bundles stood outside by height, a rack of canes. Sign: a **staff**. |
+| `polestaff-pet-shop` | Polestaff Lane | Pet and vermin shop: cages (shapes only, no animals), a tank, sacks of seed, a "swamp dragon accessories" barrel of fire tongs. Sign: a **birdcage**. |
+| `quilldaisy-scriveners` | Quilldaisy Street | Public letter-writer: an open window with a writing slope, pots of quills, sealing wax, a waiting bench. Sign: a **quill**. |
+| `quilldaisy-tea-rooms` | Quilldaisy Street | Genteel tea rooms: lace half-curtains, a cake stand in the window, a brass kettle sign bracket, flower boxes. Sign: a **teapot**. |
+| `dont-look-back-fortune-teller` | Don't Look Back Lane | Fortune teller: purple door, beaded curtain, a crystal ball in the window, stars and moons cut into the shutters. Sign: an **open eye in a hand**. |
+| `dont-look-back-lodgings` | Don't Look Back Lane | Cheap lodging house: tall, thin, washing on every sill, a row of boots on the step, a slate of rooms (blank). Sign: a **bed**. |
+| `the-cut-fishmonger` | The Cut | Fishmonger: sloped marble slab under an awning, ice and seaweed, a scale, barrels of brine. Sign: a **fish**. |
+| `the-cut-boatwright` | The Cut | Boatwright: a half-built skiff on trestles in an open-fronted shed, steam-bending box, oars in a rack. Sign: an **oar and adze**. |
+| `broken-moons-astrologer` | Plaza of Broken Moons | Astrologer and almanac seller: a brass orrery in the window, star charts (no letters), a telescope on the roof. Sign: a **crescent moon**. |
+| `broken-moons-glassblower` | Plaza of Broken Moons | Glassblower: a glowing furnace mouth seen inside, shelves of coloured bottles and globes, a blowing iron rack. Sign: a **glass flask**. |
+
+And four Hide Park pieces, **class M (footprint 5×5, canvas exactly 688 × 1104, front corner at exactly (344, 1040))**, each with a `-lights` file:
+
+| File name | What it is |
+|---|---|
+| `hide-park-gates` | The park's grand iron gates between two stone piers topped with lamps, a short run of railings each side, a keeper's sentry box. |
+| `hide-park-bandstand` | An octagonal bandstand: iron columns, a pointed roof with a weathervane, steps, music stands (empty). |
+| `hide-park-boathouse` | A timber boathouse on a small jetty, rowing boats stacked on a rack, oars, a ticket window (blank board). |
+| `hide-park-speakers-corner` | Speakers' corner: three soapboxes and a small railed platform, a notice board (blank), trampled grass, a lamp post. |
+
+## Job 5: the Pork Futures Warehouse (Mark asked for this one by name)
+
+**One pull request.** The warehouse where pork that does not exist yet is stored until it does. It stands on Morpork Road, with its main door on Morpork Street. It is always bitterly cold.
+
+**Outside:** `art-review/landmarks-v6/pork-futures-warehouse.webp` and `-lights.webp`. **Class L: footprint 6×6 cells, canvas exactly 800 × 1200, front corner of the foundation at exactly (400, 1136)**; all other rules as the landmark batches. A big, blank, windowless brick warehouse with a wide iron-bound double door on the left-front wall and a small wicket door in it. **Frost on everything**: white rime on the brick, icicles along the eaves and the door lintel, a faint cold mist rolling out under the door, frozen puddles at the foot of the wall. A hoist beam. Sign at the front corner: a **pig, drawn only in outline, as if not yet filled in**. `-lights`: one cold blue-white lantern over the wicket door (the only building whose light is not warm).
+
+**Inside:** three files in `art-review/rooms-v6/`, name `pork-futures-warehouse`, **canvas 2560 × 1536**, same format and rules as Job 1 (painting, `-walk.png` with one red, one blue and exactly four green dots, `-front.webp`). **A huge cold store and a small office.** Store: rows of iron rails with meat hooks, and hanging from them **rows of pig carcasses painted pale, see-through and not quite there** (outlines and a ghost of colour, the far wall visible through them); ice on the walls and rafters, breath-mist, frost ferns on the floor, a few crates under tarpaulin. You can walk between the rows. Office in one corner, glassed in: a small stove (the only warm light), a high desk, ledgers of trades, a hat stand with a very thick coat.
+
+## Check before each PR
+
+Sizes exactly as stated. Room plans pure black and white plus the dots, four green dots each. Front layers line up with their paintings. Walk rows really step. Light sheets have lit windows. No letters, nothing clipped.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

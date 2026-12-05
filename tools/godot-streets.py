@@ -35,6 +35,9 @@ LANES = {'the-bucket': 'Gleam Street', 'gimlets-delicatessen': 'Cable Street', '
          'the-tanty': 'Lag Lane', 'boffo-joke-shop': 'Tenth Egg Street', 'crumleys': 'The Maul', 'curry-gardens': 'God Street',
          'morecombe-slant-honeyplace': 'Pleaders\u2019 Row', 'cockbill-street-house': 'Cockbill Street', 'dolly-sisters-watch-house': 'Dolly Sisters',
          'mrs-cakes-lodging-house': 'Elm Street', 'dwarf-bread-museum': 'Whirligig Alley', 'dragon-sanctuary': 'Morphic Street', 'stab-in-the-back': 'Pseudopolis Yard'}
+# Morpork Street: from the river end by the docks, up through the Shades to Cockbill Street (where the
+# Pork Futures Warehouse has its main door).
+out['Morpork Street'] = {'name': 'Morpork Street', 'line': [[40, 250], [52, 256], [66, 258]], 'reach': 4}
 import os
 if os.path.exists('tools/godot-landmark-sites.json'):
     for site in json.load(open('tools/godot-landmark-sites.json')):
@@ -44,16 +47,16 @@ if os.path.exists('tools/godot-landmark-sites.json'):
             out[lane] = {'name': lane, 'line': [[fx - 7, fy + 2], [fx + 3, fy + 2]], 'reach': 4}
 FOLK = [(('Treacle', 'Gleam', 'Cable', 'Whirligig'), ['dwarf', 'dwarf', 'troll', 'dwarf']),
         (('Artificers',), ['dwarf', 'young-citizen', 'p3_human_01']),
-        (('Bookkeepers', 'Pleaders', 'Audit'), ['opening-clerk', 'scholar']),
-        (('Sator', 'Alchemists', 'University'), ['scholar']),
-        (('Wharfinger', 'Docks', 'Dimwell'), ['fish-vendor', 'urchin']),
-        (('Cattle', 'Shambles', 'Chittling'), ['farmer', 'produce-vendor']),
-        (('Elm', 'Shades'), ['urchin', 'goblin', 'tavern-worker', 'troll']),
-        (('Sheer',), ['tavern-worker', 'urchin']),
-        (('Park Lane', 'Scoone', 'Morphic', 'King', 'Edgeway', 'Hide Park', 'The Cut'), ['townswoman', 'igor']),
-        (('Small Gods',), ['townswoman', 'scholar', 'produce-vendor']),
-        (('Pseudopolis', 'Broad Way', 'Salis', 'Brewer'), ['young-citizen', 'townswoman']),
-        (('Short', 'Filigree', 'Cheapside'), ['tavern-worker', 'produce-vendor', 'young-citizen'])]
+        (('Bookkeepers', 'Pleaders', 'Audit'), ['opening-clerk', 'clerk-woman', 'clerk-woman', 'scholar']),
+        (('Sator', 'Alchemists', 'University'), ['wizard', 'student-wizard', 'student-wizard', 'scholar']),
+        (('Wharfinger', 'Docks', 'Dimwell'), ['docker', 'docker', 'fish-vendor', 'urchin']),
+        (('Cattle', 'Shambles', 'Chittling'), ['drover', 'drover', 'farmer', 'produce-vendor']),
+        (('Elm', 'Shades', 'Cockbill'), ['urchin', 'goblin', 'tavern-worker', 'troll']),
+        (('Sheer',), ['seamstress', 'tavern-worker', 'urchin']),
+        (('Park Lane', 'Scoone', 'Morphic', 'King', 'Edgeway', 'Hide Park', 'The Cut'), ['nobleman', 'townswoman', 'nobleman', 'igor']),
+        (('Small Gods', 'God Street'), ['townswoman', 'scholar', 'produce-vendor']),
+        (('Pseudopolis', 'Broad Way', 'Salis', 'Brewer', 'Lag Lane'), ['watchman-beat', 'young-citizen', 'townswoman']),
+        (('Short', 'Filigree', 'Cheapside', 'Maul', 'Tenth Egg'), ['tavern-worker', 'produce-vendor', 'young-citizen'])]
 for s in out.values():
     for keys, folk in FOLK:
         if any(k in s['name'] for k in keys): s['folk'] = folk

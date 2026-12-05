@@ -85,9 +85,17 @@ def reach(w, start):
     return seen
 
 # ---- sites that only say roughly where: find open ground with a clear front, and remember it
-all_doors = [tuple(d['cell']) for m in maps.values() for d in m['doors']]
+all_doors = list({tuple(d['cell']) for m in maps.values() for d in m['doors']} | {tuple(d['door']) for m in maps.values() for d in m['doors'] if 'door' in d})
+def crowds_door(cells):
+    """Would a building on these squares stand within two squares of somebody's door?"""
+    xs = [c[0] for c in cells]; ys = [c[1] for c in cells]
+    x0, x1, y0, y1 = min(xs) - 2, max(xs) + 2, min(ys) - 2, max(ys) + 2
+    return any(x0 <= d[0] <= x1 and y0 <= d[1] <= y1 for d in all_doors)
 claimed = set()
+core = set()
 def claim(F, n):
+    for x in range(F[0] - n, F[0] + 2):
+        for y in range(F[1] - n, F[1] + 2): core.add((x, y))
     for x in range(F[0] - n - 2, F[0] + 4):
         for y in range(F[1] - n - 2, F[1] + 4): claimed.add((x, y))
 for s in sites:
@@ -125,6 +133,31 @@ def houses():
                 if not r: continue
                 _houses.append((snap(r[0]), r[1], r[2], r[3]))
     return _houses
+_fronts = None
+def house_fronts():
+    global _fronts
+    if _fronts is None: _fronts = {F for F, w, d, h in houses() if w >= 3 or d >= 3 or h > 200}
+    return _fronts
+def tight_site(n, near, lines, limit):
+    """A full street: stand it on mostly open ground, clearing away small street clutter (a tree, a lamp,
+    a crate) and keeping only a narrow margin. Returns (front square, mirrored?)."""
+    x0, y0, x1, y1 = box_of(lines, near, limit)
+    best = None
+    for fx in range(x0, x1 + 1):
+        for fy in range(y0, y1 + 1):
+            k = off_street((fx, fy), lines) if lines else abs(fx - near[0]) + abs(fy - near[1])
+            if k > limit or (best is not None and k >= best[0]): continue
+            cells = {(x, y) for x in range(fx - n + 1, fx + 1) for y in range(fy - n + 1, fy + 1)}
+            if cells & core or len(cells & walk) < n * n - n: continue
+            if crowds_door(cells): continue
+            grown = {(x, y) for x in range(fx - n, fx + 2) for y in range(fy - n, fy + 2)}
+            if grown & house_fronts(): continue
+            if min(abs(c[0] - fx) + abs(c[1] - fy) for c in all_doors) < 5: continue
+            left = all((x, fy + a) in walk for x in range(fx - n + 1, fx + 1) for a in (1, 2))
+            right = all((fx + a, y) in walk for y in range(fy - n + 1, fy + 1) for a in (1, 2))
+            if not (left or right): continue
+            best = (k, (fx, fy), not left)
+    return (best[1], best[2]) if best else None
 def open_site(n, near, lines, limit):
     """Open ground with a clear front: on the building's own street if it has one, else by the spot given."""
     x0, y0, x1, y1 = box_of(lines, near, limit)
@@ -136,6 +169,8 @@ def open_site(n, near, lines, limit):
                 if k > limit or (best is not None and k >= best[0]): continue
                 cells = {(x, y) for x in range(fx - n + 1, fx + 1) for y in range(fy - n + 1, fy + 1)}
                 if not cells <= walk or cells & claimed: continue
+                if cells & house_fronts(): continue
+                if crowds_door(cells): continue
                 if not all((fx + a, fy + b) in walk for a in range(0, deep + 1) for b in range(0, deep + 1)): continue
                 if not all((x, fy + a) in walk for x in range(fx - n + 1, fx + 2) for a in (1, 2, 3)): continue
                 if not all((fx + a, y) in walk for y in range(fy - n + 1, fy + 2) for a in (1, 2, 3)): continue
@@ -144,21 +179,27 @@ def open_site(n, near, lines, limit):
         if best: return best[1]
     return None
 def house_site(n, near, lines, limit):
-    """No open ground on the street: take the place of an ordinary house that fronts it."""
+    """No open ground on the street: take the place of the ordinary houses that front it.
+    Returns (front square, mirrored?) - mirrored when only the right-hand wall faces the street."""
     best = None
-    for F, w, d, h in houses():
-        if not (3 <= w <= 6 and 3 <= d <= 6 and h <= 470): continue
+    plain = [(F, w, d, h) for F, w, d, h in houses() if 2 <= w <= 6 and 2 <= d <= 6 and h <= 470]
+    big = [(F, w, d, h) for F, w, d, h in houses() if not (w <= 6 and d <= 6 and h <= 470) and w >= 2]
+    for F, w, d, h in plain:
+        if w < 3 or d < 3: continue
         k = off_street(F, lines) if lines else abs(F[0] - near[0]) + abs(F[1] - near[1])
         if k > limit or (best is not None and k >= best[0]): continue
         cells = {(x, y) for x in range(F[0] - n + 1, F[0] + 1) for y in range(F[1] - n + 1, F[1] + 1)}
-        if cells & claimed or len(cells & walk) > n + 1: continue
+        if cells & claimed or len(cells & walk) > 2 * n: continue
+        if crowds_door(cells): continue
         if min(abs(c[0] - F[0]) + abs(c[1] - F[1]) for c in all_doors) < 6: continue
-        # nothing big may stand in it, and the door side must face the street
-        if any((not (3 <= w2 <= 6 and 3 <= d2 <= 6 and h2 <= 470)) and w2 >= 2 and F2 in cells for F2, w2, d2, h2 in houses()): continue
+        # nothing big may stand in or right beside it
+        grown = {(x, y) for x in range(F[0] - n - 1, F[0] + 3) for y in range(F[1] - n - 1, F[1] + 3)}
+        if any(F2 in grown for F2, w2, d2, h2 in big): continue
         left = sum(1 for x in range(F[0] - n + 1, F[0] + 1) if (x, F[1] + 1) in walk and (x, F[1] + 2) in walk) / n
-        if left < 0.75: continue
-        best = (k, F)
-    return best[1] if best else None
+        right = sum(1 for y in range(F[1] - n + 1, F[1] + 1) if (F[0] + 1, y) in walk and (F[0] + 2, y) in walk) / n
+        if max(left, right) < 0.75: continue
+        best = (k, F, left < 0.75)
+    return (best[1], best[2]) if best else None
 found_new = False
 for s in sites:
     if 'front' in s: continue
@@ -166,9 +207,21 @@ for s in sites:
     lines = street_lines.get(STREET_ALIAS.get(s.get('street', ''), s.get('street', '')), [])
     near = s.get('near') or (lines[0][len(lines[0]) // 2] if lines else None)
     F = None
-    for limit in ((7, 11) if lines else (14, 24, 34)):
-        F = open_site(s['size'], near, lines, limit) or house_site(s['size'], near, lines, limit)
+    for limit in ((7, 11, 14) if lines else (14, 24, 34)):
+        F = open_site(s['size'], near, lines, limit)
+        if F is None:
+            got = house_site(s['size'], near, lines, limit)
+            if got:
+                F = got[0]
+                if got[1]: s['mirror'] = True
         if F: break
+    if F is None and lines:
+        for limit in (6, 10, 14):
+            got = tight_site(s['size'], near, lines, limit)
+            if got:
+                F = got[0]
+                if got[1]: s['mirror'] = True
+                break
     for limit in (20, 30, 40):
         if F is None and lines:
             F = open_site(s['size'], near, lines, limit)
@@ -220,6 +273,8 @@ for s in sites:
                 if r and r[1] >= 2 and r[2] >= 2 and snap(r[0]) in cells:
                     assert r[1] <= 7 and r[2] <= 7 and r[3] <= 480, (name, 'would remove something big', sp['tex'])
                     hit = True
+                elif r and r[0] in cells and r[1] < 3 and r[2] < 3 and r[3] <= 260:
+                    hit = True      # a tree, a lamp, a crate
             if hit: undo['files'][f]['sprites'].append(sp); gone += 1
             else: keep.append(sp)
         m['sprites'] = keep + [sprite]
@@ -251,7 +306,9 @@ def now_walk():
     w = set()
     for m in maps.values(): w |= {tuple(c) for c in m['walk']}
     return w
+door_squares = {tuple(d['cell']) for m in maps.values() for d in m['doors']}
 def shut(cells):
+    cells = set(cells) - door_squares        # nothing is ever stood on somebody's doorstep
     for f, m in maps.items():
         gone = [c for c in m['walk'] if tuple(c) in cells]
         if gone:
@@ -324,6 +381,10 @@ def sheet3(name):
     return im, 0.75
 signs2, ks2 = sheet3('street-props-sheet-2')
 SHEETS = {'': (signs, ks, 'street-signs-sheet'), '2': (signs2, ks2, 'street-props-sheet-2')}
+if os.path.exists('art-review/landmarks-v5/street-props-sheet-3.webp'):
+    im3 = Image.open('art-review/landmarks-v5/street-props-sheet-3.webp').convert('RGBA')
+    im3.resize((round(im3.width * 0.75), round(im3.height * 0.75)), Image.LANCZOS).save(OUT + 'street-props-sheet-3.webp', 'WEBP', quality=90, method=6)
+    SHEETS['3'] = (im3, 0.75, 'street-props-sheet-3')
 stalls, kt = sheet('street-stalls-sheet', 512)
 placed = []
 count = 0
@@ -482,6 +543,9 @@ for st in out:
         c = min(after, key=lambda a: abs(a[0] - c[0]) + abs(a[1] - c[1]))
         assert abs(c[0] - st['stand'][0]) + abs(c[1] - st['stand'][1]) <= 4, (st['name'], 'nowhere to stand')
         st['stand'] = list(c)
+for m in maps.values():
+    for d in m['doors']:
+        assert tuple(d['cell']) in after or not any(tuple(d['cell']) == tuple(c) for c in (walk - after)), ('a door has been closed off', d['id'], d['cell'])
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}

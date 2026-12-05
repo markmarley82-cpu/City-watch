@@ -4,6 +4,22 @@ extends RefCounted
 ## a few things to say if you stop them. Lines are game-original.
 
 const PEOPLE := [
+	{"id": "wizard", "name": "Senior wizard", "cell": Vector2i(320, 448), "foot": Vector2(147, 425), "visible": 350.0, "height": 60.0,
+		"lines": ["“Is it lunch? It feels like lunch. It has felt like lunch since breakfast.”", "“Magic? Good heavens, no. We mostly try not to do any. It’s safer for everyone.”"]},
+	{"id": "student-wizard", "name": "Student wizard", "cell": Vector2i(320, 448), "foot": Vector2(149, 425), "visible": 330.0, "height": 55.0,
+		"lines": ["“I’m not lost. I’m revising geography. On foot.”", "“If a wizard asks, you haven’t seen me. If a different wizard asks, also that.”"]},
+	{"id": "docker", "name": "Docker", "cell": Vector2i(320, 448), "foot": Vector2(148, 425), "visible": 338.0, "height": 59.0,
+		"lines": ["“Mind the hook, officer. It’s not for you. Probably.”", "“Three ships in and one tally book. Somebody’s sums are going to hurt by tonight.”"]},
+	{"id": "drover", "name": "Drover", "cell": Vector2i(320, 448), "foot": Vector2(148, 425), "visible": 334.0, "height": 58.0,
+		"lines": ["“Forty head in at dawn. Thirty-nine by breakfast. I’m not accusing the city, I’m just counting.”", "“You get used to the smell. Then you go home and the country smells wrong.”"]},
+	{"id": "clerk-woman", "name": "Counting-house clerk", "cell": Vector2i(320, 448), "foot": Vector2(145, 425), "visible": 315.0, "height": 55.0,
+		"lines": ["“If it isn’t in the ledger it didn’t happen, and if it is, it happened twice and somebody owes interest.”", "“I can’t stop, the quarter closes at noon. It closes at noon every day, somewhere.”"]},
+	{"id": "seamstress", "name": "Needlewoman", "cell": Vector2i(320, 448), "foot": Vector2(154, 425), "visible": 310.0, "height": 55.0,
+		"lines": ["“A real one, officer. With a real needle. Somebody has to do the hems.”", "“That tunic’s been let out twice. I can tell. I can always tell.”"]},
+	{"id": "watchman-beat", "name": "Constable on the beat", "cell": Vector2i(320, 448), "foot": Vector2(146, 425), "visible": 351.0, "height": 58.0,
+		"lines": ["“All quiet. Which in this city means somebody’s being quiet on purpose.”", "“Twelve o’clock and all’s well. Well. All’s the usual.”"]},
+	{"id": "nobleman", "name": "Gentleman of Ankh", "cell": Vector2i(320, 448), "foot": Vector2(160, 425), "visible": 358.0, "height": 60.0,
+		"lines": ["“The Watch? In daylight? Has something happened to someone who matters?”", "“My man will give you a statement. He gives all my statements.”"]},
 	{"id": "farmer", "name": "Farmer in from the country", "cell": Vector2i(320, 448), "foot": Vector2(155, 428), "visible": 340.0, "height": 58.0,
 		"lines": ["“Cabbages. Two cartloads. Don't ask me what the third cart's for.”", "“Is it always this noisy? Back home the loudest thing's the cows.”"]},
 	{"id": "townswoman", "name": "Townswoman", "cell": Vector2i(320, 448), "foot": Vector2(144, 428), "visible": 340.0, "height": 55.0,

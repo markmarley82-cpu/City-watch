@@ -213,6 +213,15 @@
    "walks": false,
    "wide": 142
   },
+  "artificer": {
+   "foot": [
+    168,
+    425
+   ],
+   "visible": 322,
+   "walks": true,
+   "wide": 120
+  },
   "barrow-man": {
    "foot": [
     148,
@@ -294,6 +303,15 @@
    "walks": false,
    "wide": 135
   },
+  "curry-cook": {
+   "foot": [
+    164,
+    425
+   ],
+   "visible": 336,
+   "walks": true,
+   "wide": 140
+  },
   "curry-house": {
    "foot": [
     148,
@@ -329,6 +347,15 @@
    "visible": 338,
    "walks": true,
    "wide": 203
+  },
+  "dragon-keeper": {
+   "foot": [
+    160,
+    424
+   ],
+   "visible": 328,
+   "walks": true,
+   "wide": 196
   },
   "drawings-man": {
    "foot": [
@@ -528,6 +555,15 @@
    "walks": true,
    "wide": 209
   },
+  "hippos-landlord": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 332,
+   "walks": true,
+   "wide": 175
+  },
   "igor": {
    "foot": [
     156,
@@ -626,6 +662,15 @@
    "visible": 277,
    "walks": true,
    "wide": 143
+  },
+  "museum-guard": {
+   "foot": [
+    170,
+    424
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 113
   },
   "museum-keeper": {
    "foot": [
@@ -1086,6 +1131,15 @@
    "walks": false,
    "wide": 177
   },
+  "stab-barmaid": {
+   "foot": [
+    162,
+    425
+   ],
+   "visible": 324,
+   "walks": true,
+   "wide": 138
+  },
   "street-beggar": {
    "foot": [
     152,
@@ -1211,6 +1265,15 @@
    "visible": 419,
    "walks": true,
    "wide": 288
+  },
+  "trolls-head-barman": {
+   "foot": [
+    162,
+    423
+   ],
+   "visible": 346,
+   "walks": true,
+   "wide": 187
   },
   "upper-room-stationer": {
    "foot": [

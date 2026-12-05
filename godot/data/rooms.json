@@ -10682,8 +10682,41 @@
      "text": "Red velvet, worn bald where elbows go. More parts have been promised in these booths than were ever written.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-stab-in-the-back-talk",
+     "title": "Speak with the landlady",
+     "stand": [
+      0.49306,
+      0.38542
+     ],
+     "text": "Darling, if you\u2019re here about last night, nobody saw anything, and they all saw it from very good seats. Drink? The Watch pays, I notice. Eventually.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-stab-barmaid",
+    "name": "The landlady",
+    "position": [
+     0.5089,
+     0.48014
+    ],
+    "image": "res://assets/cast/street/stab-barmaid.webp",
+    "visibleHeight": 324,
+    "footX": 162,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-trolls-head",
@@ -10741,8 +10774,41 @@
      "text": "Stone, tusked and mounted over the bar. The regulars say it is carved. Nobody has asked a troll.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-trolls-head-talk",
+     "title": "Speak with the barman",
+     "stand": [
+      0.49414,
+      0.38411
+     ],
+     "text": "We don\u2019t get many coppers in here. We get some. They don\u2019t come twice. What\u2019ll it be, and will you be wanting it in a glass or to go, quick?",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-trolls-head-barman",
+    "name": "The barman",
+    "position": [
+     0.51001,
+     0.22363
+    ],
+    "image": "res://assets/cast/street/trolls-head-barman.webp",
+    "visibleHeight": 346,
+    "footX": 162,
+    "footY": 423,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-dwarf-bread-museum",
@@ -10892,8 +10958,41 @@
      "text": "Half built and already beautiful. A tag on it gives a name and the words \u2018paid in full\u2019, underlined.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-artificers-workshop-talk",
+     "title": "Speak with the artificer",
+     "stand": [
+      0.28516,
+      0.54557
+     ],
+     "text": "Don\u2019t touch that. Or that. That one you can touch, it\u2019s already broken. If it ticks, turns or flies I can mend it. If it thinks, try the University.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-artificer",
+    "name": "The artificer",
+    "position": [
+     0.23657,
+     0.44043
+    ],
+    "image": "res://assets/cast/street/artificer.webp",
+    "visibleHeight": 322,
+    "footX": 168,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-toy-shop",
@@ -11343,6 +11442,643 @@
     "image": "res://assets/cast/street/harga.webp",
     "visibleHeight": 345,
     "footX": 162,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-singing-hippos",
+   "name": "The Singing Hippos",
+   "image": "res://assets/rooms/lm-singing-hippos.webp",
+   "walk": "res://assets/rooms/lm-singing-hippos-walk.png",
+   "front": "res://assets/rooms/lm-singing-hippos-front.webp",
+   "front_depth": "res://assets/rooms/lm-singing-hippos-depth.png",
+   "entry": [
+    0.15625,
+    0.53906
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-singing-hippos-0",
+     "title": "The brass rail",
+     "stand": [
+      0.20616,
+      0.51628
+     ],
+     "text": "Polished daily. The pumps have little china hippos for handles, and every one has had an ear glued back on.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-singing-hippos-1",
+     "title": "The window seat",
+     "stand": [
+      0.44401,
+      0.48698
+     ],
+     "text": "The best seat in the house, with a view straight across the Yard to the Watch House door. Sergeants have been known to supervise from here.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-singing-hippos-2",
+     "title": "The skittle alley",
+     "stand": [
+      0.73307,
+      0.58138
+     ],
+     "text": "Nine pins, a worn lane and a chalk tally. The lane slopes a little to the left. Regulars call this local knowledge.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-singing-hippos-3",
+     "title": "The yard door",
+     "stand": [
+      0.91493,
+      0.4707
+     ],
+     "text": "Out to the barrels and the privy. Bolted from the inside after dark, which has disappointed several people leaving in a hurry.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-singing-hippos-talk",
+     "title": "Speak with the landlord",
+     "stand": [
+      0.29427,
+      0.46224
+     ],
+     "text": "Welcome to the Hippos! Clean glasses, honest measure and no singing before nine. After nine I can\u2019t promise anything. The Yard\u2019s only across the way, so mind who you insult.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-hippos-landlord",
+    "name": "The landlord",
+    "position": [
+     0.35742,
+     0.486
+    ],
+    "image": "res://assets/cast/street/hippos-landlord.webp",
+    "visibleHeight": 332,
+    "footX": 160,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-butchers-eagle",
+   "name": "The Butcher\u2019s Eagle",
+   "image": "res://assets/rooms/lm-butchers-eagle.webp",
+   "walk": "res://assets/rooms/lm-butchers-eagle-walk.png",
+   "front": "res://assets/rooms/lm-butchers-eagle-front.webp",
+   "front_depth": "res://assets/rooms/lm-butchers-eagle-depth.png",
+   "entry": [
+    0.78168,
+    0.75547
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-butchers-eagle-0",
+     "title": "The serving hatch",
+     "stand": [
+      0.15191,
+      0.41484
+     ],
+     "text": "Beer comes through it and money goes back. A barrel beside it holds the drovers\u2019 sticks, each one notched by its owner.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-butchers-eagle-1",
+     "title": "The first stall",
+     "stand": [
+      0.33984,
+      0.49531
+     ],
+     "text": "High-backed settles make a little wooden room of each table. Deals for whole herds are shaken on in these, and argued about in the next one along.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-butchers-eagle-2",
+     "title": "The tally board",
+     "stand": [
+      0.52214,
+      0.56797
+     ],
+     "text": "Columns of chalk strokes, five-barred like gates. Nobody but the drovers can read it, and they do not always agree.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-butchers-eagle-3",
+     "title": "The hearth",
+     "stand": [
+      0.81858,
+      0.70625
+     ],
+     "text": "Big enough to roast an ox, and on market days it does. The spit is turned by whoever lost the last bet.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-curry-gardens",
+   "name": "The Curry Gardens",
+   "image": "res://assets/rooms/lm-curry-gardens.webp",
+   "walk": "res://assets/rooms/lm-curry-gardens-walk.png",
+   "front": "res://assets/rooms/lm-curry-gardens-front.webp",
+   "front_depth": "res://assets/rooms/lm-curry-gardens-depth.png",
+   "entry": [
+    0.49316,
+    0.57943
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-curry-gardens-0",
+     "title": "The cushion table",
+     "stand": [
+      0.21045,
+      0.52018
+     ],
+     "text": "Low, brass-topped and ringed with cushions. Sitting down is easy. Getting up after the meal is a matter for you and your knees.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-curry-gardens-1",
+     "title": "The brass lamps",
+     "stand": [
+      0.38086,
+      0.45964
+     ],
+     "text": "Pierced brass, throwing stars on the ceiling. The little hearth under them keeps a pot of something dark and patient.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-curry-gardens-2",
+     "title": "The kitchen arch",
+     "stand": [
+      0.61816,
+      0.45508
+     ],
+     "text": "The smell comes through here first, and the heat a moment after. Strings of chillies hang like warnings.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-curry-gardens-3",
+     "title": "The clay ovens",
+     "stand": [
+      0.81787,
+      0.44076
+     ],
+     "text": "Two of them, out in the yard, glowing at the mouth. Bread goes in flat and comes out in the time it takes to say so.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-curry-gardens-talk",
+     "title": "Speak with the cook",
+     "stand": [
+      0.36328,
+      0.45508
+     ],
+     "text": "You want it hot, Watch-hot or Klatchian-hot? Watch-hot is what you say you want. Klatchian-hot is what I eat. There is a bucket of water by the door. It does not help.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-curry-cook",
+    "name": "The cook",
+    "position": [
+     0.29224,
+     0.47884
+    ],
+    "image": "res://assets/cast/street/curry-cook.webp",
+    "visibleHeight": 336,
+    "footX": 164,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-biers",
+   "name": "Biers",
+   "image": "res://assets/rooms/lm-biers.webp",
+   "walk": "res://assets/rooms/lm-biers-walk.png",
+   "front": "res://assets/rooms/lm-biers-front.webp",
+   "front_depth": "res://assets/rooms/lm-biers-depth.png",
+   "entry": [
+    0.1626,
+    0.68281
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-biers-0",
+     "title": "The stairs",
+     "stand": [
+      0.22119,
+      0.64609
+     ],
+     "text": "Down from the street, worn in the middle. Some of the regulars do not use them. Some of the regulars do not need the door.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-biers-1",
+     "title": "The bar",
+     "stand": [
+      0.27783,
+      0.54375
+     ],
+     "text": "A stone lid from something old and important, laid flat and polished. The bottles behind it are colours drinks should not be.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-biers-2",
+     "title": "The booths",
+     "stand": [
+      0.53857,
+      0.47734
+     ],
+     "text": "Shaped a little like coffins, which the customers find restful. The cushions are very good. Some of them have been sat on for centuries.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-biers-3",
+     "title": "The fireside",
+     "stand": [
+      0.66797,
+      0.50547
+     ],
+     "text": "A warm alcove, a rug, and a very large bowl with a name on it that has been tactfully turned to the wall.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-boffo-joke-shop",
+   "name": "Boffo Novelty and Joke Emporium",
+   "image": "res://assets/rooms/lm-boffo-joke-shop.webp",
+   "walk": "res://assets/rooms/lm-boffo-joke-shop-walk.png",
+   "front": "res://assets/rooms/lm-boffo-joke-shop-front.webp",
+   "front_depth": "res://assets/rooms/lm-boffo-joke-shop-depth.png",
+   "entry": [
+    0.83447,
+    0.7625
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-boffo-joke-shop-0",
+     "title": "The false noses",
+     "stand": [
+      0.20508,
+      0.3375
+     ],
+     "text": "A whole wall of them, in every size and one or two colours not found on people. Above hang the pointy hats, sold separately from the warts.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-boffo-joke-shop-1",
+     "title": "The mask island",
+     "stand": [
+      0.51025,
+      0.33594
+     ],
+     "text": "Grinning, weeping, snarling, all with empty eyes. You have the feeling of being watched by a crowd that is not there.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-boffo-joke-shop-2",
+     "title": "The costume rack",
+     "stand": [
+      0.7417,
+      0.34297
+     ],
+     "text": "A wizard, a pirate, half a horse and a watchman. The watchman costume is rather better kept than your uniform.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-boffo-joke-shop-3",
+     "title": "The workbench",
+     "stand": [
+      0.81494,
+      0.59219
+     ],
+     "text": "A half-painted mask on a stand, one side laughing already and the other still plain. The brush is wet.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-royal-art-museum",
+   "name": "Royal Art Museum",
+   "image": "res://assets/rooms/lm-royal-art-museum.webp",
+   "walk": "res://assets/rooms/lm-royal-art-museum-walk.png",
+   "front": "res://assets/rooms/lm-royal-art-museum-front.webp",
+   "front_depth": "res://assets/rooms/lm-royal-art-museum-depth.png",
+   "entry": [
+    0.51484,
+    0.70703
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-royal-art-museum-0",
+     "title": "The gallery wall",
+     "stand": [
+      0.10703,
+      0.54362
+     ],
+     "text": "Landscapes with cows, portraits of people who paid to look thinner, and one painting of a bowl of fruit that nobody has ever liked.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-royal-art-museum-1",
+     "title": "The seated statue",
+     "stand": [
+      0.2625,
+      0.66667
+     ],
+     "text": "A marble thinker on a plinth, chin on fist. Somebody has left a toffee wrapper in his other hand.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-royal-art-museum-2",
+     "title": "The rotunda statue",
+     "stand": [
+      0.6832,
+      0.50586
+     ],
+     "text": "A hero with a sword and very few clothes. The label has been removed, and nobody now remembers what he was a hero of.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-royal-art-museum-3",
+     "title": "The empty frame",
+     "stand": [
+      0.86172,
+      0.55794
+     ],
+     "text": "Enormous, gilt and holding nothing but wall. A rope keeps you back from it, as if the absence might be damaged.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-royal-art-museum-talk",
+     "title": "Speak with the attendant",
+     "stand": [
+      0.49844,
+      0.42448
+     ],
+     "text": "No touching, no leaning, no breathing on the varnish. The big one\u2019s gone, yes. Everyone asks. It was fifty feet long and somebody walked out with it. I only looked away to blink.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-museum-guard",
+    "name": "The attendant",
+    "position": [
+     0.55527,
+     0.44824
+    ],
+    "image": "res://assets/cast/street/museum-guard.webp",
+    "visibleHeight": 339,
+    "footX": 170,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-dragon-sanctuary",
+   "name": "Sunshine Sanctuary for Sick Dragons",
+   "image": "res://assets/rooms/lm-dragon-sanctuary.webp",
+   "walk": "res://assets/rooms/lm-dragon-sanctuary-walk.png",
+   "front": "res://assets/rooms/lm-dragon-sanctuary-front.webp",
+   "front_depth": "res://assets/rooms/lm-dragon-sanctuary-depth.png",
+   "entry": [
+    0.7105,
+    0.6569
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-dragon-sanctuary-0",
+     "title": "The visitors\u2019 book",
+     "stand": [
+      0.27127,
+      0.4987
+     ],
+     "text": "Signed by a good many ladies and one or two brave gentlemen. Several pages are singed at the edge.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dragon-sanctuary-1",
+     "title": "The first pen",
+     "stand": [
+      0.33854,
+      0.49023
+     ],
+     "text": "Clean straw, a scorched back wall and a small heap of coal with tooth marks. The occupant is out, or asleep, or was.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dragon-sanctuary-2",
+     "title": "The water buckets",
+     "stand": [
+      0.53646,
+      0.52148
+     ],
+     "text": "One by every pen and two spare. They are not for the dragons to drink.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dragon-sanctuary-3",
+     "title": "The last pens",
+     "stand": [
+      0.87804,
+      0.5944
+     ],
+     "text": "The brickwork here is newer than the rest. There is a neat patch in the roof too, about the size of a small explosion.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dragon-sanctuary-talk",
+     "title": "Speak with the keeper",
+     "stand": [
+      0.352,
+      0.4375
+     ],
+     "text": "Mind the third pen, he\u2019s got a cough, and when they cough you want to be somewhere else. Don\u2019t pat anything. They like it, and then they get excited, and then we need a new wall.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-dragon-keeper",
+    "name": "The keeper",
+    "position": [
+     0.28885,
+     0.46126
+    ],
+    "image": "res://assets/cast/street/dragon-keeper.webp",
+    "visibleHeight": 328,
+    "footX": 160,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-crumleys",
+   "name": "Crumley\u2019s",
+   "image": "res://assets/rooms/lm-crumleys.webp",
+   "walk": "res://assets/rooms/lm-crumleys-walk.png",
+   "front": "res://assets/rooms/lm-crumleys-front.webp",
+   "front_depth": "res://assets/rooms/lm-crumleys-depth.png",
+   "entry": [
+    0.67148,
+    0.70508
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-crumleys-0",
+     "title": "The hat island",
+     "stand": [
+      0.17031,
+      0.48958
+     ],
+     "text": "Hats on stands at every height, like a crowd with no people under it. One has a whole stuffed bird, and the bird looks embarrassed.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-crumleys-1",
+     "title": "Gloves and ribbons",
+     "stand": [
+      0.34727,
+      0.52539
+     ],
+     "text": "Drawers within drawers, each with a brass label holder and no label. The assistants know them all by the sound they make.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-crumleys-2",
+     "title": "The china island",
+     "stand": [
+      0.54219,
+      0.57812
+     ],
+     "text": "Tea services stacked in towers. A small card with a drawing of an elbow and a cross through it stands on the counter.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-crumleys-3",
+     "title": "The toy island",
+     "stand": [
+      0.81602,
+      0.61263
+     ],
+     "text": "Wooden animals two by two, a fort, a drum. The good ones are on the top shelf, where children can see them and not reach.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-crumleys-talk",
+     "title": "Speak with the assistant",
+     "stand": [
+      0.66484,
+      0.49284
+     ],
+     "text": "Good day, officer. Gloves and ribbons to your left, china straight on, hats beyond, toys by the stair. Cash goes up the wire and change comes down. Nothing in this shop walks out by itself.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-clerk-woman",
+    "name": "The assistant",
+    "position": [
+     0.72168,
+     0.5166
+    ],
+    "image": "res://assets/cast/street/clerk-woman.webp",
+    "visibleHeight": 315,
+    "footX": 145,
     "footY": 425,
     "relativeHeight": 1,
     "nativeFacing": "right",
