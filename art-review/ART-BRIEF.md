@@ -126,7 +126,7 @@ Do them in the order listed, **one pull request per room** (three files each), s
 ## Rules for every room
 
 - Folder `art-review/rooms-v4/`. **Three files per room, all exactly the same pixel size** (the size given in the table):
-  1. `<name>.webp`: **the painting.** Cut-away isometric interior on plain black, same view, light and paint style as `godot/assets/rooms/cooper.webp` and `godot/assets/rooms/mended-drum.webp`. Back walls standing, front walls cut down low so the floor is seen. No people, no animals.
+  1. `<name>.webp`: **the painting.** Cut-away isometric interior on plain black, same view, light and paint style as `godot/assets/rooms/cooper.webp` and `godot/assets/rooms/mended-drum-big.webp`. Back walls standing, front walls cut down low so the floor is seen. No people, no animals.
   2. `<name>-walk.png`: **the floor plan.** Same canvas. **Pure white (#FFFFFF) exactly where a person's feet can stand, pure black (#000000) everywhere else** (walls, furniture, the footprint of every object, outside the room). Hard edges, no grey. On it, three kinds of marker dot, each a filled circle 36 px across:
      - **one pure red (#FF0000) dot** on the floor just inside the street door (where the player arrives);
      - **one pure blue (#0000FF) dot** where the keeper stands (behind the bar or counter; it may be on black);
