@@ -12090,6 +12090,1412 @@
     ],
     "optional": true
    }
+  },
+  {
+   "id": "lm-university-great-hall",
+   "name": "Unseen University",
+   "image": "res://assets/rooms/lm-university-great-hall.webp",
+   "walk": "res://assets/rooms/lm-university-great-hall-walk.png",
+   "front": "res://assets/rooms/lm-university-great-hall-front.webp",
+   "front_depth": "res://assets/rooms/lm-university-great-hall-depth.png",
+   "entry": [
+    0.83555,
+    0.77604
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-university-great-hall-0",
+     "title": "The organ",
+     "stand": [
+      0.10273,
+      0.38932
+     ],
+     "text": "More pipes than a brewery and a stop marked with a small skull. It has not been played since the incident. The incident has its own plaque.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-university-great-hall-1",
+     "title": "The high table",
+     "stand": [
+      0.30859,
+      0.39844
+     ],
+     "text": "Set for nine courses on a dais, so the senior wizards can be seen to be eating. The chairs are reinforced.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-university-great-hall-2",
+     "title": "The long benches",
+     "stand": [
+      0.47773,
+      0.57682
+     ],
+     "text": "Worn into shallow dips by generations of students. The dips are deepest nearest the kitchen door.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-university-great-hall-3",
+     "title": "The dish trolley",
+     "stand": [
+      0.69063,
+      0.78646
+     ],
+     "text": "Silver covers the size of shields. One is rattling very slightly, and the others have moved away from it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-university-great-hall-talk",
+     "title": "Speak with the bledlow",
+     "stand": [
+      0.74414,
+      0.63672
+     ],
+     "text": "Visitors by appointment, tradesmen by the back, Watch by sufferance. Don\u2019t touch the food, it\u2019s been counted. Don\u2019t touch the wizards, they\u2019ve been fed.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-university-bledlow",
+    "name": "The bledlow",
+    "position": [
+     0.72988,
+     0.73145
+    ],
+    "image": "res://assets/cast/street/university-bledlow.webp",
+    "visibleHeight": 334,
+    "footX": 138,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-ramkin-house",
+   "name": "Ramkin House",
+   "image": "res://assets/rooms/lm-ramkin-house.webp",
+   "walk": "res://assets/rooms/lm-ramkin-house-walk.png",
+   "front": "res://assets/rooms/lm-ramkin-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-ramkin-house-depth.png",
+   "entry": [
+    0.1207,
+    0.67578
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-ramkin-house-0",
+     "title": "The hall armour",
+     "stand": [
+      0.2207,
+      0.60482
+     ],
+     "text": "A suit of armour holding, with great dignity, an umbrella stand of scorched iron. Everything in this hall has been singed at least once.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ramkin-house-1",
+     "title": "The tea table",
+     "stand": [
+      0.47656,
+      0.5332
+     ],
+     "text": "Sofas that have kept the shape of a great many aunts, and a tea table laid for two with one cup already gone cold.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ramkin-house-2",
+     "title": "The globe",
+     "stand": [
+      0.6918,
+      0.45378
+     ],
+     "text": "A library globe with the hub at the top. Somebody has stuck a small pin in Ankh-Morpork and a much smaller one where a husband ought to be on holiday.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ramkin-house-3",
+     "title": "The paperwork desk",
+     "stand": [
+      0.75742,
+      0.47005
+     ],
+     "text": "Watch reports in drifts, each one signed and most of them swearing. A cigar has burned a neat groove in the edge of the desk.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ramkin-house-talk",
+     "title": "Speak with the butler",
+     "stand": [
+      0.15469,
+      0.61784
+     ],
+     "text": "His Grace is not at home, which is to say he is at work. Her Ladyship is with the dragons. You may wait in the hall. You may not wait on the good rug.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-ramkin-butler",
+    "name": "The butler",
+    "position": [
+     0.09785,
+     0.6416
+    ],
+    "image": "res://assets/cast/street/ramkin-butler.webp",
+    "visibleHeight": 376,
+    "footX": 135,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-lady-sybil-hospital",
+   "name": "Lady Sybil Free Hospital",
+   "image": "res://assets/rooms/lm-lady-sybil-hospital.webp",
+   "walk": "res://assets/rooms/lm-lady-sybil-hospital-walk.png",
+   "front": "res://assets/rooms/lm-lady-sybil-hospital-front.webp",
+   "front_depth": "res://assets/rooms/lm-lady-sybil-hospital-depth.png",
+   "entry": [
+    0.81944,
+    0.79427
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-lady-sybil-hospital-0",
+     "title": "The ward screens",
+     "stand": [
+      0.1454,
+      0.44922
+     ],
+     "text": "Clean linen on iron frames. Behind them somebody is snoring with the steady contentment of the recently stitched.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-lady-sybil-hospital-1",
+     "title": "The bedside aisle",
+     "stand": [
+      0.38368,
+      0.5918
+     ],
+     "text": "Every bed made with corners you could cut cheese on. A chart hangs at the foot of each, written in a hand that for once can be read.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-lady-sybil-hospital-2",
+     "title": "The dispensary counter",
+     "stand": [
+      0.66667,
+      0.60677
+     ],
+     "text": "Marble, brass scales and rows of brown bottles. The labels are pictures: a stomach, a head, a foot. Nobody here assumes you can read.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-lady-sybil-hospital-3",
+     "title": "The sink",
+     "stand": [
+      0.91363,
+      0.69922
+     ],
+     "text": "Scrubbed white, with a bar of yellow soap worn to a sliver. A row of clean coats hangs beside it, like doctors with the doctors taken out.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-lady-sybil-hospital-talk",
+     "title": "Speak with the doctor",
+     "stand": [
+      0.63976,
+      0.57878
+     ],
+     "text": "Is it bleeding, broken or on fire? No? Then you can wait. If it is all three, you\u2019re a watchman and you know where the bandages are. Wash your hands. Yes, again.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-hospital-doctor",
+    "name": "The doctor",
+    "position": [
+     0.57661,
+     0.60254
+    ],
+    "image": "res://assets/cast/street/hospital-doctor.webp",
+    "visibleHeight": 354,
+    "footX": 135,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-the-tanty",
+   "name": "The Tanty",
+   "image": "res://assets/rooms/lm-the-tanty.webp",
+   "walk": "res://assets/rooms/lm-the-tanty-walk.png",
+   "front": "res://assets/rooms/lm-the-tanty-front.webp",
+   "front_depth": "res://assets/rooms/lm-the-tanty-depth.png",
+   "entry": [
+    0.82856,
+    0.73242
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-the-tanty-0",
+     "title": "The old platform",
+     "stand": [
+      0.25955,
+      0.48828
+     ],
+     "text": "Timber steps up to a platform that is kept freshly painted. It is the best-maintained thing in the prison.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-the-tanty-1",
+     "title": "The yard drain",
+     "stand": [
+      0.44965,
+      0.58398
+     ],
+     "text": "An iron grating in the middle of the yard. Over the years a good many spoons have gone down it, an inch of tunnel at a time.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-the-tanty-2",
+     "title": "The first cell",
+     "stand": [
+      0.52648,
+      0.45052
+     ],
+     "text": "A cot, a bucket and a calendar scratched on the wall. Whoever kept it stopped counting some way short of the end.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-the-tanty-3",
+     "title": "The second cell",
+     "stand": [
+      0.63064,
+      0.50781
+     ],
+     "text": "Swept and empty, with the door stood open. In the Tanty an open door is the most unsettling thing there is.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-the-tanty-talk",
+     "title": "Speak with the warder",
+     "stand": [
+      0.68012,
+      0.61003
+     ],
+     "text": "Come to see one of ours, sir? They\u2019re all in. They generally are. Mind the yard, it\u2019s been swept. We like to keep it nice for them as only sees it the once.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-tanty-warder",
+    "name": "The warder",
+    "position": [
+     0.73069,
+     0.67155
+    ],
+    "image": "res://assets/cast/street/tanty-warder.webp",
+    "visibleHeight": 323,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-temple-of-blind-io",
+   "name": "Temple of Blind Io",
+   "image": "res://assets/rooms/lm-temple-of-blind-io.webp",
+   "walk": "res://assets/rooms/lm-temple-of-blind-io-walk.png",
+   "front": "res://assets/rooms/lm-temple-of-blind-io-front.webp",
+   "front_depth": "res://assets/rooms/lm-temple-of-blind-io-depth.png",
+   "entry": [
+    0.82344,
+    0.71029
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-temple-of-blind-io-0",
+     "title": "The altar",
+     "stand": [
+      0.25547,
+      0.45964
+     ],
+     "text": "Loaves, coins, a chicken that is taking no part in proceedings. The offerings are collected at dusk, for the god, by the priests.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-blind-io-1",
+     "title": "The low benches",
+     "stand": [
+      0.29258,
+      0.64128
+     ],
+     "text": "Hard on purpose. A comfortable worshipper, the priests hold, is one who has stopped paying attention.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-blind-io-2",
+     "title": "The great statue",
+     "stand": [
+      0.49766,
+      0.64714
+     ],
+     "text": "Robed and stern, the face smooth where eyes should be. The eyes are carved round the plinth instead, and they seem to follow you. Several do.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-blind-io-3",
+     "title": "The far pillars",
+     "stand": [
+      0.75156,
+      0.6263
+     ],
+     "text": "Thick as old trees and holding up a dome you could lose a small temple in. One has a tide-mark of candle smoke at head height.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-blind-io-talk",
+     "title": "Speak with the priest",
+     "stand": [
+      0.61016,
+      0.56901
+     ],
+     "text": "Io sees all, my son, which is a comfort to some and a great worry to others. The plate is by the door. He sees that too.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-priest-of-io",
+    "name": "The priest",
+    "position": [
+     0.5959,
+     0.66374
+    ],
+    "image": "res://assets/cast/street/priest-of-io.webp",
+    "visibleHeight": 341,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-hobsons-livery-stable",
+   "name": "Hobson\u2019s Livery Stable",
+   "image": "res://assets/rooms/lm-hobsons-livery-stable.webp",
+   "walk": "res://assets/rooms/lm-hobsons-livery-stable-walk.png",
+   "front": "res://assets/rooms/lm-hobsons-livery-stable-front.webp",
+   "front_depth": "res://assets/rooms/lm-hobsons-livery-stable-depth.png",
+   "entry": [
+    0.81076,
+    0.78971
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-hobsons-livery-stable-0",
+     "title": "The tack room",
+     "stand": [
+      0.15668,
+      0.36393
+     ],
+     "text": "Saddles on pegs, harness in loops, and a smell of leather and neatsfoot oil strong enough to lean on.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hobsons-livery-stable-1",
+     "title": "The hay hoist",
+     "stand": [
+      0.29948,
+      0.43424
+     ],
+     "text": "A rope, a hook and a trapdoor in every floor above. Bales go up and other things come down, and you learn not to stand under it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hobsons-livery-stable-2",
+     "title": "The stalls",
+     "stand": [
+      0.49175,
+      0.48047
+     ],
+     "text": "Half-doors down both sides, each with a number and a chewed top edge. Something behind one of them shifts its weight and breathes at you.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hobsons-livery-stable-3",
+     "title": "The ramp",
+     "stand": [
+      0.67361,
+      0.52865
+     ],
+     "text": "It goes up and round and up again, floor after floor of horses. Nobody is sure how many floors. Mr Hobson charges for all of them.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hobsons-livery-stable-talk",
+     "title": "Speak with the stable lad",
+     "stand": [
+      0.74479,
+      0.62109
+     ],
+     "text": "Mr Hobson says you can have any horse you like as long as it\u2019s the one nearest the door. That one bites. They all bite, but that one means it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-stable-hand",
+    "name": "The stable lad",
+    "position": [
+     0.78581,
+     0.69694
+    ],
+    "image": "res://assets/cast/street/stable-hand.webp",
+    "visibleHeight": 354,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-inquirer-office",
+   "name": "The Ankh-Morpork Inquirer",
+   "image": "res://assets/rooms/lm-inquirer-office.webp",
+   "walk": "res://assets/rooms/lm-inquirer-office-walk.png",
+   "front": "res://assets/rooms/lm-inquirer-office-front.webp",
+   "front_depth": "res://assets/rooms/lm-inquirer-office-depth.png",
+   "entry": [
+    0.82275,
+    0.77734
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-inquirer-office-0",
+     "title": "The picture proofs",
+     "stand": [
+      0.30566,
+      0.46406
+     ],
+     "text": "A wall of them: a two-headed calf, a rain of soup, a man who is his own uncle. The sorting desk below is labelled only with exclamation marks.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-inquirer-office-1",
+     "title": "The speaking tube",
+     "stand": [
+      0.47656,
+      0.51641
+     ],
+     "text": "It runs down to the press and up to the proprietor. The writers shout facts down it and the proprietor shouts better ones back.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-inquirer-office-2",
+     "title": "The hand press",
+     "stand": [
+      0.71875,
+      0.62422
+     ],
+     "text": "Smaller and louder than the one across the street. It prints in a great hurry, as if afraid the story will be checked.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-inquirer-office-3",
+     "title": "The locked cupboard",
+     "stand": [
+      0.92871,
+      0.70703
+     ],
+     "text": "A stout cupboard with a new padlock, and beside it a dog basket with nobody in it. A label on the cupboard reads, in a drawing, \u2018lawyers\u2019.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-inquirer-office-talk",
+     "title": "Speak with the newsman",
+     "stand": [
+      0.2959,
+      0.44297
+     ],
+     "text": "The Watch! Marvellous. \u2018Copper Tells All.\u2019 You haven\u2019t told me anything? Doesn\u2019t matter, I\u2019ve already written it. Did the woman really give birth to a cobra? She did now.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-inquirer-hack",
+    "name": "The newsman",
+    "position": [
+     0.36694,
+     0.47148
+    ],
+    "image": "res://assets/cast/street/inquirer-hack.webp",
+    "visibleHeight": 347,
+    "footX": 136,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-burleigh-and-stronginthearm",
+   "name": "Burleigh & Stronginthearm",
+   "image": "res://assets/rooms/lm-burleigh-and-stronginthearm.webp",
+   "walk": "res://assets/rooms/lm-burleigh-and-stronginthearm-walk.png",
+   "front": "res://assets/rooms/lm-burleigh-and-stronginthearm-front.webp",
+   "front_depth": "res://assets/rooms/lm-burleigh-and-stronginthearm-depth.png",
+   "entry": [
+    0.75146,
+    0.79167
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-burleigh-and-stronginthearm-0",
+     "title": "The range targets",
+     "stand": [
+      0.11035,
+      0.23828
+     ],
+     "text": "Straw butts at the end of a long, narrow alley. The bull is shot to rags. So, rather worryingly, is a patch of wall a yard to the left.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-burleigh-and-stronginthearm-1",
+     "title": "The firing bench",
+     "stand": [
+      0.23828,
+      0.35417
+     ],
+     "text": "A bench with a vice for testing the pull, and a tally of bolts loosed today. The tally is in fives. There are a great many fives.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-burleigh-and-stronginthearm-2",
+     "title": "The glass counter",
+     "stand": [
+      0.51074,
+      0.60742
+     ],
+     "text": "Triggers, sights and little brass oil cans, laid out on velvet like jewellery. The ledger beside them is chained to the counter.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-burleigh-and-stronginthearm-3",
+     "title": "The sword display",
+     "stand": [
+      0.70264,
+      0.68099
+     ],
+     "text": "Blades on a velvet wall, from gentleman\u2019s smallsword to something a troll might use as a toothpick. Chairs are provided for those who need to sit down after the prices.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-burleigh-and-stronginthearm-talk",
+     "title": "Speak with Mr Stronginthearm",
+     "stand": [
+      0.64453,
+      0.62891
+     ],
+     "text": "A Watch crossbow? Standard issue, three dollars, pulls to the left. For eleven I can sell you one that goes where you point it. For fifty, one that goes where you meant.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-weaponsmith",
+    "name": "Mr Stronginthearm",
+    "position": [
+     0.71558,
+     0.60514
+    ],
+    "image": "res://assets/cast/street/weaponsmith.webp",
+    "visibleHeight": 310,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-teemer-and-spools",
+   "name": "Teemer & Spools",
+   "image": "res://assets/rooms/lm-teemer-and-spools.webp",
+   "walk": "res://assets/rooms/lm-teemer-and-spools-walk.png",
+   "front": "res://assets/rooms/lm-teemer-and-spools-front.webp",
+   "front_depth": "res://assets/rooms/lm-teemer-and-spools-depth.png",
+   "entry": [
+    0.31467,
+    0.77734
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-teemer-and-spools-0",
+     "title": "The sample books",
+     "stand": [
+      0.19835,
+      0.4987
+     ],
+     "text": "Fat books of letterheads, invitations and stamps, every page perfect. The office smells of gum and good paper.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-teemer-and-spools-1",
+     "title": "The first press",
+     "stand": [
+      0.40668,
+      0.54492
+     ],
+     "text": "It prints so finely you could count the hairs on a portrait. The sheets drying above it are worth more than the press.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-teemer-and-spools-2",
+     "title": "The second press",
+     "stand": [
+      0.65365,
+      0.64258
+     ],
+     "text": "A trolley of blank reams waits beside it, each ream counted, sealed and signed for. Paper here is watched like gold.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-teemer-and-spools-3",
+     "title": "The strong room",
+     "stand": [
+      0.88976,
+      0.63802
+     ],
+     "text": "A barred door at the back with two locks and no keyhole on this side. What they print in there, they do not put in the sample books.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-bearhuggers-distillery",
+   "name": "Bearhugger\u2019s Distillery",
+   "image": "res://assets/rooms/lm-bearhuggers-distillery.webp",
+   "walk": "res://assets/rooms/lm-bearhuggers-distillery-walk.png",
+   "front": "res://assets/rooms/lm-bearhuggers-distillery-front.webp",
+   "front_depth": "res://assets/rooms/lm-bearhuggers-distillery-depth.png",
+   "entry": [
+    0.81641,
+    0.77734
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-bearhuggers-distillery-0",
+     "title": "The copper stills",
+     "stand": [
+      0.21962,
+      0.41927
+     ],
+     "text": "Two of them, tall as a house, with swan necks and a tangle of pipe that seems to have been fitted by someone who had been sampling.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bearhuggers-distillery-1",
+     "title": "The mash tun",
+     "stand": [
+      0.43056,
+      0.45833
+     ],
+     "text": "It bubbles to itself above a furnace door. The smell would stun a horse. The men who work here no longer notice it, or much else.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bearhuggers-distillery-2",
+     "title": "The tasting table",
+     "stand": [
+      0.66146,
+      0.71029
+     ],
+     "text": "One table, one glass. The glass is very small and very clean, and the mark it has left on the wood is very old.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bearhuggers-distillery-3",
+     "title": "The barrel store",
+     "stand": [
+      0.85764,
+      0.63021
+     ],
+     "text": "Racked three high and chalked with years. The oldest are at the back, in the dark, getting better and more dangerous.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-shop-craft",
+   "name": "Workshop",
+   "image": "res://assets/rooms/lm-shop-craft.webp",
+   "walk": "res://assets/rooms/lm-shop-craft-walk.png",
+   "front": "res://assets/rooms/lm-shop-craft-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-craft-depth.png",
+   "entry": [
+    0.72949,
+    0.77031
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-craft-0",
+     "title": "The stock rack",
+     "stand": [
+      0.15869,
+      0.43594
+     ],
+     "text": "Wood and metal in lengths, sorted by a system of chalk marks. The good stuff is at the bottom, where it is hardest to pinch.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-craft-1",
+     "title": "The workbench",
+     "stand": [
+      0.42969,
+      0.49062
+     ],
+     "text": "A vice, a row of hand tools worn to the shape of one particular hand, and a job half done under a cloth.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-craft-2",
+     "title": "The forge",
+     "stand": [
+      0.62939,
+      0.54297
+     ],
+     "text": "Small and banked low. It ticks as it cools, like something thinking.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-craft-3",
+     "title": "The side shelves",
+     "stand": [
+      0.78467,
+      0.66484
+     ],
+     "text": "Part-made work waiting for its other parts. Each piece has a paper tag with a drawing of the customer\u2019s face.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-craft-talk",
+     "title": "Speak with the journeyman",
+     "stand": [
+      0.32861,
+      0.66563
+     ],
+     "text": "Master\u2019s out. I can take an order, take a message or take the blame, those being the three things a journeyman is for.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-young-citizen",
+    "name": "The journeyman",
+    "position": [
+     0.39966,
+     0.69414
+    ],
+    "image": "res://assets/cast/street/young-citizen.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-fine",
+   "name": "Showroom",
+   "image": "res://assets/rooms/lm-shop-fine.webp",
+   "walk": "res://assets/rooms/lm-shop-fine-walk.png",
+   "front": "res://assets/rooms/lm-shop-fine-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-fine-depth.png",
+   "entry": [
+    0.79932,
+    0.83125
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-fine-0",
+     "title": "The first stand",
+     "stand": [
+      0.16943,
+      0.375
+     ],
+     "text": "A velvet stand, empty for the moment. The best piece is always out being admired by someone who cannot afford it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fine-1",
+     "title": "The second stand",
+     "stand": [
+      0.31348,
+      0.43594
+     ],
+     "text": "Another, with a faint ring in the velvet where something heavy and valuable usually sits.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fine-2",
+     "title": "The glass counter",
+     "stand": [
+      0.5874,
+      0.61016
+     ],
+     "text": "Polished till it is hard to see. A strongbox squats behind it with the smug look of a thing that knows what it holds.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fine-3",
+     "title": "The mirror",
+     "stand": [
+      0.89746,
+      0.72266
+     ],
+     "text": "Tall, in a gilt frame, with a chair set before it for the customer. The chair is very comfortable. People decide to buy things in it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fine-talk",
+     "title": "Speak with the proprietress",
+     "stand": [
+      0.67969,
+      0.64062
+     ],
+     "text": "Do come in, officer, and do wipe your feet. Everything is priced, nothing is cheap, and the mirror tells the truth, so I would not look in it after a night shift.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-townswoman",
+    "name": "The proprietress",
+    "position": [
+     0.75073,
+     0.61211
+    ],
+    "image": "res://assets/cast/street/townswoman.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-food",
+   "name": "Shop",
+   "image": "res://assets/rooms/lm-shop-food.webp",
+   "walk": "res://assets/rooms/lm-shop-food-walk.png",
+   "front": "res://assets/rooms/lm-shop-food-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-food-depth.png",
+   "entry": [
+    0.74365,
+    0.81719
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-food-0",
+     "title": "The marble counter",
+     "stand": [
+      0.30957,
+      0.53828
+     ],
+     "text": "Cold, clean and scarred by generations of knives. Hooks and shelves stand bare behind it, scrubbed for the next delivery.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-food-1",
+     "title": "The shop table",
+     "stand": [
+      0.52246,
+      0.70937
+     ],
+     "text": "A scale with brass weights, each weight a little lighter than it says. This is traditional and nobody minds.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-food-2",
+     "title": "The chopping block",
+     "stand": [
+      0.65234,
+      0.46172
+     ],
+     "text": "A whole section of tree, hollowed in the middle by years of the same cut in the same place.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-food-3",
+     "title": "The kitchen door",
+     "stand": [
+      0.8667,
+      0.51641
+     ],
+     "text": "Flour sacks by the back door, and at the bottom of the door a gap exactly the size of a cat, with a polished edge.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-food-talk",
+     "title": "Speak with the shopkeeper",
+     "stand": [
+      0.31982,
+      0.55156
+     ],
+     "text": "Fresh today. Well, fresh this week. Fresh in the sense of not actually moving. What can I do you for, officer?",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-produce-vendor",
+    "name": "The shopkeeper",
+    "position": [
+     0.39087,
+     0.52305
+    ],
+    "image": "res://assets/cast/street/produce-vendor.webp",
+    "visibleHeight": 340,
+    "footX": 150,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-eating-house",
+   "name": "Eating House",
+   "image": "res://assets/rooms/lm-shop-eating-house.webp",
+   "walk": "res://assets/rooms/lm-shop-eating-house-walk.png",
+   "front": "res://assets/rooms/lm-shop-eating-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-eating-house-depth.png",
+   "entry": [
+    0.75651,
+    0.78828
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-eating-house-0",
+     "title": "The stove",
+     "stand": [
+      0.15842,
+      0.35781
+     ],
+     "text": "It keeps the room warm and the windows running wet. A kettle the colour of a boot sits on top, permanently about to boil.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-eating-house-1",
+     "title": "The centre booth",
+     "stand": [
+      0.43273,
+      0.53203
+     ],
+     "text": "High-backed and private. Initials are carved in the table, and one neat hole that might once have been a knife making a point.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-eating-house-2",
+     "title": "The second booth",
+     "stand": [
+      0.58767,
+      0.62344
+     ],
+     "text": "A salt pot, a mustard pot and a pot nobody has opened in living memory.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-eating-house-3",
+     "title": "The coat stand",
+     "stand": [
+      0.89453,
+      0.77344
+     ],
+     "text": "Hung with identical black coats. The regulars can tell their own by the smell of their own pipe.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-eating-house-talk",
+     "title": "Speak with the waiter",
+     "stand": [
+      0.34983,
+      0.475
+     ],
+     "text": "Sit anywhere. Not there. It\u2019s the stew or the other. The other\u2019s the stew from yesterday. Tea comes with it whether you want it or not.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-tavern-worker",
+    "name": "The waiter",
+    "position": [
+     0.36567,
+     0.58867
+    ],
+    "image": "res://assets/cast/street/tavern-worker.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-dockside",
+   "name": "Store",
+   "image": "res://assets/rooms/lm-shop-dockside.webp",
+   "walk": "res://assets/rooms/lm-shop-dockside-walk.png",
+   "front": "res://assets/rooms/lm-shop-dockside-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-dockside-depth.png",
+   "entry": [
+    0.70356,
+    0.79141
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-dockside-0",
+     "title": "The cart doors",
+     "stand": [
+      0.18446,
+      0.34141
+     ],
+     "text": "Wide enough for a wagon and scored by a thousand hubs. A cold draught comes under them straight off the river.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-dockside-1",
+     "title": "The first racks",
+     "stand": [
+      0.28342,
+      0.43125
+     ],
+     "text": "Crates stencilled with marks from ports you have never heard of. One is ticking. The storeman says it is a clock. Probably.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-dockside-2",
+     "title": "The stock aisle",
+     "stand": [
+      0.44575,
+      0.58359
+     ],
+     "text": "Barrels in rows you can walk between. The floor is tacky with something that was once inside one of them.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-dockside-3",
+     "title": "The nets",
+     "stand": [
+      0.59158,
+      0.60234
+     ],
+     "text": "Hung from the beams to dry, smelling of tar and tide. Rope lies beneath in coils thick as a man\u2019s arm.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-dockside-talk",
+     "title": "Speak with the storeman",
+     "stand": [
+      0.64583,
+      0.58672
+     ],
+     "text": "If it came off a ship it\u2019s in here, and if it\u2019s in here it\u2019s in the book. Mostly. Mind your head on the nets.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-docker",
+    "name": "The storeman",
+    "position": [
+     0.66168,
+     0.70039
+    ],
+    "image": "res://assets/cast/street/docker.webp",
+    "visibleHeight": 338,
+    "footX": 148,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-office",
+   "name": "Office",
+   "image": "res://assets/rooms/lm-shop-office.webp",
+   "walk": "res://assets/rooms/lm-shop-office-walk.png",
+   "front": "res://assets/rooms/lm-shop-office-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-office-depth.png",
+   "entry": [
+    0.44043,
+    0.76719
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-office-0",
+     "title": "The client bench",
+     "stand": [
+      0.18262,
+      0.65547
+     ],
+     "text": "Hard, narrow and set where the draught from the door finds it. Clients who wait here become reasonable quite quickly.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-office-1",
+     "title": "The clerk\u2019s desk",
+     "stand": [
+      0.28369,
+      0.575
+     ],
+     "text": "A high stool, a sloped desk and a ledger with a ribbon in it. The pen is laid exactly parallel to the edge.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-office-2",
+     "title": "The safe",
+     "stand": [
+      0.54736,
+      0.37031
+     ],
+     "text": "In the inner room, painted green, with a brass wheel. Whatever the firm is really for is in there.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-office-3",
+     "title": "The letter press",
+     "stand": [
+      0.84863,
+      0.62031
+     ],
+     "text": "An iron press for taking copies. Every letter that leaves this office leaves its ghost behind in a book.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-office-talk",
+     "title": "Speak with the clerk",
+     "stand": [
+      0.28564,
+      0.53047
+     ],
+     "text": "Name, business, and which of the three forms. No, not that one. Nobody ever wants that one, and it is the only one we have plenty of.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-clerk-woman",
+    "name": "The clerk",
+    "position": [
+     0.34253,
+     0.6043
+    ],
+    "image": "res://assets/cast/street/clerk-woman.webp",
+    "visibleHeight": 315,
+    "footX": 145,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   }
  ]
 }

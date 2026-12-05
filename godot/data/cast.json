@@ -564,6 +564,15 @@
    "walks": true,
    "wide": 175
   },
+  "hospital-doctor": {
+   "foot": [
+    135,
+    425
+   ],
+   "visible": 354,
+   "walks": true,
+   "wide": 192
+  },
   "igor": {
    "foot": [
     156,
@@ -572,6 +581,15 @@
    "visible": 340,
    "walks": true,
    "wide": 157
+  },
+  "inquirer-hack": {
+   "foot": [
+    136,
+    425
+   ],
+   "visible": 347,
+   "walks": true,
+   "wide": 187
   },
   "lad-red-cap": {
    "foot": [
@@ -843,6 +861,15 @@
    "walks": false,
    "wide": 101
   },
+  "priest-of-io": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 341,
+   "walks": true,
+   "wide": 208
+  },
   "produce-vendor": {
    "foot": [
     150,
@@ -860,6 +887,15 @@
    "visible": 340,
    "walks": false,
    "wide": 210
+  },
+  "ramkin-butler": {
+   "foot": [
+    135,
+    425
+   ],
+   "visible": 376,
+   "walks": true,
+   "wide": 148
   },
   "recruit-dwarf": {
    "foot": [
@@ -1140,6 +1176,15 @@
    "walks": true,
    "wide": 138
   },
+  "stable-hand": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 354,
+   "walks": true,
+   "wide": 176
+  },
   "street-beggar": {
    "foot": [
     152,
@@ -1193,6 +1238,15 @@
    "visible": 330,
    "walks": true,
    "wide": 134
+  },
+  "tanty-warder": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 323,
+   "walks": true,
+   "wide": 204
   },
   "tavern-worker": {
    "foot": [
@@ -1275,6 +1329,15 @@
    "walks": true,
    "wide": 187
   },
+  "university-bledlow": {
+   "foot": [
+    138,
+    425
+   ],
+   "visible": 334,
+   "walks": true,
+   "wide": 211
+  },
   "upper-room-stationer": {
    "foot": [
     146,
@@ -1310,6 +1373,15 @@
    "visible": 351,
    "walks": true,
    "wide": 191
+  },
+  "weaponsmith": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 310,
+   "walks": true,
+   "wide": 189
   },
   "wizard": {
    "foot": [

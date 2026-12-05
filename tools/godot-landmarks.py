@@ -17,7 +17,7 @@ from PIL import Image
 ART = 'art-review/landmarks-v1/'
 ART2 = 'art-review/landmarks-v2/'
 ART3 = 'art-review/landmarks-v3/'
-ART_DIRS = (ART, ART2, ART3, 'art-review/landmarks-v4/', 'art-review/landmarks-v5/')
+ART_DIRS = (ART, ART2, ART3, 'art-review/landmarks-v4/', 'art-review/landmarks-v5/', 'art-review/landmarks-v6/')
 OUT = 'godot/assets/city/landmarks/'
 DATA = 'godot/data/landmarks.json'
 CW, CH = 28.0, 14.0
