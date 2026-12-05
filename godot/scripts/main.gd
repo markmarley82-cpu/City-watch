@@ -42,15 +42,21 @@ const SHARED_ROOMS := {"service:lodging:hide-park-north-0001": "street-lodging",
 	"service:shop:lamp-supplier": "street-ship-chandler", "service:shop:used-goods": "street-pawnbroker",
 	"treacle:joinery": "street-timber-workshop", "original:e046-p03-workshop": "street-timber-workshop",
 	"scenic:e046-p06-dock-workshop": "street-rope-maker", "store": "street-bonded-warehouse",
-	"alley": "street-tenement", "original:s569-house": "street-tenement", "original:n568-house": "street-parlour",
-	"landmark:seamstresses-guild": "street-seamstress", "landmark:mrs-cakes-lodging-house": "street-parlour",
-	"landmark:treacle-mine-watch-house": "street-watch-outpost", "landmark:hargas-house-of-ribs": "street-curry-house"}
+	"alley": "street-tenement", "original:s569-house": "street-tenement", "original:n568-house": "street-parlour"}
+var landmark_rooms := {}      # the named landmarks' doors -> rooms, read from data/landmarks.json
 
 
 func _room_for(door_id: String):
 	## The room behind a street door, if its painting has arrived. A keeper whose
 	## art isn't in yet is left out, along with the "speak with" spot.
-	var room_id: String = SHOP_DOORS.get(door_id, SHARED_ROOMS.get(door_id, ""))
+	if landmark_rooms.is_empty() and FileAccess.file_exists("res://data/landmarks.json"):
+		var marks = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))
+		if marks is Dictionary:
+			for l in marks.get("landmarks", []):
+				if l.has("door"):
+					landmark_rooms[str(l["door"])] = str(l["room"])
+		landmark_rooms["-"] = ""
+	var room_id: String = SHOP_DOORS.get(door_id, SHARED_ROOMS.get(door_id, landmark_rooms.get(door_id, "")))
 	if room_id == "":
 		return null
 	for r in rooms:
@@ -680,7 +686,7 @@ func _on_city_door(id: String, door_name: String) -> void:
 			_open_duty()
 		else:
 			var room_data: Dictionary = inside
-			if SHARED_ROOMS.has(id):
+			if SHARED_ROOMS.has(id) or landmark_rooms.has(id):
 				room_data["name"] = door_name
 			_open_room(room_data)
 		return
