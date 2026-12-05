@@ -284,3 +284,84 @@ Replace the same eight files (same names, same folder, same 1920 × 896 sheet, 6
 Canvas sizes and the front-corner pixel exactly as stated. Day and `-lights` files line up pixel for pixel, and every building has lit windows. Walk rows: frames 1 and 4 must look clearly different from each other and from the idle row. No letters, no people on buildings, nothing clipped.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: next round after #151
+
+**Art only. No code.** Period: the *Snuff* era (no railway, nothing steam-driven). No lettering anywhere. All designs our own. Do this **after issue #151**. Jobs in order; pull requests as each job says; a contact-sheet PNG in each. If credits run short, stop and open the PR with what is finished.
+
+---
+
+## Job 1: eight more rooms, for landmarks that are still outside-only
+
+**One pull request per room.** Same three-file format as issue #131, which worked well. Folder `art-review/rooms-v5/`. All three files of a room exactly the canvas size in the table.
+
+1. `<name>.webp`: **the painting.** Cut-away isometric interior on plain black, same view, light and paint style as `art-review/rooms-v4/bucket.webp`. Back walls standing, front walls cut down low. No people, no animals.
+2. `<name>-walk.png`: **the floor plan.** Pure white (#FFFFFF) where feet can stand, pure black (#000000) everywhere else, hard edges. Marker dots, filled circles 36 px across: **one red (#FF0000)** just inside the street door; **one blue (#0000FF)** where the keeper stands; **exactly four green (#00FF00)**, each on white floor in front of something worth looking at.
+3. `<name>-front.webp`: **the front layer.** Transparent; holds, pixel for pixel as painted, **every thing a person can walk behind**: the cut-down front walls, door frames, arches, pillars, and **every free-standing piece of furniture, whole** (bars, tables, counters, cases, statues).
+
+Rules:
+- **A standing human is 228 px tall; an ordinary door is 260 px.**
+- **Every walkway at least 120 px wide on the plan** (one room last time was too narrow). Everything reachable from the red dot.
+- **Changed from last time:** the game now sorts the front layer by depth, so floor **behind** a bar, table or arch **may be white**. Let people walk all the way round things.
+- Painted stairs that are not meant to be climbed stay black on the plan.
+- In the pull request text, say what each green dot is in front of, left to right.
+
+| # | Name | Canvas | Shape and contents |
+|---|---|---|---|
+| 1 | `singing-hippos` | 2304 × 1536 | **Two rooms and a yard door.** A bright, well-kept public bar with a long counter, brass rail and hand pumps; a back room with a skittle alley; hippo jugs on a shelf, a stuffed fish, window seats. |
+| 2 | `butchers-eagle` | 2304 × 1280 | **Long low drovers' taproom.** A row of high-backed settles making stalls down one side, a huge open hearth with a spit, sawdust floor, a tally board (blank), drovers' sticks in a barrel, a serving hatch. |
+| 3 | `curry-gardens` | 2048 × 1536 | **Dining room with a kitchen yard beyond an open archway.** Low tables with cushions and two with chairs, brass lamps, hanging rugs; yard with two clay ovens, a spice bench, sacks, strings of chillies. |
+| 4 | `biers` | 2048 × 1280 | **A cellar bar down a flight of steps** (steps walkable). Low arched ceiling, a bar made from an old sarcophagus lid, coffin-shaped booths, cobwebbed candelabra, a large dog bowl by the fire, bottles of odd colours. Friendly, not frightening. |
+| 5 | `boffo-joke-shop` | 2048 × 1280 | **Shop in an L round a central island counter.** Walls of masks, false noses, wigs and pointy hats on stands; barrels of rubber things; a rack of costumes; a workbench in the short arm with a half-painted mask. |
+| 6 | `royal-art-museum` | 2560 × 1536 | **Grand gallery with a rotunda at one end.** Big gilt-framed paintings along the back walls (painted as vague landscapes and portraits, nothing copied), four statues on plinths you can walk round, a velvet rope, a guard's chair, and in the rotunda **one enormous empty frame** on the wall with a rope in front of it. |
+| 7 | `dragon-sanctuary` | 2304 × 1536 | **A row of six brick pens down one side and a workroom on the other.** Each pen has a scorched back wall, a straw bed and a water bucket (no dragons painted); workroom with a stone sink, shelves of ointment jars, heavy gloves, a coal bin, a visitors' book on a stand. |
+| 8 | `crumleys` | 2560 × 1536 | **Department-store ground floor: a wide hall with four island counters** you can walk round (gloves and ribbons, china, hats, toys), a grand staircase at the back (not walkable), a cash desk with overhead wires, tall display cases along the walls, a doormat and brass doors. |
+
+## Job 2: seven more people
+
+**One pull request.** Same format as the cast in `art-review/characters-v2/` (template `sergeant-colon.webp`): 1920 × 896 WebP, transparent, 6 columns × 2 rows of 320 × 448 cells, row 1 six idle frames, **row 2 a real six-frame walk** (legs clearly swap between frames 1 and 4, body bobs, arms swing; lowest pixel at y = 428). Plus a 256 × 256 portrait each in `art-review/characters-v2/portraits/`.
+
+| File | Who |
+|---|---|
+| `trolls-head-barman.webp` | Barman of the Troll's Head: a scarred, enormous man in a leather apron, a club hanging from his belt, wiping a mug with a rag that makes it dirtier. |
+| `stab-barmaid.webp` | Landlady of the Stab in the Back: ex-chorus, big hair, bigger voice, feather boa over a practical apron. |
+| `artificer.webp` | Master artificer: wiry, magnifying lenses pushed up on the forehead, waistcoat full of tools, oil-stained fingers. |
+| `hippos-landlord.webp` | Landlord of the Singing Hippos: round, cheerful, sleeves rolled, a hippo-shaped jug in hand. |
+| `curry-cook.webp` | Klatchian cook: turban, long apron, ladle, proud moustache. |
+| `museum-guard.webp` | Art museum attendant: too-big uniform coat, peaked cap, a ring of keys, bored to stone. |
+| `dragon-keeper.webp` | Sanctuary helper: stout young woman in thick leather armour with scorch marks, heavy gloves, eyebrows mostly missing, a coal scuttle. |
+
+## Job 3: outsides for twelve more street buildings, two for each of six more streets
+
+**One pull request.** Same rules as issue #151 job 1: class S, footprint 4×4, **canvas exactly 576 × 960, front corner of the foundation at exactly (288, 896)**, door on the left-front wall, one picture sign at the front corner, and a `-lights` file with real lit windows. Folder `art-review/landmarks-v5/`.
+
+| File name | Street | What it is |
+|---|---|---|
+| `upper-broad-way-stationer` | Upper Broad Way | Smart stationer by the Palace: window of sealing wax, ribbon and inkstands, a brass door plate (blank). Sign: an **inkwell**. |
+| `upper-broad-way-clerks-eating-house` | Upper Broad Way | Clerks' eating house: steamed windows, a row of identical hats on pegs seen inside, a menu board (blank). Sign: a **knife and fork**. |
+| `salis-street-music-shop` | Salis Street | Music shop by the Opera: fiddles and a tuba in the window, sheet-music racks (blank sheets), a metronome. Sign: a **lyre**. |
+| `salis-street-florist` | Salis Street | Florist to the stage door: buckets of flowers crowding the pavement side, bouquets in the window, ribbons. Sign: a **rose**. |
+| `body-street-undertaker` | Body Street | Sober undertaker: black paint, frosted window with a single urn, a hand bier leaning in a side passage. Sign: an **hourglass**. |
+| `body-street-apothecary` | Body Street | Apothecary: big coloured carboys in the window, drawers and jars seen inside, a mortar by the step. Sign: a **mortar and pestle**. |
+| `dimwell-rope-walk` | Dimwell Street | Rope-maker's: long low shed end, coils and hanks hung outside, a spinning wheel frame, tarred posts. Sign: a **knot**. |
+| `dimwell-sailmaker` | Dimwell Street | Sail loft: wide upper doors with a hoist, canvas rolls, a bench with palm and needle, patched sail drying. Sign: a **sail**. |
+| `three-lamps-lamp-shop` | Three Lamps Lane | Lamp and oil shop: window crowded with lanterns of every size, oil jars, wicks on cards; three lit lamps over the door. Sign: **three lamps**. |
+| `three-lamps-locksmith` | Three Lamps Lane | Locksmith: a giant iron key over the door, window of padlocks and strongboxes, a grinding wheel. Sign: a **key**. |
+| `edgeway-coaching-inn` | Edgeway Road | Small coaching inn: arched carriage entrance, a mounting block, a lantern over the arch, trunks stacked by the door. Sign: a **coach wheel**. |
+| `edgeway-farrier` | Edgeway Road | Farrier's forge: open front with anvil and hearth glow, horseshoes nailed round the door, a hitching rail and trough. Sign: a **horseshoe**. |
+
+## Job 4: one sheet of Sator Square and market clutter that fits tight spaces
+
+**One pull request.** `art-review/landmarks-v5/street-props-sheet-3.webp`: **2048 × 512, 8 columns × 2 rows of 256 px cells**, transparent, one free-standing item per cell, 16 px clear margin, same view and light as the buildings. **Each item narrow: no wider than 150 px in its cell**, so it fits against a wall.
+
+Row 1: narrow vegetable barrow · second-hand book barrow · tray of charms on a trestle · hot-chestnut tin on a brazier · fortune-teller's folding booth (closed curtain) · knife-and-scissor seller's tray on legs · flower seller's bucket stand · ballad seller's rack (blank sheets)
+Row 2: milk churn pair · stack of egg crates · basket of live crabs · ladder with a paint pot · sandwich board (blank) · rain butt · sack barrow with two sacks · lost-property box with a single glove
+
+## Check before each PR
+
+Sizes exactly as stated. Room plans pure black and white plus the dots, four green dots each, walkways 120 px or more. Front layers line up with their paintings. Walk rows really step. Light sheets have lit windows. No letters, nothing clipped.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
