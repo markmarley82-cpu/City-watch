@@ -4095,6 +4095,11 @@ func _city_life(delta: float) -> void:
 	if bridge != null:
 		water = maxf(water, clampf(1.0 - to_world(bridge.STOPS["bridge"]).distance_to(player.position) / 700.0, 0.0, 1.0))
 	var quiet := 1.0 - 0.65 * night_amount()
+	# The street you are on has its own sound: market streets hum, the waterside laps.
+	if ["Sator Square", "Short Street", "The Cattle Market", "Street of Small Gods", "Cheapside", "Treacle Mine Road", "Gleam Street"].has(street):
+		near += 4
+	if ["The Docks", "Wharfinger Street", "Dimwell Street"].has(street):
+		water = maxf(water, 0.75)
 	var a2 = get_tree().root.get_node_or_null("Audio")
 	if a2 != null and a2.has_method("ambience"):
 		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45})

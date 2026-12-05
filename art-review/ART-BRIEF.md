@@ -159,3 +159,74 @@ Do them in the order listed, **one pull request per room** (three files each), s
 All three files the same size as the table. Plan is pure black and white plus the red, blue and green dots only. Front layer lines up with the painting. Human scale 228 px. No letters.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: batch D, more shopfronts, people and clutter
+
+**Art only. No code.** Period: the *Snuff* era (no railway, nothing steam-driven). No lettering anywhere. All designs our own. Do this **after issues #131 and #127**. Jobs in order, one pull request per job, a contact-sheet PNG in each. If credits run short, stop and open the PR with what is finished.
+
+This is more of what has worked: named places, street-by-street shopfronts, street clutter and street people.
+
+---
+
+## Job 1: ten more landmark buildings (batch D)
+
+Same rules as batches A to C (`art-review/landmarks-v1/BRIEF.md`): one building per file, transparent, 2:1 isometric at 2× (cell diamond 112 × 56), light from upper left, door on the left-front wall, one picture sign at the front corner, plus a `-lights` file. **Classes: S = 4×4 cells, canvas 576 × 960 · M = 5×5, 688 × 1104 · L = 6×6, 800 × 1200. Front corner of the foundation at `x = 64 + 56 × w`, `y = height − 64`.** Keep each picture low in front and tall at the back.
+
+Folder `art-review/landmarks-v3/`, files `<name>.webp` and `<name>-lights.webp`.
+
+| # | File name | Class | Place | What it is and how it should look |
+|---|---|---|---|---|
+| D1 | `temple-of-blind-io` | L | Street of Small Gods | The chief god's temple: heavy stone, a great dome, bronze doors, a ring of carved eyes round the frieze (the god has none in his face), wide worn steps. |
+| D2 | `temple-of-offler` | M | Street of Small Gods | The crocodile god's temple: squat, sandy stone, two carved crocodile heads flanking the door, a brazier where sausages are offered, birds on the roof. |
+| D3 | `crumleys` | L | The Maul | The city's big department store: a long smart frontage of plate windows with dressed displays, striped awnings, a revolving-looking grand door, flags (plain). Sign: a **ribboned parcel**. |
+| D4 | `morecombe-slant-honeyplace` | M | Pleaders' Row | Very old law chambers: black stone, narrow shuttered windows, an iron-bound door, bat-shaped lamp brackets, everything a little cobwebbed and very expensive. Sign: **scales over a coffin-shaped plate**. |
+| D5 | `teemer-and-spools` | M | Morpork | High-class printers: tall clean brick, big north windows, a loading door with paper reams on a trolley, a brass plate (blank). Sign: a **composing stick and a roll of paper**. |
+| D6 | `burleigh-and-stronginthearm` | S | Street of Cunning Artificers | Weapon makers to the gentry: polished dark shopfront, a window of crossbows and swords on velvet, iron grilles. Sign: a **crossbow**. |
+| D7 | `chalkys-yard` | M | Morpork | A troll builder's merchant: a walled yard of stacked stone, sand heaps, clay pipes and big pots, a lean-to office with a troll-height door. Sign: a **trowel and brick**. |
+| D8 | `bearhuggers-distillery` | M | Morpork | A whiskey distillery: brick, a fat copper still-head and pipe poking through the roof, barrels on a ramp, a faint haze. Sign: a **bear hugging a barrel**. |
+| D9 | `dolly-sisters-watch-house` | S | Dolly Sisters | A small district Watch house: converted shop, blue lamp, barred window, a notice board, a bench outside. |
+| D10 | `cockbill-street-house` | S | Cockbill Street | The poorest respectable house in the city: tiny, crooked, patched, but with a **scrubbed white doorstep** and clean curtains. No sign. |
+
+## Job 2: eight more plain shopfronts, two for each of four more streets
+
+Same rules, **class S** (576 × 960, front corner at (288, 896)), with `-lights`. Folder `art-review/landmarks-v3/`.
+
+| File name | Street | What it is |
+|---|---|---|
+| `small-gods-candle-maker` | Street of Small Gods | Window of votive candles in every size, wax drips down the sill. Sign: a **candle**. |
+| `small-gods-relic-shop` | Street of Small Gods | Trays of amulets, holy water bottles and little idols, incense smoke from the door. Sign: a **hand with an eye**. |
+| `shades-gin-shop` | The Shades | A leaning gin shop, hatch counter on the street, cracked panes, barrels chained down. Sign: a **tin cup**. |
+| `shades-rag-and-bone` | The Shades | Open-fronted rag-and-bone store, heaps of old clothes, bones in a tub, a handcart. Sign: a **bone and a boot**. |
+| `ankh-milliner` | Park Lane | Elegant bow window of hats on stands, cream paint and gilt, a boot scraper and bay trees in tubs. Sign: a **plumed hat**. |
+| `ankh-wine-merchant` | Park Lane | Dark green front, bottles racked in the window, cellar flap open with a barrel ramp. Sign: a **bunch of grapes**. |
+| `sator-magic-supplies` | Sator Square | Crooked shop of jars, dried things and crystal balls, a faint octarine (greenish-purple) glow in the window, a stuffed alligator hanging inside. Sign: a **star in a circle**. |
+| `sator-coffee-house` | Sator Square | Steamed-up windows, a brass coffee roaster turning outside, small tables and chairs under an awning. Sign: a **steaming cup**. |
+
+## Job 3: eight more street people
+
+Same format as every street character in `art-review/characters-v2/` (template `sergeant-colon.webp`): **1920 × 896 WebP, transparent, 6 columns × 2 rows, cells 320 × 448. Row 1 six idle frames, row 2 six walking frames that really step.** Title-poster caricature look. No portraits needed.
+
+| File (in `art-review/characters-v2/`) | Who |
+|---|---|
+| `wizard.webp` | Fat senior wizard: pointy hat, robe, staff with a knob on the end, pipe. |
+| `student-wizard.webp` | Thin student wizard: too-short robe, armful of books, hat slipping. |
+| `docker.webp` | Stevedore with a sack on one shoulder, neckerchief, hook in his belt. |
+| `drover.webp` | Cattle drover: long coat, stick, flat hat, mud to the knees. |
+| `clerk-woman.webp` | Brisk counting-house clerk: sleeve protectors, ledger under one arm, pencil behind the ear. |
+| `seamstress.webp` | Respectable needlewoman: sewing basket, pincushion on her wrist, measuring tape round her neck. |
+| `watchman-beat.webp` | An ordinary constable on the beat: breastplate, helmet, truncheon, bell. |
+| `nobleman.webp` | Ankh gentleman: tall hat, cane, coat with too many buttons, nose in the air. |
+
+## Job 4: a second sheet of street clutter
+
+`art-review/landmarks-v3/street-props-sheet-2.webp`: **2048 × 1024, 8 columns × 4 rows of 256 px cells**, transparent, one **free-standing** item per cell (no wall brackets), 16 px clear margin, same view and light as the buildings.
+
+1. Street of Small Gods: small roadside shrine · offering bowl on a pillar · rack of lit candles · bundle of incense sticks in a jar · collection box on a post · stone idol with flowers · prayer flags on a pole · sleeping priest's stool and umbrella
+2. The Shades: sagging washing line between two posts · broken cart on one wheel · rat trap and a dead-rat string · heap of rubbish with a boot · rain barrel with a board over it · shuttered street stove · stack of patched crates · knife-grinder's wheel
+3. Ankh and Park Lane: bay tree in a tub · clipped box ball in a tub · carriage lamp on a post · iron boot scraper · mounting block · ornamental urn with flowers · sedan chair set down · small fountain
+4. Sator Square and the University: stack of old spell-books tied with string · cracked crystal ball on a stand · octagonal drain cover with a faint glow · broomstick in a rack · brass telescope on a tripod · cage with a sulky raven · signpost of wizard hats (hat pegs) · a lost left boot that is slightly smoking
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

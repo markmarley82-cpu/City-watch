@@ -19,7 +19,7 @@
  {"name": "butchers-eagle", "label": "The Butcher's Eagle", "street": "the Cattle Market", "front": [78, 280], "size": 4},
  {"name": "small-gods-cemetery", "label": "Small Gods Cemetery", "street": "Street of Small Gods", "front": [113, 285], "size": 5},
  {"name": "singing-hippos", "label": "The Singing Hippos", "street": "Pseudopolis Yard", "front": [134, 157], "size": 4},
- {"name": "dragon-sanctuary", "label": "Sunshine Sanctuary for Sick Dragons", "street": "Morphic Street", "front": [95, 67], "size": 5},
+ {"name": "dragon-sanctuary", "label": "Sunshine Sanctuary for Sick Dragons", "street": "Morphic Street", "front": [101, 52], "size": 5},
  {"name": "clacks-tower", "label": "Clacks Tower", "street": "", "front": [129, 202], "size": 4},
  {"name": "ramkin-house", "label": "Ramkin House", "street": "Scoone Avenue", "front": [110, 41], "size": 6},
  {"name": "lady-sybil-hospital", "label": "Lady Sybil Free Hospital", "street": "Goose Gate", "front": [147, 247], "size": 6},
