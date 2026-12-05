@@ -230,3 +230,57 @@ Same format as every street character in `art-review/characters-v2/` (template `
 4. Sator Square and the University: stack of old spell-books tied with string · cracked crystal ball on a stand · octagonal drain cover with a faint glow · broomstick in a rack · brass telescope on a tripod · cage with a sulky raven · signpost of wizard hats (hat pegs) · a lost left boot that is slightly smoking
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: issue #151
+
+**Art only. No code.** Period: the *Snuff* era (no railway, nothing steam-driven). No lettering anywhere. All designs our own. Jobs in order, one pull request per job, a contact-sheet PNG in each. If credits run short, stop and open the PR with what is finished.
+
+## Job 1: outsides for sixteen more street buildings, two for each of eight streets
+
+These give the streets that still look like anywhere their own fronts.
+
+Same rules as every landmark batch (`art-review/landmarks-v1/BRIEF.md`): one building per file, transparent, the city's 2:1 isometric view drawn at 2× (ground cell diamond 112 × 56 px), light from the upper left, human door 140 px tall, **door on the left-front wall, windows on both front walls, one picture sign on a bracket at the front corner**, no people, no ground, no cast shadow. Keep the picture low in front and taller at the back.
+
+**All class S: footprint 4×4 cells, canvas exactly 576 × 960, front (lowest) corner of the foundation at exactly (288, 896), left corner at (64, 784), right corner at (512, 784).**
+
+Each needs its night file `<name>-lights.webp`: same canvas, transparent except the window panes and lanterns that glow, painted warm yellow-orange, pixel-aligned with the day file. **The game now uses these, so every building must have real lit windows (at least four panes and the door lantern).**
+
+Folder `art-review/landmarks-v4/`.
+
+| File name | Street | What it is |
+|---|---|---|
+| `filigree-goldsmith` | Filigree Street | Fine goldsmith's: barred bow window with a few pieces on velvet, a heavy studded door, a guard's stool. Sign: a **gold ring**. |
+| `filigree-wigmaker` | Filigree Street | Wig and powder shop: window of wigs on wooden heads, powder-white dust on the sill, a striped pole. Sign: a **curled wig**. |
+| `cheapside-pie-shop` | Cheapside | Hot pie shop: open hatch with pies steaming on a slab, a chimney, a slate (blank), crumbs and a hopeful bench. Sign: a **pie with a bite out**. |
+| `cheapside-pawnbroker` | Cheapside | Crowded pawnshop: window jammed with clocks, boots, a trumpet and a birdcage, iron grille. Sign: **three brass balls**. |
+| `short-street-cobbler` | Short Street | Cobbler's: boots hung in rows round the door, a last and bench in the window, leather scraps. Sign: a **boot**. |
+| `short-street-barber` | Short Street | Barber and tooth-puller: a chair seen through the window, a bowl and razor strop, a jar of teeth. Sign: a **razor and comb**. |
+| `brewer-street-brewery` | Brewer Street | Small brewhouse: wide dray doors, barrels stacked on a ramp, a hoist, steam from a louvred roof. Sign: a **foaming tankard**. |
+| `brewer-street-cooperage` | Brewer Street | Cooper's yard front: half-made barrels, hoops on pegs, a shaving horse, stacked staves under a lean-to. Sign: a **barrel**. |
+| `broad-way-bank-agent` | Lower Broad Way | A money-changer's: polished stone front, small high windows, a brass grille, a strongbox being wheeled in on a trolley (no people). Sign: **scales and a coin**. |
+| `broad-way-outfitter` | Lower Broad Way | Gentlemen's outfitter: tall window with coats and hats on stands, a striped awning, a boot scraper. Sign: a **top hat and glove**. |
+| `wharfinger-chandler` | Wharfinger Street | Ship's chandler: lanterns, blocks and coils of rope hung outside, tar barrels, an anchor leaning on the wall. Sign: an **anchor**. |
+| `wharfinger-customs-shed` | Wharfinger Street | Customs shed: long low weatherboard, a counter window with a brass scale, stacked crates with chalk marks (marks only, no words), a flagpole with a plain pennant. Sign: a **key over waves**. |
+| `sheer-street-laundry` | Sheer Street | Steam laundry: washing lines on the roof, coppers boiling in a side yard, baskets of linen, steamed windows. Sign: a **washtub**. |
+| `sheer-street-pawn-tailor` | Sheer Street | Second-hand tailor: racks of coats on the pavement side, a dummy in the window, a pressing iron on a stand. Sign: **scissors**. |
+| `yard-coffee-stall-house` | Pseudopolis Yard | All-night coffee house used by the Watch: a serving hatch with an urn, mugs on hooks, a bench, a lantern always lit. Sign: a **mug with a badge-shaped handle**. |
+| `yard-theatrical-costumier` | Pseudopolis Yard | Costumier to the Opera: window of masks, a helmet with horns, a swan's wing, sequins. Sign: a **mask and a feather**. |
+
+## Job 2: redraw the walking rows of the eight street people
+
+The eight sheets from issue #132 (`wizard`, `student-wizard`, `docker`, `drover`, `clerk-woman`, `seamstress`, `watchman-beat`, `nobleman` in `art-review/characters-v2/`) are the right size and their idle rows are good, but **their walk rows barely differ from the idle rows: the feet shuffle and nothing else moves, so they slide along the street.** They are not in the game for that reason.
+
+Replace the same eight files (same names, same folder, same 1920 × 896 sheet, 6 × 2 cells of 320 × 448). Keep row 1 (idle) exactly as it is. **Redraw row 2 as a real six-frame walk cycle**, matching `art-review/characters-v2/sergeant-colon.webp` row 2 for how much moves:
+
+- frame 1 contact (right foot forward, heel down), 2 down, 3 passing, 4 contact (left foot forward), 5 down, 6 passing;
+- the **legs clearly swap** between frames 1 and 4, knees bend, the body bobs about 6 px, arms or whatever is carried swing opposite the legs, skirts and robes swing with the stride;
+- feet stay on the same ground line as the idle row (lowest pixel at y = 428 in each cell), figure centred the same way, facing down-right like the template.
+
+## Check before each PR
+
+Canvas sizes and the front-corner pixel exactly as stated. Day and `-lights` files line up pixel for pixel, and every building has lit windows. Walk rows: frames 1 and 4 must look clearly different from each other and from the idle row. No letters, no people on buildings, nothing clipped.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

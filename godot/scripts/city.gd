@@ -223,6 +223,8 @@ func _part_files(id: String) -> Array:
 		paths[t["file"]] = true
 	for sp in d["sprites"]:
 		paths[sp["tex"]] = true
+		if sp.has("glow"):
+			paths[sp["glow"]] = true
 	return paths.keys()
 
 
@@ -388,12 +390,34 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 		holder.position = Vector2(dst[0], sort_y)
 		s.position = Vector2(0, dst[1] - sort_y)
 		holder.add_child(s)
+		if sp.has("glow"):
+			# Its windows and lanterns, painted on a sheet of their own: lit as night comes on.
+			var lit: Texture2D = _picture(id, sp["glow"])
+			if lit != null:
+				var g := Sprite2D.new()
+				g.texture = lit
+				g.centered = false
+				g.scale = Vector2(dst[2] / maxf(1.0, float(lit.get_width())), dst[3] / maxf(1.0, float(lit.get_height())))
+				g.position = s.position
+				if _glow_mat == null:
+					_glow_mat = CanvasItemMaterial.new()
+					_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+				g.material = _glow_mat
+				var n := night_amount()
+				g.modulate = Color(1.5, 1.3, 1.0, n)
+				g.visible = n > 0.02
+				holder.add_child(g)
+				window_glows.append(g)
 		actors.add_child(holder)
 		node = holder
 		if dst[3] > 70:
 			entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
 			tall.append(entry)
 	sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry}
+
+
+static var _glow_mat: CanvasItemMaterial
+var window_glows: Array = []     # the lit-window sheets of the landmark buildings in view
 
 
 func _is_deck(dst: Array) -> bool:
@@ -2376,6 +2400,13 @@ func _apply_light() -> void:
 		# The shader does the dark; keep only a warm cast at dusk here.
 		shade.color = Color.WHITE.lerp(dusk, minf(n * 2.0, 1.0) * (1.0 - maxf(n * 2.0 - 1.0, 0.0)))
 	shade.color = Color(shade.color.r * district_tint.r, shade.color.g * district_tint.g, shade.color.b * district_tint.b)
+	var still: Array = []
+	for g in window_glows:
+		if is_instance_valid(g):
+			(g as Sprite2D).modulate.a = n
+			(g as Sprite2D).visible = n > 0.02
+			still.append(g)
+	window_glows = still
 	glow_layer.visible = n > 0.02
 	for c in glow_layer.get_children():
 		(c as CanvasItem).modulate.a = n

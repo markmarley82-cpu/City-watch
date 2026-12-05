@@ -40,7 +40,11 @@
      162
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "young-citizen",
+    "townswoman"
+   ]
   },
   {
    "name": "Cheapside",
@@ -90,8 +94,7 @@
    "reach": 4,
    "folk": [
     "fish-vendor",
-    "urchin",
-    "fish-vendor"
+    "urchin"
    ]
   },
   {
@@ -123,8 +126,7 @@
    "reach": 4,
    "folk": [
     "townswoman",
-    "igor",
-    "p3_human_02"
+    "igor"
    ]
   },
   {
@@ -214,7 +216,11 @@
      67
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "igor"
+   ]
   },
   {
    "name": "Holofernes Street",
@@ -256,7 +262,11 @@
      158
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "young-citizen",
+    "townswoman"
+   ]
   },
   {
    "name": "Misbegot Bridge",
@@ -287,8 +297,7 @@
    "reach": 3,
    "folk": [
     "townswoman",
-    "igor",
-    "p3_human_02"
+    "igor"
    ]
   },
   {
@@ -320,8 +329,7 @@
    "reach": 4,
    "folk": [
     "townswoman",
-    "igor",
-    "p3_human_02"
+    "igor"
    ]
   },
   {
@@ -392,7 +400,11 @@
      118
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "young-citizen",
+    "townswoman"
+   ]
   },
   {
    "name": "Sator Square",
@@ -408,9 +420,7 @@
    ],
    "reach": 5,
    "folk": [
-    "scholar",
-    "scholar",
-    "young-citizen"
+    "scholar"
    ]
   },
   {
@@ -427,10 +437,8 @@
    ],
    "reach": 4,
    "folk": [
-    "urchin",
-    "goblin",
     "tavern-worker",
-    "troll"
+    "urchin"
    ]
   },
   {
@@ -467,8 +475,7 @@
    "reach": 4,
    "folk": [
     "opening-clerk",
-    "scholar",
-    "opening-clerk"
+    "scholar"
    ]
   },
   {
@@ -524,7 +531,6 @@
    "reach": 4,
    "folk": [
     "farmer",
-    "farmer",
     "produce-vendor"
    ]
   },
@@ -540,7 +546,11 @@
      112
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "igor"
+   ]
   },
   {
    "name": "The Docks",
@@ -557,8 +567,7 @@
    "reach": 5,
    "folk": [
     "fish-vendor",
-    "urchin",
-    "fish-vendor"
+    "urchin"
    ]
   },
   {
@@ -635,7 +644,11 @@
      239
     ]
    ],
-   "reach": 4
+   "reach": 4,
+   "folk": [
+    "young-citizen",
+    "townswoman"
+   ]
   },
   {
    "name": "Wharfinger Street",
@@ -652,8 +665,7 @@
    "reach": 4,
    "folk": [
     "fish-vendor",
-    "urchin",
-    "fish-vendor"
+    "urchin"
    ]
   },
   {

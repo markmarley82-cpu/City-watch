@@ -240,6 +240,15 @@
    "walks": false,
    "wide": 176
   },
+  "clerk-woman": {
+   "foot": [
+    145,
+    425
+   ],
+   "visible": 315,
+   "walks": true,
+   "wide": 160
+  },
   "cobbler": {
    "foot": [
     159,
@@ -312,6 +321,15 @@
    "walks": false,
    "wide": 162
   },
+  "docker": {
+   "foot": [
+    148,
+    425
+   ],
+   "visible": 338,
+   "walks": true,
+   "wide": 203
+  },
   "drawings-man": {
    "foot": [
     137,
@@ -329,6 +347,15 @@
    "visible": 340,
    "walks": true,
    "wide": 199
+  },
+  "drover": {
+   "foot": [
+    148,
+    425
+   ],
+   "visible": 334,
+   "walks": true,
+   "wide": 173
   },
   "dwarf": {
    "foot": [
@@ -617,6 +644,15 @@
    "visible": 340,
    "walks": false,
    "wide": 135
+  },
+  "nobleman": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 358,
+   "walks": true,
+   "wide": 162
   },
   "old-crypt": {
    "foot": [
@@ -1005,6 +1041,15 @@
    "walks": true,
    "wide": 178
   },
+  "seamstress": {
+   "foot": [
+    154,
+    425
+   ],
+   "visible": 310,
+   "walks": true,
+   "wide": 175
+  },
   "sergeant-colon": {
    "foot": [
     139,
@@ -1085,6 +1130,15 @@
    "visible": 340,
    "walks": true,
    "wide": 188
+  },
+  "student-wizard": {
+   "foot": [
+    149,
+    425
+   ],
+   "visible": 330,
+   "walks": true,
+   "wide": 134
   },
   "tavern-worker": {
    "foot": [
@@ -1184,6 +1238,24 @@
    "visible": 340,
    "walks": true,
    "wide": 148
+  },
+  "watchman-beat": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 351,
+   "walks": true,
+   "wide": 191
+  },
+  "wizard": {
+   "foot": [
+    147,
+    425
+   ],
+   "visible": 350,
+   "walks": true,
+   "wide": 213
   },
   "worried-mother": {
    "foot": [

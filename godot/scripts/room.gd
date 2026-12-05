@@ -87,6 +87,14 @@ func build(room: Dictionary) -> void:
 		front.texture = load(room["front"])
 		front.centered = false
 		front.z_index = 60
+		if room.has("front_depth"):
+			# ...and it knows how deep into the room each piece stands, so it only hides whoever is behind it.
+			front_mat = ShaderMaterial.new()
+			front_mat.shader = load("res://shaders/room_front.gdshader")
+			front_mat.set_shader_parameter("depth_map", load(room["front_depth"]))
+			front.material = front_mat
+			if room.has("npc") and room["npc"].has("position") and (not room["npc"].get("optional", false) or ResourceLoader.exists(str(room["npc"]["image"]))):
+				_front_body(1, _px(room["npc"]["position"]))
 		add_child(front)
 	_add_hotspots(room["hotspots"])
 	_build_grid()
@@ -274,6 +282,17 @@ func _px(v) -> Vector2:
 
 
 var walk_mask: Image       # for rooms painted with a floor plan: white where you can stand
+var front_mat: ShaderMaterial
+
+
+func _front_body(slot: int, feet: Vector2) -> void:
+	## Tell the front layer where somebody stands, so pieces behind them do not cover them.
+	if front_mat == null:
+		return
+	var half := human_height * 0.36
+	var box := Vector4((feet.x - half) / W, (feet.y - human_height * 1.12) / H, (feet.x + half) / W, (feet.y + 8.0) / H)
+	front_mat.set_shader_parameter("body%d" % slot, box)
+	front_mat.set_shader_parameter("feet%d" % slot, feet.y / H)
 
 
 func _inside(q: Vector2) -> bool:
@@ -391,6 +410,7 @@ func _smooth(start: Vector2, points: Array) -> Array:
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
 	_follow_camera()
+	_front_body(0, player.position)
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
 			_close_dialogue()

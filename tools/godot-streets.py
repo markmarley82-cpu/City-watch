@@ -32,13 +32,15 @@ extra = [('Gleam Street', [[24, 209], [48, 209]], 3), ('Elm Street', [[86, 247],
 for n, line, reach in extra: out[n] = {'name': n, 'line': line, 'reach': reach}
 FOLK = [(('Treacle', 'Gleam', 'Cable', 'Whirligig'), ['dwarf', 'dwarf', 'troll', 'dwarf']),
         (('Artificers',), ['dwarf', 'young-citizen', 'p3_human_01']),
-        (('Bookkeepers', 'Pleaders', 'Audit'), ['opening-clerk', 'scholar', 'opening-clerk']),
-        (('Sator', 'Alchemists', 'University'), ['scholar', 'scholar', 'young-citizen']),
-        (('Wharfinger', 'Docks', 'Dimwell'), ['fish-vendor', 'urchin', 'fish-vendor']),
-        (('Cattle', 'Shambles', 'Chittling'), ['farmer', 'farmer', 'produce-vendor']),
-        (('Elm', 'Shades', 'Sheer'), ['urchin', 'goblin', 'tavern-worker', 'troll']),
-        (('Park Lane', 'Scoone', 'Morphic', 'King', 'Edgeway'), ['townswoman', 'igor', 'p3_human_02']),
+        (('Bookkeepers', 'Pleaders', 'Audit'), ['opening-clerk', 'scholar']),
+        (('Sator', 'Alchemists', 'University'), ['scholar']),
+        (('Wharfinger', 'Docks', 'Dimwell'), ['fish-vendor', 'urchin']),
+        (('Cattle', 'Shambles', 'Chittling'), ['farmer', 'produce-vendor']),
+        (('Elm', 'Shades'), ['urchin', 'goblin', 'tavern-worker', 'troll']),
+        (('Sheer',), ['tavern-worker', 'urchin']),
+        (('Park Lane', 'Scoone', 'Morphic', 'King', 'Edgeway', 'Hide Park', 'The Cut'), ['townswoman', 'igor']),
         (('Small Gods',), ['townswoman', 'scholar', 'produce-vendor']),
+        (('Pseudopolis', 'Broad Way', 'Salis', 'Brewer'), ['young-citizen', 'townswoman']),
         (('Short', 'Filigree', 'Cheapside'), ['tavern-worker', 'produce-vendor', 'young-citizen'])]
 for s in out.values():
     for keys, folk in FOLK:
