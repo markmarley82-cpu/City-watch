@@ -538,6 +538,7 @@ func _move_far_people() -> void:
 				p["wait"] = randf_range(0.5, 3.0)
 				p.erase("errand")
 				p["inside"] = 0.0
+				_dress_person(p, _street_folk_for(c))
 				break
 
 
@@ -2374,6 +2375,7 @@ func _apply_light() -> void:
 	if fancy_light:
 		# The shader does the dark; keep only a warm cast at dusk here.
 		shade.color = Color.WHITE.lerp(dusk, minf(n * 2.0, 1.0) * (1.0 - maxf(n * 2.0 - 1.0, 0.0)))
+	shade.color = Color(shade.color.r * district_tint.r, shade.color.g * district_tint.g, shade.color.b * district_tint.b)
 	glow_layer.visible = n > 0.02
 	for c in glow_layer.get_children():
 		(c as CanvasItem).modulate.a = n
@@ -2416,6 +2418,7 @@ func _tick_clock(delta: float) -> void:
 		_tick_spot_choice(delta)
 		_move_walkers(delta)
 		_tick_landmarks()
+		_tick_street(delta)
 		_last_pos = player.position
 	var gg = _game()
 	if gg != null and gg.active() != null and not talking():
@@ -5128,6 +5131,120 @@ func _world_tag(at: Vector2, text: String) -> Node2D:
 	add_child(n)
 	incident_tags.append(n)
 	return n
+
+
+var street_list: Array = []        # the named streets: {name, line: [Vector2i], reach, folk}
+var street := ""                   # the street you are standing on, or ""
+var _street_seen := ""
+var _street_for := 0.0
+var _street_check := 0.0
+var street_caption: Label
+var district_tint := Color.WHITE
+## How the light sits in each kind of district: smoke in the rough ones, clean air in the grand.
+const MOOD_TINTS := {"rough": Color(0.9, 0.88, 0.84), "plain": Color(0.97, 0.96, 0.94), "grand": Color(1.0, 1.0, 1.0)}
+
+
+func _street_at(c: Vector2i, wider := 0.0) -> Dictionary:
+	var best := {}
+	var best_gap := 1e9
+	for s in street_list:
+		var line: Array = s["line"]
+		for i in line.size() - 1:
+			var a := Vector2(line[i])
+			var b := Vector2(line[i + 1])
+			var t := clampf((Vector2(c) - a).dot(b - a) / maxf(1.0, (b - a).length_squared()), 0.0, 1.0)
+			var gap := (Vector2(c) - a.lerp(b, t)).length()
+			if gap <= float(s["reach"]) + wider and gap < best_gap:
+				best_gap = gap
+				best = s
+	return best
+
+
+func _tick_street(delta: float) -> void:
+	## Which named street you are on. Its name comes up as you turn into it, the folk about
+	## are the folk who belong there, and the light changes with the kind of district.
+	if street_list.is_empty() and _street_check >= 0.0:
+		_street_check = -1.0
+		var path := "res://data/streets.json"
+		if FileAccess.file_exists(path):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				for s in parsed.get("streets", []):
+					var line: Array = []
+					for p in s["line"]:
+						line.append(Vector2i(int(p[0]), int(p[1])))
+					street_list.append({"name": str(s["name"]), "line": line, "reach": float(s.get("reach", 4)), "folk": s.get("folk", [])})
+					for extra in s.get("more", []):
+						var line2: Array = []
+						for p in extra:
+							line2.append(Vector2i(int(p[0]), int(p[1])))
+						street_list.append({"name": str(s["name"]), "line": line2, "reach": float(s.get("reach", 4)), "folk": s.get("folk", [])})
+	var want: Color = MOOD_TINTS.get(mood(), Color.WHITE)
+	if not district_tint.is_equal_approx(want):
+		district_tint = district_tint.lerp(want, minf(1.0, delta * 0.6))
+		if absf(district_tint.r - want.r) < 0.004:
+			district_tint = want
+		_apply_light()
+	if street_caption != null and street_caption.modulate.a > 0.0 and _street_for > 3.2:
+		street_caption.modulate.a = maxf(0.0, street_caption.modulate.a - delta * 0.9)
+	_street_for += delta
+	_street_check += delta if _street_check >= 0.0 else 0.0
+	if _street_check < 0.0:
+		_street_check = 0.0
+	if _street_check < 0.35:
+		return
+	_street_check = 0.0
+	var found := _street_at(to_cell(player.position))
+	var name: String = found.get("name", "")
+	if name != _street_seen:
+		_street_seen = name
+		_street_for = 0.0
+		return
+	# Only once you have been on it a moment, so cutting a corner does not flash a name.
+	if name == street or _street_for < 0.7:
+		return
+	street = name
+	if name == "":
+		return
+	if street_caption == null:
+		street_caption = Label.new()
+		street_caption.add_theme_font_override("font", load("res://scripts/ui.gd").serif())
+		street_caption.add_theme_font_size_override("font_size", 34)
+		street_caption.add_theme_color_override("font_color", Color("fff1c9"))
+		street_caption.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.9))
+		street_caption.add_theme_constant_override("outline_size", 8)
+		street_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		street_caption.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		street_caption.offset_top = 96
+		street_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui.get_child(0).add_child(street_caption)
+	street_caption.text = name
+	street_caption.modulate.a = 1.0
+	_street_for = 0.8
+
+
+func _street_folk_for(c: Vector2i) -> String:
+	## Somebody who belongs on the street at this square, or "" for anyone.
+	var s := _street_at(c, 9.0)
+	var folk: Array = s.get("folk", [])
+	return str(folk[randi() % folk.size()]) if not folk.is_empty() and randf() < 0.7 else ""
+
+
+func _dress_person(p: Dictionary, id: String) -> void:
+	## Turn a passer-by into one of the street's own (only ever done out of sight).
+	if id == "" or str(p["info"]["id"]) == id or p["info"].get("one", false):
+		return
+	var P = load("res://scripts/street_people.gd")
+	for info in P.PEOPLE:
+		if str(info["id"]) == id and not info.get("one", false):
+			var spr: AnimatedSprite2D = p["sprite"]
+			spr.sprite_frames = P.frames_for(info)
+			spr.offset = -(info["foot"] as Vector2)
+			var k: float = info["height"] / info["visible"]
+			spr.scale = Vector2(k, k)
+			spr.play("idle")
+			p["info"] = info
+			return
 
 
 var landmark_list: Array = []      # the named buildings: {label, pos, tag}

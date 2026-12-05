@@ -1,0 +1,680 @@
+{
+ "streets": [
+  {
+   "name": "Body Street",
+   "line": [
+    [
+     140,
+     84
+    ],
+    [
+     123,
+     59
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Brass Bridge",
+   "line": [
+    [
+     136,
+     164
+    ],
+    [
+     136,
+     195
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Brewer Street",
+   "line": [
+    [
+     115,
+     165
+    ],
+    [
+     104,
+     162
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Cheapside",
+   "line": [
+    [
+     101,
+     216
+    ],
+    [
+     108,
+     239
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "tavern-worker",
+    "produce-vendor",
+    "young-citizen"
+   ]
+  },
+  {
+   "name": "Contract Bridge",
+   "line": [
+    [
+     104,
+     162
+    ],
+    [
+     104,
+     195
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Dimwell Street",
+   "line": [
+    [
+     74,
+     68
+    ],
+    [
+     39,
+     113
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "fish-vendor",
+    "urchin",
+    "fish-vendor"
+   ]
+  },
+  {
+   "name": "Don't Look Back Lane",
+   "line": [
+    [
+     143,
+     124
+    ],
+    [
+     146,
+     117
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Edgeway Road",
+   "line": [
+    [
+     95,
+     41
+    ],
+    [
+     84,
+     15
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "igor",
+    "p3_human_02"
+   ]
+  },
+  {
+   "name": "Elm Street",
+   "line": [
+    [
+     86,
+     247
+    ],
+    [
+     94,
+     247
+    ]
+   ],
+   "reach": 3,
+   "folk": [
+    "urchin",
+    "goblin",
+    "tavern-worker",
+    "troll"
+   ]
+  },
+  {
+   "name": "Filigree Street",
+   "line": [
+    [
+     108,
+     239
+    ],
+    [
+     143,
+     239
+    ]
+   ],
+   "reach": 4,
+   "more": [
+    [
+     [
+      108,
+      239
+     ],
+     [
+      113,
+      256
+     ]
+    ]
+   ],
+   "folk": [
+    "tavern-worker",
+    "produce-vendor",
+    "young-citizen"
+   ]
+  },
+  {
+   "name": "Gleam Street",
+   "line": [
+    [
+     24,
+     209
+    ],
+    [
+     48,
+     209
+    ]
+   ],
+   "reach": 3,
+   "folk": [
+    "dwarf",
+    "dwarf",
+    "troll",
+    "dwarf"
+   ]
+  },
+  {
+   "name": "Hide Park",
+   "line": [
+    [
+     149,
+     49
+    ],
+    [
+     117,
+     55
+    ],
+    [
+     108,
+     67
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Holofernes Street",
+   "line": [
+    [
+     137,
+     154
+    ],
+    [
+     151,
+     156
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Hubwards Gate",
+   "line": [
+    [
+     168,
+     319
+    ],
+    [
+     156,
+     270
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Lower Broad Way",
+   "line": [
+    [
+     136,
+     164
+    ],
+    [
+     129,
+     158
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Misbegot Bridge",
+   "line": [
+    [
+     34,
+     150
+    ],
+    [
+     34,
+     197
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Morphic Street",
+   "line": [
+    [
+     90,
+     68
+    ],
+    [
+     98,
+     68
+    ]
+   ],
+   "reach": 3,
+   "folk": [
+    "townswoman",
+    "igor",
+    "p3_human_02"
+   ]
+  },
+  {
+   "name": "New Bridge",
+   "line": [
+    [
+     156,
+     162
+    ],
+    [
+     156,
+     194
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Park Lane",
+   "line": [
+    [
+     108,
+     67
+    ],
+    [
+     95,
+     41
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "igor",
+    "p3_human_02"
+   ]
+  },
+  {
+   "name": "Plaza of Broken Moons",
+   "line": [
+    [
+     124,
+     301
+    ],
+    [
+     131,
+     254
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Polestaff Lane",
+   "line": [
+    [
+     137,
+     135
+    ],
+    [
+     143,
+     124
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Pon's Bridge",
+   "line": [
+    [
+     83,
+     164
+    ],
+    [
+     83,
+     196
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Quilldaisy Street",
+   "line": [
+    [
+     113,
+     154
+    ],
+    [
+     94,
+     157
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Salis Street",
+   "line": [
+    [
+     113,
+     132
+    ],
+    [
+     113,
+     118
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Sator Square",
+   "line": [
+    [
+     186,
+     246
+    ],
+    [
+     194,
+     246
+    ]
+   ],
+   "reach": 5,
+   "folk": [
+    "scholar",
+    "scholar",
+    "young-citizen"
+   ]
+  },
+  {
+   "name": "Sheer Street",
+   "line": [
+    [
+     83,
+     196
+    ],
+    [
+     86,
+     220
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "urchin",
+    "goblin",
+    "tavern-worker",
+    "troll"
+   ]
+  },
+  {
+   "name": "Short Street",
+   "line": [
+    [
+     113,
+     256
+    ],
+    [
+     118,
+     277
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "tavern-worker",
+    "produce-vendor",
+    "young-citizen"
+   ]
+  },
+  {
+   "name": "Street of Bookkeepers",
+   "line": [
+    [
+     103,
+     287
+    ],
+    [
+     101,
+     267
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "opening-clerk",
+    "scholar",
+    "opening-clerk"
+   ]
+  },
+  {
+   "name": "Street of Cunning Artificers",
+   "line": [
+    [
+     103,
+     287
+    ],
+    [
+     96,
+     307
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "dwarf",
+    "young-citizen",
+    "p3_human_01"
+   ]
+  },
+  {
+   "name": "Street of Small Gods",
+   "line": [
+    [
+     118,
+     277
+    ],
+    [
+     103,
+     287
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "townswoman",
+    "scholar",
+    "produce-vendor"
+   ]
+  },
+  {
+   "name": "The Cattle Market",
+   "line": [
+    [
+     71,
+     256
+    ],
+    [
+     60,
+     270
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "farmer",
+    "farmer",
+    "produce-vendor"
+   ]
+  },
+  {
+   "name": "The Cut",
+   "line": [
+    [
+     113,
+     118
+    ],
+    [
+     113,
+     112
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "The Docks",
+   "line": [
+    [
+     24,
+     236
+    ],
+    [
+     42,
+     246
+    ]
+   ],
+   "reach": 5,
+   "folk": [
+    "fish-vendor",
+    "urchin",
+    "fish-vendor"
+   ]
+  },
+  {
+   "name": "The Shades",
+   "line": [
+    [
+     82,
+     250
+    ],
+    [
+     102,
+     260
+    ],
+    [
+     112,
+     254
+    ],
+    [
+     108,
+     239
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "urchin",
+    "goblin",
+    "tavern-worker",
+    "troll"
+   ]
+  },
+  {
+   "name": "Three Lamps Lane",
+   "line": [
+    [
+     101,
+     267
+    ],
+    [
+     113,
+     256
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Treacle Mine Road",
+   "line": [
+    [
+     34,
+     197
+    ],
+    [
+     52,
+     225
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "dwarf",
+    "dwarf",
+    "troll",
+    "dwarf"
+   ]
+  },
+  {
+   "name": "Upper Broad Way",
+   "line": [
+    [
+     156,
+     270
+    ],
+    [
+     143,
+     239
+    ]
+   ],
+   "reach": 4
+  },
+  {
+   "name": "Wharfinger Street",
+   "line": [
+    [
+     39,
+     113
+    ],
+    [
+     34,
+     150
+    ]
+   ],
+   "reach": 4,
+   "folk": [
+    "fish-vendor",
+    "urchin",
+    "fish-vendor"
+   ]
+  },
+  {
+   "name": "Whirligig Alley",
+   "line": [
+    [
+     48,
+     254
+    ],
+    [
+     54,
+     254
+    ]
+   ],
+   "reach": 3,
+   "folk": [
+    "dwarf",
+    "dwarf",
+    "troll",
+    "dwarf"
+   ]
+  }
+ ]
+}

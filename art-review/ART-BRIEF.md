@@ -76,3 +76,40 @@ Row 2: pillar post box · small clacks relay pole with four shutters · stack of
 Sizes exactly as stated. Rooms match the cooper template's floor and door. Character walk rows really step. No letters, nothing clipped.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+
+# Also open: issue #127, ground patches and shopfronts
+
+**Art only. No code.** Period: the *Snuff* era. No lettering anywhere. Do this **after issue #125**. One pull request per job.
+
+These make each street look like itself underfoot and along its walls.
+
+## Job 1: one sheet of ground patches
+
+`art-review/landmarks-v2/street-ground-sheet.webp`: **2048 × 1024**, grid **4 columns × 2 rows of 512 px cells**, transparent.
+
+Each cell holds one **flat patch lying on the ground**, seen in the city's 2:1 isometric view: a soft-edged diamond about **440 px wide and 220 px tall**, centred in the cell, **edges feathered to nothing over the last 40 px** so it melts into any cobbles. Nothing standing up, no shadows of objects, no hard outline. Painted to sit on the game's brown-grey cobbles (see any file in `godot/assets/city/centre/`).
+
+Row 1: trampled straw and sawdust (cattle market) · coal dust and cinders (Treacle Mine Road) · wet mud with two cart ruts (the Shades) · a shallow puddle reflecting sky
+Row 2: fish scales, brine and a few shells (docks) · wood shavings and brass filings (Artificers) · torn paper, ink spots and a dropped quill (Bookkeepers) · fallen lilac petals (Small Gods)
+
+## Job 2: eight plain shopfronts, two for each of four streets
+
+Exactly the same rules as the landmark batches (`art-review/landmarks-v1/BRIEF.md`): one building per file, transparent, 2:1 isometric at 2× (cell diamond 112 × 56), light from upper left, **class S: footprint 4×4, canvas 576 × 960, front corner of the foundation at (288, 896)**, door on the left-front wall, one picture sign at the front corner, plus a `-lights` file. Keep the picture low in front, taller at the back.
+
+Folder `art-review/landmarks-v2/`.
+
+| File name | Street | What it is |
+|---|---|---|
+| `artificers-clockmaker` | Street of Cunning Artificers | Narrow shop, window full of clock faces, a big clock over the door (no numerals, just marks). Sign: a **pendulum**. |
+| `artificers-instrument-maker` | Street of Cunning Artificers | Workshop with fiddles and a harp in the window, wood stacked to season under a lean-to. Sign: a **fiddle**. |
+| `bookkeepers-counting-house` | Street of Bookkeepers | Sober grey stone, tall narrow windows, iron grilles, a brass plate (blank), a clerk's lamp in every window. Sign: **stacked coins**. |
+| `bookkeepers-law-stationer` | Street of Bookkeepers | Dark green shopfront, window of ledgers, ribbon-tied deeds and sealing wax. Sign: a **quill through a scroll**. |
+| `treacle-dwarf-ironmonger` | Treacle Mine Road | Low stone shop, dwarf-height door, racks of picks, shovels and pans outside, a grindstone. Sign: a **crossed pick and shovel**. |
+| `treacle-dwarf-bakery` | Treacle Mine Road | Low stone bakery, a forge-like oven chimney, loaves like boulders on a slab, an anvil used as a counter. Sign: a **loaf on an anvil**. |
+| `docks-net-loft` | The docks | Tall tarred timber loft, nets hung from the upper door on a hoist, floats and coils of rope. Sign: a **net float**. |
+| `docks-smokehouse` | The docks | Squat brick smokehouse with a tall smoking chimney, racks of split fish under an awning, barrels. Sign: a **fish on a hook**. |
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
