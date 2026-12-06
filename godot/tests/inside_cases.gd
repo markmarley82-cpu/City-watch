@@ -56,6 +56,18 @@ func _initialize() -> void:
 			room.player.position = room._px(spot["stand"])
 			for i in 4: await process_frame
 			var prompt := str(room.prompt.text)
+			var need := str(lead["scene"].get("needs", ""))
+			if need != "":
+				# Empty-handed first: the lead must stay open and say what it wants.
+				game.state["kit"] = {}
+				room._use(spot)
+				for i in 3: await process_frame
+				var stuck: bool = not game.active()["done"].has(lead["scene"]["id"]) and str(room.dialogue_text.text).contains("You need")
+				print("  ", kase["id"], " ", lead["scene"]["id"], " needs ", need, ": without it ", "held back ok" if stuck else "FAIL")
+				if not stuck:
+					fails += 1
+				room._close_dialogue()
+				game.state["kit"] = {need: 1}
 			room._use(spot)
 			for i in 3: await process_frame
 			if dir != "" and steps == 0:

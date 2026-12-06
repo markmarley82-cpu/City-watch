@@ -36,6 +36,14 @@ PLACES = {
     'in-io': inside('temple-of-blind-io', 'the Temple of Blind Io'),
     'in-relics': inside('small-gods-relic-shop', 'the relic shop, Street of Small Gods'),
     'in-museum': inside('dwarf-bread-museum', 'the Dwarf Bread Museum'),
+    'in-sanctuary': inside('dragon-sanctuary', 'the Sunshine Sanctuary for Sick Dragons'),
+    'in-ramkin': inside('ramkin-house', 'Ramkin House'),
+    'in-apothecary': inside('body-street-apothecary', 'the apothecary, Body Street'),
+    'in-artmuseum': inside('royal-art-museum', 'the Royal Art Museum'),
+    'in-engraver': inside('holofernes-engraver', 'the engraver, Holofernes Street'),
+    'in-stationer': inside('upper-broad-way-stationer', 'the stationer, Upper Broad Way'),
+    'in-goldsmith': inside('filigree-goldsmith', 'the goldsmith, Filigree Street'),
+    'in-ragbone': inside('shades-rag-and-bone', 'the rag-and-bone store, the Shades'),
 }
 
 
@@ -48,10 +56,14 @@ def filing(title, prompt, wrong, partial, full):
                 {'id': 'full', 'label': full[0], 'requires': full[1], 'outcome': 'full', 'merit': 8, 'coins': 3, 'summary': full[2], 'reply': full[3]}]}
 
 
-def scene(id, place, label, title, speaker, text, gives, requires=None):
+def scene(id, place, label, title, speaker, text, gives, requires=None, spot=None, needs=None, without=None):
+    """needs: a thing from the shops you must be carrying for this lead (a pint is drunk, the rest are kept);
+    without: what happens when you try it empty-handed. spot: which thing in the room, if not the keeper."""
     s = {'id': id, 'place': place, 'label': label, 'title': title, 'text': text, 'gives': gives}
     if speaker: s['speaker'] = speaker
     if requires: s['requires'] = requires
+    if spot is not None: s['spot'] = spot
+    if needs: s['needs'] = needs; s['without'] = without; s['optional'] = True   # you can still file what you have without it
     return s
 
 
@@ -146,10 +158,56 @@ CASES = [
       ('The relic shop stole the temple’s Stone', '“The temple’s still got its Stone, you saw it,” says Colon. “You can’t steal a thing that’s sat on its cushion.”'),
       ('The stone on sale carries a museum label: it is an exhibit, not a relic', ['stone', 'three'], 'Stone for sale identified as museum property.', '“So the one in the shop’s off a shelf.” Colon nods. “Take it back to the museum, then. And the temple’s one? No, don’t tell me yet.”'),
       ('Both are dwarf battle scones: the museum’s was borrowed by a priest and sold on, and goes back', ['stone', 'three', 'scone'], 'Museum scone recovered from the relic shop; the temple’s Stone is the same kind of thing and stays where it is.', '“They’ve been praying to a scone for sixty years.” Colon lowers his voice. “We’ll not write that part down. Museum gets theirs back, temple keeps theirs, and everybody carries on believing what they like. That’s religion, that is.”'))},
+ {'id': 'CW-IN-07', 'title': 'The Smoking Basket', 'where': 'the Sunshine Sanctuary',
+  'giverLine': 'Sergeant Colon: “Her Ladyship’s dragon place is a hatchling short. Now a swamp dragon’s not a thing you steal, lad, on account of it goes off. So either somebody’s very brave or somebody’s very young. Tread careful. It’s Mister Vimes’s missus.”',
+  'brief': 'Find the missing hatchling before it explodes, and find out who carried it off.',
+  'clues': {'pen': 'The hatchling’s pen was unlatched, not forced, and it went quietly: it knew whoever lifted it. There is coal dust on the latch.',
+            'scuttle': 'In the coal cellar at Ramkin House one scuttle is scorched black down one side, and the kitchen range has not needed a match for three days.',
+            'salve': 'The apothecary sold a pot of burn salve and a pair of oven gloves to a scullery lad from Scoone Avenue, who paid in pennies and said it was for a friend.'},
+  'scenes': [
+      scene('pen', 'in-sanctuary', 'Look at the empty pen', 'One hatchling short', 'The dragon keeper', '“Latch lifted, straw not even kicked about. He went to somebody he knew, and he’s a nervous one, he hiccups.” The keeper shows you the latch. Your finger comes away black. “That’s not dragon. Dragons don’t leave coal. They leave where coal was.”', ['pen']),
+      scene('cellar', 'in-ramkin', 'Search the coal cellar', 'Down the coal hole', '', 'With the lantern lit you can see the scuttles in a row, and one of them burned black down one side as if something small had sneezed in it. Upstairs the range is glowing. Nobody, the cook says, has had to light it since Tuesday.', ['scuttle'], ['pen'], 3, 'lantern', 'The cellar door opens on a darkness you could cut into bricks. Somewhere below, something hiccups, and for an instant there is a small blue light. You are not going down there without a lantern.'),
+      scene('salve', 'in-apothecary', 'Ask who has been buying burn salve', 'For a friend', 'The apothecary', '“Burn salve? I sell it by the bucket up at the Sanctuary. But there was a lad in, kitchen whites, coal to the elbows. Wanted salve and the thickest gloves I had. Paid in pennies. Said it was for a friend who’d got a new pet.”', ['salve'], ['pen'])],
+  'file': filing('Reporting: The Smoking Basket', '“Has it gone off? Tell me it’s not gone off.”',
+      ('A thief broke into the Sanctuary for a dragon', '“Nobody breaks in for a thing that explodes when it’s upset,” says Colon. “And the latch was lifted. Think who a dragon lets pick it up.”'),
+      ('The hatchling went with somebody it knew, who had coal on their hands', ['pen'], 'Hatchling removed by someone familiar; coal dust at the pen.', '“Somebody it knew, with coal on him.” Colon chews this. “That’s half the kitchens in Ankh. Find the kitchen, lad, before the kitchen finds out the hard way.”'),
+      ('The Ramkin kitchen lad borrowed it to light the range; the hatchling is found, fat and well', ['pen', 'scuttle', 'salve'], 'Hatchling recovered from the Ramkin House coal cellar; kitchen lad cautioned.', '“Using a dragon for a firelighter.” Colon whistles. “I’ll say this, it’s enterprise. Her Ladyship’s given him a job at the Sanctuary, where he can be singed properly. No charge. Well found, and well done for taking a lamp.”'))},
+
+ {'id': 'CW-IN-08', 'title': 'The Painting That Dried Twice', 'where': 'the Royal Art Museum',
+  'giverLine': 'Sergeant Colon: “The Art Museum’s got a painting with a wet corner. Two hundred years old and it’s come up tacky. The curator says it’s a miracle or a crime and he’d like us to say which, on account of the insurance only pays for one.”',
+  'brief': 'Find out why an old painting is wet, and where the real one is.',
+  'clues': {'wet': 'The landscape on the gallery wall has fresh paint in one corner and a thumb smear in it. The frame is old; the canvas tacks are bright and new.',
+            'label': 'Copied into your notebook: the label on the back of the frame gives the canvas as an inch shorter each way than the picture now in it.',
+            'smock': 'The stationer sold a canvas cut to an odd size, and lampblack, to a thin man in a painter’s smock who works at the museum, cleaning pictures.',
+            'plate': 'The engraver was asked to cut a little brass plate with the painter’s name, “for a gift”. He kept the sketch: it matches the plate on the frame.'},
+  'scenes': [
+      scene('wall', 'in-artmuseum', 'Look closely at the wet painting', 'Tacky', 'The curator', '“It’s the Wagon Stuck in the River. It has been stuck for two centuries and it has never been damp.” You look along the frame. Old gilt, old wood, and holding the canvas in, a row of tacks as bright as new pins. In one corner the mud is still wet.', ['wet'], None, 0),
+      scene('back', 'in-artmuseum', 'Copy down the label on the back of the frame', 'The back of the picture', '', 'You write it down as it stands: maker, title, and the size of the canvas to the inch. Then you measure the picture in front of you with your pencil. It is an inch too big each way. This canvas was never made for this frame.', ['label'], ['wet'], 3, 'notebook', 'The label on the back is a thicket of faded figures, and the curator is already saying you cannot possibly lift it down. You would need to copy this out properly. You need a notebook.'),
+      scene('stationer', 'in-stationer', 'Ask who buys canvas cut to size', 'An odd size', 'The stationer', '“Canvas? I mostly sell it by the yard. But there’s the gentleman from the museum, the picture cleaner. Thin. Smock. He wanted it cut exact, and lampblack, and umber. I said, touching up? He said, in a manner of speaking.”', ['smock'], ['wet']),
+      scene('engraver', 'in-engraver', 'Ask about a small brass name plate', 'For a gift', 'The engraver', '“A name plate, antique style, scuffed a bit so it wouldn’t look new. For a gift, he said.” He turns his sketch round. It is the plate on the frame, letter for letter. “I did wonder who gives a man a name plate with somebody else’s name on.”', ['plate'], ['wet'])],
+  'file': filing('Reporting: The Painting That Dried Twice', '“Miracle or crime? The man’s waiting.”',
+      ('The painting has been stolen and sold abroad', '“Sold? You’ve not found a buyer, you’ve found a wet corner,” says Colon. “Where is it, lad? Don’t tell me where it might be.”'),
+      ('The picture on the wall is a new copy in the old frame', ['wet', 'smock'], 'Painting on display is a recent copy; original not yet found.', '“A copy. Right.” Colon rubs his chin. “So where’s the real one? Man that thin can’t have walked out with a wagon under his coat.”'),
+      ('The picture cleaner painted a copy and tacked it over the original, which is still in the frame behind it', ['wet', 'label', 'smock', 'plate'], 'Copy tacked over the original in its own frame; original recovered undamaged; cleaner detained.', '“Behind it. He hid a painting behind a painting.” Colon is impressed despite himself. “He was going to walk it out when the fuss died down. An inch, you say. Good job somebody writes things down. That’s the notebook earning its keep, that is.”'))},
+
+ {'id': 'CW-IN-09', 'title': 'The Family Silver', 'where': 'Ramkin House',
+  'giverLine': 'Sergeant Colon: “Spoons are going missing up at Ramkin House. One at a time, crested, the good ones. The butler’s too polite to say anybody’s thieving and too good at counting to say they’re not. Go and be tactful, lad. It’s the Commander’s spoons.”',
+  'brief': 'Find out where the Ramkin spoons are going, and who is taking them.',
+  'clues': {'count': 'The butler counts the silver nightly. Eleven crested spoons have gone in eleven weeks, always on the day the Sanctuary’s feed is mixed in the kitchen.',
+            'melt': 'The goldsmith was offered a crested spoon to melt, already half melted, by a man with a handcart. He would not touch it: the crest was still plain.',
+            'clinker': 'The rag-and-bone man buys the Sanctuary’s ash and clinker by the cartload. For eleven weeks he has been finding spoons in it, each one slightly swallowed.'},
+  'scenes': [
+      scene('butler', 'in-ramkin', 'Ask the butler about the spoons', 'A matter of eleven spoons', 'Willikins', '“I do not say taken, sir. I say absent.” He has a list, in a very small neat hand. Eleven spoons, eleven weeks, each on a Thursday. “Thursday is the day Cook mixes the dragons’ mash, sir. One mentions it only as a coincidence of the calendar.”', ['count']),
+      scene('goldsmith', 'in-goldsmith', 'Ask about crested silver offered for melting', 'Already half done', 'The goldsmith', '“A spoon, crested, and run like a candle at one end. He said he’d found it. I said I could see where, it had been somewhere a great deal hotter than a pocket.” He would not buy it. “A fellow with a handcart. He smelled of cinders.”', ['melt'], ['count']),
+      scene('ragbone', 'in-ragbone', 'Stand the rag-and-bone man a pint and ask about spoons', 'What comes out with the ashes', 'The rag-and-bone man', 'The pint goes down and the story comes up. “I has the clinker off the dragon place. Good clinker. And every week, in among it, there’s a spoon. Gone a bit soft, like. I never took ’em off nobody, officer. Them dragons was done with ’em.” He has ten in a sack. He is honestly proud of them.', ['clinker'], ['count'], None, 'pint', '“Spoons?” The rag-and-bone man looks at the rafters, the floor and the door. “Couldn’t say. Dry work, remembering.” He looks at your empty hands with meaning. He would remember better with a pint in front of him.')],
+  'file': filing('Reporting: The Family Silver', '“Please tell me it’s not one of the staff.”',
+      ('The butler has been stealing the silver', '“Willikins?” Colon goes pale. “You go and say that to him, lad, and I’ll hold your helmet. He’s the one that counted.”'),
+      ('The spoons leave the house on the days the dragon mash is mixed', ['count', 'melt'], 'Spoons lost on feed-mixing days; one offered for melting; route not shown.', '“Thursdays, and they come out melted.” Colon looks unhappy. “I can see where this is going and I don’t like to say it in front of a spoon. Find me where they end up.”'),
+      ('Nobody stole them: Cook stirs the dragon mash with the good spoons and the dragons swallow them', ['count', 'melt', 'clinker'], 'No theft. Spoons eaten with the dragon feed and recovered from the Sanctuary clinker, somewhat melted.', '“Eaten.” Colon closes his eyes. “Stirred in with the mash and eaten by dragons, and they’ve come out the other end in the ashes.” He opens them. “Ten back and a wooden spoon for Cook. I’ll let you tell Mister Vimes what his spoons have been through. Money well spent on that pint.”'))},
 ]
 
 # The evidence picture for each case: its cell on assets/ui/case-evidence.webp.
-for i, c in enumerate(CASES):
+for i, c in enumerate(CASES[:6]):
     c['picture'] = i
 data['places'] = {k: v for k, v in data['places'].items() if not k.startswith('in-')}
 data['places'].update(PLACES)

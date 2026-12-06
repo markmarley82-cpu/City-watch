@@ -325,6 +325,16 @@ func _case_at(spot: Dictionary):
 
 func _case_scene(lead: Dictionary) -> void:
 	var game = get_tree().root.get_node_or_null("Game")
+	var Wares = load("res://scripts/wares.gd")
+	var need := str(lead["scene"].get("needs", ""))
+	if need != "":
+		# A lead that takes a thing from the shops: a lantern for a dark place, a pint for a dry throat.
+		if Wares.count(game, need) <= 0:
+			_open_dialogue(str(lead["scene"]["title"]), str(lead["scene"].get("without", "You have not got what this needs.")) + "\n\nYou need: " + str(Wares.ITEMS[need]["name"]) + ".")
+			_fill_shop(false)
+			return
+		if need == "pint" or Wares.FIGHT_FOOD.has(need) or Wares.PARTNER_DRINK.has(need):
+			Wares.use_up(game, need)
 	var r: Dictionary = game.play_scene(game.active_case(), lead["scene"])
 	var body := str(r["text"])
 	for n in r["notes"]:
