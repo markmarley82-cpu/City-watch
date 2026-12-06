@@ -49,8 +49,17 @@ func _initialize() -> void:
 		var you: Dictionary = f.who["you"]
 		var mate: Dictionary = f.who["partner"]
 		if W.FIGHT_FOOD.has(id):
-			what = "you +%d health, then used up" % (int(you["hp"]) - 30)
-			ok = ok and int(you["hp"]) == 30 + int(W.FIGHT_FOOD[id]) and W.count(game, id) == 0
+			# The same meal for a human, a dwarf and a troll.
+			var got: Array = []
+			for look in ["human", "dwarf", "troll"]:
+				game.state["recruit"] = {"name": "L", "look": look}
+				game.state["kit"] = {id: 1}
+				var ff := FakeFight.new()
+				W.apply_to_fight(game, ff)
+				got.append(int(ff.who["you"]["hp"]) - 30)
+				ok = ok and got[-1] == int(W.FIGHT_FOOD[id][got.size() - 1]) and W.count(game, id) == (0 if got[-1] > 0 else 1)
+			game.state["recruit"] = {"name": "L", "look": "human"}
+			what = "health for human %d, dwarf %d, troll %d" % got
 		elif W.ARMOUR.has(id):
 			what = "you +%d health every fight, kept" % (int(you["hp"]) - 30)
 			ok = ok and int(you["hp"]) == 30 + int(W.ARMOUR[id]) and W.count(game, id) == 1

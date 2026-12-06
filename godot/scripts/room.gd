@@ -911,7 +911,7 @@ func _fill_shop(selling: bool) -> void:
 		line.add_child(b)
 		shop_box.add_child(line)
 		var note := Label.new()
-		note.text = str(it["does"]) + (("  " + why) if why != "" else "") + (("  You have %d." % Wares.count(game, id)) if Wares.count(game, id) > 0 and int(it["max"]) > 1 else "")
+		note.text = Wares.does(game, id) + (("  " + why) if why != "" else "") + (("  You have %d." % Wares.count(game, id)) if Wares.count(game, id) > 0 and int(it["max"]) > 1 else "")
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size = Vector2(850, 0)
 		note.add_theme_font_size_override("font_size", 19)
