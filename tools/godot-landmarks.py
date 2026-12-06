@@ -546,6 +546,15 @@ for st in out:
 for m in maps.values():
     for d in m['doors']:
         assert tuple(d['cell']) in after or not any(tuple(d['cell']) == tuple(c) for c in (walk - after)), ('a door has been closed off', d['id'], d['cell'])
+# ordinary houses that have been given a night sheet of their own (same canvas as the day picture)
+HOUSE_GLOWS = {'res://assets/city/northwest/u-bc7d446a5d68.webp': 'art-review/lantern-row/u-bc7d446a5d68-lights.webp'}
+for tex, src in HOUSE_GLOWS.items():
+    dst = 'godot/' + tex[len('res://'):-5] + '-lights.webp'
+    if Image.open(src).size == Image.open('godot/' + tex[len('res://'):]).size:
+        Image.open(src).save(dst, 'WEBP', lossless=True)
+        for m in maps.values():
+            for sp in m['sprites']:
+                if sp['tex'] == tex: sp['glow'] = 'res://' + dst[len('godot/'):]
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}

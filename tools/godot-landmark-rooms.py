@@ -1,3 +1,4 @@
+import shutil
 #!/usr/bin/env python3
 """Adds the landmark rooms (art-review/rooms-v4) to godot/data/rooms.json.
 
@@ -195,6 +196,11 @@ ROOMS = [
    ('The mash tun', 'It bubbles to itself above a furnace door. The smell would stun a horse. The men who work here no longer notice it, or much else.'),
    ('The tasting table', 'One table, one glass. The glass is very small and very clean, and the mark it has left on the wood is very old.'),
    ('The barrel store', 'Racked three high and chalked with years. The oldest are at the back, in the dark, getting better and more dangerous.')]),
+ ('pork-futures-warehouse', 'Pork Futures Warehouse', '', '', '',
+  [('The tarped crates', 'Stencilled, roped and furred with frost. Whatever is inside was packed before it was strictly speaking there to pack.'),
+   ('The far rail', 'Sides of pork on hooks, and you can see the wall through them. They have been bought and sold a dozen times and have yet to be pigs.'),
+   ('The near rail', 'Rime on every hook. The cold does not come from ice. It comes from all that pork waiting, very hard, to happen.'),
+   ('The glass office', 'A stove, a ledger and a coat heavy enough to stand up alone. The ledger is ruled for pigs received, pigs owed and pigs pending.')]),
  ('shop-craft', 'Workshop', 'young-citizen', 'the journeyman',
   'Master’s out. I can take an order, take a message or take the blame, those being the three things a journeyman is for.',
   [('The stock rack', 'Wood and metal in lengths, sorted by a system of chalk marks. The good stuff is at the bottom, where it is hardest to pinch.'),
@@ -342,6 +348,10 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     room = {'id': 'lm-' + name, 'name': sign, 'image': 'res://assets/rooms/lm-' + name + '.webp', 'walk': 'res://assets/rooms/lm-' + name + '-walk.png',
             'front': 'res://assets/rooms/lm-' + name + '-front.webp', 'front_depth': 'res://assets/rooms/lm-' + name + '-depth.png', 'entry': [round(entry[0] / W, 5), round(entry[1] / H, 5)],
             'humanHeight': 228, 'hotspots': hs}
+    if name == 'pork-futures-warehouse':
+        # cold enough to see your breath, except in the glass office with its stove
+        room['breath'] = round(1750 / W, 5)
+        shutil.copy('art-review/effects-v1/pork-futures-breath.webp', 'godot/assets/rooms/fx-breath.webp')
     if keeper and keeper in cast and dots(blue):
         bx, by = dots(blue)[0]
         # where you stand to talk: the nearest open floor to the keeper, a good pace clear of them

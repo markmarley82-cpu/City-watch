@@ -12946,6 +12946,66 @@
    ]
   },
   {
+   "id": "lm-pork-futures-warehouse",
+   "name": "Pork Futures Warehouse",
+   "image": "res://assets/rooms/lm-pork-futures-warehouse.webp",
+   "walk": "res://assets/rooms/lm-pork-futures-warehouse-walk.png",
+   "front": "res://assets/rooms/lm-pork-futures-warehouse-front.webp",
+   "front_depth": "res://assets/rooms/lm-pork-futures-warehouse-depth.png",
+   "entry": [
+    0.84297,
+    0.82031
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-pork-futures-warehouse-0",
+     "title": "The tarped crates",
+     "stand": [
+      0.1,
+      0.42448
+     ],
+     "text": "Stencilled, roped and furred with frost. Whatever is inside was packed before it was strictly speaking there to pack.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pork-futures-warehouse-1",
+     "title": "The far rail",
+     "stand": [
+      0.33164,
+      0.43685
+     ],
+     "text": "Sides of pork on hooks, and you can see the wall through them. They have been bought and sold a dozen times and have yet to be pigs.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pork-futures-warehouse-2",
+     "title": "The near rail",
+     "stand": [
+      0.475,
+      0.65885
+     ],
+     "text": "Rime on every hook. The cold does not come from ice. It comes from all that pork waiting, very hard, to happen.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pork-futures-warehouse-3",
+     "title": "The glass office",
+     "stand": [
+      0.75586,
+      0.74089
+     ],
+     "text": "A stove, a ledger and a coat heavy enough to stand up alone. The ledger is ruled for pigs received, pigs owed and pigs pending.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ],
+   "breath": 0.68359
+  },
+  {
    "id": "lm-shop-craft",
    "name": "Workshop",
    "image": "res://assets/rooms/lm-shop-craft.webp",

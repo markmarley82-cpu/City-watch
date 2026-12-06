@@ -407,8 +407,56 @@ func _smooth(start: Vector2, points: Array) -> Array:
 
 # ---------------------------------------------------------------- play
 
+var breath: AnimatedSprite2D
+var breath_wait := 1.5
+
+
+func _tick_breath(delta: float) -> void:
+	## In a cold room you can see your breath: one small puff from the mouth every few seconds.
+	if not data.has("breath"):
+		return
+	if breath == null:
+		var sheet: Texture2D = load("res://assets/rooms/fx-breath.webp")
+		if sheet == null:
+			data.erase("breath")
+			return
+		var frames := SpriteFrames.new()
+		frames.add_animation("puff")
+		frames.set_animation_speed("puff", 12.0)
+		frames.set_animation_loop("puff", false)
+		for c in 8:
+			var a := AtlasTexture.new()
+			a.atlas = sheet
+			a.region = Rect2(c * 128, 0, 128, 128)
+			frames.add_frame("puff", a)
+		breath = AnimatedSprite2D.new()
+		breath.sprite_frames = frames
+		breath.centered = false
+		breath.visible = false
+		breath.z_index = 1
+		breath.animation_finished.connect(func(): breath.visible = false)
+		player.add_child(breath)
+	breath_wait -= delta
+	if breath_wait > 0.0 or breath.visible:
+		return
+	breath_wait = randf_range(2.6, 3.8)
+	if player.position.x > float(data["breath"]) * W:
+		return
+	# The sheet faces right with the mouth at (38, 80) in each cell; the watchman faces left unless flipped.
+	var right: bool = player_sprite.flip_h
+	var k := 0.8 * human_height / 228.0
+	breath.scale = Vector2(k, k)
+	breath.flip_h = not right
+	var mouth := Vector2((0.09 if right else -0.09) * human_height, -0.84 * human_height)
+	breath.position = mouth - Vector2((38.0 if right else 89.0) * k, 80.0 * k)
+	breath.visible = true
+	breath.frame = 0
+	breath.play("puff")
+
+
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
+	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position)
 	if talking:

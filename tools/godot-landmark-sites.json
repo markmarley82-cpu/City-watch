@@ -85,7 +85,7 @@
  {"name": "three-lamps-locksmith", "label": "Locksmith", "street": "Three Lamps Lane", "size": 4, "front": [109, 265], "room": "lm-shop-craft"},
  {"name": "edgeway-coaching-inn", "label": "Coaching Inn", "street": "Edgeway Road", "size": 4, "front": [87, 22], "room": "lm-shop-eating-house"},
  {"name": "edgeway-farrier", "label": "Farrier", "street": "Edgeway Road", "size": 4, "front": [90, 29], "room": "lm-shop-craft"},
- {"name": "pork-futures-warehouse", "label": "Pork Futures Warehouse", "street": "Morpork Street", "size": 6, "near": [52, 256], "room": "lm-pork-futures-warehouse"},
+ {"name": "pork-futures-warehouse", "label": "Pork Futures Warehouse", "street": "Morpork Street", "size": 6, "near": [52, 256], "room": "lm-pork-futures-warehouse", "mirror": true, "front": [71, 257]},
  {"name": "holofernes-bookbinder", "label": "Bookbinder", "street": "Holofernes Street", "size": 4, "room": "lm-shop-craft", "front": [152, 156]},
  {"name": "holofernes-engraver", "label": "Engraver", "street": "Holofernes Street", "size": 4, "room": "lm-shop-craft", "front": [148, 149]},
  {"name": "polestaff-pole-shop", "label": "Poles and Staves", "street": "Polestaff Lane", "size": 4, "room": "lm-shop-craft", "front": [142, 126]},
