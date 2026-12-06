@@ -1,0 +1,10 @@
+{
+ "_how": "Hand changes to the names on the city map (M). The map letters every street from streets.json and every place from the doors and landmarks.json, so most changes need nothing here. Keys are a door id (for a named building: landmark:<name>), a doorless building's name from landmarks.json, or a street's name. rename: key -> the name to show. hide: keys to leave off. big: places lettered large. nudge: key -> [x, y] in map pixels from the door mark (or the street's middle) to the middle of the name, to put a name exactly where you want it. extra: more names, each {\"name\": \"…\", \"world\": [x, y], \"big\": false}.",
+ "rename": {},
+ "hide": [],
+ "big": ["watch", "outpost", "palace", "opera", "post-office", "royal-bank", "royal-mint", "drum", "market", "warehouse", "temple", "crypt",
+  "guild-assassins", "guild-fools", "guild-alchemists", "guild-thieves", "guild-musicians", "guild-lawyers", "guild-beggars", "guild-butchers", "guild-bakers",
+  "clacks-tower", "tower-of-art", "landmark:university-gates", "landmark:times-office", "landmark:treacle-mine-watch-house"],
+ "nudge": {},
+ "extra": []
+}

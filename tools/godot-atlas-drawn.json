@@ -1,0 +1,414 @@
+{
+ "_how": "The named buildings that are painted on the atlas art (art-review/atlas-v1), with the square each stood on when it was painted. tools/godot-atlas.py lists any building that is not here, or has moved, as an art job. When a repainted tile arrives with a building on it, add the building here.",
+ "release": "90b4de9",
+ "landmarks": {
+  "the-bucket": [
+   33,
+   207
+  ],
+  "times-office": [
+   20,
+   208
+  ],
+  "inquirer-office": [
+   27,
+   208
+  ],
+  "treacle-mine-watch-house": [
+   47,
+   208
+  ],
+  "seamstresses-guild": [
+   81,
+   229
+  ],
+  "gimlets-delicatessen": [
+   48,
+   235
+  ],
+  "stab-in-the-back": [
+   105,
+   128
+  ],
+  "mrs-cakes-lodging-house": [
+   91,
+   246
+  ],
+  "hargas-house-of-ribs": [
+   28,
+   236
+  ],
+  "dwarf-bread-museum": [
+   52,
+   253
+  ],
+  "tower-of-art": [
+   176,
+   247
+  ],
+  "university-gates": [
+   193,
+   244
+  ],
+  "gong-tower": [
+   104,
+   262
+  ],
+  "artificers-workshop": [
+   105,
+   297
+  ],
+  "leonards-old-workshop": [
+   106,
+   304
+  ],
+  "short-street-toy-shop": [
+   114,
+   264
+  ],
+  "trolls-head": [
+   86,
+   259
+  ],
+  "butchers-eagle": [
+   64,
+   254
+  ],
+  "small-gods-cemetery": [
+   103,
+   285
+  ],
+  "singing-hippos": [
+   134,
+   157
+  ],
+  "dragon-sanctuary": [
+   101,
+   52
+  ],
+  "clacks-tower": [
+   129,
+   202
+  ],
+  "ramkin-house": [
+   110,
+   41
+  ],
+  "lady-sybil-hospital": [
+   147,
+   247
+  ],
+  "the-tanty": [
+   144,
+   119
+  ],
+  "royal-art-museum": [
+   128,
+   291
+  ],
+  "hobsons-livery-stable": [
+   100,
+   206
+  ],
+  "harry-kings-yard": [
+   22,
+   239
+  ],
+  "biers": [
+   96,
+   255
+  ],
+  "boffo-joke-shop": [
+   115,
+   219
+  ],
+  "shatta": [
+   124,
+   215
+  ],
+  "curry-gardens": [
+   127,
+   262
+  ],
+  "temple-of-blind-io": [
+   117,
+   276
+  ],
+  "temple-of-offler": [
+   119,
+   282
+  ],
+  "crumleys": [
+   136,
+   215
+  ],
+  "morecombe-slant-honeyplace": [
+   98,
+   278
+  ],
+  "teemer-and-spools": [
+   87,
+   204
+  ],
+  "burleigh-and-stronginthearm": [
+   82,
+   307
+  ],
+  "chalkys-yard": [
+   64,
+   220
+  ],
+  "bearhuggers-distillery": [
+   83,
+   248
+  ],
+  "dolly-sisters-watch-house": [
+   166,
+   305
+  ],
+  "cockbill-street-house": [
+   84,
+   285
+  ],
+  "artificers-clockmaker": [
+   92,
+   312
+  ],
+  "artificers-instrument-maker": [
+   99,
+   314
+  ],
+  "bookkeepers-counting-house": [
+   104,
+   269
+  ],
+  "bookkeepers-law-stationer": [
+   103,
+   278
+  ],
+  "treacle-dwarf-ironmonger": [
+   36,
+   200
+  ],
+  "treacle-dwarf-bakery": [
+   55,
+   221
+  ],
+  "docks-net-loft": [
+   20,
+   233
+  ],
+  "docks-smokehouse": [
+   28,
+   227
+  ],
+  "small-gods-candle-maker": [
+   105,
+   290
+  ],
+  "small-gods-relic-shop": [
+   122,
+   276
+  ],
+  "shades-gin-shop": [
+   105,
+   232
+  ],
+  "shades-rag-and-bone": [
+   117,
+   246
+  ],
+  "ankh-milliner": [
+   107,
+   59
+  ],
+  "ankh-wine-merchant": [
+   96,
+   41
+  ],
+  "sator-magic-supplies": [
+   186,
+   245
+  ],
+  "sator-coffee-house": [
+   194,
+   235
+  ],
+  "filigree-goldsmith": [
+   121,
+   253
+  ],
+  "filigree-wigmaker": [
+   143,
+   239
+  ],
+  "cheapside-pie-shop": [
+   102,
+   224
+  ],
+  "cheapside-pawnbroker": [
+   106,
+   237
+  ],
+  "short-street-cobbler": [
+   117,
+   269
+  ],
+  "short-street-barber": [
+   112,
+   257
+  ],
+  "brewer-street-brewery": [
+   104,
+   160
+  ],
+  "brewer-street-cooperage": [
+   118,
+   159
+  ],
+  "broad-way-bank-agent": [
+   127,
+   156
+  ],
+  "broad-way-outfitter": [
+   141,
+   154
+  ],
+  "wharfinger-chandler": [
+   35,
+   146
+  ],
+  "wharfinger-customs-shed": [
+   37,
+   133
+  ],
+  "sheer-street-laundry": [
+   79,
+   198
+  ],
+  "sheer-street-pawn-tailor": [
+   79,
+   205
+  ],
+  "yard-coffee-stall-house": [
+   112,
+   133
+  ],
+  "yard-theatrical-costumier": [
+   92,
+   133
+  ],
+  "upper-broad-way-stationer": [
+   159,
+   279
+  ],
+  "upper-broad-way-clerks-eating-house": [
+   156,
+   247
+  ],
+  "salis-street-music-shop": [
+   109,
+   118
+  ],
+  "salis-street-florist": [
+   116,
+   114
+  ],
+  "body-street-undertaker": [
+   136,
+   78
+  ],
+  "body-street-apothecary": [
+   126,
+   63
+  ],
+  "dimwell-rope-walk": [
+   67,
+   77
+  ],
+  "dimwell-sailmaker": [
+   79,
+   65
+  ],
+  "three-lamps-lamp-shop": [
+   112,
+   252
+  ],
+  "three-lamps-locksmith": [
+   109,
+   265
+  ],
+  "edgeway-coaching-inn": [
+   87,
+   22
+  ],
+  "edgeway-farrier": [
+   90,
+   29
+  ],
+  "holofernes-bookbinder": [
+   152,
+   156
+  ],
+  "holofernes-engraver": [
+   148,
+   149
+  ],
+  "polestaff-pole-shop": [
+   142,
+   126
+  ],
+  "polestaff-pet-shop": [
+   136,
+   133
+  ],
+  "quilldaisy-scriveners": [
+   94,
+   157
+  ],
+  "quilldaisy-tea-rooms": [
+   111,
+   152
+  ],
+  "dont-look-back-fortune-teller": [
+   151,
+   117
+  ],
+  "dont-look-back-lodgings": [
+   159,
+   121
+  ],
+  "the-cut-fishmonger": [
+   123,
+   115
+  ],
+  "the-cut-boatwright": [
+   102,
+   120
+  ],
+  "broken-moons-astrologer": [
+   124,
+   301
+  ],
+  "broken-moons-glassblower": [
+   134,
+   267
+  ],
+  "hide-park-gates": [
+   133,
+   52
+  ],
+  "hide-park-bandstand": [
+   123,
+   54
+  ],
+  "hide-park-boathouse": [
+   141,
+   51
+  ],
+  "hide-park-speakers-corner": [
+   98,
+   70
+  ]
+ }
+}
