@@ -143,7 +143,7 @@ ROOMS = [
    ('The high table', 'Set for nine courses on a dais, so the senior wizards can be seen to be eating. The chairs are reinforced.'),
    ('The long benches', 'Worn into shallow dips by generations of students. The dips are deepest nearest the kitchen door.'),
    ('The dish trolley', 'Silver covers the size of shields. One is rattling very slightly, and the others have moved away from it.')]),
- ('ramkin-house', 'Ramkin House', 'ramkin-butler', 'the butler',
+ ('ramkin-house', 'Ramkin House', 'ramkin-butler', 'Willikins',
   'His Grace is not at home, which is to say he is at work. Her Ladyship is with the dragons. You may wait in the hall. You may not wait on the good rug.',
   [('The hall armour', 'A suit of armour holding, with great dignity, an umbrella stand of scorched iron. Everything in this hall has been singed at least once.'),
    ('The tea table', 'Sofas that have kept the shape of a great many aunts, and a tea table laid for two with one cup already gone cold.'),

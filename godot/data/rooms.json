@@ -12242,7 +12242,7 @@
     },
     {
      "id": "lm-ramkin-house-talk",
-     "title": "Speak with the butler",
+     "title": "Speak with Willikins",
      "stand": [
       0.15039,
       0.66732
@@ -12255,7 +12255,7 @@
    ],
    "npc": {
     "actorId": "lm-ramkin-butler",
-    "name": "The butler",
+    "name": "Willikins",
     "position": [
      0.16465,
      0.76204
