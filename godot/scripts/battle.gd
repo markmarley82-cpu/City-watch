@@ -794,7 +794,11 @@ func _pop(id: String, text: String, colour: Color, size := 46) -> void:
 	l.add_theme_constant_override("outline_size", 10)
 	l.z_index = 50
 	add_child(l)
-	var at: Vector2 = holders[id].position - Vector2(0, heights[id] + 30)
+	# Clear of the plate that says what a foe is about to do, when he is wearing one.
+	var lift := 30.0
+	if tags.has(id) and (tags[id] as Control).visible:
+		lift = 78.0 + (tags[id] as Control).size.y + size * 0.6
+	var at: Vector2 = holders[id].position - Vector2(0, heights[id] + lift)
 	l.position = at - Vector2(l.get_minimum_size().x / 2.0, 0)
 	l.pivot_offset = l.get_minimum_size() / 2.0
 	l.scale = Vector2(1.6, 1.6)

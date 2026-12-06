@@ -2048,23 +2048,28 @@ func _atlas_lettering() -> Array:
 				whole += (at - (pts[-1] as Vector2)).length()
 			pts.append(at)
 		var lines := _atlas_wrap(str(rename.get(key, key)), 18)
-		var size := _atlas_box(lines, italic, 30)
-		for part in [0.5, 0.36, 0.64, 0.22, 0.78, 0.08, 0.92]:
-			var want: float = whole * float(part)
-			var at: Vector2 = pts[0]
-			for i in range(1, pts.size()):
-				var step: float = ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).length()
-				if want <= step or i == pts.size() - 1:
-					at = (pts[i - 1] as Vector2).lerp(pts[i], clampf(want / maxf(step, 0.001), 0.0, 1.0))
-					break
-				want -= step
-			if nudge.has(key):
-				at += Vector2(nudge[key][0], nudge[key][1])
-			var box := Rect2(at - size / 2.0, size)
-			if nudge.has(key) or _atlas_free(box, taken, [], -1):
-				taken.append(box)
-				_atlas_letters.append({"tier": 0, "lines": lines, "size": 30, "box": box, "font": italic, "spot": null, "lead": null})
+		var done := false
+		for hand in [30, 25, 21]:      # a smaller hand before a street goes unnamed
+			if done:
 				break
+			var size := _atlas_box(lines, italic, hand)
+			for part in [0.5, 0.36, 0.64, 0.22, 0.78, 0.08, 0.92, 0.29, 0.71, 0.15, 0.85]:
+				var want: float = whole * float(part)
+				var at: Vector2 = pts[0]
+				for i in range(1, pts.size()):
+					var step: float = ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).length()
+					if want <= step or i == pts.size() - 1:
+						at = (pts[i - 1] as Vector2).lerp(pts[i], clampf(want / maxf(step, 0.001), 0.0, 1.0))
+						break
+					want -= step
+				if nudge.has(key):
+					at += Vector2(nudge[key][0], nudge[key][1])
+				var box := Rect2(at - size / 2.0, size)
+				if nudge.has(key) or _atlas_free(box, taken, [], -1):
+					taken.append(box)
+					_atlas_letters.append({"tier": 0, "lines": lines, "size": hand, "box": box, "font": italic, "spot": null, "lead": null})
+					done = true
+					break
 	# Places: the name sits beside the door mark, wherever there is room; the big houses go first.
 	var plain: Font = UI.serif()
 	var dots: Array = []
@@ -2084,26 +2089,30 @@ func _atlas_lettering() -> Array:
 	taken = []
 	for i in order:
 		var p: Dictionary = _atlas_spots[i]
-		var fs := 28 if p["big"] else 22
 		var lines := _atlas_wrap(str(p["name"]), 16)
-		var size := _atlas_box(lines, plain, fs)
-		var w := size.x / 2.0
-		var h := size.y / 2.0
-		var tries: Array = [Vector2(0, -h - 9), Vector2(0, h + 9), Vector2(w + 10, 0), Vector2(-w - 10, 0),
-			Vector2(w + 4, -h - 7), Vector2(-w - 4, -h - 7), Vector2(w + 4, h + 7), Vector2(-w - 4, h + 7),
-			Vector2(0, -h - 30), Vector2(0, h + 30), Vector2(w + 18, -h - 26), Vector2(-w - 18, -h - 26),
-			Vector2(w + 18, h + 26), Vector2(-w - 18, h + 26), Vector2(0, -h - 52), Vector2(0, h + 52)]
-		if nudge.has(p["key"]):
-			tries = [Vector2(nudge[p["key"]][0], nudge[p["key"]][1])]
-		for k in tries.size():
-			var box := Rect2((dots[i] as Vector2) + (tries[k] as Vector2) - size / 2.0, size)
-			if nudge.has(p["key"]) or _atlas_free(box, taken, dots, i):
-				taken.append(box)
-				# A name set well away from its door is tied to it with a fine line.
-				var letter := {"tier": 1, "lines": lines, "size": fs, "box": box, "font": plain, "spot": p, "lead": dots[i] if k >= 8 else null}
-				p["letter"] = letter
-				_atlas_letters.append(letter)
+		var fitted := false
+		for fs in ([28, 23, 19] if p["big"] else [22, 18, 16]):      # a smaller hand before a place goes unnamed
+			if fitted:
 				break
+			var size := _atlas_box(lines, plain, fs)
+			var w := size.x / 2.0
+			var h := size.y / 2.0
+			var tries: Array = [Vector2(0, -h - 9), Vector2(0, h + 9), Vector2(w + 10, 0), Vector2(-w - 10, 0),
+				Vector2(w + 4, -h - 7), Vector2(-w - 4, -h - 7), Vector2(w + 4, h + 7), Vector2(-w - 4, h + 7),
+				Vector2(0, -h - 30), Vector2(0, h + 30), Vector2(w + 18, -h - 26), Vector2(-w - 18, -h - 26),
+				Vector2(w + 18, h + 26), Vector2(-w - 18, h + 26), Vector2(0, -h - 52), Vector2(0, h + 52)]
+			if nudge.has(p["key"]):
+				tries = [Vector2(nudge[p["key"]][0], nudge[p["key"]][1])]
+			for k in tries.size():
+				var box := Rect2((dots[i] as Vector2) + (tries[k] as Vector2) - size / 2.0, size)
+				if nudge.has(p["key"]) or _atlas_free(box, taken, dots, i):
+					taken.append(box)
+					# A name set well away from its door is tied to it with a fine line.
+					var letter := {"tier": 1, "lines": lines, "size": fs, "box": box, "font": plain, "spot": p, "lead": dots[i] if k >= 8 else null}
+					p["letter"] = letter
+					_atlas_letters.append(letter)
+					fitted = true
+					break
 	return _atlas_letters
 
 
