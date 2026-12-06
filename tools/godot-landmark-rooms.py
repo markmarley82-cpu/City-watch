@@ -308,6 +308,16 @@ def dots(mask):
         if len(xs) > 200: out.append((float(xs.mean()), float(ys.mean())))
     return sorted(out)
 
+# Keepers moved off the furniture (room picture pixels), from the keeper placement audit (issues #208, #210).
+KEEPER_AT = {'gimlets': (572, 450), 'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
+             'shop-food': (760.89, 753.33), 'times': (1875.56, 824), 'treacle-mine-watch-house': (1672, 936), 'trolls-head': (1116.44, 632)}
+# Keepers who are not human height (a dwarf is about three quarters).
+KEEPER_HEIGHT = {'gimlets': 0.74, 'bucket': 0.9, 'burleigh-and-stronginthearm': 0.74}
+# A counter painted on a sheet of its own, drawn between the keeper behind it and the customer in front:
+# the picture (same size as the room, same corner) and how far down the room its front edge stands.
+COUNTERS = {'gimlets': ('art-review/graphics-audit/gimlet-counter/lm-gimlets-counter-front.webp', 556),
+            'bucket': ('art-review/graphics-audit/bucket-bar/lm-bucket-bar-front.webp', 535)}
+
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
     ART = next((d for d in ART_DIRS if os.path.exists(d + name + '.webp')), None)
@@ -354,15 +364,30 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
         shutil.copy('art-review/effects-v1/pork-futures-breath.webp', 'godot/assets/rooms/fx-breath.webp')
     if keeper and keeper in cast and dots(blue):
         bx, by = dots(blue)[0]
+        if name in KEEPER_AT and name not in COUNTERS:
+            bx, by = KEEPER_AT[name]
         # where you stand to talk: the nearest open floor to the keeper, a good pace clear of them
         tx, ty = settle(bx, by, (bx, by), 150)
+        if name in KEEPER_AT:
+            bx, by = KEEPER_AT[name]
+        if name in COUNTERS:
+            layer = Image.open(COUNTERS[name][0]).convert('RGBA')
+            assert layer.size == (W, H), (name, 'counter sheet', layer.size)
+            layer.save(OUT + 'lm-' + name + '-counter.webp', 'WEBP', lossless=True)
+            room['layers'] = [{'image': 'res://assets/rooms/lm-' + name + '-counter.webp', 'y': COUNTERS[name][1]}]
         c = cast[keeper]
         room['npc'] = {'actorId': 'lm-' + keeper, 'name': keeper_name[0].upper() + keeper_name[1:], 'position': [round(bx / W, 5), round(by / H, 5)],
                        'image': 'res://assets/cast/street/' + keeper + '.webp', 'visibleHeight': c['visible'], 'footX': c['foot'][0], 'footY': c['foot'][1],
-                       'relativeHeight': 1, 'nativeFacing': 'right', 'region': [0, 0, 320, 448], 'optional': True}
+                       'relativeHeight': KEEPER_HEIGHT.get(name, 1), 'nativeFacing': 'right', 'region': [0, 0, 320, 448], 'optional': True}
         hs.append({'id': 'lm-%s-talk' % name, 'title': 'Speak with ' + keeper_name, 'stand': [round(tx / W, 5), round(ty / H, 5)],
                    'text': line, 'kind': 'talk', 'radius': 0.035, 'needs_npc': True})
     rooms.append(room); made += 1
+# The Butchers' Guild worker stood on the worktable: down onto the near-side floor, and you speak to him from there.
+for r in rooms:
+    if r['id'] == 'guild-butchers':
+        r['npc']['position'] = [0.364583, 0.609375]
+        for h in r['hotspots']:
+            if h.get('kind') == 'talk': h['stand'] = [0.45, 0.668]
 data['rooms'] = rooms
 json.dump(data, open(p, 'w'), indent=1)
 print(made, 'landmark rooms')

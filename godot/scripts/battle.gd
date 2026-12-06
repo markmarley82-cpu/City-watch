@@ -763,7 +763,12 @@ func _lunge(by: String, target: String, anim := "attack") -> void:
 	# A short wind-up back, then in fast.
 	var tw := create_tween()
 	tw.tween_property(holders[by], "position", from - Vector2(dir * view.x * 0.015, 0), 0.09).set_ease(Tween.EASE_OUT)
-	tw.tween_property(holders[by], "position", from + Vector2(dir * view.x * 0.13, 0), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# In as far as it takes for the blow to land: up to arm's reach of the target, never past them.
+	var apart := absf(holders[target].position.x - from.x)
+	# A blow carries about a third of the striker's height, and the target has some width of their own.
+	var reach := float(heights.get(by, view.y * 0.3)) * 0.34 + float(heights.get(target, view.y * 0.3)) * 0.12
+	var go := clampf(apart - reach, view.x * 0.04, maxf(view.x * 0.04, apart - view.x * 0.03))
+	tw.tween_property(holders[by], "position", from + Vector2(dir * go, 0), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished
 	_play_anim(by, anim)
 	await get_tree().create_timer(0.22).timeout

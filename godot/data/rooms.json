@@ -7428,8 +7428,8 @@
      "id": "talk",
      "title": "Speak with the guild worker",
      "stand": [
-      0.43294,
-      0.41992
+      0.45,
+      0.668
      ],
      "text": "Guild business? Tell me what you need. If you want something for supper, this is the hall, not a member\u2019s shop.",
      "kind": "talk",
@@ -7440,8 +7440,8 @@
     "actorId": "guild-butchers-worker",
     "name": "Butchers\u2019 worker",
     "position": [
-     0.37109,
-     0.37891
+     0.364583,
+     0.609375
     ],
     "image": "res://assets/cast/street/guild-butchers-worker.webp",
     "region": [
@@ -10420,18 +10420,24 @@
      "needs_npc": true
     }
    ],
+   "layers": [
+    {
+     "image": "res://assets/rooms/lm-bucket-counter.webp",
+     "y": 535
+    }
+   ],
    "npc": {
     "actorId": "lm-mr-cheese",
     "name": "Mr Cheese",
     "position": [
-     0.08312,
-     0.26139
+     0.15104,
+     0.28385
     ],
     "image": "res://assets/cast/street/mr-cheese.webp",
     "visibleHeight": 320,
     "footX": 166,
     "footY": 424,
-    "relativeHeight": 1,
+    "relativeHeight": 0.9,
     "nativeFacing": "right",
     "region": [
      0,
@@ -10503,8 +10509,8 @@
      "id": "lm-times-talk",
      "title": "Speak with the editor",
      "stand": [
-      0.78008,
-      0.50065
+      0.73281,
+      0.63411
      ],
      "text": "The Watch! Good. Is it true about the business at the bridge? No, don\u2019t tell me what I can\u2019t print, tell me what I can. Start with your name, and spell it.",
      "kind": "talk",
@@ -10516,8 +10522,8 @@
     "actorId": "lm-times-editor",
     "name": "The editor",
     "position": [
-     0.78613,
-     0.25098
+     0.73264,
+     0.53646
     ],
     "image": "res://assets/cast/street/times-editor.webp",
     "visibleHeight": 335,
@@ -10604,18 +10610,24 @@
      "needs_npc": true
     }
    ],
+   "layers": [
+    {
+     "image": "res://assets/rooms/lm-gimlets-counter.webp",
+     "y": 556
+    }
+   ],
    "npc": {
     "actorId": "lm-gimlet",
     "name": "Gimlet",
     "position": [
-     0.24878,
-     0.29883
+     0.2793,
+     0.35156
     ],
     "image": "res://assets/cast/street/gimlet.webp",
     "visibleHeight": 234,
     "footX": 162,
     "footY": 425,
-    "relativeHeight": 1,
+    "relativeHeight": 0.74,
     "nativeFacing": "right",
     "region": [
      0,
@@ -10779,8 +10791,8 @@
      "id": "lm-trolls-head-talk",
      "title": "Speak with the barman",
      "stand": [
-      0.49414,
-      0.38411
+      0.54492,
+      0.50911
      ],
      "text": "We don\u2019t get many coppers in here. We get some. They don\u2019t come twice. What\u2019ll it be, and will you be wanting it in a glass or to go, quick?",
      "kind": "talk",
@@ -10792,8 +10804,8 @@
     "actorId": "lm-trolls-head-barman",
     "name": "The barman",
     "position": [
-     0.51001,
-     0.22363
+     0.54514,
+     0.41146
     ],
     "image": "res://assets/cast/street/trolls-head-barman.webp",
     "visibleHeight": 346,
@@ -10963,8 +10975,8 @@
      "id": "lm-artificers-workshop-talk",
      "title": "Speak with the artificer",
      "stand": [
-      0.28516,
-      0.54557
+      0.28809,
+      0.65104
      ],
      "text": "Don\u2019t touch that. Or that. That one you can touch, it\u2019s already broken. If it ticks, turns or flies I can mend it. If it thinks, try the University.",
      "kind": "talk",
@@ -10976,8 +10988,8 @@
     "actorId": "lm-artificer",
     "name": "The artificer",
     "position": [
-     0.23657,
-     0.44043
+     0.33681,
+     0.57812
     ],
     "image": "res://assets/cast/street/artificer.webp",
     "visibleHeight": 322,
@@ -11147,8 +11159,8 @@
      "id": "lm-treacle-mine-watch-house-talk",
      "title": "Speak with the duty constable",
      "stand": [
-      0.77691,
-      0.57487
+      0.66059,
+      0.60872
      ],
      "text": "Treacle Mine Road. If you\u2019re from the Yard, sign the book. If you\u2019re not from the Yard, sign the other book. Kettle\u2019s on, cells are empty, and that\u2019s a good night.",
      "kind": "talk",
@@ -11160,8 +11172,8 @@
     "actorId": "lm-watchman-beat",
     "name": "The duty constable",
     "position": [
-     0.74718,
-     0.39616
+     0.72569,
+     0.60938
     ],
     "image": "res://assets/cast/street/watchman-beat.webp",
     "visibleHeight": 351,
@@ -11239,8 +11251,8 @@
      "id": "lm-seamstresses-guild-talk",
      "title": "Speak with the lady at the desk",
      "stand": [
-      0.7704,
-      0.52604
+      0.75087,
+      0.55664
      ],
      "text": "Good evening, officer. The Guild is always pleased to assist the Watch. You will find everything here is in order, licensed and paid up. Do wipe your boots.",
      "kind": "talk",
@@ -11252,8 +11264,8 @@
     "actorId": "lm-seamstress",
     "name": "The lady at the desk",
     "position": [
-     0.83181,
-     0.361
+     0.81597,
+     0.55729
     ],
     "image": "res://assets/cast/street/seamstress.webp",
     "visibleHeight": 310,
@@ -12816,7 +12828,7 @@
     "visibleHeight": 310,
     "footX": 146,
     "footY": 425,
-    "relativeHeight": 1,
+    "relativeHeight": 0.74,
     "nativeFacing": "right",
     "region": [
      0,
@@ -13250,8 +13262,8 @@
      "id": "lm-shop-food-talk",
      "title": "Speak with the shopkeeper",
      "stand": [
-      0.31982,
-      0.55156
+      0.30469,
+      0.54063
      ],
      "text": "Fresh today. Well, fresh this week. Fresh in the sense of not actually moving. What can I do you for, officer?",
      "kind": "talk",
@@ -13263,8 +13275,8 @@
     "actorId": "lm-produce-vendor",
     "name": "The shopkeeper",
     "position": [
-     0.39087,
-     0.52305
+     0.37153,
+     0.58854
     ],
     "image": "res://assets/cast/street/produce-vendor.webp",
     "visibleHeight": 340,

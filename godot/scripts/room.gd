@@ -81,6 +81,15 @@ func build(room: Dictionary) -> void:
 	_add_patrons(room.get("patrons", []))
 	_add_player(_px(room["entry"]))
 	_add_foregrounds(room.get("foreground", []))
+	for layer in room.get("layers", []):
+		# A counter or bar on a sheet of its own: it sorts with the people, so whoever is behind it
+		# stands behind it and whoever is in front stands in front.
+		var piece := Sprite2D.new()
+		piece.texture = load(layer["image"])
+		piece.centered = false
+		piece.position = Vector2(0, float(layer["y"]))
+		piece.offset = Vector2(0, -float(layer["y"]))
+		actors.add_child(piece)
 	if room.has("front"):
 		# Whatever stands between you and the floor (front walls, door frames, pillars), painted on its own sheet.
 		var front := Sprite2D.new()
@@ -94,7 +103,7 @@ func build(room: Dictionary) -> void:
 			front_mat.set_shader_parameter("depth_map", load(room["front_depth"]))
 			front.material = front_mat
 			if room.has("npc") and room["npc"].has("position") and (not room["npc"].get("optional", false) or ResourceLoader.exists(str(room["npc"]["image"]))):
-				_front_body(1, _px(room["npc"]["position"]))
+				_front_body(1, _px(room["npc"]["position"]), float(room["npc"].get("relativeHeight", 1.0)))
 		add_child(front)
 	_add_hotspots(room["hotspots"])
 	_build_grid()
@@ -285,12 +294,13 @@ var walk_mask: Image       # for rooms painted with a floor plan: white where yo
 var front_mat: ShaderMaterial
 
 
-func _front_body(slot: int, feet: Vector2) -> void:
+func _front_body(slot: int, feet: Vector2, tall := 1.0) -> void:
 	## Tell the front layer where somebody stands, so pieces behind them do not cover them.
+	## `tall` is their height against a human: a troll needs a bigger space, a dwarf a smaller one.
 	if front_mat == null:
 		return
-	var half := human_height * 0.36
-	var box := Vector4((feet.x - half) / W, (feet.y - human_height * 1.12) / H, (feet.x + half) / W, (feet.y + 8.0) / H)
+	var half := human_height * 0.36 * maxf(1.0, tall)
+	var box := Vector4((feet.x - half) / W, (feet.y - human_height * 1.12 * tall) / H, (feet.x + half) / W, (feet.y + 8.0) / H)
 	front_mat.set_shader_parameter("body%d" % slot, box)
 	front_mat.set_shader_parameter("feet%d" % slot, feet.y / H)
 
@@ -447,7 +457,14 @@ func _tick_breath(delta: float) -> void:
 	var k := 0.8 * human_height / 228.0
 	breath.scale = Vector2(k, k)
 	breath.flip_h = not right
-	var mouth := Vector2((0.09 if right else -0.09) * human_height, -0.84 * human_height)
+	# Where the mouth is, from the feet, as a share of a human's height: it differs by the body.
+	var tall := float(_look().get("size", 1.0))
+	var m := Vector2(0.053, 0.86)
+	if tall < 0.85:
+		m = Vector2(0.035, 0.579)
+	elif tall > 1.15:
+		m = Vector2(0.127, 1.105)
+	var mouth := Vector2((m.x if right else -m.x) * human_height, -m.y * human_height)
 	breath.position = mouth - Vector2((38.0 if right else 89.0) * k, 80.0 * k)
 	breath.visible = true
 	breath.frame = 0
@@ -458,7 +475,7 @@ func _process(delta: float) -> void:
 	_tick_room_light(delta)
 	_tick_breath(delta)
 	_follow_camera()
-	_front_body(0, player.position)
+	_front_body(0, player.position, float(_look().get("size", 1.0)))
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
 			_close_dialogue()
@@ -539,11 +556,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var at := get_global_mouse_position()
 	# Clicked on (or near) something to look at? Walk there and use it.
+	# Where two markers sit close together, the one nearest the click is the one you meant.
+	var picked = null
+	var nearest := 50.0
 	for h in hotspots:
 		var stand := _px(h["stand"])
-		if at.distance_to(stand) < 50 or at.distance_to(stand + Vector2(0, -human_height * 0.2)) < 50:
-			_walk_to(stand, h)
-			return
+		var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+		if gap < nearest:
+			nearest = gap
+			picked = h
+	if picked != null:
+		_walk_to(_px(picked["stand"]), picked)
+		return
 	var goal := at
 	if not can_stand(goal):
 		var id := _nearest_node(goal, 10.0, false)
