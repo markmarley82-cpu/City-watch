@@ -20,6 +20,7 @@ const ITEMS := {
 	"helmet": {"name": "Steel-lined helmet", "price": 8, "max": 1, "does": "Yours to keep: +2 health in every fight."},
 	"charm": {"name": "Lucky charm", "price": 4, "max": 1, "does": "Yours to keep: +1 coin on every report you file."},
 	"flowers": {"name": "Flowers for the duty desk", "price": 2, "max": 1, "does": "The sergeant is touched: +1 merit on the next report you file."},
+	"sulphur": {"name": "Mug of molten sulphur", "price": 2, "max": 2, "does": "A troll drink, served in a clay mug."},
 	"rockcake": {"name": "Granite rock cake", "price": 2, "max": 2, "does": "Baked by a troll, for trolls."},
 	"polish": {"name": "Tin of brass polish", "price": 2, "max": 1, "does": "A breastplate you can see your face in: +1 merit on the next report you file."},
 }
@@ -32,11 +33,12 @@ const SHOPS := {
 ## Dwarfs love a rat and honour their bread. Trolls are mostly rock and get little from anything that grew;
 ## what feeds a troll would break a human's teeth. One meal a fight: the one that does you most good.
 const FIGHT_FOOD := {"cordial": [8, 8, 4], "curry": [6, 5, 1], "fish": [5, 4, 1], "pie": [4, 4, 1], "tea": [3, 2, 0],
-	"rat": [1, 6, 0], "dwarfbread": [0, 6, 5], "rockcake": [0, 0, 7]}
+	"rat": [1, 6, 0], "dwarfbread": [0, 6, 5], "rockcake": [0, 0, 6], "sulphur": [0, 0, 7]}
 const FOOD_SAYS := {
 	"rat": ["You get it down by not looking: +1 health before your next fight.", "Rat, done properly, with the tail on. +6 health before your next fight.", "Too soft and too small to notice. No good to a troll."],
 	"dwarfbread": ["A human cannot eat this. A human has tried. No good to you.", "The bread of home: just having it about you is a comfort. +6 health before your next fight.", "Good and gritty. +5 health before your next fight."],
-	"rockcake": ["It is a rock. No good to you.", "It is a rock, and not even a well-made one. No good to you.", "Granite with a bit of quartz for crunch. +7 health before your next fight."],
+	"rockcake": ["It is a rock. No good to you.", "It is a rock, and not even a well-made one. No good to you.", "Granite with a bit of quartz for crunch. +6 health before your next fight."],
+	"sulphur": ["It has melted the spoon. Not for you.", "Even a dwarf knows better. Not for you.", "Hot, yellow and bubbling, the way a troll likes it. +7 health before your next fight."],
 	"tea": ["Taken before your next fight: +3 health.", "Weak stuff with no beer in it: +2 health before your next fight.", "Warm water with a leaf in. No good to a troll."],
 }
 
@@ -69,7 +71,7 @@ const ARMOUR := {"jerkin": 3, "helmet": 2}
 const REPORT_MERIT := ["notebook", "flowers", "polish"]
 ## What the shops behind the named doors sell, by the door you came in at. Anything not listed here
 ## sells by its trade (BY_TRADE), so every counter in the city has something on it.
-const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-office": ["notebook"], "landmark:gimlets-delicatessen": ["rat", "dwarfbread"], "landmark:trolls-head": ["pint", "rockcake"], "landmark:chalkys-yard": ["rockcake", "boots"], "landmark:dwarf-bread-museum": ["dwarfbread"], "landmark:artificers-workshop": ["whistle"], "landmark:seamstresses-guild": ["jerkin"], "landmark:inquirer-office": ["notebook"], "landmark:burleigh-and-stronginthearm": ["truncheon", "helmet"], "landmark:lady-sybil-hospital": ["cordial"], "landmark:temple-of-blind-io": ["charm"], "landmark:hobsons-livery-stable": ["boots"], "landmark:curry-gardens": ["curry"], "landmark:hargas-house-of-ribs": ["pie"], "landmark:treacle-mine-watch-house": ["polish"], "landmark:mrs-cakes-lodging-house": ["tea"], "landmark:biers": ["pint"], "landmark:boffo-joke-shop": ["charm"], "landmark:stab-in-the-back": ["pint"], "landmark:butchers-eagle": ["pint", "pie"], "landmark:singing-hippos": ["pint"], "landmark:short-street-toy-shop": ["whistle"], "landmark:crumleys": ["jerkin", "helmet"], "landmark:teemer-and-spools": ["notebook"]}
+const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-office": ["notebook"], "landmark:gimlets-delicatessen": ["rat", "dwarfbread"], "landmark:trolls-head": ["pint", "sulphur", "rockcake"], "landmark:chalkys-yard": ["rockcake", "boots"], "landmark:dwarf-bread-museum": ["dwarfbread"], "landmark:artificers-workshop": ["whistle"], "landmark:seamstresses-guild": ["jerkin"], "landmark:inquirer-office": ["notebook"], "landmark:burleigh-and-stronginthearm": ["truncheon", "helmet"], "landmark:lady-sybil-hospital": ["cordial"], "landmark:temple-of-blind-io": ["charm"], "landmark:hobsons-livery-stable": ["boots"], "landmark:curry-gardens": ["curry"], "landmark:hargas-house-of-ribs": ["pie"], "landmark:treacle-mine-watch-house": ["polish"], "landmark:mrs-cakes-lodging-house": ["tea"], "landmark:biers": ["pint"], "landmark:boffo-joke-shop": ["charm"], "landmark:stab-in-the-back": ["pint"], "landmark:butchers-eagle": ["pint", "pie"], "landmark:singing-hippos": ["pint"], "landmark:short-street-toy-shop": ["whistle"], "landmark:crumleys": ["jerkin", "helmet"], "landmark:teemer-and-spools": ["notebook"]}
 const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-shop-food": ["pie"], "lm-shop-eating-house": ["tea"],
 	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"]}
 ## Words in a shop's name that say what it sells.
