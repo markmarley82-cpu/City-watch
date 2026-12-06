@@ -1917,9 +1917,183 @@ func _add_minimap(root: Control) -> void:
 	root.add_child(rim)
 
 
+# ---------------------------------------------------------------- the atlas
+
+const ATLAS_ORIGIN := Vector2(-10500, -500)      # the world spot at the atlas's top-left corner
+const ATLAS_K := 4.0 / 15.0                       # atlas pixels to a world pixel
+const ATLAS_SIZE := Vector2(4800, 2560)
+const ATLAS_VIEW := Vector2(1080, 600)
+static var _atlas_tex := {}
+static var atlas_zoom := 0.8
+
+
+func _atlas_pic(file: String) -> Texture2D:
+	if not _atlas_tex.has(file):
+		var path := "res://assets/ui/atlas/" + file
+		_atlas_tex[file] = load(path) if ResourceLoader.exists(path) else null
+	return _atlas_tex[file]
+
+
+func _atlas_doors() -> Array:
+	## Every door in the city you can use just now: {name, area, cell, pos}.
+	var out: Array = []
+	var seen := {}
+	for a in Districts.all():
+		for d in Districts.doors_of(a):
+			var id := str(d["id"])
+			if d.get("exit", false) or seen.has(id) or (door_open.is_valid() and not door_open.call(id)):
+				continue
+			seen[id] = true
+			var c := Vector2i(d["cell"][0], d["cell"][1])
+			out.append({"name": str(d["name"]), "area": a, "cell": c, "pos": to_world(c)})
+	return out
+
+
+func _show_atlas() -> void:
+	## One printed map of the whole city. Far out it names the districts, closer the streets, closest the places.
+	_panel_clear("Ankh-Morpork")
+	info_open = true
+	var UI = load("res://scripts/ui.gd")
+	var font: Font = UI.serif()
+	var sheet := Control.new()
+	sheet.custom_minimum_size = ATLAS_VIEW
+	sheet.clip_contents = true
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sheet.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	var k_min := minf(ATLAS_VIEW.x / ATLAS_SIZE.x, ATLAS_VIEW.y / ATLAS_SIZE.y)
+	var v := {"k": clampf(atlas_zoom, k_min, 1.6), "c": (player.position - ATLAS_ORIGIN) * ATLAS_K, "held": false, "moved": 0.0, "mouse": Vector2(-999, -999)}
+	var all_doors := _atlas_doors()
+	var pins := _atlas_pic("pins.png")
+	var settle := func():
+		# Never show past the edge of the paper.
+		var half: Vector2 = sheet.size / 2.0 / float(v["k"])
+		var c: Vector2 = v["c"]
+		c.x = ATLAS_SIZE.x / 2.0 if half.x * 2.0 >= ATLAS_SIZE.x else clampf(c.x, half.x, ATLAS_SIZE.x - half.x)
+		c.y = ATLAS_SIZE.y / 2.0 if half.y * 2.0 >= ATLAS_SIZE.y else clampf(c.y, half.y, ATLAS_SIZE.y - half.y)
+		v["c"] = c
+	var on_paper := func(world: Vector2) -> Vector2:
+		return sheet.size / 2.0 + ((world - ATLAS_ORIGIN) * ATLAS_K - (v["c"] as Vector2)) * float(v["k"])
+	var in_world := func(at: Vector2) -> Vector2:
+		return ((at - sheet.size / 2.0) / float(v["k"]) + (v["c"] as Vector2)) / ATLAS_K + ATLAS_ORIGIN
+	var door_under := func(at: Vector2):
+		var best = null
+		var near := 20.0
+		for d in all_doors:
+			var gap: float = ((on_paper.call(d["pos"]) as Vector2) - at).length()
+			if gap < near:
+				near = gap
+				best = d
+		return best
+	sheet.draw.connect(func():
+		settle.call()
+		var k: float = v["k"]
+		var top: Vector2 = sheet.size / 2.0 - (v["c"] as Vector2) * k
+		var seen := Rect2(Vector2.ZERO, sheet.size)
+		sheet.draw_rect(seen, Color("e9d9b0"))
+		# One set of names at a time: districts, then streets, then places.
+		var streets_in := smoothstep(0.42, 0.52, k)
+		var places_in := smoothstep(1.0, 1.15, k)
+		if k < 0.52:
+			var far := _atlas_pic("city.webp")
+			if far != null:
+				sheet.draw_texture_rect(far, Rect2(top, ATLAS_SIZE * k), false)
+		for layer in [["detail", 1.0 if k >= 0.52 else 0.0], ["streets", streets_in * (1.0 - places_in)], ["places", places_in]]:
+			if float(layer[1]) <= 0.01:
+				continue
+			for cx in 3:
+				for cy in 2:
+					var r := Rect2(top + Vector2(1600 * cx, 1280 * cy) * k, Vector2(1600, 1280) * k)
+					if not r.intersects(seen):
+						continue
+					var pic := _atlas_pic("%s-%d-%d.webp" % [layer[0], cx, cy])
+					if pic != null:
+						sheet.draw_texture_rect(pic, r, false, Color(1, 1, 1, float(layer[1])))
+		if streets_in < 0.99:
+			var names := _atlas_pic("city-labels.webp")
+			if names != null:
+				sheet.draw_texture_rect(names, Rect2(top, ATLAS_SIZE * k), false, Color(1, 1, 1, 1.0 - streets_in))
+		for i in range(0, trail_pts.size(), 2):
+			sheet.draw_circle(on_paper.call(trail_pts[i]), 3.0, Color("a8321e"))
+		if places_in > 0.5:
+			for d in all_doors:
+				var p: Vector2 = on_paper.call(d["pos"])
+				if seen.has_point(p):
+					sheet.draw_circle(p, 5.0, Color("3a2a16"))
+					sheet.draw_circle(p, 3.4, Color("ffcf5a"))
+		if marker != null and marker.visible:
+			var m: Vector2 = on_paper.call(marker.position)
+			sheet.draw_arc(m, 11.0, 0, TAU, 28, Color("a8321e"), 4.0)
+			sheet.draw_circle(m, 4.0, Color("a8321e"))
+		if incident_stage != "":
+			var tr: Vector2 = on_paper.call(to_world(incident_spot))
+			sheet.draw_circle(tr, 8.0, Color("3a2a16"))
+			sheet.draw_circle(tr, 5.5, Color("ff8a3c"))
+		if not dest.is_empty() and pins != null:
+			# The pin stands with its tip on the place you asked for.
+			var g: Vector2 = on_paper.call(to_world(dest["cell"]))
+			sheet.draw_texture_rect_region(pins, Rect2(g - Vector2(32, 57) * 0.7, Vector2(64, 64) * 0.7), Rect2(0, 0, 64, 64))
+		var me: Vector2 = on_paper.call(player.position)
+		sheet.draw_circle(me, 10.0, Color("3a2a16"))
+		sheet.draw_circle(me, 7.5, Color.WHITE)
+		sheet.draw_circle(me, 4.0, Color("2c6fb0"))
+		if places_in > 0.5:
+			var under = door_under.call(v["mouse"])
+			if under != null:
+				var at: Vector2 = (on_paper.call(under["pos"]) as Vector2) + Vector2(10, -8)
+				var wide: float = font.get_string_size(str(under["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+				sheet.draw_rect(Rect2(at + Vector2(-5, -18), Vector2(wide + 10, 25)), Color(0.96, 0.9, 0.74, 0.95))
+				sheet.draw_string(font, at, str(under["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("3a2a16")))
+	var zoom_by := func(times: float, about: Vector2):
+		var before: Vector2 = (about - sheet.size / 2.0) / float(v["k"]) + (v["c"] as Vector2)
+		v["k"] = clampf(float(v["k"]) * times, k_min, 1.6)
+		v["c"] = before - (about - sheet.size / 2.0) / float(v["k"])
+		atlas_zoom = v["k"]
+		sheet.queue_redraw()
+	sheet.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton:
+			if e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP:
+				zoom_by.call(1.15, e.position)
+			elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				zoom_by.call(1.0 / 1.15, e.position)
+			elif e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+				v["held"] = true
+				v["moved"] = 0.0
+			elif e.button_index == MOUSE_BUTTON_LEFT and v["held"]:
+				v["held"] = false
+				if float(v["moved"]) < 8.0:
+					# A plain click: a door takes you there by the streets, open ground you just walk to.
+					var d = door_under.call(e.position) if float(v["k"]) >= 1.0 else null
+					if d != null:
+						dest = {"area": d["area"], "cell": d["cell"], "name": d["name"]}
+					else:
+						pending = null
+						walk_to(in_world.call(e.position))
+					_close_info()
+		elif e is InputEventMouseMotion:
+			v["mouse"] = e.position
+			if v["held"]:
+				v["moved"] = float(v["moved"]) + e.relative.length()
+				v["c"] = (v["c"] as Vector2) - e.relative / float(v["k"])
+			sheet.queue_redraw())
+	panel_box.add_child(sheet)
+	_panel_text("Wheel to zoom: districts, then street names, then places. Drag to move the map. Click a gold door to be led there, or anywhere else to walk to it.", 19, Color("5a4426"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel_box.add_child(row)
+	var mid := func(times: float): zoom_by.call(times, sheet.size / 2.0)
+	for b in [["Closer", mid.bind(1.4), 130], ["Further", mid.bind(1.0 / 1.4), 130], ["Directions to a place…", show_directory, 250], ["Go to a district", show_map.bind(true), 210], ["Close  [%s]" % _k("map"), _close_info, 170]]:
+		var btn: Button = UI.leather_button(b[0], b[1], 22)
+		btn.custom_minimum_size = Vector2(b[2], 54)
+		row.add_child(btn)
+
+
 func show_map(whole_city := false) -> void:
 	if whole_city:
 		_show_city_map()
+		return
+	if ResourceLoader.exists("res://assets/ui/atlas/city.webp"):
+		_show_atlas()
 		return
 	_panel_clear(_place_name())
 	info_open = true
@@ -5749,6 +5923,8 @@ func _move_people(delta: float) -> void:
 			p["wait"] -= delta
 			if spr.animation != "idle":
 				spr.play("idle")
+				if p["info"].get("walk_right", false):
+					spr.flip_h = p.get("right", false)
 			if p.get("inside", 0.0) > 0.0:
 				# Gone in somewhere; back out in a while (not before morning, if it's home for the night).
 				p["inside"] -= delta
@@ -5794,7 +5970,9 @@ func _move_people(delta: float) -> void:
 		else:
 			node.position += to_go.normalized() * step
 			if absf(to_go.x) > 0.5:
-				spr.flip_h = to_go.x > 0
+				# Most sheets are drawn facing left; a few have their walking row drawn facing right.
+				p["right"] = to_go.x > 0
+				spr.flip_h = (to_go.x > 0) != bool(p["info"].get("walk_right", false))
 		if spr.animation != "walk":
 			spr.play("walk")
 
