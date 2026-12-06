@@ -2509,7 +2509,8 @@
       "reply": "“Sold the same pig twice and it’s not even a pig yet.” Colon shakes his head with something like respect. “No cells for that. They pay Harga back and buy more ink. Nicely counted, lad.”"
      }
     ]
-   }
+   },
+   "picture": 0
   },
   {
    "id": "CW-IN-02",
@@ -2616,7 +2617,8 @@
       "reply": "“A horse.” Colon savours it. “Bitten by a horse and they blamed the Watch. I’ll have that cut out and pinned up. Well done, lad. Keep away from the one nearest the door.”"
      }
     ]
-   }
+   },
+   "picture": 1
   },
   {
    "id": "CW-IN-03",
@@ -2713,7 +2715,8 @@
       "reply": "“Pawned the key to the Tanty for two dollars.” Colon is quiet for a moment. “We’ll get it out of hock from the tea money and say no more. A man that short doesn’t need a charge, he needs a pay day.”"
      }
     ]
-   }
+   },
+   "picture": 2
   },
   {
    "id": "CW-IN-04",
@@ -2807,7 +2810,8 @@
       "reply": "“Sells the top and waters the bottom.” Colon cracks his knuckles. “I’ll have a word with him myself. Several words. Mr Cheese’ll stand you one for this, and it’ll be the proper stuff.”"
      }
     ]
-   }
+   },
+   "picture": 3
   },
   {
    "id": "CW-IN-05",
@@ -2904,7 +2908,8 @@
       "reply": "“He was going to swap it for one that squirts.” Colon’s shoulders shake. “No charge. I’ll take the joke hat in as evidence. For safe keeping. In the mess room.”"
      }
     ]
-   }
+   },
+   "picture": 4
   },
   {
    "id": "CW-IN-06",
@@ -3002,7 +3007,8 @@
       "reply": "“They’ve been praying to a scone for sixty years.” Colon lowers his voice. “We’ll not write that part down. Museum gets theirs back, temple keeps theirs, and everybody carries on believing what they like. That’s religion, that is.”"
      }
     ]
-   }
+   },
+   "picture": 5
   }
  ]
 }

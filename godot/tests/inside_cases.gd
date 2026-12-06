@@ -77,6 +77,30 @@ func _initialize() -> void:
 		print(kase["id"], " ", kase["title"], ": ", steps, " leads indoors, street says '", first.right(60), "', filed ", r.get("outcome", "REJECTED"))
 		if not r.get("ok", false) or not first.contains("go inside"):
 			fails += 1
+	# A counter with its wares and their pictures; buying one takes the coins.
+	if main.city == null:
+		main._open_city("watch")
+	for i in 30: await process_frame
+	game.state["coins"] = 20
+	main._on_city_door("landmark:burleigh-and-stronginthearm", "Burleigh & Stronginthearm")
+	for i in 12: await process_frame
+	for h in main.room.hotspots:
+		if h["kind"] == "talk":
+			main.room.player.position = main.room._px(h["stand"])
+			for i in 4: await process_frame
+			main.room._use(h)
+	for i in 4: await process_frame
+	if dir != "":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir + "/shop.png")
+	var W = load("res://scripts/wares.gd")
+	var bought: bool = W.buy(game, "helmet")
+	print("shop: stock ", W.stock_for(main.room.data), ", bought a helmet ", bought, ", coins left ", game.coins(), " ", "ok" if bought and game.coins() == 12 else "FAIL")
+	if not bought:
+		fails += 1
+	main.room._close_dialogue()
+	main.room.exited.emit()
+	for i in 30: await process_frame
 	# Every keeper behind a named door has something on the counter.
 	var Wares = load("res://scripts/wares.gd")
 	var marks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))

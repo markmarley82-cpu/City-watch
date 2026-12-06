@@ -148,6 +148,9 @@ CASES = [
       ('Both are dwarf battle scones: the museum’s was borrowed by a priest and sold on, and goes back', ['stone', 'three', 'scone'], 'Museum scone recovered from the relic shop; the temple’s Stone is the same kind of thing and stays where it is.', '“They’ve been praying to a scone for sixty years.” Colon lowers his voice. “We’ll not write that part down. Museum gets theirs back, temple keeps theirs, and everybody carries on believing what they like. That’s religion, that is.”'))},
 ]
 
+# The evidence picture for each case: its cell on assets/ui/case-evidence.webp.
+for i, c in enumerate(CASES):
+    c['picture'] = i
 data['places'] = {k: v for k, v in data['places'].items() if not k.startswith('in-')}
 data['places'].update(PLACES)
 data['cases'] = [c for c in data['cases'] if not c['id'].startswith('CW-IN-')] + CASES

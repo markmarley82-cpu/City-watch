@@ -332,6 +332,17 @@ func _case_scene(lead: Dictionary) -> void:
 	var a = get_tree().root.get_node_or_null("Audio")
 	if a != null and not (r["notes"] as Array).is_empty():
 		a.play("clue")
+	# The thing the case turns on, drawn beside the words when there is a picture of it.
+	var shown = game.active_case().get("picture") if game.active_case() != null else null
+	if shown == null:
+		shown = lead["scene"].get("picture")
+	var sheet := "res://assets/ui/case-evidence.webp"
+	if shown != null and ResourceLoader.exists(sheet):
+		var cut := AtlasTexture.new()
+		cut.atlas = load(sheet)
+		cut.region = Rect2(int(shown) * 128, 0, 128, 128)
+		dialogue_face.texture = cut
+		dialogue_face.visible = true
 	_open_dialogue(str(r["title"]), body)
 	_fill_shop(false)
 	_case_refresh()
@@ -860,7 +871,16 @@ func _fill_shop(selling: bool) -> void:
 	if not selling or game == null or stock.is_empty():
 		return
 	var UI = load("res://scripts/ui.gd")
-	var purse := Label.new()
+	var purse := Button.new()
+	purse.flat = true
+	purse.focus_mode = Control.FOCUS_NONE
+	purse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	purse.icon = Wares.picture("purse")
+	purse.expand_icon = true
+	purse.custom_minimum_size = Vector2(0, 44)
+	purse.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	purse.add_theme_color_override("font_disabled_color", Color("7a3b12"))
 	purse.text = "Your purse: %d coins" % game.coins()
 	purse.add_theme_font_size_override("font_size", 20)
 	purse.add_theme_color_override("font_color", Color("7a3b12"))
@@ -878,7 +898,17 @@ func _fill_shop(selling: bool) -> void:
 		b.disabled = why != ""
 		b.custom_minimum_size = Vector2(520, 50)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		shop_box.add_child(b)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var pic := TextureRect.new()
+		pic.texture = Wares.picture(id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(64, 64)
+		pic.visible = pic.texture != null
+		line.add_child(pic)
+		line.add_child(b)
+		shop_box.add_child(line)
 		var note := Label.new()
 		note.text = str(it["does"]) + (("  " + why) if why != "" else "") + (("  You have %d." % Wares.count(game, id)) if Wares.count(game, id) > 0 and int(it["max"]) > 1 else "")
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

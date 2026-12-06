@@ -53,6 +53,22 @@ const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", 
 	["yard", ["boots"]], ["counting", ["notebook"]], ["bank", ["notebook"]], ["honey", ["polish"]]]
 
 
+## The item pictures: one sheet, five across, 128 x 128 each, in this order (the last is the purse).
+const PICTURES := ["pie", "curry", "cordial", "truncheon", "boots", "lantern", "notebook", "pint", "whistle", "rat",
+	"tea", "fish", "dwarfbread", "whisky", "jerkin", "helmet", "charm", "flowers", "polish", "purse"]
+
+
+static func picture(id: String) -> Texture2D:
+	var i := PICTURES.find(id)
+	var path := "res://assets/ui/shop-items.webp"
+	if i < 0 or not ResourceLoader.exists(path):
+		return null
+	var a := AtlasTexture.new()
+	a.atlas = load(path)
+	a.region = Rect2((i % 5) * 128, (i / 5) * 128, 128, 128)
+	return a
+
+
 static func stock_for(room: Dictionary) -> Array:
 	## What is for sale in this room: by its own id, by the door you came in at, by its name, then by its trade.
 	var id := str(room.get("id", ""))
