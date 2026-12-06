@@ -126,6 +126,16 @@ func _initialize() -> void:
 			for i in 12: await process_frame
 			c = main.city
 			var place: String = c._case_place_here()
+			if place == "" and game.active() != null:
+				# A lead inside a building: the room is tried on its own (inside_cases.gd); here the scene is just played.
+				var indoors := false
+				for lead in game.open_leads(game.active_case(), game.active()):
+					if not lead.has("file") and game.cases_data["places"].get(lead["place"], {}).has("door"):
+						game.play_scene(game.active_case(), lead["scene"])
+						indoors = true
+						break
+				if indoors:
+					continue
 			if place == "":
 				if only != "": print("  nothing here: task '", c.task_label.text, "' at ", c.to_cell(c.player.position), " marker ", c.to_cell(c.marker.position), " job ", c.job.get("kind", "-"), " area ", main.city_area)
 				continue

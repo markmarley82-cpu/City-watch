@@ -2875,8 +2875,8 @@ func _case_place_here() -> String:
 	for lead in g.open_leads(g.active_case(), g.active()):
 		# Desk leads are done at the Watch House door: the sergeant brings the book out.
 		var cell = _case_cell(lead["place"])
-		if cell != null and Vector2(here - cell).length() <= 2.6:
-			return lead["place"]
+		if cell != null and Vector2(here - cell).length() <= 2.6 and not g.cases_data["places"].get(lead["place"], {}).has("door"):
+			return lead["place"]      # (a lead inside a building is taken up indoors, not on the step)
 	return ""
 
 
@@ -2900,6 +2900,8 @@ func _case_assignment() -> bool:
 			best = cell
 			best_lead = lead
 	var where: String = g.place_name(best_lead["place"])
+	if g.cases_data["places"].get(best_lead["place"], {}).has("door"):
+		where += " (go inside)"
 	task_label.get_parent().visible = true
 	if best == null:
 		# The lead is in another part of the city: point along the streets towards it.

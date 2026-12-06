@@ -11,14 +11,63 @@ const ITEMS := {
 	"notebook": {"name": "Bound notebook", "price": 3, "max": 1, "does": "Neater notes: +1 merit on the next report you file."},
 	"pint": {"name": "A pint for your partner", "price": 1, "max": 2, "does": "Stood before your next fight: your partner goes in with +3 health."},
 	"whistle": {"name": "Brass Watch whistle", "price": 4, "max": 1, "does": "Yours to keep: your partner comes running, +4 health in every fight."},
+	"rat": {"name": "Rat-onna-stick", "price": 1, "max": 3, "does": "Eaten before your next fight: +3 health. Best not looked at."},
+	"tea": {"name": "Tea and a bun", "price": 1, "max": 3, "does": "Taken before your next fight: +3 health."},
+	"fish": {"name": "Fish supper", "price": 2, "max": 2, "does": "Eaten before your next fight: +5 health."},
+	"dwarfbread": {"name": "Dwarf bread", "price": 2, "max": 1, "does": "Not eaten, only looked at: anything else seems a feast. +5 health before your next fight."},
+	"whisky": {"name": "Flask of Bearhugger’s", "price": 3, "max": 2, "does": "Passed to your partner before your next fight: they go in with +6 health."},
+	"jerkin": {"name": "Padded jerkin", "price": 7, "max": 1, "does": "Yours to keep: +3 health in every fight."},
+	"helmet": {"name": "Steel-lined helmet", "price": 8, "max": 1, "does": "Yours to keep: +2 health in every fight."},
+	"charm": {"name": "Lucky charm", "price": 4, "max": 1, "does": "Yours to keep: +1 coin on every report you file."},
+	"flowers": {"name": "Flowers for the duty desk", "price": 2, "max": 1, "does": "The sergeant is touched: +1 merit on the next report you file."},
+	"polish": {"name": "Tin of brass polish", "price": 2, "max": 1, "does": "A breastplate you can see your face in: +1 merit on the next report you file."},
 }
 const SHOPS := {
 	"street-provision-shop": ["pie"], "street-butcher": ["pie"], "landmark-bakery": ["pie"], "landmark-drum": ["pint"], "street-curry-house": ["curry"],
 	"street-apothecary": ["cordial"], "street-smithy": ["truncheon"], "street-cobbler": ["boots"],
 	"street-ship-chandler": ["lantern"], "street-stationer": ["notebook"], "street-watch-outpost": ["whistle"],
 }
-## Used up when their moment comes; the rest you keep.
-const FIGHT_FOOD := {"pie": 4, "curry": 6, "cordial": 8}
+## Used up when their moment comes; the rest you keep. One meal a fight: the best you are carrying.
+const FIGHT_FOOD := {"cordial": 8, "curry": 6, "fish": 5, "dwarfbread": 5, "pie": 4, "rat": 3, "tea": 3}
+## One drink for your partner a fight.
+const PARTNER_DRINK := {"whisky": 6, "pint": 3}
+## Worn into every fight.
+const ARMOUR := {"jerkin": 3, "helmet": 2}
+## Each adds a merit to the next report, once.
+const REPORT_MERIT := ["notebook", "flowers", "polish"]
+## What the shops behind the named doors sell, by the door you came in at. Anything not listed here
+## sells by its trade (BY_TRADE), so every counter in the city has something on it.
+const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-office": ["notebook"], "landmark:gimlets-delicatessen": ["rat"], "landmark:trolls-head": ["pint"], "landmark:dwarf-bread-museum": ["dwarfbread"], "landmark:artificers-workshop": ["whistle"], "landmark:seamstresses-guild": ["jerkin"], "landmark:inquirer-office": ["notebook"], "landmark:burleigh-and-stronginthearm": ["truncheon", "helmet"], "landmark:lady-sybil-hospital": ["cordial"], "landmark:temple-of-blind-io": ["charm"], "landmark:hobsons-livery-stable": ["boots"], "landmark:curry-gardens": ["curry"], "landmark:hargas-house-of-ribs": ["pie"], "landmark:treacle-mine-watch-house": ["polish"], "landmark:mrs-cakes-lodging-house": ["tea"], "landmark:biers": ["pint"], "landmark:boffo-joke-shop": ["charm"], "landmark:stab-in-the-back": ["pint"], "landmark:butchers-eagle": ["pint", "pie"], "landmark:singing-hippos": ["pint"], "landmark:short-street-toy-shop": ["whistle"], "landmark:crumleys": ["jerkin", "helmet"], "landmark:teemer-and-spools": ["notebook"]}
+const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-shop-food": ["pie"], "lm-shop-eating-house": ["tea"],
+	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"]}
+## Words in a shop's name that say what it sells.
+const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", ["truncheon"]], ["ironmonger", ["truncheon", "helmet"]], ["pole", ["truncheon"]],
+	["lamp", ["lantern"]], ["candle", ["lantern"]], ["chandler", ["lantern", "polish"]], ["clock", ["whistle"]], ["instrument", ["whistle"]], ["music", ["whistle"]],
+	["bookbinder", ["notebook"]], ["engraver", ["notebook"]], ["stationer", ["notebook"]], ["scriven", ["notebook"]],
+	["cooper", ["pint"]], ["brewer", ["pint"]], ["wine", ["whisky", "pint"]], ["gin", ["pint"]], ["inn", ["pint", "pie"]], ["lodging", ["tea"]],
+	["coffee", ["tea"]], ["tea", ["tea"]], ["eating", ["pie", "tea"]], ["bakery", ["pie", "dwarfbread"]], ["pie", ["pie"]], ["fish", ["fish"]], ["smoke", ["fish"]],
+	["goldsmith", ["charm"]], ["relic", ["charm"]], ["astrolog", ["charm"]], ["fortune", ["charm"]], ["magic", ["charm"]], ["pet", ["charm"]], ["pawn", ["whistle", "lantern"]],
+	["florist", ["flowers"]], ["barber", ["polish"]], ["apothecary", ["cordial"]], ["undertaker", ["flowers"]],
+	["wig", ["helmet"]], ["millin", ["helmet"]], ["outfitter", ["jerkin"]], ["costum", ["jerkin"]], ["tailor", ["jerkin"]], ["laundry", ["polish"]],
+	["rope", ["lantern"]], ["sail", ["jerkin"]], ["boat", ["lantern"]], ["net", ["fish"]], ["glass", ["cordial"]], ["rag", ["boots"]], ["customs", ["notebook"]],
+	["yard", ["boots"]], ["counting", ["notebook"]], ["bank", ["notebook"]], ["honey", ["polish"]]]
+
+
+static func stock_for(room: Dictionary) -> Array:
+	## What is for sale in this room: by its own id, by the door you came in at, by its name, then by its trade.
+	var id := str(room.get("id", ""))
+	if SHOPS.has(id):
+		return SHOPS[id]
+	var door := str(room.get("door", ""))
+	if BY_DOOR.has(door):
+		return BY_DOOR[door]
+	if not id.begins_with("lm-shop-"):
+		return []
+	var name := str(room.get("name", "")).to_lower()
+	for pair in BY_NAME:
+		if name.contains(str(pair[0])):
+			return pair[1]
+	return BY_TRADE.get(id, [])
 
 
 static func count(game, id: String) -> int:
@@ -64,14 +113,20 @@ static func apply_to_fight(game, logic) -> Array:
 			you["hp"] += FIGHT_FOOD[id]
 			said.append("%s: +%d health." % [ITEMS[id]["name"], FIGHT_FOOD[id]])
 			break   # one meal a fight
+	for id in ARMOUR:
+		if count(game, id) > 0:
+			you["max_hp"] += ARMOUR[id]
+			you["hp"] += ARMOUR[id]
 	if count(game, "truncheon") > 0:
 		you["hit"] += Vector2i(1, 1)
-	if count(game, "pint") > 0:
-		use_up(game, "pint")
-		var mate: Dictionary = logic.get_actor("partner")
-		mate["max_hp"] += 3
-		mate["hp"] += 3
-		said.append("A pint inside your partner: +3 health.")
+	for id in PARTNER_DRINK:
+		if count(game, id) > 0:
+			use_up(game, id)
+			var mate: Dictionary = logic.get_actor("partner")
+			mate["max_hp"] += PARTNER_DRINK[id]
+			mate["hp"] += PARTNER_DRINK[id]
+			said.append("%s inside your partner: +%d health." % [ITEMS[id]["name"], PARTNER_DRINK[id]])
+			break   # one drink a fight
 	if count(game, "whistle") > 0:
 		var p: Dictionary = logic.get_actor("partner")
 		p["max_hp"] += 4

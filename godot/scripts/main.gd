@@ -688,6 +688,7 @@ func _on_city_door(id: String, door_name: String) -> void:
 			var room_data: Dictionary = inside
 			if SHARED_ROOMS.has(id) or landmark_rooms.has(id):
 				room_data["name"] = door_name
+			room_data["door"] = id
 			_open_room(room_data)
 		return
 	load("res://scripts/footnotes.gd").show(_city_ui(), door_name + " is shut for now.", null)

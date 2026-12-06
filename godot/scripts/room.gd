@@ -276,6 +276,65 @@ func _add_hotspots(list: Array) -> void:
 		d.scale = Vector2(0.36, 0.36)
 		m.add_child(d)
 		add_child(m)
+		markers[str(h.get("id", h["title"]))] = d
+	_case_refresh()
+
+
+# ---------------------------------------------------------------- the case in hand, indoors
+# A case place can be inside a building (its entry in city-cases.json names the door, and which
+# thing in the room the lead belongs to). While that lead is open, that marker turns red and
+# using it plays the case's scene instead of the usual look or chat.
+
+var markers := {}
+var case_spots := {}        # hotspot id -> the lead waiting there
+
+
+func _case_refresh() -> void:
+	case_spots = {}
+	var game = get_tree().root.get_node_or_null("Game")
+	var UI = load("res://scripts/ui.gd")
+	if game != null and game.active_case() != null:
+		for lead in game.open_leads(game.active_case(), game.active()):
+			if lead.has("file"):
+				continue
+			var place = game.cases_data["places"].get(lead["place"])
+			if place == null or not place.has("door") or str(place["door"]) != str(data.get("door", "")):
+				continue
+			# "spot" says where in the room: "talk" is the keeper, a number is that thing to look at.
+			var want = lead["scene"].get("spot", place.get("spot", "talk"))
+			var found = null
+			var looks: Array = hotspots.filter(func(h): return h["kind"] == "examine")
+			if str(want) == "talk":
+				for h in hotspots:
+					if h["kind"] == "talk":
+						found = h
+			elif int(want) < looks.size():
+				found = looks[int(want)]
+			if found == null and not hotspots.is_empty():
+				found = hotspots[0]
+			if found != null and not case_spots.has(str(found.get("id", found["title"]))):
+				case_spots[str(found.get("id", found["title"]))] = lead
+	for key in markers:
+		(markers[key] as Sprite2D).texture = UI.pointer(case_spots.has(key))
+		(markers[key] as Sprite2D).scale = Vector2(0.5, 0.5) if case_spots.has(key) else Vector2(0.36, 0.36)
+
+
+func _case_at(spot: Dictionary):
+	return case_spots.get(str(spot.get("id", spot.get("title", ""))))
+
+
+func _case_scene(lead: Dictionary) -> void:
+	var game = get_tree().root.get_node_or_null("Game")
+	var r: Dictionary = game.play_scene(game.active_case(), lead["scene"])
+	var body := str(r["text"])
+	for n in r["notes"]:
+		body += "\n\n" + str(n)
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null and not (r["notes"] as Array).is_empty():
+		a.play("clue")
+	_open_dialogue(str(r["title"]), body)
+	_fill_shop(false)
+	_case_refresh()
 
 
 # ---------------------------------------------------------------- walking rules
@@ -538,6 +597,8 @@ func _process(delta: float) -> void:
 		prompt.text = "WASD or click to walk.   Esc to leave."
 	elif near["kind"] == "exit":
 		prompt.text = _e() + "Leave"
+	elif _case_at(near) != null:
+		prompt.text = _e() + str(_case_at(near)["label"])
 	else:
 		prompt.text = _e() + str(near["title"])
 	near_spot = near
@@ -609,6 +670,13 @@ func _use(spot: Dictionary) -> void:
 		return
 	var npc_x := _px(data["npc"]["position"]).x if data.get("npc") != null else 0.0
 	dialogue_face.texture = null
+	var lead = _case_at(spot)
+	if lead != null:
+		if spot["kind"] == "talk":
+			player_sprite.flip_h = npc_x > player.position.x
+		dialogue_face.visible = false
+		_case_scene(lead)
+		return
 	if spot["kind"] == "talk":
 		player_sprite.flip_h = npc_x > player.position.x
 		# The shopkeeper's face, when there's a portrait for them.
@@ -788,7 +856,7 @@ func _fill_shop(selling: bool) -> void:
 		c.queue_free()
 	var Wares = load("res://scripts/wares.gd")
 	var game = get_tree().root.get_node_or_null("Game")
-	var stock: Array = Wares.SHOPS.get(str(data["id"]), [])
+	var stock: Array = Wares.stock_for(data)
 	if not selling or game == null or stock.is_empty():
 		return
 	var UI = load("res://scripts/ui.gd")
