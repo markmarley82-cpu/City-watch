@@ -871,20 +871,21 @@ func _fill_shop(selling: bool) -> void:
 	if not selling or game == null or stock.is_empty():
 		return
 	var UI = load("res://scripts/ui.gd")
-	var purse := Button.new()
-	purse.flat = true
-	purse.focus_mode = Control.FOCUS_NONE
-	purse.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	purse.icon = Wares.picture("purse")
-	purse.expand_icon = true
-	purse.custom_minimum_size = Vector2(0, 44)
-	purse.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	purse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	purse.add_theme_color_override("font_disabled_color", Color("7a3b12"))
+	var purse_row := HBoxContainer.new()
+	purse_row.add_theme_constant_override("separation", 8)
+	var purse_pic := TextureRect.new()
+	purse_pic.texture = Wares.picture("purse")
+	purse_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	purse_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	purse_pic.custom_minimum_size = Vector2(44, 44)
+	purse_pic.visible = purse_pic.texture != null
+	purse_row.add_child(purse_pic)
+	var purse := Label.new()
 	purse.text = "Your purse: %d coins" % game.coins()
 	purse.add_theme_font_size_override("font_size", 20)
 	purse.add_theme_color_override("font_color", Color("7a3b12"))
-	shop_box.add_child(purse)
+	purse_row.add_child(purse)
+	shop_box.add_child(purse_row)
 	for id in stock:
 		var it: Dictionary = Wares.ITEMS[id]
 		var why: String = Wares.can_buy(game, id)
