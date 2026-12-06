@@ -12191,8 +12191,8 @@
    "front": "res://assets/rooms/lm-ramkin-house-front.webp",
    "front_depth": "res://assets/rooms/lm-ramkin-house-depth.png",
    "entry": [
-    0.1207,
-    0.67578
+    0.13477,
+    0.8444
    ],
    "humanHeight": 228,
    "hotspots": [
@@ -12200,8 +12200,8 @@
      "id": "lm-ramkin-house-0",
      "title": "The hall armour",
      "stand": [
-      0.2207,
-      0.60482
+      0.21445,
+      0.71419
      ],
      "text": "A suit of armour holding, with great dignity, an umbrella stand of scorched iron. Everything in this hall has been singed at least once.",
      "kind": "examine",
@@ -12211,8 +12211,8 @@
      "id": "lm-ramkin-house-1",
      "title": "The tea table",
      "stand": [
-      0.47656,
-      0.5332
+      0.51758,
+      0.64909
      ],
      "text": "Sofas that have kept the shape of a great many aunts, and a tea table laid for two with one cup already gone cold.",
      "kind": "examine",
@@ -12222,8 +12222,8 @@
      "id": "lm-ramkin-house-2",
      "title": "The globe",
      "stand": [
-      0.6918,
-      0.45378
+      0.76055,
+      0.52539
      ],
      "text": "A library globe with the hub at the top. Somebody has stuck a small pin in Ankh-Morpork and a much smaller one where a husband ought to be on holiday.",
      "kind": "examine",
@@ -12233,8 +12233,8 @@
      "id": "lm-ramkin-house-3",
      "title": "The paperwork desk",
      "stand": [
-      0.75742,
-      0.47005
+      0.85352,
+      0.61198
      ],
      "text": "Watch reports in drifts, each one signed and most of them swearing. A cigar has burned a neat groove in the edge of the desk.",
      "kind": "examine",
@@ -12244,8 +12244,8 @@
      "id": "lm-ramkin-house-talk",
      "title": "Speak with the butler",
      "stand": [
-      0.15469,
-      0.61784
+      0.15039,
+      0.66732
      ],
      "text": "His Grace is not at home, which is to say he is at work. Her Ladyship is with the dragons. You may wait in the hall. You may not wait on the good rug.",
      "kind": "talk",
@@ -12257,8 +12257,8 @@
     "actorId": "lm-ramkin-butler",
     "name": "The butler",
     "position": [
-     0.09785,
-     0.6416
+     0.16465,
+     0.76204
     ],
     "image": "res://assets/cast/street/ramkin-butler.webp",
     "visibleHeight": 376,
@@ -12579,8 +12579,8 @@
      "id": "lm-hobsons-livery-stable-1",
      "title": "The hay hoist",
      "stand": [
-      0.29948,
-      0.43424
+      0.27257,
+      0.41732
      ],
      "text": "A rope, a hook and a trapdoor in every floor above. Bales go up and other things come down, and you learn not to stand under it.",
      "kind": "examine",
@@ -12590,8 +12590,8 @@
      "id": "lm-hobsons-livery-stable-2",
      "title": "The stalls",
      "stand": [
-      0.49175,
-      0.48047
+      0.37066,
+      0.46289
      ],
      "text": "Half-doors down both sides, each with a number and a chewed top edge. Something behind one of them shifts its weight and breathes at you.",
      "kind": "examine",
@@ -12925,8 +12925,8 @@
      "id": "lm-bearhuggers-distillery-2",
      "title": "The tasting table",
      "stand": [
-      0.66146,
-      0.71029
+      0.62457,
+      0.74023
      ],
      "text": "One table, one glass. The glass is very small and very clean, and the mark it has left on the wood is very old.",
      "kind": "examine",
@@ -12936,8 +12936,8 @@
      "id": "lm-bearhuggers-distillery-3",
      "title": "The barrel store",
      "stand": [
-      0.85764,
-      0.63021
+      0.78559,
+      0.57682
      ],
      "text": "Racked three high and chalked with years. The oldest are at the back, in the dark, getting better and more dangerous.",
      "kind": "examine",
