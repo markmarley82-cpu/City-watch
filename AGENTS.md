@@ -2,6 +2,20 @@
 
 Mark's instruction, 3 December 2026: **Claude is the code lead. ChatGPT supplies art only.**
 
+## Rule one, for everybody: lore is king
+
+Mark's instruction, 7 December 2026. This comes before every other rule in this file.
+
+- This is a fan game set in Sir Terry Pratchett's Discworld. **Respect the lore and honour his vision.**
+- People, places, ranks, trades and customs follow the books, as of the *Snuff* era: clacks, no railway,
+  goblins only just appearing. Named buildings stand where the books and maps put them.
+- When unsure, check Mark's lore files on Google Drive, then the books. If they do not settle it, leave it
+  out or ask Mark. Never guess, and never bend the lore to make a job easier.
+- Named characters stay in character. Use them sparingly; do not give them new histories or kill them off.
+- Every word and every picture in the game is our own work. Nothing is copied from the books, their
+  covers, the films or the licensed games.
+- The humour is warm and human. Nothing cruel, nothing that sneers at the people of the city.
+
 ## If you are ChatGPT, Codex or any other art contributor
 
 - Add or replace **image files only** (`.webp`, `.png`), in the folders the art issue names.

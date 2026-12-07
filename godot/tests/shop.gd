@@ -28,10 +28,10 @@ func _initialize() -> void:
 	var kitted = Logic.incident_thief()
 	kitted.equip("nobby", 0)
 	var said: Array = W.apply_to_fight(game, kitted)
-	_check(kitted.get_actor("you")["hp"] == plain.get_actor("you")["hp"] + 4, "pie gives 4 health")
+	_check(kitted.get_actor("you")["hp"] == plain.get_actor("you")["hp"] and int(kitted.wares.get("pie", 0)) > 0, "pie is carried into the fight to eat there")
 	_check(kitted.get_actor("you")["hit"] == plain.get_actor("you")["hit"] + Vector2i(1, 1), "truncheon hits harder")
 	_check(kitted.get_actor("partner")["hp"] == plain.get_actor("partner")["hp"] + 4, "whistle helps partner")
-	_check(W.count(game, "pie") == 0 and said.size() == 1, "pie eaten")
+	_check(W.count(game, "pie") == 1, "pie not eaten until you choose to")
 	var c = game.all_cases()[0]
 	game.accept(c)
 	for s in c["scenes"]:
