@@ -455,8 +455,8 @@
   "in-goldsmith": {
    "name": "the goldsmith, Filigree Street",
    "at": [
-    119,
-    255,
+    129,
+    242,
     "DOOR"
    ],
    "door": "landmark:filigree-goldsmith",

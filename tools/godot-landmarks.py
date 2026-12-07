@@ -178,7 +178,7 @@ def open_site(n, near, lines, limit):
                 best = (k, (fx, fy))
         if best: return best[1]
     return None
-def house_site(n, near, lines, limit):
+def house_site(n, near, lines, limit, clear=False):
     """No open ground on the street: take the place of the ordinary houses that front it.
     Returns (front square, mirrored?) - mirrored when only the right-hand wall faces the street."""
     best = None
@@ -189,16 +189,17 @@ def house_site(n, near, lines, limit):
         k = off_street(F, lines) if lines else abs(F[0] - near[0]) + abs(F[1] - near[1])
         if k > limit or (best is not None and k >= best[0]): continue
         cells = {(x, y) for x in range(F[0] - n + 1, F[0] + 1) for y in range(F[1] - n + 1, F[1] + 1)}
-        if cells & claimed or len(cells & walk) > 2 * n: continue
+        # "clear": the site is to be on its street even if more houses and a little more street go
+        if cells & claimed or len(cells & walk) > (4 if clear else 2) * n: continue
         if crowds_door(cells): continue
-        if min(abs(c[0] - F[0]) + abs(c[1] - F[1]) for c in all_doors) < 6: continue
+        if min(abs(c[0] - F[0]) + abs(c[1] - F[1]) for c in all_doors) < (4 if clear else 6): continue
         # nothing big may stand in or right beside it
         grown = {(x, y) for x in range(F[0] - n - 1, F[0] + 3) for y in range(F[1] - n - 1, F[1] + 3)}
         if any(F2 in grown for F2, w2, d2, h2 in big): continue
         left = sum(1 for x in range(F[0] - n + 1, F[0] + 1) if (x, F[1] + 1) in walk and (x, F[1] + 2) in walk) / n
         right = sum(1 for y in range(F[1] - n + 1, F[1] + 1) if (F[0] + 1, y) in walk and (F[0] + 2, y) in walk) / n
-        if max(left, right) < 0.75: continue
-        best = (k, F, left < 0.75)
+        if max(left, right) < (0.5 if clear else 0.75): continue
+        best = (k, F, left < max(right, 0.5) if clear else left < 0.75)
     return (best[1], best[2]) if best else None
 found_new = False
 for s in sites:
@@ -207,10 +208,10 @@ for s in sites:
     lines = street_lines.get(STREET_ALIAS.get(s.get('street', ''), s.get('street', '')), [])
     near = s.get('near') or (lines[0][len(lines[0]) // 2] if lines else None)
     F = None
-    for limit in ((7, 11, 14) if lines else (14, 24, 34)):
-        F = open_site(s['size'], near, lines, limit)
+    for limit in ((2, 4, 7, 11, 14) if lines else (14, 24, 34)):
+        F = open_site(s['size'], near, lines, limit) if not s.get('clear') else None
         if F is None:
-            got = house_site(s['size'], near, lines, limit)
+            got = house_site(s['size'], near, lines, limit, bool(s.get('clear')))
             if got:
                 F = got[0]
                 if got[1]: s['mirror'] = True
