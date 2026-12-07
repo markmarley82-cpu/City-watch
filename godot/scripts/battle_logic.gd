@@ -45,6 +45,8 @@ var order: Array = []           # actor ids in turn order
 var turn := 0                   # index into order
 var round_no := 1
 var items := {"sausage": 2, "bandage": 1}
+var wares := {}               # bought food and drink carried in: id -> {name, heal, who, count, text}
+var wares_used: Array = []   # what was used up, for the purse to be told
 var result := ""                # "", "won", "lost", "escaped", "fled"
 var rng := RandomNumberGenerator.new()
 var flee_below := 0.25          # a foe that can flee may try below this share of health
@@ -285,6 +287,16 @@ func _plan(me: Dictionary) -> Array:
 
 func can_use_item(id: String) -> String:
 	## "" if usable, otherwise why not.
+	if wares.has(id):
+		var w: Dictionary = wares[id]
+		if int(w["count"]) <= 0:
+			return "You haven't got any."
+		var whom := get_actor(str(w["who"]))
+		if whom.is_empty() or int(whom["hp"]) <= 0:
+			return "They are in no state to take it."
+		if int(whom["hp"]) >= int(whom["max_hp"]):
+			return "You're not hurt." if str(w["who"]) == "you" else "Your partner isn't hurt."
+		return ""
 	if int(items.get(id, 0)) <= 0:
 		return "You haven't got any."
 	var you := get_actor("you")
@@ -425,6 +437,15 @@ func partner_special(target_id := "") -> Array:
 
 func player_item(id: String) -> Array:
 	var you := get_actor("you")
+	if wares.has(id):
+		var w: Dictionary = wares[id]
+		var whom := get_actor(str(w["who"]))
+		var back := mini(int(w["heal"]), int(whom["max_hp"]) - int(whom["hp"]))
+		whom["hp"] += back
+		w["count"] = int(w["count"]) - 1
+		wares_used.append(id)
+		var line := ("You get the %s down between blows. (+%d health)" if str(w["who"]) == "you" else "You pass your partner the %s. (+%d health)") % [str(w["name"]).to_lower(), back]
+		return _end_turn([{"type": "heal", "by": "you", "target": str(w["who"]), "amount": back, "text": line}])
 	items[id] = int(items[id]) - 1
 	var ev: Array = []
 	match id:

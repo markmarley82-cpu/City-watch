@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every thing a shop sells: it is on some counter, and buying it does what it says.
 class FakeFight:
+	var wares := {}
 	var who := {"you": {"hp": 30, "max_hp": 30, "hit": Vector2i(3, 5)}, "partner": {"hp": 18, "max_hp": 18, "hit": Vector2i(2, 4)}}
 	func get_actor(id: String) -> Dictionary:
 		return who[id]
@@ -49,23 +50,38 @@ func _initialize() -> void:
 		var you: Dictionary = f.who["you"]
 		var mate: Dictionary = f.who["partner"]
 		if W.FIGHT_FOOD.has(id):
-			# The same meal for a human, a dwarf and a troll.
+			# The same meal eaten mid-fight by a human, a dwarf and a troll.
 			var got: Array = []
 			for look in ["human", "dwarf", "troll"]:
 				game.state["recruit"] = {"name": "L", "look": look}
 				game.state["kit"] = {id: 1}
-				var ff := FakeFight.new()
-				W.apply_to_fight(game, ff)
-				got.append(int(ff.who["you"]["hp"]) - 30)
-				ok = ok and got[-1] == int(W.FIGHT_FOOD[id][got.size() - 1]) and W.count(game, id) == (0 if got[-1] > 0 else 1)
+				var L = load("res://scripts/battle_logic.gd").new()
+				L.actors = [L._actor("you", "You", "watch", 30, 20, Vector2i(3, 5)), L._actor("partner", "Nobby", "watch", 18, 10, Vector2i(2, 4)), L._actor("foe", "Foe", "foes", 20, 10, Vector2i(1, 2))]
+				L.order = ["you", "partner", "foe"]
+				W.apply_to_fight(game, L)
+				var want: int = int(W.FIGHT_FOOD[id][got.size()]) * 2
+				L.get_actor("you")["hp"] = 5
+				var offered: bool = L.wares.has(id)
+				if offered:
+					L.player_item(id)
+				got.append(int(L.get_actor("you")["hp"]) - 5)
+				ok = ok and got[-1] == want and offered == (want > 0)
 			game.state["recruit"] = {"name": "L", "look": "human"}
-			what = "health for human %d, dwarf %d, troll %d" % got
+			what = "eaten in a fight, health for human %d, dwarf %d, troll %d" % got
 		elif W.ARMOUR.has(id):
 			what = "you +%d health every fight, kept" % (int(you["hp"]) - 30)
 			ok = ok and int(you["hp"]) == 30 + int(W.ARMOUR[id]) and W.count(game, id) == 1
 		elif W.PARTNER_DRINK.has(id):
-			what = "partner +%d health, then used up" % (int(mate["hp"]) - 18)
-			ok = ok and int(mate["hp"]) == 18 + int(W.PARTNER_DRINK[id]) and W.count(game, id) == 0
+			var L = load("res://scripts/battle_logic.gd").new()
+			L.actors = [L._actor("you", "You", "watch", 30, 20, Vector2i(3, 5)), L._actor("partner", "Nobby", "watch", 18, 10, Vector2i(2, 4)), L._actor("foe", "Foe", "foes", 20, 10, Vector2i(1, 2))]
+			L.order = ["you", "partner", "foe"]
+			game.state["kit"] = {id: 1}
+			W.apply_to_fight(game, L)
+			L.get_actor("partner")["hp"] = 2
+			L.player_item(id)
+			var up: int = int(L.get_actor("partner")["hp"]) - 2
+			what = "passed to your partner in a fight: +%d health" % up
+			ok = ok and up == int(W.PARTNER_DRINK[id]) * 2
 		elif id == "truncheon":
 			what = "your blows %s, kept" % str(you["hit"])
 			ok = ok and you["hit"] == Vector2i(4, 6)

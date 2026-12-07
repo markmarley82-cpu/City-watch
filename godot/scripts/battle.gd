@@ -383,6 +383,16 @@ func _open_items() -> void:
 		var b := _cmd_button("%s  ×%d" % [it["name"], int(logic.items.get(id, 0))], _on_item.bind(id), it["text"] if why == "" else why, why == "")
 		if first == null and not b.disabled:
 			first = b
+	# What you bought in the shops and brought with you.
+	# The menu has room for four: the ones that do most good come first.
+	var carried: Array = logic.wares.keys().filter(func(k): return int(logic.wares[k]["count"]) > 0)
+	carried.sort_custom(func(x, y): return int(logic.wares[x]["heal"]) > int(logic.wares[y]["heal"]))
+	for id in carried.slice(0, 4):
+		var w: Dictionary = logic.wares[id]
+		var why2: String = logic.can_use_item(id)
+		var wb := _cmd_button("%s  ×%d" % [w["name"], int(w["count"])], _on_item.bind(id), str(w["text"]) if why2 == "" else why2, why2 == "")
+		if first == null and not wb.disabled:
+			first = wb
 	var back := _cmd_button("‹  Back", _show_commands, "Back to the main commands. (Esc)")
 	(first if first != null else back).call_deferred("grab_focus")
 
@@ -442,7 +452,14 @@ func _on_skill(id: String) -> void:
 
 
 func _on_item(id: String) -> void:
+	var bought: bool = logic.wares.has(id)
 	_act(logic.player_item(id))
+	if bought:
+		# It is gone from your pockets for good.
+		var g = get_tree().root.get_node_or_null("Game")
+		if g != null:
+			load("res://scripts/wares.gd").use_up(g, id)
+			g.save_game()
 
 
 func _on_talk() -> void:

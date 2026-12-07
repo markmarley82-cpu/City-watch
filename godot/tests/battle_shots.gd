@@ -9,6 +9,8 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 5: await process_frame
 	_save("title2")
+	# Something from the shops in your pockets, to be eaten when you choose.
+	root.get_node("Game").state["kit"] = {"pie": 2, "curry": 1, "pint": 1}
 	main._open_battle()
 	for i in 30: await process_frame
 	var fight = _find_fight(main)
@@ -22,6 +24,14 @@ func _initialize() -> void:
 	_save("fight-turn2")
 	fight._on_skill("bash")
 	await _until(fight)
+	fight.logic.get_actor("you")["hp"] = 12
+	fight._refresh()
+	fight._open_items()
+	for i in 5: await process_frame
+	_save("fight-items")
+	fight._on_item("curry")
+	await _until(fight)
+	print("ate the curry: health now ", fight.logic.get_actor("you")["hp"], ", curries left in the kit ", int(root.get_node("Game").state["kit"].get("curry", 0)), ", pies ", int(root.get_node("Game").state["kit"].get("pie", 0)))
 	fight.logic.get_actor("you")["hp"] = 6
 	fight._refresh()
 	for i in 70: await process_frame
