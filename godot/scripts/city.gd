@@ -3992,7 +3992,7 @@ func _tick_chase(delta: float) -> void:
 			route.pop_front()
 		else:
 			fig.position += to_go.normalized() * step
-			spr.flip_h = to_go.x > 0
+			spr.flip_h = (to_go.x > 0) != bool((job.get("f", {}) as Dictionary).get("walk_right", false))   # some sheets walk facing right
 		spr.play("walk")
 		return
 	var hook = job.get("on_done")

@@ -212,5 +212,40 @@ for i, c in enumerate(CASES):
 data['places'] = {k: v for k, v in data['places'].items() if not k.startswith('in-')}
 data['places'].update(PLACES)
 data['cases'] = [c for c in data['cases'] if not c['id'].startswith('CW-IN-')] + CASES
+# How each case ends once you are back out on the street with enough in your notebook: someone bolts
+# and you run them down ('chase', the default), or someone comes to find you ('meet').
+FINALES = {
+ 'CW-IN-03': {'kind': 'meet', 'needs': ['ring', 'ticket'], 'place': 'in-pawn', 'who': 'tanty-warder', 'far': 8, 'name': 'The warder',
+   'task': 'The warder has followed you: give him his key.',
+   'see': 'The warder is standing across the street, turning his cap round and round in his hands. He has plainly been there some time, working up to it.',
+   'caught': '“I was going to get it back Friday. I’d have had it back Friday.” He takes the key in both hands. “Twelve on the ring. I shan’t sleep till I’ve counted them all again. The men, I mean. Not the keys.”',
+   'stamp': 'RETURNED', 'height': 56},
+ 'CW-IN-04': {'needs': ['seal', 'jug'], 'place': 'in-coaching', 'who': 'drayman', 'art': 'whisky-carter', 'length': 22, 'name': 'The carter',
+   'see': 'A carter in a long coat has stopped dead in the road, looking at your notebook and then at the nearest alley. Something under the coat goes glug. He runs.',
+   'caught': '“It’s only the top inch! Nobody drinks the top inch!” The jug under his coat is full, and so, by the smell of him, is he. “And I put back every drop I took out. Just not the same drops.”',
+   'lost': 'He is over the yard wall, coat tails flying. But he left the dray, the horse knows its own way home, and Bearhugger’s know exactly whose round it is.', 'height': 56},
+ 'CW-IN-05': {'needs': ['peg', 'squirt'], 'place': 'in-boffo', 'who': 'student-wizard', 'walk_right': True, 'length': 18, 'name': 'The student',
+   'see': 'A young man in a student’s robe is coming up the street with a hat box under each arm. He sees the uniform, and the hat boxes go one way and he goes the other.',
+   'caught': '“It was only going to be for one dinner! He nods off in the soup, he’d never have known till it went off.” He looks at the boxes in the road. “The real one’s in the left. I’ve been ever so careful with it.”',
+   'lost': 'Gone, robe hitched to the knees. Both hat boxes are still in the road, though, and one of them is dripping.', 'stamp': 'CAUGHT UP', 'height': 54},
+ 'CW-IN-06': {'kind': 'meet', 'needs': ['three', 'scone'], 'place': 'in-museum', 'who': 'museum-keeper', 'far': 8, 'name': 'The keeper of the museum',
+   'task': 'The museum keeper has come out: tell him where his scone is.',
+   'see': 'The keeper of the Dwarf Bread Museum has come out onto his step with an empty velvet cushion, looking up and down the street like a man who has lost a child.',
+   'caught': '“In a relic shop? With a certificate?” He holds the cushion tighter. “It killed a troll, that scone. Well. Annoyed. I shall fetch it back myself, and I shall take the cushion, so it knows it is going home.”',
+   'stamp': 'FOUND', 'height': 54},
+ 'CW-IN-07': {'needs': ['pen', 'salve'], 'place': 'in-apothecary', 'who': 'young-citizen', 'art': 'kitchen-boy', 'length': 20, 'name': 'The kitchen lad',
+   'see': 'A scullery lad is hurrying along the kerb with a covered basket held out at arm’s length. The basket is smoking. He sees you, the basket hiccups, and he runs.',
+   'caught': '“Don’t jog him! He goes off if you jog him!” The lad holds the basket out as far as his arms will go. Under the cloth something small and scaly burps a smoke ring. “I only wanted the range lit. Cook said if it was out again she’d have my ears.”',
+   'lost': 'He is round the corner, basket and all. You can follow the smell of singed wicker most of the way to Scoone Avenue.', 'stamp': 'FOUND', 'height': 48},
+ 'CW-IN-08': {'needs': ['wet', 'smock', 'plate'], 'place': 'in-engraver', 'who': 'scholar', 'art': 'art-forger', 'length': 22, 'name': 'The picture cleaner',
+   'see': 'A thin man in a painter’s smock has been watching the door you came out of from across the street, a rolled canvas under his arm. When you look at him he becomes very interested in a wall. Then he runs.',
+   'caught': '“It’s not stolen! It never left the building!” He is clutching the roll to his chest. “This is only my practice one. The real one is behind mine, safe as houses. I was going to fetch it when it was quiet. I am, in a sense, its keeper.”',
+   'lost': 'He is fast for a man carrying a landscape. But he has paint to the elbows in a colour the stationer sold to exactly one customer.', 'height': 56},
+}
+EX = 'godot/data/case-extras.json'
+extras = json.load(open(EX))
+for k in [k for k in extras if k.startswith('CW-IN-')]: del extras[k]
+for k, f in FINALES.items(): extras[k] = {'_case': {'finale': f}}
+json.dump(extras, open(EX, 'w'), ensure_ascii=False, indent=1)
 json.dump(data, open(P, 'w'), ensure_ascii=False, indent=1)
 print(len(CASES), 'inside cases;', len(PLACES), 'places inside buildings;', len(data['cases']), 'cases in all')
