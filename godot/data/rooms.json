@@ -11614,8 +11614,41 @@
      "text": "Big enough to roast an ox, and on market days it does. The spit is turned by whoever lost the last bet.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-butchers-eagle-talk",
+     "title": "Speak with the landlord",
+     "stand": [
+      0.12283,
+      0.38359
+     ],
+     "text": "Drovers drink first and count after, which is why I count first. You\u2019ll be Watch. Wipe your boots, it\u2019s a respectable house, apart from the floor.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-eagle-landlord",
+    "name": "The landlord",
+    "position": [
+     0.18598,
+     0.41211
+    ],
+    "image": "res://assets/cast/street/eagle-landlord.webp",
+    "visibleHeight": 344,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-curry-gardens",
@@ -11765,8 +11798,41 @@
      "text": "A warm alcove, a rug, and a very large bowl with a name on it that has been tactfully turned to the wall.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-biers-talk",
+     "title": "Speak with Igor",
+     "stand": [
+      0.41113,
+      0.49453
+     ],
+     "text": "Good evening, thur. We therve everyone here, and one or two thingth that are not, thtrictly, anyone. The uthual? Ah. You are new. You have not got a uthual yet.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-biers-barman",
+    "name": "Igor",
+    "position": [
+     0.34009,
+     0.52305
+    ],
+    "image": "res://assets/cast/street/biers-barman.webp",
+    "visibleHeight": 324,
+    "footX": 140,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-boffo-joke-shop",
@@ -11824,8 +11890,41 @@
      "text": "A half-painted mask on a stand, one side laughing already and the other still plain. The brush is wet.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-boffo-joke-shop-talk",
+     "title": "Speak with the shopkeeper",
+     "stand": [
+      0.38965,
+      0.31172
+     ],
+     "text": "Forty years I have sold laughter, officer. Whoopee cushions. Dribble glasses. Custard, in season. I have never seen what people find funny in it. Do not shake my hand, it is for sale.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-boffo-shopkeeper",
+    "name": "The shopkeeper",
+    "position": [
+     0.46069,
+     0.34023
+    ],
+    "image": "res://assets/cast/street/boffo-shopkeeper.webp",
+    "visibleHeight": 349,
+    "footX": 140,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-royal-art-museum",
@@ -12895,8 +12994,41 @@
      "text": "A barred door at the back with two locks and no keyhole on this side. What they print in there, they do not put in the sample books.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-teemer-and-spools-talk",
+     "title": "Speak with the master printer",
+     "stand": [
+      0.24089,
+      0.35612
+     ],
+     "text": "Mind the sheets, they are wet and they are worth more than you are. No offence. They are worth more than I am. That is the whole trouble with printing things people want.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-teemer-printer",
+    "name": "The master printer",
+    "position": [
+     0.25673,
+     0.45085
+    ],
+    "image": "res://assets/cast/street/teemer-printer.webp",
+    "visibleHeight": 361,
+    "footX": 142,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-bearhuggers-distillery",
@@ -12954,8 +13086,41 @@
      "text": "Racked three high and chalked with years. The oldest are at the back, in the dark, getting better and more dangerous.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-bearhuggers-distillery-talk",
+     "title": "Speak with the cellarman",
+     "stand": [
+      0.67882,
+      0.60286
+     ],
+     "text": "Every cask chalked, weighed and written down, and every one tasted, for quality. It is a hard job but I am not a well man and I do not complain. Mind the step. There is no step.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
-   ]
+   ],
+   "npc": {
+    "actorId": "lm-distillery-cooper",
+    "name": "The cellarman",
+    "position": [
+     0.71984,
+     0.67871
+    ],
+    "image": "res://assets/cast/street/distillery-cooper.webp",
+    "visibleHeight": 338,
+    "footX": 148,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-pork-futures-warehouse",
@@ -13013,9 +13178,778 @@
      "text": "A stove, a ledger and a coat heavy enough to stand up alone. The ledger is ruled for pigs received, pigs owed and pigs pending.",
      "kind": "examine",
      "radius": 0.03
+    },
+    {
+     "id": "lm-pork-futures-warehouse-talk",
+     "title": "Speak with the clerk",
+     "stand": [
+      0.76992,
+      0.75
+     ],
+     "text": "Sh-shut the door. Forty years I have kept these books and I have never once been warm. It is all there, officer. Or it will be. That is rather the point of it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
     }
    ],
-   "breath": 0.68359
+   "breath": 0.68359,
+   "npc": {
+    "actorId": "lm-pork-clerk",
+    "name": "The clerk",
+    "position": [
+     0.82676,
+     0.77376
+    ],
+    "image": "res://assets/cast/street/pork-clerk.webp",
+    "visibleHeight": 342,
+    "footX": 138,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-cobbler",
+   "name": "Cobbler",
+   "image": "res://assets/rooms/lm-shop-cobbler.webp",
+   "walk": "res://assets/rooms/lm-shop-cobbler-walk.png",
+   "front": "res://assets/rooms/lm-shop-cobbler-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-cobbler-depth.png",
+   "entry": [
+    0.60889,
+    0.70312
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-cobbler-0",
+     "title": "The leather rack",
+     "stand": [
+      0.2749,
+      0.54453
+     ],
+     "text": "Hides rolled like carpets, each chalked with the beast and the year. The thick ones at the bottom are for people who walk for a living.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-cobbler-1",
+     "title": "The wall of boots",
+     "stand": [
+      0.39014,
+      0.5
+     ],
+     "text": "Pairs and pairs, mended and waiting, each with a ticket through the lace holes. A few have waited so long they have gone out of fashion and come back.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-cobbler-2",
+     "title": "The stitching horse",
+     "stand": [
+      0.52295,
+      0.50703
+     ],
+     "text": "A bench with a wooden jaw to hold the work, and a row of lasts, each one the foot of a customer. One is enormous. It has a name chalked on it and the name is a rock.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-cobbler-3",
+     "title": "The window bench",
+     "stand": [
+      0.62109,
+      0.53984
+     ],
+     "text": "Set in the light, where the fine work is done. Awls, wax, thread, and a half-soled boot with the hole still in it for all the street to see.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-cobbler-talk",
+     "title": "Speak with the cobbler",
+     "stand": [
+      0.38525,
+      0.48359
+     ],
+     "text": "Sit. Foot. No, the other one, the one that hurts. A watchman\u2019s boots tell me his whole beat, and yours say you have been going round the long way.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-cobbler",
+    "name": "The cobbler",
+    "position": [
+     0.4563,
+     0.51211
+    ],
+    "image": "res://assets/cast/street/cobbler.webp",
+    "visibleHeight": 340,
+    "footX": 159,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-clockmaker",
+   "name": "Clockmaker",
+   "image": "res://assets/rooms/lm-shop-clockmaker.webp",
+   "walk": "res://assets/rooms/lm-shop-clockmaker-walk.png",
+   "front": "res://assets/rooms/lm-shop-clockmaker-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-clockmaker-depth.png",
+   "entry": [
+    0.66846,
+    0.77812
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-clockmaker-0",
+     "title": "The back room",
+     "stand": [
+      0.23584,
+      0.43672
+     ],
+     "text": "Behind a curtain: a bench under a lamp, and a clock in pieces so small that someone has been breathing very carefully.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-clockmaker-1",
+     "title": "The drawers",
+     "stand": [
+      0.34424,
+      0.44609
+     ],
+     "text": "A hundred little drawers of wheels, springs and screws, none of them labelled. He knows. He would know in the dark.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-clockmaker-2",
+     "title": "The glass counter",
+     "stand": [
+      0.54004,
+      0.72344
+     ],
+     "text": "Watches laid on velvet, ticking not quite together. Among the tiny tools is an eyeglass on a stand, staring at nothing.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-clockmaker-3",
+     "title": "The tall clock",
+     "stand": [
+      0.76611,
+      0.70234
+     ],
+     "text": "Taller than a man and slower than one. It strikes the hour a little after everything else, as if it had waited to be sure.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-clockmaker-talk",
+     "title": "Speak with the clockmaker",
+     "stand": [
+      0.56592,
+      0.56875
+     ],
+     "text": "They are all right, officer. Every one. It is merely that they are each right about a slightly different moment. Please do not lean on the glass.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-artificer",
+    "name": "The clockmaker",
+    "position": [
+     0.63696,
+     0.59727
+    ],
+    "image": "res://assets/cast/street/artificer.webp",
+    "visibleHeight": 322,
+    "footX": 168,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-pawnbroker",
+   "name": "Pawnbroker",
+   "image": "res://assets/rooms/lm-shop-pawnbroker.webp",
+   "walk": "res://assets/rooms/lm-shop-pawnbroker-walk.png",
+   "front": "res://assets/rooms/lm-shop-pawnbroker-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-pawnbroker-depth.png",
+   "entry": [
+    0.66016,
+    0.74297
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-pawnbroker-0",
+     "title": "The three balls",
+     "stand": [
+      0.23242,
+      0.57891
+     ],
+     "text": "Brass, hung inside the window where nobody can pinch them. They have been pawned themselves, twice, in hard years.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-pawnbroker-1",
+     "title": "The instruments",
+     "stand": [
+      0.45801,
+      0.48906
+     ],
+     "text": "A row of fiddles, a horn and something with too many strings. Musicians pawn them on Monday and redeem them on Friday, regular as rent.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-pawnbroker-2",
+     "title": "The locked cage",
+     "stand": [
+      0.6499,
+      0.55547
+     ],
+     "text": "The good things: rings, a watch, a set of teeth. The padlock is the most expensive thing in the shop and is not for sale.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-pawnbroker-3",
+     "title": "The ticketed shelves",
+     "stand": [
+      0.82715,
+      0.71172
+     ],
+     "text": "Odds and ends, each with a ticket: a boot, a birdcage, a wooden leg. Somebody, somewhere, is hopping and hoping.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-pawnbroker-talk",
+     "title": "Speak with the pawnbroker",
+     "stand": [
+      0.54248,
+      0.50859
+     ],
+     "text": "I lend on anything a man can carry in and I never ask where he carried it from. Tickets are a week. After a week it is not yours, it is stock.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-pawnbroker",
+    "name": "The pawnbroker",
+    "position": [
+     0.61353,
+     0.53711
+    ],
+    "image": "res://assets/cast/street/pawnbroker.webp",
+    "visibleHeight": 340,
+    "footX": 158,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-tavern",
+   "name": "Taproom",
+   "image": "res://assets/rooms/lm-shop-tavern.webp",
+   "walk": "res://assets/rooms/lm-shop-tavern-walk.png",
+   "front": "res://assets/rooms/lm-shop-tavern-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-tavern-depth.png",
+   "entry": [
+    0.71137,
+    0.79766
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-tavern-0",
+     "title": "The snug",
+     "stand": [
+      0.16276,
+      0.45
+     ],
+     "text": "Through an arch, two benches and a table nobody can overhear. The snug has heard more plans than the Palace and kept them better.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-tavern-1",
+     "title": "The barrels",
+     "stand": [
+      0.31597,
+      0.46094
+     ],
+     "text": "Racked behind the bar and chalked. The one on the end is turned to the wall, which is what you do with a barrel you are ashamed of.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-tavern-2",
+     "title": "The bar",
+     "stand": [
+      0.64757,
+      0.60703
+     ],
+     "text": "Long, scarred and wiped with the same cloth since the old king. The pumps have handles worn to the shape of one hand.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-tavern-3",
+     "title": "The fireside",
+     "stand": [
+      0.7105,
+      0.58203
+     ],
+     "text": "A settle black with age and a fire that has not been let out in forty years. The dartboard beside it has no numbers. Everyone knows what they are.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-tavern-talk",
+     "title": "Speak with the tapster",
+     "stand": [
+      0.49696,
+      0.44688
+     ],
+     "text": "Beer, strong beer, or the one we don\u2019t name. Watch drinks at the end of the bar where I can see it. No offence. It is where I can see everybody.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-tavern-worker",
+    "name": "The tapster",
+    "position": [
+     0.56011,
+     0.47539
+    ],
+    "image": "res://assets/cast/street/tavern-worker.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-bakery",
+   "name": "Bakery",
+   "image": "res://assets/rooms/lm-shop-bakery.webp",
+   "walk": "res://assets/rooms/lm-shop-bakery-walk.png",
+   "front": "res://assets/rooms/lm-shop-bakery-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-bakery-depth.png",
+   "entry": [
+    0.63867,
+    0.76484
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-bakery-0",
+     "title": "The oven",
+     "stand": [
+      0.32471,
+      0.45937
+     ],
+     "text": "Brick, and never cold. The long wooden peel leans beside it, scorched black at the blade from a lifetime of going in.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-bakery-1",
+     "title": "The kneading bench",
+     "stand": [
+      0.44629,
+      0.47344
+     ],
+     "text": "A trough worn into a smooth hollow by forty years of fists. The dough in it is having a rest, which is more than the baker gets.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-bakery-2",
+     "title": "The counter",
+     "stand": [
+      0.54199,
+      0.70156
+     ],
+     "text": "Brass scales and a set of weights. The Guild checks them twice a year, and the baker checks the Guild\u2019s weights right back.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-bakery-3",
+     "title": "The bread racks",
+     "stand": [
+      0.6499,
+      0.58984
+     ],
+     "text": "Loaves on the slant so the street can see them: long, round, plaited, and one very small hard one at the end for dwarf customers.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-bakery-talk",
+     "title": "Speak with the baker",
+     "stand": [
+      0.45117,
+      0.51016
+     ],
+     "text": "Up at three, officer, same as you lot going home. Bread waits for no man. Mind the trays, and no, there are no ends. People always ask about the ends.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-guild-bakers-worker",
+    "name": "The baker",
+    "position": [
+     0.52222,
+     0.48164
+    ],
+    "image": "res://assets/cast/street/guild-bakers-worker.webp",
+    "visibleHeight": 340,
+    "footX": 157,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-stationer",
+   "name": "Stationer",
+   "image": "res://assets/rooms/lm-shop-stationer.webp",
+   "walk": "res://assets/rooms/lm-shop-stationer-walk.png",
+   "front": "res://assets/rooms/lm-shop-stationer-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-stationer-depth.png",
+   "entry": [
+    0.66943,
+    0.7625
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-stationer-0",
+     "title": "The pigeonholes",
+     "stand": [
+      0.26611,
+      0.50313
+     ],
+     "text": "Paper in every weight from love letter to writ. Each hole is ticketed with a sample, and one sample has been answered.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-stationer-1",
+     "title": "The writing desk",
+     "stand": [
+      0.32422,
+      0.58125
+     ],
+     "text": "For customers, with a pen on a chain. The blotter is a history of the street written backwards.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-stationer-2",
+     "title": "The notebook display",
+     "stand": [
+      0.58154,
+      0.57969
+     ],
+     "text": "Bound notebooks on a slope, from pocket to ledger. The Watch buys the cheap ones and fills them with the expensive kind of trouble.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-stationer-3",
+     "title": "The ladder",
+     "stand": [
+      0.66943,
+      0.64141
+     ],
+     "text": "It runs on a rail along the shelves. The top shelf holds paper so fine nobody has dared ask the price in years.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-stationer-talk",
+     "title": "Speak with the stationer",
+     "stand": [
+      0.51611,
+      0.49453
+     ],
+     "text": "Paper, ink, pens and sealing wax, and silence, which is free. If you wish to try a nib there is a desk for it. People do write the most extraordinary things to try a nib.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-clerk-woman",
+    "name": "The stationer",
+    "position": [
+     0.58716,
+     0.52305
+    ],
+    "image": "res://assets/cast/street/clerk-woman.webp",
+    "visibleHeight": 315,
+    "footX": 145,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-fortune",
+   "name": "Parlour",
+   "image": "res://assets/rooms/lm-shop-fortune.webp",
+   "walk": "res://assets/rooms/lm-shop-fortune-walk.png",
+   "front": "res://assets/rooms/lm-shop-fortune-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-fortune-depth.png",
+   "entry": [
+    0.63232,
+    0.67188
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-fortune-0",
+     "title": "The jars and charms",
+     "stand": [
+      0.32471,
+      0.56875
+     ],
+     "text": "Dried things, bright things and things in jars that have turned to look at you. The charms are priced. The jars are not for sale and would not want to go.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fortune-1",
+     "title": "The crystal ball",
+     "stand": [
+      0.48242,
+      0.64844
+     ],
+     "text": "On a round table between two chairs. It shows the room upside down, and you in it, looking as if you had already heard the bad news.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fortune-2",
+     "title": "The crocodile",
+     "stand": [
+      0.55566,
+      0.50469
+     ],
+     "text": "Stuffed, and hung from the ceiling, as is proper. It has seen a great many futures go by underneath and been right about most of them.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fortune-3",
+     "title": "The waiting nook",
+     "stand": [
+      0.69141,
+      0.51641
+     ],
+     "text": "A bead curtain, a hard chair and a view of the door. People sit here deciding whether they really want to know.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-fortune-talk",
+     "title": "Speak with the fortune teller",
+     "stand": [
+      0.43506,
+      0.48125
+     ],
+     "text": "I knew you were coming. No, really, I saw you through the window. Sit down, dear. Cross my palm and I shall tell you what you were going to do anyway.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-townswoman",
+    "name": "The fortune teller",
+    "position": [
+     0.5061,
+     0.45273
+    ],
+    "image": "res://assets/cast/street/townswoman.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-shop-smithy",
+   "name": "Smithy",
+   "image": "res://assets/rooms/lm-shop-smithy.webp",
+   "walk": "res://assets/rooms/lm-shop-smithy-walk.png",
+   "front": "res://assets/rooms/lm-shop-smithy-front.webp",
+   "front_depth": "res://assets/rooms/lm-shop-smithy-depth.png",
+   "entry": [
+    0.69271,
+    0.75078
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-shop-smithy-0",
+     "title": "The shoeing bay",
+     "stand": [
+      0.23134,
+      0.54766
+     ],
+     "text": "A hitching rail, a worn patch of floor and a bucket of nails. The rail has been kicked by experts.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-smithy-1",
+     "title": "The forge",
+     "stand": [
+      0.38151,
+      0.50938
+     ],
+     "text": "The fire sits banked and red under the hood, and the bellows breathe by themselves a little after each pull, like something asleep.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-smithy-2",
+     "title": "The anvil",
+     "stand": [
+      0.47439,
+      0.60313
+     ],
+     "text": "Bright on top where the hammer falls and black everywhere else. It rings one note, and the smith can tell the weather by it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-smithy-3",
+     "title": "The ironwork counter",
+     "stand": [
+      0.64974,
+      0.74687
+     ],
+     "text": "Finished work for sale: hinges, a row of locks, a pair of tongs. Every lock has its key tied on with string, which seems trusting.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-smithy-talk",
+     "title": "Speak with the smith",
+     "stand": [
+      0.60634,
+      0.54688
+     ],
+     "text": "Stand clear of the sparks and say it loud, I\u2019ve the hearing of an anvil. Locks, hinges, shoes and gates. If it\u2019s iron I make it, and if it\u2019s broken iron I say who made it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-smithy",
+    "name": "The smith",
+    "position": [
+     0.66949,
+     0.57539
+    ],
+    "image": "res://assets/cast/street/smithy.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   },
   {
    "id": "lm-shop-craft",

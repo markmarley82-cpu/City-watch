@@ -207,7 +207,7 @@ CASES = [
 ]
 
 # The evidence picture for each case: its cell on assets/ui/case-evidence.webp.
-for i, c in enumerate(CASES[:6]):
+for i, c in enumerate(CASES):
     c['picture'] = i
 data['places'] = {k: v for k, v in data['places'].items() if not k.startswith('in-')}
 data['places'].update(PLACES)

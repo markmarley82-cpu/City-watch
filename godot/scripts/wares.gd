@@ -71,9 +71,11 @@ const ARMOUR := {"jerkin": 3, "helmet": 2}
 const REPORT_MERIT := ["notebook", "flowers", "polish"]
 ## What the shops behind the named doors sell, by the door you came in at. Anything not listed here
 ## sells by its trade (BY_TRADE), so every counter in the city has something on it.
-const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-office": ["notebook"], "landmark:gimlets-delicatessen": ["rat", "dwarfbread"], "landmark:trolls-head": ["pint", "sulphur", "rockcake"], "landmark:chalkys-yard": ["rockcake", "boots"], "landmark:dwarf-bread-museum": ["dwarfbread"], "landmark:artificers-workshop": ["whistle"], "landmark:seamstresses-guild": ["jerkin"], "landmark:inquirer-office": ["notebook"], "landmark:burleigh-and-stronginthearm": ["truncheon", "helmet"], "landmark:lady-sybil-hospital": ["cordial"], "landmark:temple-of-blind-io": ["charm"], "landmark:hobsons-livery-stable": ["boots"], "landmark:curry-gardens": ["curry"], "landmark:hargas-house-of-ribs": ["pie"], "landmark:treacle-mine-watch-house": ["polish"], "landmark:mrs-cakes-lodging-house": ["tea"], "landmark:biers": ["pint"], "landmark:boffo-joke-shop": ["charm"], "landmark:stab-in-the-back": ["pint"], "landmark:butchers-eagle": ["pint", "pie"], "landmark:singing-hippos": ["pint"], "landmark:short-street-toy-shop": ["whistle"], "landmark:crumleys": ["jerkin", "helmet"], "landmark:teemer-and-spools": ["notebook"]}
+const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-office": ["notebook"], "landmark:gimlets-delicatessen": ["rat", "dwarfbread"], "landmark:trolls-head": ["pint", "sulphur", "rockcake"], "landmark:chalkys-yard": ["rockcake", "boots"], "landmark:dwarf-bread-museum": ["dwarfbread"], "landmark:artificers-workshop": ["whistle"], "landmark:seamstresses-guild": ["jerkin"], "landmark:inquirer-office": ["notebook"], "landmark:burleigh-and-stronginthearm": ["truncheon", "helmet"], "landmark:lady-sybil-hospital": ["cordial"], "landmark:temple-of-blind-io": ["charm"], "landmark:hobsons-livery-stable": ["boots"], "landmark:curry-gardens": ["curry"], "landmark:hargas-house-of-ribs": ["pie"], "landmark:treacle-mine-watch-house": ["polish"], "landmark:mrs-cakes-lodging-house": ["tea"], "landmark:biers": ["pint"], "landmark:boffo-joke-shop": ["charm"], "landmark:stab-in-the-back": ["pint"], "landmark:butchers-eagle": ["pint", "pie"], "landmark:singing-hippos": ["pint"], "landmark:short-street-toy-shop": ["whistle"], "landmark:crumleys": ["jerkin", "helmet"], "landmark:teemer-and-spools": ["notebook"], "landmark:bearhuggers-distillery": ["whisky"]}
 const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-shop-food": ["pie"], "lm-shop-eating-house": ["tea"],
-	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"]}
+	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"], "lm-shop-cobbler": ["boots"], "lm-shop-clockmaker": ["whistle"],
+	"lm-shop-pawnbroker": ["whistle", "lantern"], "lm-shop-tavern": ["pint"], "lm-shop-bakery": ["pie"], "lm-shop-stationer": ["notebook"],
+	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon"]}
 ## Words in a shop's name that say what it sells.
 const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", ["truncheon"]], ["ironmonger", ["truncheon", "helmet"]], ["pole", ["truncheon"]],
 	["lamp", ["lantern"]], ["candle", ["lantern"]], ["chandler", ["lantern", "polish"]], ["clock", ["whistle"]], ["instrument", ["whistle"]], ["music", ["whistle"]],
@@ -94,6 +96,15 @@ const PICTURES := ["pie", "curry", "cordial", "truncheon", "boots", "lantern", "
 
 static func picture(id: String) -> Texture2D:
 	var i := PICTURES.find(id)
+	if id == "sulphur" or id == "rockcake":
+		# the troll fare has a small sheet of its own: sulphur, then rock cake
+		var extra := "res://assets/ui/shop-items-troll.webp"
+		if not ResourceLoader.exists(extra):
+			return null
+		var cut := AtlasTexture.new()
+		cut.atlas = load(extra)
+		cut.region = Rect2(0 if id == "sulphur" else 128, 0, 128, 128)
+		return cut
 	var path := "res://assets/ui/shop-items.webp"
 	if i < 0 or not ResourceLoader.exists(path):
 		return null

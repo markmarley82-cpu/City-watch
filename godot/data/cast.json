@@ -213,6 +213,15 @@
    "walks": false,
    "wide": 142
   },
+  "art-forger": {
+   "foot": [
+    149,
+    424
+   ],
+   "visible": 351,
+   "walks": true,
+   "wide": 151
+  },
   "artificer": {
    "foot": [
     168,
@@ -230,6 +239,24 @@
    "visible": 325,
    "walks": true,
    "wide": 187
+  },
+  "biers-barman": {
+   "foot": [
+    140,
+    424
+   ],
+   "visible": 324,
+   "walks": true,
+   "wide": 167
+  },
+  "boffo-shopkeeper": {
+   "foot": [
+    140,
+    424
+   ],
+   "visible": 349,
+   "walks": true,
+   "wide": 155
   },
   "bonded-warehouse": {
    "foot": [
@@ -330,6 +357,15 @@
    "walks": true,
    "wide": 139
   },
+  "distillery-cooper": {
+   "foot": [
+    148,
+    425
+   ],
+   "visible": 338,
+   "walks": true,
+   "wide": 184
+  },
   "dock-warehouse": {
    "foot": [
     150,
@@ -392,6 +428,15 @@
    "visible": 236,
    "walks": true,
    "wide": 155
+  },
+  "eagle-landlord": {
+   "foot": [
+    146,
+    425
+   ],
+   "visible": 344,
+   "walks": true,
+   "wide": 206
   },
   "farmer": {
    "foot": [
@@ -590,6 +635,15 @@
    "visible": 347,
    "walks": true,
    "wide": 187
+  },
+  "kitchen-boy": {
+   "foot": [
+    158,
+    425
+   ],
+   "visible": 314,
+   "walks": true,
+   "wide": 115
   },
   "lad-red-cap": {
    "foot": [
@@ -851,6 +905,15 @@
    "visible": 300,
    "walks": true,
    "wide": 127
+  },
+  "pork-clerk": {
+   "foot": [
+    138,
+    425
+   ],
+   "visible": 342,
+   "walks": true,
+   "wide": 169
   },
   "post-office-hall": {
    "foot": [
@@ -1257,6 +1320,15 @@
    "walks": true,
    "wide": 168
   },
+  "teemer-printer": {
+   "foot": [
+    142,
+    424
+   ],
+   "visible": 361,
+   "walks": true,
+   "wide": 191
+  },
   "tight-coat-man": {
    "foot": [
     144,
@@ -1382,6 +1454,15 @@
    "visible": 310,
    "walks": true,
    "wide": 189
+  },
+  "whisky-carter": {
+   "foot": [
+    150,
+    424
+   ],
+   "visible": 348,
+   "walks": true,
+   "wide": 168
   },
   "wizard": {
    "foot": [
