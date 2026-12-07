@@ -9,6 +9,8 @@ Mark's instruction, 7 December 2026. This comes before every other rule in this 
 - This is a fan game set in Sir Terry Pratchett's Discworld. **Respect the lore and honour his vision.**
 - People, places, ranks, trades and customs follow the books, as of the *Snuff* era: clacks, no railway,
   goblins only just appearing. Named buildings stand where the books and maps put them.
+- The working reference is `docs/lore/CITY-WATCH-LORE-BIBLE.md`. Read it before writing a case, a line of
+  dialogue or an art brief, and keep it up to date when the game changes.
 - When unsure, check Mark's lore files on Google Drive, then the books. If they do not settle it, leave it
   out or ask Mark. Never guess, and never bend the lore to make a job easier.
 - Named characters stay in character. Use them sparingly; do not give them new histories or kill them off.
