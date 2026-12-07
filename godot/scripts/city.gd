@@ -3502,6 +3502,8 @@ func _submit(finding: Dictionary) -> void:
 			_gain("+%d merit" % r["merit"] + {"prompt": "  (prompt work +2)", "cold": "  (gone cold −2)"}.get(str(r.get("timing", "")), ""), Color("ffd36b"), 0.0)
 		if r["coins"] > 0:
 			_gain("+%d coins" % r["coins"], Color("e8e0c8"), 0.5)
+		if int(r.get("home", 0)) > 0:
+			_gain("%d sent home to the mine" % r["home"], Color("c9b48a"), 1.0)
 	talk(str(c["file"]["officer"]), _brief({"text": str(r["reply"])}), _witness_node(str(c["file"]["place"])), after)
 
 

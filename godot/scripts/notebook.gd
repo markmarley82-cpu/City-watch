@@ -260,6 +260,8 @@ func _evidence() -> void:
 	if kit != "":
 		_line(right, kit)
 	_line(right, "%d coins" % game.coins(), 24, SOFT)
+	if int(game.state.get("sent_home", 0)) > 0:
+		_line(right, "%d sent home to the mine so far" % int(game.state["sent_home"]), 20, SOFT)
 	_head(right, "Service record")
 	var record := "%s · %d merit · %d cases filed" % [game.rank_name(), game.merit(), game.state["completed"].size()]
 	var nxt = Partners.next_rank(game.merit())

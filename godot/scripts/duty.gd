@@ -377,6 +377,8 @@ func _submit(c: Dictionary, finding: Dictionary) -> void:
 		pay.append("+%d merit" % r["merit"])
 	if r["coins"] > 0:
 		pay.append("+%d coins" % r["coins"])
+	if int(r.get("home", 0)) > 0:
+		pay.append("%d sent home to the mine" % r["home"])
 	Footnotes.show(self, Footnotes.for_event(Game, "merit"), Game)
 	Audio.play("case-closed" if r["outcome"] == "full" else "reward")
 	var lead_in := "Case closed. " if r["outcome"] == "full" else "Report filed: an honest account of what you established. "

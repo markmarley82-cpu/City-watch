@@ -113,6 +113,9 @@ func rank_level() -> int:
 	return load("res://scripts/partners.gd").level(merit())
 
 
+const MINE_SHARE := 0.2
+
+
 func rank_name() -> String:
 	return load("res://scripts/partners.gd").RANKS[rank_level()]["name"]
 
@@ -345,10 +348,17 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 			kit[id] = 0
 	if int(kit.get("charm", 0)) > 0:
 		paid_coins += 1
+	# A dwarf sends a fifth of every pay packet home to the mine.
+	var home := 0
+	if str((state.get("recruit", {}) as Dictionary).get("look", "")).begins_with("dwarf") and paid_coins > 0:
+		home = int(round(paid_coins * MINE_SHARE))
+		paid_coins -= home
+		state["sent_home"] = int(state.get("sent_home", 0)) + home
 	state["completed"][c["id"]]["merit"] = paid_merit
 	state["completed"][c["id"]]["coins"] = paid_coins
+	state["completed"][c["id"]]["home"] = home
 	state["merit"] = merit() + paid_merit
 	state["coins"] = coins() + paid_coins
 	state["active"] = null
 	save_game()
-	return {"ok": true, "reply": reply, "outcome": f["outcome"], "merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""), "timing": timing}
+	return {"ok": true, "reply": reply, "outcome": f["outcome"], "merit": paid_merit, "coins": paid_coins, "home": home, "summary": f.get("summary", ""), "timing": timing}
