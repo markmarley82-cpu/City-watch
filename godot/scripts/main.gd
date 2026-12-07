@@ -109,9 +109,11 @@ func _screen(poster := false) -> VBoxContainer:
 	root_ui.theme = UI.theme()
 	root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu_layer.add_child(root_ui)
-	root_ui.add_child(UI.cover("res://assets/ui/watch-desk.webp"))
+	# The title screen has its own painting, with the name on it; the other screens sit on the duty desk.
+	var wide := poster and ResourceLoader.exists("res://assets/ui/title-wide.webp")
+	root_ui.add_child(UI.cover("res://assets/ui/title-wide.webp" if wide else "res://assets/ui/watch-desk.webp"))
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.35)
+	shade.color = Color(0, 0, 0, 0.0 if wide else 0.35)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.add_child(shade)
 	var center := CenterContainer.new()
@@ -120,7 +122,9 @@ func _screen(poster := false) -> VBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 80)
 	center.add_child(row)
-	if poster:
+	if wide:
+		center.offset_top = 330.0      # the buttons go below the painted name, in the dark of the picture
+	elif poster:
 		var pic := TextureRect.new()
 		pic.texture = load("res://assets/ui/title-poster.webp")
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

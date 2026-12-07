@@ -4,6 +4,15 @@
   448
  ],
  "combat": {
+  "art-forger": {
+   "foot": [
+    155,
+    425
+   ],
+   "visible": 330,
+   "walks": true,
+   "wide": 141
+  },
   "cutpurse": {
    "foot": [
     156,
@@ -30,6 +39,15 @@
    "visible": 236,
    "walks": true,
    "wide": 155
+  },
+  "kitchen-boy": {
+   "foot": [
+    162,
+    425
+   ],
+   "visible": 328,
+   "walks": true,
+   "wide": 121
   },
   "opening-collector": {
    "foot": [
@@ -201,6 +219,15 @@
    "visible": 339,
    "walks": true,
    "wide": 223
+  },
+  "whisky-carter": {
+   "foot": [
+    152,
+    424
+   ],
+   "visible": 328,
+   "walks": true,
+   "wide": 158
   }
  },
  "street": {

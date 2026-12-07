@@ -158,6 +158,7 @@ var stream_pos := Vector2(INF, INF)
 var stream_wait := 0.0
 var stream_want: Array = []
 var built := false
+var street_life: Node2D
 
 
 func _wanted_parts(first: String, at: Vector2) -> Array:
@@ -680,6 +681,11 @@ func build(city_name: String, start_door := "watch") -> void:
 	_build_ui()
 	if OS.get_environment("BUILD_TIMES") != "": print("  done ", Time.get_ticks_msec() - _t0)
 	built = true
+	if street_life == null:
+		# moths, pigeons and the odd shower
+		street_life = load("res://scripts/street_life.gd").new()
+		street_life.city = self
+		add_child(street_life)
 	stream_pos = player.position
 
 

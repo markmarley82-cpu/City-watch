@@ -13216,6 +13216,709 @@
    }
   },
   {
+   "id": "lm-tower-of-art",
+   "name": "The Tower of Art",
+   "image": "res://assets/rooms/lm-tower-of-art.webp",
+   "walk": "res://assets/rooms/lm-tower-of-art-walk.png",
+   "front": "res://assets/rooms/lm-tower-of-art-front.webp",
+   "front_depth": "res://assets/rooms/lm-tower-of-art-depth.png",
+   "entry": [
+    0.63867,
+    0.71549
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-tower-of-art-0",
+     "title": "The picnic",
+     "stand": [
+      0.35205,
+      0.67969
+     ],
+     "text": "A cloth, half a pie and a bottle, abandoned on the flags. Whoever it belonged to went up for the view and has not been seen since breakfast.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tower-of-art-1",
+     "title": "The rope and bucket",
+     "stand": [
+      0.39697,
+      0.52344
+     ],
+     "text": "A rope goes up into the dark further than a rope should. The bucket at the bottom has a nest in it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tower-of-art-2",
+     "title": "The stair",
+     "stand": [
+      0.55762,
+      0.54297
+     ],
+     "text": "The first turn of it, worn into a groove by a few thousand years of wizards who wished they had not started.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tower-of-art-3",
+     "title": "The desk",
+     "stand": [
+      0.6748,
+      0.55143
+     ],
+     "text": "A porter\u2019s desk nobody has sat at in a century. Names are scratched in the stone beside it, some of them in letters that are no longer used.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tower-of-art-talk",
+     "title": "Speak with a student",
+     "stand": [
+      0.74268,
+      0.56576
+     ],
+     "text": "Eight thousand, eight hundred and eighty-eight steps, they say. I got to forty and had my lunch. Nobody counts past the first landing, they only say they do.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-student-wizard",
+    "name": "A student",
+    "position": [
+     0.79956,
+     0.62728
+    ],
+    "image": "res://assets/cast/street/student-wizard.webp",
+    "visibleHeight": 330,
+    "footX": 149,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-gong-tower",
+   "name": "The Gong Tower",
+   "image": "res://assets/rooms/lm-gong-tower.webp",
+   "walk": "res://assets/rooms/lm-gong-tower-walk.png",
+   "front": "res://assets/rooms/lm-gong-tower-front.webp",
+   "front_depth": "res://assets/rooms/lm-gong-tower-depth.png",
+   "entry": [
+    0.70947,
+    0.73984
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-gong-tower-0",
+     "title": "The time candle",
+     "stand": [
+      0.20703,
+      0.58594
+     ],
+     "text": "Marked off in hours down its length. It is burning a little faster than it ought, so in this part of the city it is always slightly later.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-gong-tower-1",
+     "title": "The gong",
+     "stand": [
+      0.49121,
+      0.55156
+     ],
+     "text": "Bronze, taller than a man, with a dent in the middle the exact shape of noon.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-gong-tower-2",
+     "title": "The cot",
+     "stand": [
+      0.62549,
+      0.50781
+     ],
+     "text": "Made up tight as a drum. The keeper sleeps in snatches of fifty-nine minutes.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-gong-tower-3",
+     "title": "The kettle",
+     "stand": [
+      0.84131,
+      0.55547
+     ],
+     "text": "It sings when it boils, on a note a shade under the gong\u2019s. The keeper finds this disrespectful and keeps the lid off.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-gong-tower-talk",
+     "title": "Speak with the gong-keeper",
+     "stand": [
+      0.59521,
+      0.51953
+     ],
+     "text": "I strike the hours by the candle, and the candle is right because I say so. If the city wanted the real time it should not have bought a gong.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-scholar",
+    "name": "The gong-keeper",
+    "position": [
+     0.66626,
+     0.49102
+    ],
+    "image": "res://assets/cast/street/scholar.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-leonards-old-workshop",
+   "name": "Leonard of Quirm\u2019s Old Workshop",
+   "image": "res://assets/rooms/lm-leonards-old-workshop.webp",
+   "walk": "res://assets/rooms/lm-leonards-old-workshop-walk.png",
+   "front": "res://assets/rooms/lm-leonards-old-workshop-front.webp",
+   "front_depth": "res://assets/rooms/lm-leonards-old-workshop-depth.png",
+   "entry": [
+    0.74436,
+    0.7375
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-leonards-old-workshop-0",
+     "title": "The sheeted machines",
+     "stand": [
+      0.26649,
+      0.51172
+     ],
+     "text": "Shapes under dust sheets: a wheel, a crank, something with too many arms. The dust has been disturbed on one, by someone who then thought better of it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-leonards-old-workshop-1",
+     "title": "The gear bench",
+     "stand": [
+      0.44748,
+      0.6125
+     ],
+     "text": "Cogs sorted by size down to ones you would need tweezers and a calm mind to pick up. A half-built thing sits among them, plainly meant to peel something.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-leonards-old-workshop-2",
+     "title": "The flying thing",
+     "stand": [
+      0.57335,
+      0.6125
+     ],
+     "text": "Hung from the rafters, all struts and stretched skin, with one wing. The other wing is said to be somewhere over the river.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-leonards-old-workshop-3",
+     "title": "The drawings",
+     "stand": [
+      0.7066,
+      0.68437
+     ],
+     "text": "Pinned to the wall in dozens, in a hand that runs backwards. In the margin of every one is the same small sketch of a cup of tea.",
+     "kind": "examine",
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "id": "lm-temple-of-offler",
+   "name": "The Temple of Offler",
+   "image": "res://assets/rooms/lm-temple-of-offler.webp",
+   "walk": "res://assets/rooms/lm-temple-of-offler-walk.png",
+   "front": "res://assets/rooms/lm-temple-of-offler-front.webp",
+   "front_depth": "res://assets/rooms/lm-temple-of-offler-depth.png",
+   "entry": [
+    0.77474,
+    0.83659
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-temple-of-offler-0",
+     "title": "The statue",
+     "stand": [
+      0.227,
+      0.44336
+     ],
+     "text": "Offler the Crocodile God, six arms and a great many teeth. The teeth have been polished by generations of birds who are, theologically, his dentists.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-offler-1",
+     "title": "The sausage altar",
+     "stand": [
+      0.50304,
+      0.57552
+     ],
+     "text": "A grille over hot coals, and a column of fragrant smoke going up to heaven. The priests on this duty are noticeably stouter than the others.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-offler-2",
+     "title": "The pillar",
+     "stand": [
+      0.63498,
+      0.63802
+     ],
+     "text": "Carved with crocodiles nose to tail all the way up. At about hand height they have been rubbed smooth for luck.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-offler-3",
+     "title": "The side chapel",
+     "stand": [
+      0.79774,
+      0.52409
+     ],
+     "text": "Small, dim and full of offering bowls. Most hold coins. One holds a single, very good sausage, with a note.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-temple-of-offler-talk",
+     "title": "Speak with the priest",
+     "stand": [
+      0.24913,
+      0.4043
+     ],
+     "text": "The god takes the smell of the sausages, my son. What is left over is, regrettably, only sausage, and it would be wasteful to let it go cold.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-priest-of-io",
+    "name": "The priest",
+    "position": [
+     0.31228,
+     0.42806
+    ],
+    "image": "res://assets/cast/street/priest-of-io.webp",
+    "visibleHeight": 341,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-dolly-sisters-watch-house",
+   "name": "Dolly Sisters Watch House",
+   "image": "res://assets/rooms/lm-dolly-sisters-watch-house.webp",
+   "walk": "res://assets/rooms/lm-dolly-sisters-watch-house-walk.png",
+   "front": "res://assets/rooms/lm-dolly-sisters-watch-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-dolly-sisters-watch-house-depth.png",
+   "entry": [
+    0.7002,
+    0.79688
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-dolly-sisters-watch-house-0",
+     "title": "The front desk",
+     "stand": [
+      0.17871,
+      0.57969
+     ],
+     "text": "An occurrence book open at today, with one entry: \u201cNothing, again.\u201d The pen is on a string. The string has been chewed.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dolly-sisters-watch-house-1",
+     "title": "The left cell",
+     "stand": [
+      0.31641,
+      0.40234
+     ],
+     "text": "Door open, blanket folded. A regular\u2019s name is chalked over the bunk, with his preferred nights.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dolly-sisters-watch-house-2",
+     "title": "The right cell",
+     "stand": [
+      0.46582,
+      0.44297
+     ],
+     "text": "Door open, and a truncheon rack and a row of capes hung inside it to dry, there being nowhere else.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dolly-sisters-watch-house-3",
+     "title": "The stove",
+     "stand": [
+      0.63818,
+      0.63594
+     ],
+     "text": "Black, hot and crowned with a kettle. The notice board beside it holds a great many papers, all of them blank side out.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-dolly-sisters-watch-house-talk",
+     "title": "Speak with the desk constable",
+     "stand": [
+      0.30078,
+      0.38438
+     ],
+     "text": "Quiet? It\u2019s Dolly Sisters. We had a lost dog Tuesday and we\u2019re still writing it up. Sign the book, mind the stove, and don\u2019t wake the cells.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-watchman-beat",
+    "name": "The desk constable",
+    "position": [
+     0.3186,
+     0.49805
+    ],
+    "image": "res://assets/cast/street/watchman-beat.webp",
+    "visibleHeight": 351,
+    "footX": 146,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-cockbill-street-house",
+   "name": "Cockbill Street",
+   "image": "res://assets/rooms/lm-cockbill-street-house.webp",
+   "walk": "res://assets/rooms/lm-cockbill-street-house-walk.png",
+   "front": "res://assets/rooms/lm-cockbill-street-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-cockbill-street-house-depth.png",
+   "entry": [
+    0.73584,
+    0.82891
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-cockbill-street-house-0",
+     "title": "The bed",
+     "stand": [
+      0.11865,
+      0.58047
+     ],
+     "text": "Behind a curtain, made up square with a darned quilt. The darns are neater than the quilt ever was.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-cockbill-street-house-1",
+     "title": "The dresser",
+     "stand": [
+      0.43164,
+      0.58437
+     ],
+     "text": "Three plates, set on edge like trophies. They are for best. Best has not come yet but the plates are ready.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-cockbill-street-house-2",
+     "title": "The range",
+     "stand": [
+      0.58252,
+      0.67656
+     ],
+     "text": "Blackleaded till it shines, with a very small fire in it. The coal scuttle beside it is counted out by the lump.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-cockbill-street-house-3",
+     "title": "The scullery",
+     "stand": [
+      0.73535,
+      0.66875
+     ],
+     "text": "A stone sink, a scrubbing brush worn to a stump and a doorstep you could eat your dinner off, if you had one.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-cockbill-street-house-talk",
+     "title": "Speak with the householder",
+     "stand": [
+      0.40918,
+      0.55469
+     ],
+     "text": "You\u2019ll wipe your feet. We\u2019ve not got much in Cockbill Street but what we\u2019ve got is clean, and it\u2019s paid for, and nobody here has ever owed a penny or asked for one.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-townswoman",
+    "name": "The householder",
+    "position": [
+     0.46606,
+     0.62852
+    ],
+    "image": "res://assets/cast/street/townswoman.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-hide-park-boathouse",
+   "name": "The Boathouse",
+   "image": "res://assets/rooms/lm-hide-park-boathouse.webp",
+   "walk": "res://assets/rooms/lm-hide-park-boathouse-walk.png",
+   "front": "res://assets/rooms/lm-hide-park-boathouse-front.webp",
+   "front_depth": "res://assets/rooms/lm-hide-park-boathouse-depth.png",
+   "entry": [
+    0.16667,
+    0.79609
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-hide-park-boathouse-0",
+     "title": "The boat racks",
+     "stand": [
+      0.22092,
+      0.58828
+     ],
+     "text": "Rowing boats stacked keel up, each with a number and a name. Number seven is called Mabel and is said to pull to the left.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hide-park-boathouse-1",
+     "title": "The ticket hatch",
+     "stand": [
+      0.48394,
+      0.51016
+     ],
+     "text": "A brass grille, a roll of tickets and a tin for the tuppences. The tin has been nailed down.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hide-park-boathouse-2",
+     "title": "The slip",
+     "stand": [
+      0.57856,
+      0.56641
+     ],
+     "text": "A boat sits half in the water on greased timbers. The lake laps at it, green and patient.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hide-park-boathouse-3",
+     "title": "The oars",
+     "stand": [
+      0.59071,
+      0.49141
+     ],
+     "text": "Stood in a row along the wall like pikes in an armoury, and counted twice a day.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-hide-park-boathouse-talk",
+     "title": "Speak with the boatman",
+     "stand": [
+      0.51432,
+      0.43984
+     ],
+     "text": "Tuppence the half hour, and you bring back both oars. You\u2019d be surprised. Mostly it\u2019s courting couples, and they\u2019d not notice if the boat came back without them.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-docker",
+    "name": "The boatman",
+    "position": [
+     0.45117,
+     0.46836
+    ],
+    "image": "res://assets/cast/street/docker.webp",
+    "visibleHeight": 338,
+    "footX": 148,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-clacks-tower",
+   "name": "Clacks Tower",
+   "image": "res://assets/rooms/lm-clacks-tower.webp",
+   "walk": "res://assets/rooms/lm-clacks-tower-walk.png",
+   "front": "res://assets/rooms/lm-clacks-tower-front.webp",
+   "front_depth": "res://assets/rooms/lm-clacks-tower-depth.png",
+   "entry": [
+    0.81152,
+    0.79753
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-clacks-tower-0",
+     "title": "The ladder",
+     "stand": [
+      0.30859,
+      0.54818
+     ],
+     "text": "Up through a hatch to the shutters, with the rungs worn hollow. A coil of rope and a sack of spare parts wait at the foot.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-clacks-tower-1",
+     "title": "The lever bank",
+     "stand": [
+      0.48389,
+      0.58333
+     ],
+     "text": "A frame of handles, each one working a shutter overhead. The operators play them like an organ, and curse like one too.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-clacks-tower-2",
+     "title": "The stool",
+     "stand": [
+      0.73145,
+      0.71745
+     ],
+     "text": "Worn to a shine by a great many anxious nights. The mugs beside it are numbered so nobody drinks the wrong tea in the dark.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-clacks-tower-3",
+     "title": "The code book",
+     "stand": [
+      0.79248,
+      0.68815
+     ],
+     "text": "Open on its slope, columns of signals in a tight hand. Some pages are thumbed black. Those are the ones that mean trouble.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-clacks-tower-talk",
+     "title": "Speak with the operator",
+     "stand": [
+      0.5415,
+      0.56901
+     ],
+     "text": "Don\u2019t touch the levers. Don\u2019t breathe on the levers. There\u2019s a message halfway across the continent that\u2019s got to go through this room and it\u2019s not waiting for a copper.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-young-citizen",
+    "name": "The operator",
+    "position": [
+     0.55933,
+     0.66374
+    ],
+    "image": "res://assets/cast/street/young-citizen.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-shop-cobbler",
    "name": "Cobbler",
    "image": "res://assets/rooms/lm-shop-cobbler.webp",

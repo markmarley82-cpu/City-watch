@@ -18,7 +18,7 @@ CELL = (320, 448)
 # Files that go in under the name the game already uses for that person.
 RENAME = {('street', 'street-pie-seller'): 'opening-trader'}
 cast = {'cell': list(CELL), 'street': {}, 'combat': {}}
-for kind, pattern in (('street', '*.webp'), ('combat', 'combat/*.webp')):
+for kind, pattern in (('street', '*.webp'), ('combat', 'combat/*.webp'), ('combat', 'fight/*.webp')):
     os.makedirs(os.path.join(OUT, kind), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SRC, pattern))):
         name = os.path.basename(f)[:-5]

@@ -803,6 +803,7 @@
  "CW-IN-04": {
   "_case": {
    "finale": {
+    "kind": "meet",
     "needs": [
      "seal",
      "jug"
@@ -810,12 +811,28 @@
     "place": "in-coaching",
     "who": "drayman",
     "art": "whisky-carter",
-    "length": 22,
+    "far": 7,
     "name": "The carter",
-    "see": "A carter in a long coat has stopped dead in the road, looking at your notebook and then at the nearest alley. Something under the coat goes glug. He runs.",
-    "caught": "“It’s only the top inch! Nobody drinks the top inch!” The jug under his coat is full, and so, by the smell of him, is he. “And I put back every drop I took out. Just not the same drops.”",
+    "task": "The carter is waiting for you: have it out with him.",
+    "see": "A carter in a long coat is standing square in the road, looking at your notebook. Something under the coat goes glug. He is not, this time, going to run.",
+    "says": "“Been asking after my round, have you? It’s my jug and my business, and no boy in a tin hat is taking either.”",
+    "caught": "“It’s only the top inch! Nobody drinks the top inch!” He sits in the road and nurses his knuckles. “And I put back every drop I took out. Just not the same drops.”",
     "lost": "He is over the yard wall, coat tails flying. But he left the dray, the horse knows its own way home, and Bearhugger’s know exactly whose round it is.",
-    "height": 56
+    "height": 56,
+    "fight": {
+     "kind": "thief",
+     "name": "The carter",
+     "sheet": "whisky-carter",
+     "intro": "The carter puts the jug down carefully, out of harm’s way, and puts his fists up, in it.",
+     "won": [
+      "Collared!",
+      "He goes down on the cobbles, and the first thing he checks is the jug. It is not broken. He seems to feel that is the main thing."
+     ],
+     "lost": [
+      "Gone, with the jug",
+      "He shoulders past and is away up the road with the jug under his arm, not spilling a drop."
+     ]
+    }
    }
   }
  },
@@ -882,6 +899,7 @@
  "CW-IN-08": {
   "_case": {
    "finale": {
+    "kind": "meet",
     "needs": [
      "wet",
      "smock",
@@ -890,12 +908,28 @@
     "place": "in-engraver",
     "who": "scholar",
     "art": "art-forger",
-    "length": 22,
+    "far": 7,
     "name": "The picture cleaner",
-    "see": "A thin man in a painter’s smock has been watching the door you came out of from across the street, a rolled canvas under his arm. When you look at him he becomes very interested in a wall. Then he runs.",
-    "caught": "“It’s not stolen! It never left the building!” He is clutching the roll to his chest. “This is only my practice one. The real one is behind mine, safe as houses. I was going to fetch it when it was quiet. I am, in a sense, its keeper.”",
+    "task": "The picture cleaner is watching you: go and have a word.",
+    "see": "A thin man in a painter’s smock has been watching the door you came out of, a rolled canvas under his arm. When you look at him he becomes very interested in a wall.",
+    "says": "“You cannot prove a thing. And if you lay a finger on this canvas I shall… I shall hit you with it. It is very heavily varnished.”",
+    "caught": "“It’s not stolen! It never left the building!” He clutches the roll to his chest. “This is only my practice one. The real one is behind mine, safe as houses. I am, in a sense, its keeper.”",
     "lost": "He is fast for a man carrying a landscape. But he has paint to the elbows in a colour the stationer sold to exactly one customer.",
-    "height": 56
+    "height": 56,
+    "fight": {
+     "kind": "thief",
+     "name": "The picture cleaner",
+     "sheet": "art-forger",
+     "intro": "The picture cleaner raises the rolled canvas like a club. It wobbles. He has plainly never hit anything in his life but means to start.",
+     "won": [
+      "Framed!",
+      "He sits down, out of breath, and unrolls the canvas to see if it is creased. It is. He looks more upset about that than about the handcuffs."
+     ],
+     "lost": [
+      "Slipped away",
+      "He ducks under your arm and is gone down an alley, canvas and all."
+     ]
+    }
    }
   }
  }

@@ -1,3 +1,5 @@
+import shutil
+import glob
 #!/usr/bin/env python3
 """Stands the named landmark buildings (art-review/landmarks-v1) in the Godot city.
 
@@ -556,6 +558,23 @@ for tex, src in HOUSE_GLOWS.items():
         for m in maps.values():
             for sp in m['sprites']:
                 if sp['tex'] == tex: sp['glow'] = 'res://' + dst[len('godot/'):]
+# The commonest ordinary houses have a night sheet too (art-review/house-lights-v1, same canvas as the day
+# picture). About two placements in three are lit, chosen by where the house stands, so a row is not all alike.
+import zlib
+os.makedirs('godot/assets/city/lights', exist_ok=True)
+lit = {}
+for src in sorted(glob.glob('art-review/house-lights-v1/*-lights.webp')):
+    name = os.path.basename(src)[:-len('-lights.webp')]
+    shutil.copy(src, 'godot/assets/city/lights/' + name + '-lights.webp')
+    lit[name + '.webp'] = 'res://assets/city/lights/' + name + '-lights.webp'
+for m in maps.values():
+    for sp in m['sprites']:
+        base = os.path.basename(sp['tex'])
+        if base in lit and 'landmark' not in sp:
+            if zlib.crc32(('%s %d %d' % (base, round(sp['dst'][0]), round(sp['dst'][1]))).encode()) % 3 != 0:
+                sp['glow'] = lit[base]
+            else:
+                sp.pop('glow', None)
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 undo['files'] = {f: u for f, u in undo['files'].items() if u['sprites'] or u['walk'] or u['lights']}

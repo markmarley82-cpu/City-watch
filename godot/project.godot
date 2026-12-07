@@ -5,6 +5,8 @@ config_version=5
 
 [application]
 
+config/icon="res://icon.png"
+
 config/name="City Watch"
 config/description="Unofficial, non-commercial Discworld fan game."
 run/main_scene="res://scenes/main.tscn"
