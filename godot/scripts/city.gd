@@ -1470,6 +1470,8 @@ func save_where() -> void:
 # ---------------------------------------------------------------- notebook and map
 
 var info_open := false
+const PAPER_PRICE := 1
+var paper_sheet: Control
 var _extras := {}
 var book: Control
 var imp_button: TextureButton
@@ -1526,7 +1528,7 @@ func show_notebook(start := "Cases") -> void:
 
 func _busy() -> bool:
 	## A panel or the notebook is up: the streets wait.
-	return (panel != null and panel.visible) or (book != null and is_instance_valid(book)) or talking()
+	return (panel != null and panel.visible) or (book != null and is_instance_valid(book)) or paper_sheet != null or talking()
 
 
 func show_organiser() -> void:
@@ -6077,6 +6079,10 @@ func _add_people() -> void:
 	for x in P.PEOPLE:
 		if more.has(x["id"]):
 			pool.push_front(x)
+	# Whoever is selling the papers is always on the street, and near enough to find.
+	for x in pool.filter(func(y): return y.has("papers")):
+		pool.erase(x)
+		pool.push_front(x)
 	var met_one := {}
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
@@ -6085,7 +6091,7 @@ func _add_people() -> void:
 	for i in count:
 		var info: Dictionary = pool[i % pool.size()]
 		if info.get("one", false):
-			if met_one.has(info["id"]) or rng.randf() < 0.45:
+			if met_one.has(info["id"]) or (rng.randf() < 0.45 and not info.has("papers")):
 				continue   # one of a kind, and not on every street
 			met_one[info["id"]] = true
 		# Start somewhere near the player, but not on top of them.
@@ -6189,6 +6195,9 @@ func _move_people(delta: float) -> void:
 
 
 func _talk(p: Dictionary) -> void:
+	if p["info"].has("papers"):
+		_buy_paper(p)
+		return
 	var lines: Array = p["info"]["lines"]
 	var line: String = lines[int(p["line"]) % lines.size()]
 	p["line"] = int(p["line"]) + 1
@@ -6197,6 +6206,31 @@ func _talk(p: Dictionary) -> void:
 	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
 	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
 	load("res://scripts/footnotes.gd").show(ui.get_child(0), str(p["info"]["name"]) + ": " + line, null)
+
+
+func _buy_paper(p: Dictionary) -> void:
+	## The street sellers are where you get the papers. Each sells one: the beggars the Times, never the Inquirer.
+	var who := str(p["info"]["name"])
+	p["talking"] = 6.0
+	p["route"] = []
+	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
+	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
+	var Notes = load("res://scripts/footnotes.gd")
+	if Game.coins() < PAPER_PRICE:
+		Notes.show(ui.get_child(0), who + " holds the paper just out of reach. It is a coin, and you have not got one.", null)
+		return
+	Game.state["coins"] = Game.coins() - PAPER_PRICE
+	Game.save_game()
+	route.clear()
+	Audio.play("page")
+	var which := str(p["info"]["papers"])
+	paper_sheet = load("res://scripts/newspaper.gd").new()
+	paper_sheet.only = which
+	ui.add_child(paper_sheet)
+	Notes.show(paper_sheet, who + " takes your coin and hands over the %s, slightly damp." % ("Times" if which == "times" else "Inquirer"), null)
+	paper_sheet.closed.connect(func():
+		paper_sheet.queue_free()
+		paper_sheet = null)
 
 
 # ---------------------------------------------------------------- on screen

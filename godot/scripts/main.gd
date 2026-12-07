@@ -176,7 +176,6 @@ func _show_title() -> void:
 		_title_label(box, "A new recruit is wanted at Pseudopolis Yard.", 26, Color("e2c98f"))
 		first = _menu_button(box, "New game", _open_duty)
 	_menu_button(box, "Load game", _show_slots.bind(false))
-	_menu_button(box, "Read the morning papers", _open_papers)
 	_menu_button(box, "Settings", _show_settings)
 	_menu_button(box, "Extras", _show_extras)
 	if not OS.has_feature("web"):

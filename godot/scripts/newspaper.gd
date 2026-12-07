@@ -21,6 +21,8 @@ const RULE := Color("3b3024")
 
 var news
 var paper := "times"
+## Set before adding to the tree to show one paper alone ("times" or "inquirer"): what a street seller hands over.
+var only := ""
 var holder: PanelContainer
 var scroll: ScrollContainer
 var page: VBoxContainer
@@ -74,10 +76,11 @@ func _ready() -> void:
 	tabs.add_theme_constant_override("separation", 12)
 	tabs.position = Vector2(24, 40)
 	add_child(tabs)
-	tabs.add_child(UI.leather_button("Times  (T)", func(): show_paper("times"), 22))
-	tabs.add_child(UI.leather_button("Inquirer  (I)", func(): show_paper("inquirer"), 22))
+	if only == "":
+		tabs.add_child(UI.leather_button("Times  (T)", func(): show_paper("times"), 22))
+		tabs.add_child(UI.leather_button("Inquirer  (I)", func(): show_paper("inquirer"), 22))
 	tabs.add_child(UI.leather_button("Close  (Esc)", func(): closed.emit(), 22))
-	show_paper("times")
+	show_paper("times" if only == "" else only)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -85,9 +88,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match event.physical_keycode:
 		KEY_T:
-			show_paper("times")
+			if only == "" or only == "times":
+				show_paper("times")
 		KEY_I:
-			show_paper("inquirer")
+			if only == "" or only == "inquirer":
+				show_paper("inquirer")
 		KEY_ESCAPE:
 			closed.emit()
 		_:
