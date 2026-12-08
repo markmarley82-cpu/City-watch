@@ -1,41 +1,95 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:20.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:25.
 
-## The game right now
+**The game right now:** build #111.
+Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
 
-- Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
-- It runs, and all 28 cases can be played to the end.
-- New on 8 December: open streets, quieter sound, loading screen, chimney smoke, cats, washing lines, shop
-  signs, a red dashed trail, six new shop rooms, the cart on Brass Bridge, the exe icon, your name signed on the oath, a new title painting.
-- It is not yet clear enough what to do next, and too much is done through menus.
+**Nothing is running.** Claude is waiting for Mark to say go.
 
-## What Claude is doing
+---
 
-1. Done 8 Dec: a large "Next: …" instruction top-centre, a big button for what you can do where you stand,
-   numbered choices, door rings only when close. **Mark to play it and say if it is clear now.**
-2. Done 8 Dec: the desk no longer plays a case for you. Leads away from the Watch House are walked to;
-   pointing at a witness or the case mark picks them, not the door behind.
-   Leads in the older cases now happen inside the building they name (the Mended Drum, the Temple, the
-   Market Hall, the guilds), with the mark over the witness's own head.
-3. **Now:** a longer chase, a pointer for the whistle, the Shades, buildings on top of each other.
-Full list: issue #286.
+## Everything Mark has raised: NOT done yet
+
+| What you said | Where it stands |
+|---|---|
+| The chase after the lookout is far too short | Not started |
+| A whistle sounds and nothing shows where it came from | Not started |
+| The Shades and the outer streets look walled off by ordinary houses | Not started. The data says you can walk in; I have to find where it looks blocked |
+| Buildings overlap and are layered wrongly (by the Engraver, the Outfitter, the Bookbinder) | Not started. ChatGPT's tool to list them is in the project but not used yet |
+| Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. **44 more wait on your verdict** on those three |
+| Shop interiors are too big for what is in them, too samey, too orange | ChatGPT is reworking a couple (the florist and others) in natural tones and daylight. I will judge them when they are uploaded |
+| Interiors do not match the outside of the building | Not started |
+| The compact Music Shop | Art is in. The room is rebuilt on my side but **not in the game**. Waiting on your go |
+| Some "talk to" markers have nobody standing there | Partly. Witnesses now get the mark over their head, but I have not checked every case |
+| Movement and layering still worry you | Waiting for you to play and tell me |
+| Fights "need a little something more" (from 3 December) | Not started |
+| It is not quite the game you imagined | Open. Waiting for you to play one sitting straight through and say what you see |
+
+## Everything Mark has raised: DONE (in build #111)
+
+**Streets and moving about**
+- Cobbles that look open can be walked on; 92 ordinary houses that blocked a way through are gone
+- A paper seller standing by a door gets "talk", not "enter"
+- The 40-foot lookout and the giant cart drivers are the right size
+
+**Knowing what to do**
+- A large "Next: …" line at the top middle, for every case
+- A big button low in the middle of the screen for what you can do where you stand
+- Works from a few steps away; you need not stand in the circle
+- Several things to do are numbered: press the number, click, or walk to it
+- Door rings only show close up, so they are not taken for case markers
+- Closing a case says so, and warns when the man behind it is not proved
+- The way is a red dashed line
+- The banner no longer covers the notebook tabs
+
+**Cases**
+- Cases are walked, not played from the desk
+- Leads happen inside the building they name (the Mended Drum, the Temple, the Market Hall, the guilds)
+- Pointing at a witness picks the witness, not the door behind (tested on the clerk by the Watch Outpost)
+- The robbed carter has his cart on Brass Bridge
+
+**Rooms**
+- Click the keeper to talk; the mark hangs over the keeper's head
+- Six shops have a room of their own: music, pets, florist, barber, wine, goldsmith
+
+**Start of the game**
+- Your name is signed on the oath; the unreadable name box is gone
+- No side buttons until you are sworn in
+- The Watchman on the title painting is off the roof
+- The exe has the game's own icon
+- A loading screen
+
+**Sound**
+- Music and sound effects cut to well under half
+
+**Papers and lore**
+- Papers come from street sellers, not the main menu; Ron sells only the Times; the Inquirer has its own hawker
+- Dwarf recruits send a fifth of their pay home
+- "Lore is king" is rule one; book ranks (Captain Angua, Sergeant Littlebottom); the lore bible is in the project
+
+**Street life**
+- Chimney smoke, cats, washing lines, hanging shop signs, painted map marks
+
+---
+
+## On hold, on purpose
+
+- **The blind play-test review.** Not asked for. Mark wants the art sorted first.
 
 ## What ChatGPT is doing
 
-- Nothing waiting: the red dashed trail (#290) and the six shop rooms (#292) are in the game.
-- Next for it: a blind play-test review of the newest build.
-- Waiting on Mark: if you like the three repainted old houses by the Engraver, the other 44 are the next job.
+- Reworking a couple of shop interiors: smaller, natural tones, daylight.
 
 ## What Mark needs to do
 
-- Paste the prompt to ChatGPT when you want it working.
-- Play the build and say what annoys you.
-- Nothing else.
+- Nothing urgent.
+- When you feel like it: play one sitting straight through, jot notes, only stop for something that blocks you.
+- Tell Claude "go" when you want work to start.
 
-## The rules that do not change
+## How we work
 
-- Lore is king: stay as close to Sir Terry Pratchett's books as we can. Snuff era.
-- A personal game, not for release.
-- Claude leads the code. ChatGPT does art, and code only on jobs Claude raises.
-- No art drawn by code.
+- When Mark is giving notes, Claude listens and collects them. Nothing starts until Mark says go.
+- Lore is king: stay as close to Sir Terry Pratchett's books as we can. Snuff era. A personal game, not for release.
+- Claude leads the code. ChatGPT does art, and code only on jobs Claude raises. No art drawn by code.
+- Not tested: Windows. Claude's checks run on Linux.
