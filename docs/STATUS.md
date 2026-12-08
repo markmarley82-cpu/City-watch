@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 20:10.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 21:15.
 
 ## The game right now
 
@@ -14,10 +14,9 @@ One page, kept up to date by Claude. Last updated: 8 December 2026, 20:10.
 
 1. Done 8 Dec: a large "Next: …" instruction top-centre, a big button for what you can do where you stand,
    numbered choices, door rings only when close. **Mark to play it and say if it is clear now.**
-2. **Now:** cases played by walking, not menus.
-3. Then: someone standing at every "talk to" marker, a pointer for the whistle, a longer chase, the Shades,
-   and buildings standing on top of each other (ChatGPT's tool now lists them).
-
+2. Done 8 Dec: the desk no longer plays a case for you. Leads away from the Watch House are walked to;
+   pointing at a witness or the case mark picks them, not the door behind.
+3. **Now:** a longer chase, a pointer for the whistle, the Shades, buildings on top of each other.
 Full list: issue #286.
 
 ## What ChatGPT is doing

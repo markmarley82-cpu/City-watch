@@ -1173,6 +1173,16 @@ func _process(delta: float) -> void:
 			near_door = d
 	var here_actions: Array = bridge.actions_at(to_cell(player.position), 4.2) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
+	if pending != null and pending["kind"] == "case" and route.is_empty() and not _busy():
+		# You clicked the case's own mark or one of its people: you are there, so get on with it.
+		pending = null
+		if not here_actions.is_empty():
+			show_case_here()
+			return
+		var clicked_place := _case_place_here()
+		if clicked_place != "":
+			case_interact(clicked_place)
+			return
 	near_person = null
 	if here_actions.is_empty():
 		var pd := 46.0
@@ -1248,6 +1258,13 @@ func _process(delta: float) -> void:
 			route.clear()
 			save_where()
 			enter_door.emit(str(near_door["id"]), str(near_door["name"]))
+			return
+		if what["kind"] == "case":
+			# You clicked the case's own mark or one of its people: you are there, so get on with it.
+			if not here_actions.is_empty():
+				show_case_here()
+			elif _case_place_here() != "":
+				case_interact(_case_place_here())
 			return
 		if what["kind"] == "person" and (what["ref"]["node"] as Node2D).position.distance_to(player.position) < 90.0:
 			_talk(what["ref"])
@@ -1357,6 +1374,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			pending = hover.duplicate()
 			if hover["kind"] == "door":
 				goal = Vector2i(hover["ref"]["cell"][0], hover["ref"]["cell"][1])
+			elif hover["kind"] == "case":
+				goal = _near_walkable(to_cell(hover["pos"]))
 			else:
 				goal = to_cell((hover["ref"]["node"] as Node2D).position)
 				hover["ref"]["talking"] = 8.0   # they wait for you
@@ -1471,7 +1490,19 @@ func _update_hover() -> void:
 	if not blocked:
 		var m := _mouse()
 		var best := 40.0
+		# The people of the case in hand, and the spot the case points at, come before anything else:
+		# pointing at the clerk means the clerk, not the door behind him.
+		for id in case_figs:
+			if id == "prop-wagon" or not is_instance_valid(case_figs[id]):
+				continue
+			var at: Vector2 = (case_figs[id] as Node2D).position
+			if (at + Vector2(0, -30)).distance_to(m) < 46.0:
+				hover = {"kind": "case", "pos": at}
+		if hover.is_empty() and marker != null and marker.visible and minf(marker.position.distance_to(m), (marker.position + Vector2(0, -70)).distance_to(m)) < 52.0:
+			hover = {"kind": "case", "pos": marker.position}
 		for p in people:
+			if not hover.is_empty():
+				break
 			var d: float = ((p["node"] as Node2D).position + Vector2(0, -26)).distance_to(m)
 			if d < best:
 				best = d
@@ -1500,6 +1531,8 @@ func _update_hover() -> void:
 		hover_ring.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
 		hover_ring.visible = _is_open(d)
 		text = str(d["name"]) if d.get("exit", false) else ("Enter " + str(d["name"]) if _is_open(d) else str(d["name"]) + " (shut)")
+	elif hover["kind"] == "case":
+		text = task_label.text.trim_prefix("Next: ") if task_label != null else "The case"
 	else:
 		hovered_sprite = hover["ref"]["sprite"]
 		hovered_sprite.modulate = Color(1.35, 1.3, 1.1)
@@ -2537,6 +2570,8 @@ func _show_city_map() -> void:
 func _update_assignment() -> void:
 	if not dest.is_empty() and _dest_assignment():
 		return
+	# The instruction steps aside while the notebook, the map or a panel is open (it covered the notebook's tabs).
+	task_label.get_parent().modulate.a = 0.0 if (book != null and is_instance_valid(book)) or atlas_sheet != null or info_open or (panel != null and panel.visible) else 1.0
 	var st: String = bridge.next_stop() if bridge != null else ""
 	if (bridge == null or not bridge.in_progress()) and _case_assignment():
 		return
@@ -2956,7 +2991,7 @@ func _case_place_here() -> String:
 	for lead in g.open_leads(g.active_case(), g.active()):
 		# Desk leads are done at the Watch House door: the sergeant brings the book out.
 		var cell = _case_cell(lead["place"])
-		if cell != null and Vector2(here - cell).length() <= 2.6 and not g.cases_data["places"].get(lead["place"], {}).has("door"):
+		if cell != null and Vector2(here - cell).length() <= 4.2 and not g.cases_data["places"].get(lead["place"], {}).has("door"):
 			return lead["place"]      # (a lead inside a building is taken up indoors, not on the step)
 	return ""
 

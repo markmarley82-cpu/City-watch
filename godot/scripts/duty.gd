@@ -1,7 +1,7 @@
 extends Control
 ## The duty screen: take City cases from Colon or Carrot, follow leads to places,
 ## question people, make choices, keep the Notebook and file reports for merit.
-## Until the streets are built, "Go to" takes you straight to a place.
+## Leads away from the desk are walked to in the street; the desk only says where they are.
 
 signal closed
 signal fight_requested(kind: String)
@@ -264,8 +264,11 @@ func show_home() -> void:
 		if not places.has(lead["place"]):
 			places.append(lead["place"])
 	_gap()
-	for p in places:
-		_button("Go to " + Game.place_name(p), show_place.bind(p))
+	# The desk is here in the Watch House. Everywhere else you walk to: the street marks the way.
+	if places.has("desk"):
+		_button("At the desk: " + Game.place_name("desk"), show_place.bind("desk"))
+	if places.any(func(p): return p != "desk"):
+		_button("Go outside and follow the trail", func(): go_outside.emit())
 	_button("Notebook", show_notebook)
 
 
@@ -342,10 +345,14 @@ func _after_step(c: Dictionary, place: String) -> void:
 	var a = Game.active()
 	if a != null and a["id"] == c["id"]:
 		var shown: Array = [place]
+		var elsewhere := false
 		for lead in Game.open_leads(c, a):
 			if not shown.has(lead["place"]):
 				shown.append(lead["place"])
-				_button("Go to " + Game.place_name(lead["place"]) + " (" + lead["label"] + ")", show_place.bind(lead["place"]))
+				elsewhere = true
+				_info("•  Next: " + lead["label"] + " — " + Game.place_name(lead["place"]))
+		if elsewhere:
+			_button("Go outside and follow the trail", func(): go_outside.emit())
 	_button("Back to the case", show_home)
 
 
