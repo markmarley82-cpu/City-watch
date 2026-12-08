@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:25.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:30.
 
 **The game right now:** build #111.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
@@ -11,20 +11,23 @@ Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot
 
 ## Everything Mark has raised: NOT done yet
 
-| What you said | Where it stands |
-|---|---|
-| The chase after the lookout is far too short | Not started |
-| A whistle sounds and nothing shows where it came from | Not started |
-| The Shades and the outer streets look walled off by ordinary houses | Not started. The data says you can walk in; I have to find where it looks blocked |
-| Buildings overlap and are layered wrongly (by the Engraver, the Outfitter, the Bookbinder) | Not started. ChatGPT's tool to list them is in the project but not used yet |
-| Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. **44 more wait on your verdict** on those three |
-| Shop interiors are too big for what is in them, too samey, too orange | ChatGPT is reworking a couple (the florist and others) in natural tones and daylight. I will judge them when they are uploaded |
-| Interiors do not match the outside of the building | Not started |
-| The compact Music Shop | Art is in. The room is rebuilt on my side but **not in the game**. Waiting on your go |
-| Some "talk to" markers have nobody standing there | Partly. Witnesses now get the mark over their head, but I have not checked every case |
-| Movement and layering still worry you | Waiting for you to play and tell me |
-| Fights "need a little something more" (from 3 December) | Not started |
-| It is not quite the game you imagined | Open. Waiting for you to play one sitting straight through and say what you see |
+**Who does it:** 🎨 = art, so it is **ChatGPT's**. 🔧 = code, so it is **Claude's**. 👤 = waiting on **Mark**.
+Claude never does art. If a job needs both, the art comes first.
+
+| Who | What you said | Where it stands |
+|---|---|---|
+| 🔧 Claude | The chase after the lookout is far too short | Not started |
+| 🔧 Claude | A whistle sounds and nothing shows where it came from | Not started |
+| 🔧 Claude | The Shades and the outer streets look walled off by ordinary houses | Not started. The data says you can walk in; I have to find where it looks blocked |
+| 🔧 Claude | Buildings overlap and are layered wrongly (by the Engraver, the Outfitter, the Bookbinder) | Not started. ChatGPT's tool to list them is in the project but not used yet |
+| 🔧 Claude | Some "talk to" markers have nobody standing there | Partly. Witnesses now get the mark over their head, but I have not checked every case. If a figure is missing, drawing it is 🎨 ChatGPT's |
+| 🔧 Claude | The compact Music Shop | Art is in. The room is rebuilt on my side but **not in the game**. Waiting on your go |
+| 🎨 ChatGPT | Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. 44 more to paint. 👤 **Waits on your verdict** on those three |
+| 🎨 ChatGPT | Shop interiors are too big for what is in them, too samey, too orange | In hand: it is reworking a couple (the florist and others) in natural tones and daylight. Claude judges them and puts them in |
+| 🎨 ChatGPT | Interiors do not match the outside of the building | Not started |
+| 🎨 then 🔧 | Fights "need a little something more" (from 3 December) | Not started. Needs deciding what "more" is first |
+| 👤 Mark | Movement and layering still worry you | Waiting for you to play and tell me |
+| 👤 Mark | It is not quite the game you imagined | Open. Waiting for you to play one sitting straight through and say what you see |
 
 ## Everything Mark has raised: DONE (in build #111)
 
@@ -91,5 +94,6 @@ Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot
 
 - When Mark is giving notes, Claude listens and collects them. Nothing starts until Mark says go.
 - Lore is king: stay as close to Sir Terry Pratchett's books as we can. Snuff era. A personal game, not for release.
-- Claude leads the code. ChatGPT does art, and code only on jobs Claude raises. No art drawn by code.
+- **Art is ChatGPT's, always.** Claude does not draw, paint or make pictures; it writes the art job and puts the result in.
+- Claude leads the code. ChatGPT does code only on jobs Claude raises. No art drawn by code.
 - Not tested: Windows. Claude's checks run on Linux.
