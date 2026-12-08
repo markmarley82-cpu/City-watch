@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 18:00.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 20:10.
 
 ## The game right now
 
@@ -12,8 +12,9 @@ One page, kept up to date by Claude. Last updated: 8 December 2026, 18:00.
 
 ## What Claude is doing
 
-1. **Now:** one clear instruction on screen at every step of the first case.
-2. Next: cases played by walking, not menus.
+1. Done 8 Dec: a large "Next: …" instruction top-centre, a big button for what you can do where you stand,
+   numbered choices, door rings only when close. **Mark to play it and say if it is clear now.**
+2. **Now:** cases played by walking, not menus.
 3. Then: someone standing at every "talk to" marker, a pointer for the whistle, a longer chase, the Shades,
    and buildings standing on top of each other (ChatGPT's tool now lists them).
 
@@ -21,7 +22,7 @@ Full list: issue #286.
 
 ## What ChatGPT is doing
 
-- Nothing at the moment: all its jobs are done and in the game.
+- #290 a gold trail mark you can see (art).
 - Waiting on Mark: if you like the three repainted old houses by the Engraver, the other 44 are the next job.
 
 ## What Mark needs to do

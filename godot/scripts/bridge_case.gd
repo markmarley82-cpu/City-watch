@@ -127,11 +127,11 @@ func _actions() -> Array:
 		a.append(["repay", "Make him pay back every carter he turned away"])
 	if c["reopened"] and c["confront"] != "faced":
 		if c["confront"] == null:
-			a.append(["file-relief", "File the reopening and the witnessed collection" if _has("collector") else "File the reopening (organiser not proved)"])
+			a.append(["file-relief", "Close the case now: bridge reopened, collection witnessed, the man behind it NOT proved" if _has("collector") else "Close the case now: bridge reopened, the man behind it NOT proved"])
 		if _proof() and c["confront"] != null:
-			var label: String = {"arrested": "File the arrest, the signed order and the tally", "escaped": "File the signed order and the tally; Hobb fled"}.get(c["confront"], "File the repayment, the signed order and the tally")
+			var label: String = {"arrested": "Close the case: the arrest, the signed order and the tally", "escaped": "Close the case: the signed order and the tally; Hobb fled"}.get(c["confront"], "Close the case: the repayment, the signed order and the tally")
 			a.append(["file-proved", label])
-	a.append(["stand-down", "Stand down the enquiry"])
+	a.append(["stand-down", "Give up the case"])
 	return a
 
 

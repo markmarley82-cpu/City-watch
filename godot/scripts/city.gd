@@ -1157,6 +1157,7 @@ func _process(delta: float) -> void:
 	_partner_chatter(delta)
 	var _p9 := Time.get_ticks_usec()
 	_update_assignment()
+	_show_near_door_marks()
 	if _prof: _prof_add("_update_assignment()", _p9)
 
 	# The nearest door within reach.
@@ -1170,7 +1171,7 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
-	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null else []
+	var here_actions: Array = bridge.actions_at(to_cell(player.position), 4.2) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	near_person = null
 	if here_actions.is_empty():
@@ -1191,7 +1192,7 @@ func _process(delta: float) -> void:
 	var off := _offer() if here_actions.is_empty() else {}
 	if not off.is_empty() and (not _busy()):
 		var oc = _case_cell(off["place"])
-		if oc != null and Vector2(here - oc).length() <= 2.6:
+		if oc != null and Vector2(here - oc).length() <= 4.2:
 			prompt.text = _e() + "Hear %s out" % off["who"]
 			enter_button.text = "Hear %s out" % off["who"]
 			enter_button.visible = true
@@ -1211,7 +1212,7 @@ func _process(delta: float) -> void:
 		# Several things to do here: they are set out round you, each a few paces off. Walk to one.
 		if spot_choice.is_empty():
 			show_case_here()
-		prompt.text = ""
+		prompt.text = "Choose:  press %s,  or walk to one,  or click it" % " ".join(range(1, here_actions.size() + 1).map(func(n): return str(n)))
 		enter_button.visible = false
 		return
 	if not here_actions.is_empty() and (not _busy()):
@@ -1256,6 +1257,22 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("leave"):
 		save_where()
 		leave_city.emit()
+
+
+class LateStep extends Node:
+	var step: Callable
+	func _process(_delta: float) -> void:
+		step.call()
+
+
+func _sync_prompt() -> void:
+	## One thing on screen says what the key does: the big button when there is one, the small line otherwise.
+	if enter_button == null or prompt == null or not is_inside_tree():
+		return
+	if enter_button.visible and prompt.text != "":
+		enter_button.text = "  " + prompt.text + "  "
+		enter_button.reset_size()
+	prompt.visible = not enter_button.visible
 
 
 func _offer() -> Dictionary:
@@ -1328,6 +1345,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var goal := to_cell(_mouse())
 		pending = null
+		# Click one of the things set out round you (its words or its ring) and you walk to it.
+		for tg in spot_choice.get("targets", []):
+			var m := _mouse()
+			if (tg["pos"] as Vector2).distance_to(m) < 46.0 or absf(m.x - tg["pos"].x) < 150.0 and m.y > tg["pos"].y - 120.0 and m.y < tg["pos"].y - 60.0:
+				walk_to(tg["pos"])
+				mouse_walking = false
+				return
 		if not hover.is_empty():
 			# Click a door or a person: walk over and go in, or talk.
 			pending = hover.duplicate()
@@ -1407,6 +1431,16 @@ func _ring(radius: float, colour: Color) -> Node2D:
 	return ring
 
 
+var door_marks: Array = []
+
+
+func _show_near_door_marks() -> void:
+	## A door's ring shows only when you are close enough for it to mean "you can go in here".
+	for m in door_marks:
+		if is_instance_valid(m):
+			(m as Node2D).visible = (m as Node2D).position.distance_squared_to(player.position) < 200.0 * 200.0
+
+
 func _add_door_marks() -> void:
 	## A faint ring on the cobbles at every door you can use, and a brighter one for pointing.
 	for d in doors:
@@ -1423,7 +1457,9 @@ func _add_door_mark(d: Dictionary) -> void:
 	var mark := _ring(26.0, Color(1.0, 0.86, 0.5, 0.2) if not d.get("exit", false) else Color(0.6, 0.9, 1.0, 0.25))
 	mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
 	mark.z_index = -40
+	mark.visible = false
 	add_child(mark)
+	door_marks.append(mark)
 
 
 func _update_hover() -> void:
@@ -1811,7 +1847,10 @@ func _add_trail() -> void:
 			var wave := maxf(0.0, sin(now * 4.0 - float(i) * 0.55))
 			var half := Vector2(21, 11) * (1.0 + 0.3 * wave)
 			var fade := (0.78 + 0.22 * wave) * (1.0 if i > 2 else 0.45)
-			trail.draw_texture_rect(_trail_dot, Rect2(p - half, half * 2.0), false, Color(1, 1, 1, fade)))
+			# The painted ring is a thin line, so it goes down three times, one inside the other, to read as
+			# a solid gold mark until a proper trail picture is painted.
+			for inner in [1.0, 1.0, 1.0, 0.68, 0.68, 0.68, 0.36, 0.36, 0.36]:
+				trail.draw_texture_rect(_trail_dot, Rect2(p - half * inner, half * 2.0 * inner), false, Color(1, 1, 1, fade)))
 	_build_minimap_texture()
 
 
@@ -2522,21 +2561,22 @@ func _update_assignment() -> void:
 	var first: String = p["actions"][0][1] if not p["actions"].is_empty() else ""
 	task_label.get_parent().visible = true
 	if st == "":
-		task_label.text = "Assignment: " + first
+		task_label.text = "Next: " + first
 		marker.visible = false
 		arrow.visible = false
 		return
 	var cell: Vector2i = bridge.STOPS[st]
 	cell = _towards(cell)
 	if runner != null and st == "alley":
-		task_label.text = "Assignment: after the lad in the flat cap!"
+		task_label.text = "Next: after the lad in the flat cap!"
 	else:
 		var label: String = first
 		for a in p["actions"]:
 			if bridge.stop_of(a[0]) == st or (st == "watch" and bridge.stop_of(a[0]) == "*"):
 				label = a[1]
 				break
-		task_label.text = "Assignment: %s — %s" % [label, bridge.STOP_NAMES[st]]
+		var where: String = bridge.STOP_NAMES[st]
+		task_label.text = "Next: " + label if label.to_lower().contains(where.to_lower()) else "Next: %s — %s" % [label, where]
 	marker.visible = true
 	marker.position = to_world(cell)
 	(marker.get_child(0) as Node2D).position.y = -86 + sin(Time.get_ticks_msec() / 250.0) * 6
@@ -4176,7 +4216,7 @@ func show_case_here() -> void:
 	## The Bridge case on the street: with one thing to do here, do it; a real
 	## decision gets a short list, and nothing else does.
 	var here := to_cell(player.position)
-	var acts: Array = bridge.actions_at(here).filter(func(x): return x[0] != "alarm")
+	var acts: Array = bridge.actions_at(here, 4.2).filter(func(x): return x[0] != "alarm")
 	if acts.size() == 1:
 		_case_act(acts[0][0])
 		return
@@ -4203,9 +4243,13 @@ func _bridge_choice(acts: Array) -> void:
 				cell = c2
 				break
 		used[cell] = true
-		var tag := _world_tag(to_world(cell), str(acts[i][1]))
+		var tag := _world_tag(to_world(cell), "%d  ·  %s" % [i + 1, str(acts[i][1])], 22)
 		incident_tags.erase(tag)
-		targets.append({"pos": to_world(cell), "id": str(acts[i][0]), "tag": tag})
+		var ring := _ring(30.0, Color(1.0, 0.86, 0.45, 0.6))
+		ring.position = to_world(cell)
+		ring.z_index = -38
+		add_child(ring)
+		targets.append({"pos": to_world(cell), "id": str(acts[i][0]), "tag": tag, "ring": ring})
 	spot_choice = {"targets": targets, "at": player.position}
 
 
@@ -4213,6 +4257,8 @@ func _end_spot_choice() -> void:
 	for tg in spot_choice.get("targets", []):
 		if is_instance_valid(tg["tag"]):
 			tg["tag"].queue_free()
+		if tg.has("ring") and is_instance_valid(tg["ring"]):
+			tg["ring"].queue_free()
 	spot_choice = {}
 
 
@@ -4221,6 +4267,13 @@ func _tick_spot_choice(delta: float) -> void:
 		return
 	var moving: bool = player.position.distance_to(spot_choice.get("last", player.position)) > 0.4
 	spot_choice["last"] = player.position
+	# The number keys pick one straight off.
+	for i in (spot_choice["targets"] as Array).size():
+		if Input.is_key_pressed(KEY_1 + i) and not _busy():
+			var pick: String = spot_choice["targets"][i]["id"]
+			_end_spot_choice()
+			_case_act(pick)
+			return
 	for tg in spot_choice["targets"]:
 		if (tg["pos"] as Vector2).distance_to(player.position) < 40.0:
 			tg["dwell"] = 0.0 if moving else float(tg.get("dwell", 0.0)) + minf(delta, 0.1)
@@ -5576,7 +5629,7 @@ var incident_play := {}
 var incident_tags: Array = []
 
 
-func _world_tag(at: Vector2, text: String) -> Node2D:
+func _world_tag(at: Vector2, text: String, size := 15) -> Node2D:
 	## A few words hanging over something in the street: what walking up to it will do.
 	var n := Node2D.new()
 	n.position = at + Vector2(0, -78)
@@ -5584,7 +5637,7 @@ func _world_tag(at: Vector2, text: String) -> Node2D:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", load("res://scripts/ui.gd").serif())
-	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", Color("fff1c9"))
 	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
 	l.add_theme_constant_override("outline_size", 6)
@@ -6314,11 +6367,21 @@ func _build_ui() -> void:
 	bar.offset_top = 20
 	bar.alignment = BoxContainer.ALIGNMENT_END
 	root.add_child(bar)
-	enter_button = UI.leather_button("Enter", _enter, 24)
-	enter_button.custom_minimum_size = Vector2(0, 60)
+	# What you can do right here goes low in the middle of the screen, by your own feet and large,
+	# with its key on it: not up in a corner (Mark's play test, 8 Dec 2026).
+	enter_button = UI.leather_button("Enter", _enter, 30)
+	enter_button.custom_minimum_size = Vector2(0, 76)
 	enter_button.focus_mode = Control.FOCUS_NONE
 	enter_button.visible = false
-	bar.add_child(enter_button)
+	enter_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	enter_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	enter_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	enter_button.offset_bottom = -150
+	root.add_child(enter_button)
+	var late := LateStep.new()
+	late.step = _sync_prompt
+	late.process_priority = 1000      # after everything else this frame, before it is drawn
+	add_child(late)
 	var open_map := func():
 		if not _busy():
 			show_map()
@@ -6399,10 +6462,13 @@ func _build_ui() -> void:
 
 	var task_plate := PanelContainer.new()
 	task_plate.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").board_style())
-	task_plate.position = Vector2(24, 90)
+	task_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	task_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	task_plate.offset_top = 22
 	root.add_child(task_plate)
 	task_label = Label.new()
-	task_label.add_theme_font_size_override("font_size", 22)
+	task_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	task_label.add_theme_font_size_override("font_size", 32)
 	task_label.add_theme_color_override("font_color", Color("ffe3a0"))
 	task_plate.add_child(task_label)
 	arrow = Node2D.new()
