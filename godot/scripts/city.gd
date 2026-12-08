@@ -6081,10 +6081,15 @@ func _add_people() -> void:
 	for x in P.PEOPLE:
 		if more.has(x["id"]):
 			pool.push_front(x)
-	# Whoever is selling the papers is always on the street, and near enough to find.
-	for x in pool.filter(func(y): return y.has("papers")):
+	# One seller of each paper is always on the street, and near enough to find.
+	var sellers: Array = pool.filter(func(y): return y.has("papers"))
+	sellers.shuffle()
+	var selling := {}
+	for x in sellers:
 		pool.erase(x)
-		pool.push_front(x)
+		if not selling.has(x["papers"]):
+			selling[x["papers"]] = true
+			pool.push_front(x)
 	var met_one := {}
 	var here := to_cell(player.position)
 	# Fewer folk about after dark.
@@ -6229,7 +6234,8 @@ func _buy_paper(p: Dictionary) -> void:
 	paper_sheet = load("res://scripts/newspaper.gd").new()
 	paper_sheet.only = which
 	ui.add_child(paper_sheet)
-	Notes.show(paper_sheet, who + " takes your coin and hands over the %s, slightly damp." % ("Times" if which == "times" else "Inquirer"), null)
+	var hand: String = {"foul-ole-ron": "slightly damp", "coffin-henry": "between coughs", "duck-man": "with a small bow", "inquirer-seller": "still shouting the headline"}.get(str(p["info"]["id"]), "folded")
+	Notes.show(paper_sheet, who + " takes your coin and hands over the %s, %s." % ["Times" if which == "times" else "Inquirer", hand], null)
 	paper_sheet.closed.connect(func():
 		paper_sheet.queue_free()
 		paper_sheet = null)

@@ -31,6 +31,15 @@
    "walks": true,
    "wide": 236
   },
+  "drunk-brawler": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 217
+  },
   "dwarf-combat": {
    "foot": [
     156,
@@ -220,6 +229,24 @@
    "walks": true,
    "wide": 223
   },
+  "shades-bruiser": {
+   "foot": [
+    156,
+    425
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 197
+  },
+  "troll-tough": {
+   "foot": [
+    155,
+    423
+   ],
+   "visible": 396,
+   "walks": true,
+   "wide": 285
+  },
   "whisky-carter": {
    "foot": [
     152,
@@ -320,6 +347,15 @@
    "visible": 340,
    "walks": false,
    "wide": 148
+  },
+  "coffin-henry": {
+   "foot": [
+    182,
+    424
+   ],
+   "visible": 338,
+   "walks": true,
+   "wide": 226
   },
   "cooper": {
    "foot": [
@@ -446,6 +482,15 @@
    "visible": 334,
    "walks": true,
    "wide": 173
+  },
+  "duck-man": {
+   "foot": [
+    176,
+    424
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 178
   },
   "dwarf": {
    "foot": [
@@ -662,6 +707,15 @@
    "visible": 347,
    "walks": true,
    "wide": 187
+  },
+  "inquirer-seller": {
+   "foot": [
+    185,
+    424
+   ],
+   "visible": 338,
+   "walks": true,
+   "wide": 269
   },
   "kitchen-boy": {
    "foot": [

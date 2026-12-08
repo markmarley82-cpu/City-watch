@@ -175,7 +175,31 @@ static func incident_brawl(seed_value := -1) -> RefCounted:
 			"lost": ["Knocked down", "The docker and the dwarf help you up, then go back to arguing.", "Tip: take the dwarf down first, he's quicker to beat."],
 		},
 	}
+	if seed_value < 0:
+		_other_brawlers(b)
 	return b
+
+
+static func _other_brawlers(b) -> void:
+	## It is not always the docker and the dwarf: two times in three it is somebody else.
+	var pick: int = b.rng.randi() % 3
+	if pick == 0:
+		return
+	var big: Array = [["shades-bruiser", "Woman with a rolling pin", 20, Vector2i(2, 4), 1.0], ["troll-tough", "Small troll in a bowler hat", 26, Vector2i(3, 5), 1.3]][pick - 1]
+	var cast := [big, ["drunk-brawler", "Man with a tankard", 14, Vector2i(1, 3), 1.0]]
+	var slots := ["docker", "dwarf"]
+	for i in 2:
+		for act in b.actors:
+			if act["id"] == slots[i]:
+				act["name"] = cast[i][1]
+				act["hp"] = cast[i][2]
+				act["max_hp"] = cast[i][2]
+				act["hit"] = cast[i][3]
+		b.scene["foes"][i] = {"id": slots[i], "sheet": "res://assets/cast/combat/%s.webp" % cast[i][0], "x": 0.66 if i == 0 else 0.82, "y": 0.71 if i == 0 else 0.67, "scale": cast[i][4]}
+	b.scene["intro"] = "They stop hitting each other and, as one, turn round to hit you."
+	var res: Dictionary = b.scene["results"]
+	res["won"] = ["Both arrested", "Two sore heads, one lesson learned. The street gives you a smattering of applause.", res["won"][2]]
+	res["lost"] = ["Knocked down", "They help you up, then go back to arguing.", "Tip: take the one with the tankard down first, he's quicker to beat."]
 
 
 func equip(partner: String, rank_level: int) -> void:

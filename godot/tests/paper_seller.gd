@@ -16,8 +16,16 @@ func _initialize() -> void:
 	var city = main.city
 	city.since_incident = -1e9
 	var fails := 0
+	var game_inq = null
 	var sellers: Array = city.people.filter(func(p): return p["info"].has("papers"))
 	print("sellers on the street: ", sellers.size())
+	var kinds := {}
+	for x in sellers: kinds[x["info"]["papers"]] = x
+	if not kinds.has("times") or not kinds.has("inquirer"):
+		fails += 1; print("FAIL not one seller of each paper: ", kinds.keys())
+	else:
+		sellers = [kinds["times"]]
+		game_inq = kinds["inquirer"]
 	if sellers.is_empty():
 		print("FAIL no seller"); quit(1); return
 	Game.state["coins"] = 0
@@ -37,6 +45,15 @@ func _initialize() -> void:
 		city.paper_sheet.closed.emit()
 		for i in 3: await process_frame
 		if city.paper_sheet != null or city._busy(): fails += 1; print("FAIL paper did not close")
+	if game_inq != null:
+		Game.state["coins"] = 1
+		city._talk(game_inq)
+		for i in 5: await process_frame
+		if city.paper_sheet == null or city.paper_sheet.only != "inquirer" or city.paper_sheet.paper != "inquirer": fails += 1; print("FAIL the Inquirer seller did not hand over the Inquirer alone")
+		else:
+			print("sellers: ", sellers[0]["info"]["name"], " (Times), ", game_inq["info"]["name"], " (Inquirer)")
+			city.paper_sheet.closed.emit()
+			for i in 3: await process_frame
 	print("menu has papers: ", FileAccess.get_file_as_string("res://scripts/main.gd").contains("Read the morning papers"))
 	print("FAILS ", fails)
 	quit(fails)
