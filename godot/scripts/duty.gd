@@ -458,10 +458,13 @@ const RECRUIT_PREVIEW := Rect2(0, 0, 320, 448)
 
 var signup_look := "human"
 var look_cards := {}
+var signature_letter := RegEx.new()
 
 
 func show_signup() -> void:
 	_clear()
+	_set_signing_lock(true)
+	name_edit = null
 	_heading("Ankh-Morpork City Watch · Recruitment")
 	_speech("The desk sergeant", "“Right. Stand where I can see you. Name? Speak up. And sign here. No, here. That's the bit that says you won't nick anything. Much.”")
 	_gap()
@@ -479,34 +482,24 @@ func show_signup() -> void:
 		if i + 1 < Looks.ORDER.size():
 			card.focus_neighbor_right = card.get_path_to(look_cards[Looks.ORDER[i + 1]])
 	_gap()
-	_info("Your name, as it'll go on the roll:")
-	name_edit = LineEdit.new()
-	name_edit.placeholder_text = "Write your name"
-	name_edit.max_length = 24
-	name_edit.custom_minimum_size = Vector2(TEXT_W, 56)
-	name_edit.add_theme_font_size_override("font_size", 28)
-	name_edit.add_theme_color_override("font_color", INK)
-	var line := StyleBoxFlat.new()
-	line.bg_color = Color(1, 1, 1, 0.25)
-	line.border_color = UI.RULE
-	line.border_width_bottom = 2
-	line.content_margin_left = 12
-	name_edit.add_theme_stylebox_override("normal", line)
-	name_edit.add_theme_stylebox_override("focus", line)
-	page.add_child(name_edit)
 	look_cards[signup_look].call_deferred("grab_focus")
 	look_blurb = _label("", 23, INK_SOFT)
 	_select_look(signup_look)
 	_gap()
-	var next := UI.link_button("Take the oath", func():
-		signup_name = name_edit.text.strip_edges()
-		show_oath())
+	var next := UI.link_button("Take the oath", show_oath)
 	next.custom_minimum_size = Vector2(TEXT_W, 0)
 	page.add_child(next)
-	name_edit.text = signup_name
-	name_edit.text_submitted.connect(func(_t):
-		signup_name = name_edit.text.strip_edges()
-		show_oath())
+
+
+func _set_signing_lock(locked: bool) -> void:
+	# The top-right duty kit is the only direct VBoxContainer anchored there.
+	for child in get_children():
+		if child is VBoxContainer and child.anchor_left == 1.0 and child.anchor_right == 1.0:
+			child.visible = not locked
+			break
+	# Leave and the duty shortcuts are handled by this screen's unhandled input.
+	# Disable those shortcuts, not GUI input: Tab can still move between controls.
+	set_process_unhandled_input(not locked)
 
 
 var signup_name := ""
@@ -520,7 +513,8 @@ func show_oath() -> void:
 	## The oath gets its own signing folio. The words come from data/oath.txt, which
 	## the build copies from the browser game's own file (Mark: it must stay the same).
 	_clear()
-	name_edit = null
+	_set_signing_lock(true)
+	signature_letter.compile("\\p{L}")
 	scroll.get_parent().visible = false
 	folio = Control.new()
 	folio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -560,22 +554,30 @@ func show_oath() -> void:
 	sheet.add_child(oath_label)
 	if t == "" and OS.has_feature("web"):
 		_fetch_web_oath(oath_label)
-	var sig := Label.new()
-	sig.text = "Signed,  " + (signup_name if signup_name != "" else "Recruit")
-	var signature_font := UI.serif_italic()
-	sig.add_theme_font_override("font", signature_font)
-	var signature_width := size.x * 0.575
-	var signature_font_size := 36
-	# Fit even the widest accepted 24-character name in the signature area.
-	while signature_font_size > 12 and signature_font.get_string_size(sig.text, HORIZONTAL_ALIGNMENT_LEFT, -1, signature_font_size).x > signature_width - 4:
-		signature_font_size -= 1
-	sig.add_theme_font_size_override("font_size", signature_font_size)
-	sig.add_theme_color_override("font_color", Color("2b2540"))
-	sig.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sig.position = Vector2(0.145, 0.77) * size
-	sig.size = Vector2(0.575, 0.14) * size
-	sig.clip_text = true
-	sheet.add_child(sig)
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "Sign your name"
+	name_edit.max_length = 24
+	name_edit.position = Vector2(0.145, 0.805) * size
+	name_edit.size = Vector2(0.575, 0.076) * size
+	name_edit.add_theme_font_override("font", UI.serif_italic())
+	name_edit.add_theme_color_override("font_color", INK)
+	name_edit.add_theme_color_override("font_placeholder_color", INK_SOFT)
+	name_edit.add_theme_color_override("caret_color", INK)
+	name_edit.add_theme_color_override("font_selected_color", INK)
+	name_edit.add_theme_color_override("selection_color", Color("d8bc89"))
+	var line := StyleBoxFlat.new()
+	line.draw_center = false
+	line.border_color = UI.RULE
+	line.border_width_bottom = 1
+	line.content_margin_left = 4
+	line.content_margin_right = 4
+	name_edit.add_theme_stylebox_override("normal", line)
+	var focus := line.duplicate() as StyleBoxFlat
+	focus.border_color = INK_SOFT
+	focus.border_width_bottom = 2
+	name_edit.add_theme_stylebox_override("focus", focus)
+	sheet.add_child(name_edit)
+	name_edit.text = signup_name
 
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 16)
@@ -589,7 +591,6 @@ func show_oath() -> void:
 	note.add_theme_stylebox_override("panel", UI.parchment_style())
 	side.add_child(note)
 	var said := Label.new()
-	said.text = "The desk sergeant: “Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (signup_name if signup_name != "" else "recruit")
 	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	said.custom_minimum_size = Vector2(380, 0)
 	said.add_theme_font_size_override("font_size", 23)
@@ -601,7 +602,23 @@ func show_oath() -> void:
 	var back := UI.leather_button("Back", show_signup, 24)
 	back.custom_minimum_size = Vector2(0, 56)
 	side.add_child(back)
-	b.call_deferred("grab_focus")
+	name_edit.text_changed.connect(_update_signature.bind(b, said))
+	name_edit.text_submitted.connect(func(_name): _sign())
+	_update_signature(name_edit.text, b, said)
+	name_edit.call_deferred("grab_focus")
+
+
+func _update_signature(value: String, sign_button: Button, note: Label) -> void:
+	signup_name = value
+	var display_name := value.strip_edges()
+	note.text = "The desk sergeant: “Right hand up. No, your other right. Read it out, %s, and mean most of it.”" % (display_name if display_name != "" else "recruit")
+	sign_button.disabled = signature_letter.search(value) == null
+	var font := name_edit.get_theme_font("font")
+	var font_size := 36
+	# Preserve the old 24-character limit and fit wide names on the folio.
+	while font_size > 12 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > name_edit.size.x - 14:
+		font_size -= 1
+	name_edit.add_theme_font_size_override("font_size", font_size)
 
 
 func _browser_oath() -> String:
@@ -698,9 +715,11 @@ func _select_look(id: String) -> void:
 
 
 func _sign() -> void:
-	var n := name_edit.text.strip_edges() if name_edit != null and is_instance_valid(name_edit) else signup_name
-	if n == "":
-		n = "Recruit"
+	if Game.has_recruit() or name_edit == null or not is_instance_valid(name_edit):
+		return
+	var n := name_edit.text.strip_edges()
+	if signature_letter.search(n) == null:
+		return
 	Game.state["recruit"] = {"name": n, "look": signup_look}
 	Game.save_game()
 	# Straight out on to the street: the alarm comes at the Watch House door, out loud.
@@ -708,6 +727,7 @@ func _sign() -> void:
 	bridge.act("alarm")
 	Game.state["alarm_said"] = false
 	Game.save_game()
+	_set_signing_lock(false)
 	go_outside.emit()
 
 
