@@ -1174,15 +1174,21 @@ func _process(delta: float) -> void:
 	var here_actions: Array = bridge.actions_at(to_cell(player.position), 4.2) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	if pending != null and pending["kind"] == "case" and route.is_empty() and not _busy():
-		# You clicked the case's own mark or one of its people: you are there, so get on with it.
-		pending = null
-		if not here_actions.is_empty():
-			show_case_here()
-			return
-		var clicked_place := _case_place_here()
-		if clicked_place != "":
-			case_interact(clicked_place)
-			return
+		# You clicked the case's own mark or one of its people. Once you are there, get on with it; if
+		# there is no way to it, let the click go (and never do some other thing you happen to be near).
+		var gap: float = (pending["pos"] as Vector2).distance_to(player.position)
+		if gap > 150.0:
+			if Time.get_ticks_msec() - int(pending.get("at", 0)) > 1200:
+				pending = null
+		else:
+			pending = null
+			if not here_actions.is_empty():
+				show_case_here()
+				return
+			var clicked_place := _case_place_here()
+			if clicked_place != "":
+				case_interact(clicked_place)
+				return
 	near_person = null
 	if here_actions.is_empty():
 		var pd := 46.0
@@ -1376,6 +1382,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				goal = Vector2i(hover["ref"]["cell"][0], hover["ref"]["cell"][1])
 			elif hover["kind"] == "case":
 				goal = _near_walkable(to_cell(hover["pos"]))
+				pending["at"] = Time.get_ticks_msec()
 			else:
 				goal = to_cell((hover["ref"]["node"] as Node2D).position)
 				hover["ref"]["talking"] = 8.0   # they wait for you
@@ -1498,6 +1505,9 @@ func _update_hover() -> void:
 			var at: Vector2 = (case_figs[id] as Node2D).position
 			if (at + Vector2(0, -30)).distance_to(m) < 46.0:
 				hover = {"kind": "case", "pos": at}
+		for place in witness_figs:
+			if hover.is_empty() and is_instance_valid(witness_figs[place]) and ((witness_figs[place] as Node2D).position + Vector2(0, -30)).distance_to(m) < 46.0:
+				hover = {"kind": "case", "pos": (witness_figs[place] as Node2D).position}
 		if hover.is_empty() and marker != null and marker.visible and minf(marker.position.distance_to(m), (marker.position + Vector2(0, -70)).distance_to(m)) < 52.0:
 			hover = {"kind": "case", "pos": marker.position}
 		for p in people:
@@ -3024,16 +3034,20 @@ func _case_assignment() -> bool:
 		var p = g.cases_data["places"].get(best_lead["place"])
 		var far = Districts.spot_anywhere(Vector2i(p["at"][0], p["at"][1])) if p != null else null
 		if far == null:
-			task_label.text = "%s: %s — %s (not on the streets yet: use the duty desk)" % [c["title"], best_lead["label"], where]
+			task_label.text = "Next: %s — %s" % [best_lead["label"], where]
 			marker.visible = false
 			arrow.visible = false
 			return true
 		best = _towards(far)
-		task_label.text = "%s: %s — %s, in %s" % [c["title"], best_lead["label"], where, Districts.name_of(Districts.area_of(far))]
+		task_label.text = "Next: %s — %s, in %s" % [best_lead["label"], where, Districts.name_of(Districts.area_of(far))]
 	else:
-		task_label.text = "%s: %s — %s" % [c["title"], best_lead["label"], where]
+		task_label.text = "Next: %s — %s" % [best_lead["label"], where]
 		best = _towards(best)
 	_point_marker(best)
+	# When the one to speak to is standing there, the mark hangs over them, not over a square nearby.
+	var waiting = _witness_node(best_lead["place"])
+	if waiting != null and marker.visible and (waiting as Node2D).position.distance_to(marker.position) < 160.0:
+		marker.position = (waiting as Node2D).position
 	return true
 
 
@@ -3832,8 +3846,8 @@ func _case_witnesses(delta: float) -> void:
 			continue
 		var cell = _case_cell(place)
 		var sheet := _witness_sheet(who[place])
-		if cell == null or sheet == "":
-			continue
+		if cell == null or sheet == "" or g.cases_data["places"].get(place, {}).has("door"):
+			continue      # (somebody you go indoors to see is indoors, not waiting on the step)
 		if sheet == "partner-carrot" and g.partner() == "carrot":
 			continue   # he is already walking beside you
 		var Cast = load("res://scripts/cast.gd")

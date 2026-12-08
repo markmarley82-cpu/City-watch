@@ -352,7 +352,32 @@ func _case_scene(lead: Dictionary) -> void:
 			return
 		if need == "pint" or Wares.FIGHT_FOOD.has(need) or Wares.PARTNER_DRINK.has(need):
 			Wares.use_up(game, need)
+	if lead["scene"].has("choice"):
+		_case_choice(lead["scene"])
+		return
 	var r: Dictionary = game.play_scene(game.active_case(), lead["scene"])
+	_case_told(r, lead["scene"])
+
+
+func _case_choice(scene: Dictionary) -> void:
+	## A decision to make, indoors: what is before you, then a button for each thing you could do.
+	var game = get_tree().root.get_node_or_null("Game")
+	var UI = load("res://scripts/ui.gd")
+	_open_dialogue(str(scene["title"]), str(scene.get("text", "")) + "\n\n" + str(scene["choice"]["prompt"]))
+	_fill_shop(false)
+	for o in scene["choice"]["options"]:
+		var pick := func():
+			var r: Dictionary = game.choose(game.active_case(), scene, o)
+			_case_told(r, scene)
+		var b: Button = UI.leather_button(str(o["label"]) + ((" — " + str(o["tradeoff"])) if o.has("tradeoff") else ""), pick, 20)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(0, 52)
+		shop_box.add_child(b)
+
+
+func _case_told(r: Dictionary, scene: Dictionary) -> void:
+	var game = get_tree().root.get_node_or_null("Game")
+	var lead := {"scene": scene}
 	var body := str(r["text"])
 	for n in r["notes"]:
 		body += "\n\n" + str(n)

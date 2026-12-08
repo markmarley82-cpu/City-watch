@@ -258,6 +258,46 @@ EX = 'godot/data/case-extras.json'
 extras = json.load(open(EX))
 for k in [k for k in extras if k.startswith('CW-IN-')]: del extras[k]
 for k, f in FINALES.items(): extras[k] = {'_case': {'finale': f}}
+
+# ---- the older cases go indoors too: when a lead says "the Mended Drum", you go into the Mended Drum and
+# talk to somebody there, rather than read a panel on the step outside (blind review of build 107, and Mark,
+# 8 December 2026). Place -> the door of the building; True if the room has a keeper to talk to.
+OLD_INDOORS = {
+    'drum': ('drum', True), 'temple': ('temple', True), 'dealer': ('service:shop:used-goods', True),
+    'archives': ('archives', True), 'netshack': ('net', True), 'books': ('books', True),
+    'lawyers': ('guild-lawyers', True), 'alchemists': ('guild-alchemists', True), 'bakers': ('guild-bakers', True),
+    'musicians': ('guild-musicians', True), 'market': ('market', True),
+    'alley': ('alley', False), 'shades': ('shades', False),
+}
+OUTSIDE = ('follow', 'watch')
+TALKY = ('ask', 'talk', 'question', 'interview', 'speak', 'press', 'confront', 'tell', 'hear', 'put it to', 'show')
+INDOOR_NAMES = {'market': 'the Market Hall'}
+for place, (door, keeper) in OLD_INDOORS.items():
+    if place in INDOOR_NAMES and data['places'][place]['name'] != INDOOR_NAMES[place]:
+        data['places'][place]['street_name'] = data['places'][place]['name']
+        data['places'][place]['name'] = INDOOR_NAMES[place]
+    data['places'][place]['door'] = door
+    data['places'][place]['spot'] = 'talk' if keeper else 0
+for c in data['cases']:
+    if c['id'].startswith('CW-IN'): continue
+    look = {}
+    for sc in c['scenes']:
+        if sc['place'] not in OLD_INDOORS: continue
+        if str(sc.get('label', '')).lower().startswith(OUTSIDE):
+            # Following tracks and watching a door are done in the street, on the step where they always were.
+            twin = sc['place'] + '-street'
+            if twin not in data['places']:
+                was = data['places'][sc['place']]
+                held = was.get('street_name', was['name'])
+                data['places'][twin] = {'name': held if any(w in held for w in ('approach', 'steps', 'gutter', 'corner', 'yard')) else 'the street outside ' + held[4:] if held.startswith('the ') else 'the street outside ' + held, 'at': was['at']}
+            sc['place'] = twin
+            continue
+        keeper = OLD_INDOORS[sc['place']][1]
+        if keeper and str(sc.get('label', '')).lower().startswith(TALKY):
+            sc['spot'] = 'talk'
+        else:
+            n = look.get(sc['place'], 0); look[sc['place']] = n + 1
+            sc['spot'] = n % 3
 json.dump(extras, open(EX, 'w'), ensure_ascii=False, indent=1)
 json.dump(data, open(P, 'w'), ensure_ascii=False, indent=1)
 print(len(CASES), 'inside cases;', len(PLACES), 'places inside buildings;', len(data['cases']), 'cases in all')

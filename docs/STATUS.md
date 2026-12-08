@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 21:15.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:00.
 
 ## The game right now
 
@@ -16,12 +16,15 @@ One page, kept up to date by Claude. Last updated: 8 December 2026, 21:15.
    numbered choices, door rings only when close. **Mark to play it and say if it is clear now.**
 2. Done 8 Dec: the desk no longer plays a case for you. Leads away from the Watch House are walked to;
    pointing at a witness or the case mark picks them, not the door behind.
+   Leads in the older cases now happen inside the building they name (the Mended Drum, the Temple, the
+   Market Hall, the guilds), with the mark over the witness's own head.
 3. **Now:** a longer chase, a pointer for the whistle, the Shades, buildings on top of each other.
 Full list: issue #286.
 
 ## What ChatGPT is doing
 
 - #290 a gold trail mark you can see (art).
+- #292 six shop rooms of their own: music, pets, florist, barber, wine, goldsmith (art).
 - Waiting on Mark: if you like the three repainted old houses by the Engraver, the other 44 are the next job.
 
 ## What Mark needs to do

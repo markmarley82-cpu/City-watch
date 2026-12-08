@@ -48,15 +48,20 @@
     106,
     247,
     "APRON:drum"
-   ]
+   ],
+   "door": "drum",
+   "spot": "talk"
   },
   "market": {
-   "name": "the Market Hall approach",
+   "name": "the Market Hall",
    "at": [
     59,
     273,
     "E046"
-   ]
+   ],
+   "street_name": "the Market Hall approach",
+   "door": "market",
+   "spot": "talk"
   },
   "shades": {
    "name": "the Shades tenement",
@@ -64,7 +69,9 @@
     80,
     241,
     "APRON:shades"
-   ]
+   ],
+   "door": "shades",
+   "spot": 0
   },
   "temple": {
    "name": "the Temple of Small Gods",
@@ -72,7 +79,9 @@
     116,
     290,
     "APRON:temple"
-   ]
+   ],
+   "door": "temple",
+   "spot": "talk"
   },
   "dealer": {
    "name": "the Shades second-hand counter",
@@ -80,7 +89,9 @@
     82,
     219,
     "E034"
-   ]
+   ],
+   "door": "service:shop:used-goods",
+   "spot": "talk"
   },
   "archives": {
    "name": "the Guild Archives",
@@ -88,7 +99,9 @@
     136,
     252,
     "APRON:archives"
-   ]
+   ],
+   "door": "archives",
+   "spot": "talk"
   },
   "netshack": {
    "name": "Netmender’s Shack",
@@ -96,7 +109,9 @@
     33,
     250,
     "APRON:net"
-   ]
+   ],
+   "door": "net",
+   "spot": "talk"
   },
   "alley": {
    "name": "Crooked Alley House, the Shades",
@@ -104,7 +119,9 @@
     84,
     263,
     "APRON:alley"
-   ]
+   ],
+   "door": "alley",
+   "spot": 0
   },
   "books": {
    "name": "the Lantern & Quill bookshop",
@@ -112,7 +129,9 @@
     177,
     237,
     "APRON:books"
-   ]
+   ],
+   "door": "books",
+   "spot": "talk"
   },
   "crypthouse": {
    "name": "a house by the Old Crypt",
@@ -144,7 +163,9 @@
     98,
     267,
     "APRON:guild-musicians"
-   ]
+   ],
+   "door": "guild-musicians",
+   "spot": "talk"
   },
   "butchers": {
    "name": "the collection yard by the Butchers’ Guild",
@@ -160,7 +181,9 @@
     135,
     232,
     "APRON:guild-lawyers"
-   ]
+   ],
+   "door": "guild-lawyers",
+   "spot": "talk"
   },
   "alchemists": {
    "name": "the Alchemists’ Guild",
@@ -168,7 +191,9 @@
     129,
     250,
     "APRON:guild-alchemists"
-   ]
+   ],
+   "door": "guild-alchemists",
+   "spot": "talk"
   },
   "lantern": {
    "name": "Lantern Row",
@@ -184,7 +209,9 @@
     94,
     293,
     "APRON:guild-bakers"
-   ]
+   ],
+   "door": "guild-bakers",
+   "spot": "talk"
   },
   "post": {
    "name": "the Post Office steps",
@@ -471,6 +498,38 @@
    ],
    "door": "landmark:shades-rag-and-bone",
    "spot": "talk"
+  },
+  "market-street": {
+   "name": "the Market Hall approach",
+   "at": [
+    59,
+    273,
+    "E046"
+   ]
+  },
+  "dealer-street": {
+   "name": "the street outside Shades second-hand counter",
+   "at": [
+    82,
+    219,
+    "E034"
+   ]
+  },
+  "books-street": {
+   "name": "the street outside Lantern & Quill bookshop",
+   "at": [
+    177,
+    237,
+    "APRON:books"
+   ]
+  },
+  "musicians-street": {
+   "name": "the street outside Musicians’ Guild banquet stores",
+   "at": [
+    98,
+    267,
+    "APRON:guild-musicians"
+   ]
   }
  },
  "cases": [
@@ -494,7 +553,8 @@
      "text": "A sturdy oilskin raincoat, much loved and much mended. Inside the collar someone has darned a tiny anchor in thick thread, just as the owner said.",
      "gives": [
       "seam"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "read-receipt",
@@ -505,7 +565,8 @@
      "text": "“Bought fair and square, I did. Here’s the receipt.” The receipt is real enough. It describes a raincoat with brass buttons and a hood. The coat in front of you has horn buttons and nowhere to keep a hood.",
      "gives": [
       "receipt"
-     ]
+     ],
+     "spot": 1
     },
     {
      "id": "decide-coat",
@@ -534,7 +595,8 @@
         "gives": []
        }
       ]
-     }
+     },
+     "spot": 2
     },
     {
      "id": "ask-drum",
@@ -548,7 +610,8 @@
      "text": "“Peg by the door only takes one coat, so people hang two. Last wet night, two raincoats, one peg. Fellow grabbed the wrong one going home, sold it the next day with his own receipt, thinking it was his. Came back this morning looking for his real one, very embarrassed.”",
      "gives": [
       "mixup"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -618,7 +681,8 @@
      "text": "FINE: 3 COINS FOR UNLICENSED WASHING. PAY THE COLLECTOR. BY ORDER OF THE WATCH. It is nailed to a door that has clearly not been washed, licensed or otherwise, in years.",
      "gives": [
       "notice"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "check-desk",
@@ -658,7 +722,8 @@
         "gives": []
        }
       ]
-     }
+     },
+     "spot": 1
     },
     {
      "id": "neighbour-paid",
@@ -672,11 +737,12 @@
      "text": "“Three coins, I gave him. Long coat, very polite, said it was for the Watch. I thought, well, at least it’s not for the Thieves’ Guild. Should I have thought harder?”",
      "gives": [
       "paid"
-     ]
+     ],
+     "spot": "talk"
     },
     {
      "id": "watch-collector",
-     "place": "market",
+     "place": "market-street",
      "label": "Watch the collector make his rounds",
      "requiresChoice": {
       "decide-fines": "watch"
@@ -800,7 +866,8 @@
      "text": "“Forty loaves. Four sacks of ten, same as every week.” She shows you the tally, signed by the carter. “And we fold the neck twice and tuck it, so it travels. We’ve folded it like that since before the Guild had a hall. Anyone who folds once isn’t us.”",
      "gives": [
       "tally"
-     ]
+     ],
+     "spot": "talk"
     },
     {
      "id": "decide-bread",
@@ -845,7 +912,8 @@
      "text": "“Bread cart? Stood behind the warehouse half the morning, nobody watching it. Fellow came along with four sacks on a barrow, swapped them for the four on the cart, cool as you like, and wheeled the full ones off towards the Shades. Thought he was a baker. Didn’t fold anything, mind. Just swapped.”",
      "gives": [
       "switch"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -994,7 +1062,8 @@
      "text": "“That sack? Came down on the mail cart. The carter went round the back with the horse, and his mate, the one in the red cap, took a little pot of paste out of his coat and stuck an old label on it, quick as you like. Thought he was fixing it. He looked very pleased with himself.”",
      "gives": [
       "switch"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -1069,11 +1138,12 @@
      "text": "“Sold, it was. Somebody said it was cracked and unwanted, and a dealer took it away for the metal. I just ring the things. I don’t sign for them.” He does not know who authorised the sale.",
      "gives": [
       "ringer"
-     ]
+     ],
+     "spot": "talk"
     },
     {
      "id": "dealer",
-     "place": "dealer",
+     "place": "dealer-street",
      "label": "Follow the muddy cart tracks",
      "hint": "See where the cart went.",
      "title": "A bell among the scrap",
@@ -1162,7 +1232,8 @@
      "text": "You set a pie on the corner of the stall and step back. After a while a thin, determined stray dog emerges, takes the pie with great dignity and carries it under the stall.",
      "gives": [
       "decoy"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "tins",
@@ -1173,7 +1244,8 @@
      "text": "Under the stall you find sacking, a sleepy stray dog and a heap of pie tins licked so clean they could go back on sale. The trader admits that one or two of them have.",
      "gives": [
       "tins"
-     ]
+     ],
+     "spot": 1
     }
    ],
    "file": {
@@ -1254,7 +1326,8 @@
      "text": "The seal is pressed slightly crooked and the wax is the wrong red, although you are aware that you have no idea what the right red is. You copy the impression and the permit reference carefully.",
      "gives": [
       "seal"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "clerk",
@@ -1266,7 +1339,8 @@
      "text": "“Clerk at the office gave it me. Paid the fee and everything.” He names the clerk, then adds hopefully: “Is that bad for him or bad for me?”",
      "gives": [
       "clerk"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -1359,7 +1433,8 @@
      "text": "“Salvage rig. Blue glass so the fish don’t notice, apparently. Owner leaves it out all night, and one day a barge’ll find it the hard way.” She knows the owner’s mark and offers to warn boats coming through.",
      "gives": [
       "worker"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -1441,7 +1516,8 @@
      "text": "“I saw them go in the back, I reported it, proper like, and next payday there was nothing. Nor the one after. I’m not asking for trouble. I’m asking for my wages.”",
      "gives": [
       "statement"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "wagebook",
@@ -1452,7 +1528,8 @@
      "text": "The landlord’s clerk lets you see the wage book with the air of someone who hopes you can’t read. Three payments to the doorman are marked outstanding, every one of them after the night of the break-in.",
      "gives": [
       "wagebook"
-     ]
+     ],
+     "spot": 1
     }
    ],
    "file": {
@@ -1626,11 +1703,12 @@
      "text": "You set one of the notes beside the shop’s order book. The apprentice goes pink. “That’s mine. They’re warnings. ‘Mind the pages, they come out.’ I didn’t want anyone blaming the shop.”",
      "gives": [
       "hand"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "seen",
-     "place": "books",
+     "place": "books-street",
      "label": "Watch the bookshop door",
      "hint": "Catch the next note being left.",
      "title": "Watching the door",
@@ -1800,7 +1878,8 @@
      "text": "The door is painted on canvas stretched over a frame, and the frame swings on hinges screwed into the wall. Close up, it is a very good door. It is not, however, a door.",
      "gives": [
       "hinges"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "porter",
@@ -1812,7 +1891,8 @@
      "text": "“That? That’s the players’ door. They rehearse at night and swing it out for the scene. Swing it back, mostly. Sometimes they forget, and people walk into the alley and out again looking puzzled.”",
      "gives": [
       "porter"
-     ]
+     ],
+     "spot": 1
     }
    ],
    "file": {
@@ -1886,7 +1966,7 @@
    "scenes": [
     {
      "id": "hold",
-     "place": "musicians",
+     "place": "musicians-street",
      "label": "Follow the cart ruts",
      "hint": "Where does a fish that size go?",
      "title": "The cool hold",
@@ -1997,7 +2077,8 @@
      "text": "Both shopkeepers produce receipts with the air of people playing a winning card. The receipts name the same contractor, the same date and the same pile. Neither is pleased to find they agree.",
      "gives": [
       "receipts"
-     ]
+     ],
+     "spot": 0
     }
    ],
    "file": {
@@ -2172,7 +2253,8 @@
      "text": "“Bilious green? Only sold one pot of that this month, thank goodness.” The supplier’s book shows it went to the apprentice who painted the guild’s portrait in the first place.",
      "gives": [
       "paint"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "account",
@@ -2184,7 +2266,8 @@
      "text": "“I painted that portrait. Six weeks, and not a penny. So I gave him a moustache. And a squint. And possibly a second chin.” A pause. “Was that wrong?”",
      "gives": [
       "account"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {
@@ -2372,7 +2455,8 @@
      "text": "A thin brass shaving catches the lamplight on the tower stair. The metal is freshly filed. Someone has been working on the bell mechanism from inside.",
      "gives": [
       "shavings"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "ledger",
@@ -2395,7 +2479,8 @@
      "text": "An anxious stallholder turns the tool over and recognises the maker’s mark. “That’s from a clockwork workshop down the Shades. Rents its tools out, too. Check who had them.”",
      "gives": [
       "maker"
-     ]
+     ],
+     "spot": "talk"
     },
     {
      "id": "workshop",
@@ -2409,7 +2494,8 @@
      "text": "A loose floorboard conceals a tiny timing wheel. It has one tooth more than it should, which is exactly enough to make twelve into thirteen.",
      "gives": [
       "wheel"
-     ]
+     ],
+     "spot": 0
     },
     {
      "id": "ringer",
@@ -2436,7 +2522,8 @@
      "text": "“I was hired to put right a broken mechanism. Whoever signed the work order gave me the wrong drawings. I can prove it.”",
      "gives": [
       "clockmaker"
-     ]
+     ],
+     "spot": "talk"
     }
    ],
    "file": {

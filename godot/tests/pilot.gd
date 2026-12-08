@@ -131,7 +131,19 @@ func _initialize() -> void:
 				var indoors := false
 				for lead in game.open_leads(game.active_case(), game.active()):
 					if not lead.has("file") and game.cases_data["places"].get(lead["place"], {}).has("door"):
-						game.play_scene(game.active_case(), lead["scene"])
+						var sc: Dictionary = lead["scene"]
+						if sc.has("choice"):
+							# A decision: take the one the rest of the case (or the full finding) is waiting on.
+							var want := ""
+							for s2 in kase["scenes"]:
+								if (s2.get("requiresChoice", {}) as Dictionary).has(sc["id"]): want = str(s2["requiresChoice"][sc["id"]])
+							for f in kase["file"]["findings"]:
+								if f.get("outcome") == "full" and (f.get("requiresChoice", {}) as Dictionary).has(sc["id"]): want = str(f["requiresChoice"][sc["id"]])
+							var opts: Array = sc["choice"]["options"]
+							var hit: Array = opts.filter(func(o): return str(o["id"]) == want)
+							game.choose(game.active_case(), sc, hit[0] if not hit.is_empty() else opts[0])
+						else:
+							game.play_scene(game.active_case(), sc)
 						indoors = true
 						break
 				if indoors:
