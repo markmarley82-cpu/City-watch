@@ -29,6 +29,11 @@ const FX := {
 }
 const SETTINGS := "user://settings.cfg"
 
+## Everything sits well back: music and sound are there for atmosphere, not to be noticed (Mark, 8 Dec 2026).
+## The sliders in Settings still run from nothing to full; "full" is now this much of the old loudness.
+const MUSIC_TRIM := 0.3
+const EFFECTS_TRIM := 0.4
+const AMBIENCE_TRIM := 0.3
 var music_volume := 0.6
 var effects_volume := 0.8
 var music_on := true
@@ -169,7 +174,7 @@ func reset_keys() -> void:
 func set_music_volume(v: float) -> void:
 	music_volume = clampf(v, 0, 1)
 	if _players[_active].playing:
-		_players[_active].volume_db = _db(music_volume)
+		_players[_active].volume_db = _db(music_volume * MUSIC_TRIM)
 	save_settings()
 
 
@@ -271,7 +276,7 @@ func _play(id: String) -> void:
 	new.play()
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(new, "volume_db", _db(music_volume), 1.6)
+	tw.tween_property(new, "volume_db", _db(music_volume * MUSIC_TRIM), 1.6)
 	if old.playing:
 		tw.tween_property(old, "volume_db", -60.0, 1.6)
 		tw.chain().tween_callback(old.stop)
@@ -297,7 +302,7 @@ func play(id: String, gain := 1.0) -> void:
 	var p: AudioStreamPlayer = _fx_pool[_fx_next]
 	_fx_next = (_fx_next + 1) % _fx_pool.size()
 	p.stream = stream
-	p.volume_db = _db(effects_volume * gain)
+	p.volume_db = _db(effects_volume * gain * EFFECTS_TRIM)
 	p.play()
 
 
@@ -331,7 +336,7 @@ func ambience(levels: Dictionary) -> void:
 func _process(delta: float) -> void:
 	for layer in _amb.keys():
 		var p: AudioStreamPlayer = _amb[layer]
-		var want: float = float(_amb_want.get(layer, 0.0)) * effects_volume
+		var want: float = float(_amb_want.get(layer, 0.0)) * effects_volume * AMBIENCE_TRIM
 		var now := db_to_linear(p.volume_db)
 		now = move_toward(now, want, delta * 0.5)
 		p.volume_db = _db(now)

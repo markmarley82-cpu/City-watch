@@ -31,6 +31,8 @@ labels = Image.open(SRC + 'atlas-city-labels.png').convert('RGBA'); assert label
 labels.save(OUT + 'city-labels.webp', 'WEBP', lossless=True)
 pins = Image.open(SRC + 'atlas-waypoint-indicators.png'); assert pins.size == (192, 64)
 pins.save(OUT + 'pins.png')
+marks = Image.open(SRC + 'atlas-marks.png'); assert marks.size == (512, 128)   # eight 64 px marks: door, shut door, you, trail, case, trouble, way out, spare
+marks.save(OUT + 'marks.png')
 # The painted name sheets are not used: the game letters the names itself.
 for old in glob.glob(OUT + 'streets-*') + glob.glob(OUT + 'places-*'):
     os.remove(old)

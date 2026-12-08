@@ -152,6 +152,7 @@ signal area_changed(to_area: String)
 var loaded := {}            # district id -> what it put on the street
 var sprite_nodes := {}      # a building's place on the map -> its node and which districts drew it
 var walk_count := {}        # square -> how many loaded districts have it
+var view_shift := {}        # square -> how far to hold the view back from you there, so no bare edge shows
 var door_ids := {}
 var light_keys := {}
 var stream_pos := Vector2(INF, INF)
@@ -330,6 +331,11 @@ func _add_step(budget: int) -> void:
 		adding["si"] = upto
 		return
 	_grid_ready()
+	# Squares by the ragged edge of the painted ground: the view is held back there (tools/godot-open-streets.py).
+	var held: Dictionary = d.get("view", {})
+	for k in held:
+		var at: PackedStringArray = str(k).split(",")
+		view_shift[Vector2i(int(at[0]), int(at[1]))] = Vector2(held[k][0], held[k][1])
 	for c in d["walk"]:
 		var cell := Vector2i(c[0], c[1])
 		walk_count[cell] = int(walk_count.get(cell, 0)) + 1
@@ -1044,6 +1050,9 @@ func _prof_add(name: String, t0: int) -> void:
 func _process(delta: float) -> void:
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
+	if camera != null and player != null:
+		var want: Vector2 = view_shift.get(to_cell(player.position), Vector2.ZERO)
+		camera.offset = camera.offset.lerp(want, minf(1.0, delta * 3.0)) if camera.offset.distance_to(want) > 0.5 else want
 	var was_talking := talking()
 	var _p0 := Time.get_ticks_usec()
 	_tick_clock(delta)
@@ -1164,13 +1173,21 @@ func _process(delta: float) -> void:
 	var here_actions: Array = bridge.actions_at(to_cell(player.position)) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	near_person = null
-	if near_door == null and here_actions.is_empty():
+	if here_actions.is_empty():
 		var pd := 46.0
 		for p in people:
 			var dd: float = (p["node"] as Node2D).position.distance_to(player.position)
 			if dd < pd:
 				pd = dd
 				near_person = p
+		if near_person != null and near_door != null:
+			# Somebody standing by a doorway: whichever you are nearer is the one you mean, and a paper
+			# seller always is (you came over to buy a paper, not to go indoors).
+			var door_at: Vector2 = to_world(Vector2i(int(near_door["cell"][0]), int(near_door["cell"][1])))
+			if near_person["info"].has("papers") or pd <= door_at.distance_to(player.position) + 6.0:
+				near_door = null
+			else:
+				near_person = null
 	var off := _offer() if here_actions.is_empty() else {}
 	if not off.is_empty() and (not _busy()):
 		var oc = _case_cell(off["place"])
@@ -1786,16 +1803,23 @@ func _add_trail() -> void:
 	trail.z_index = -37
 	add_child(trail)
 	trail.draw.connect(func():
-		for i in range(2, trail_pts.size(), 2):
+		# A mark on every square of the way, big enough to see at a glance, with a ripple running along
+		# it towards where you are going.
+		var now := Time.get_ticks_msec() / 1000.0
+		for i in range(1, trail_pts.size()):
 			var p := trail_pts[i]
-			var fade := 0.9 if i > 4 else 0.4
-			trail.draw_texture_rect(_trail_dot, Rect2(p - Vector2(13, 7), Vector2(26, 13)), false, Color(1, 1, 1, fade)))
+			var wave := maxf(0.0, sin(now * 4.0 - float(i) * 0.55))
+			var half := Vector2(21, 11) * (1.0 + 0.3 * wave)
+			var fade := (0.78 + 0.22 * wave) * (1.0 if i > 2 else 0.45)
+			trail.draw_texture_rect(_trail_dot, Rect2(p - half, half * 2.0), false, Color(1, 1, 1, fade)))
 	_build_minimap_texture()
 
 
 func _update_trail(delta: float) -> void:
 	if trail == null:
 		return
+	if not trail_pts.is_empty():
+		trail.queue_redraw()        # the ripple moves every frame
 	trail_timer -= delta
 	if trail_timer > 0.0:
 		return
@@ -2198,8 +2222,13 @@ func _show_atlas() -> void:
 			var names := _atlas_pic("city-labels.webp")
 			if names != null:
 				sheet.draw_texture_rect(names, Rect2(top, ATLAS_SIZE * k), false, Color(1, 1, 1, 1.0 - streets_in))
+		var marks := _atlas_pic("marks.png")
+		# One of the eight painted marks (art-review/atlas-v1/atlas-marks.png), centred on a spot.
+		var mark := func(which: int, at: Vector2, size: float) -> void:
+			if marks != null:
+				sheet.draw_texture_rect_region(marks, Rect2(at - Vector2(size, size) / 2.0, Vector2(size, size)), Rect2(which * 64, 0, 64, 64))
 		for i in range(0, trail_pts.size(), 2):
-			sheet.draw_circle(on_paper.call(trail_pts[i]), 3.0, Color("a8321e"))
+			mark.call(3, on_paper.call(trail_pts[i]), 44.0)
 		var under = spot_under.call(v["mouse"])
 		# The door marks: gold where you can go in now, grey where it is shut.
 		if places_in > 0.5:
@@ -2208,8 +2237,7 @@ func _show_atlas() -> void:
 					continue
 				var at: Vector2 = on_paper.call(p["pos"])
 				if seen.has_point(at):
-					sheet.draw_circle(at, 5.0, ink)
-					sheet.draw_circle(at, 3.4, Color("ffcf5a") if _is_open(p["door"]) else Color("b9aa8c"))
+					mark.call(0 if _is_open(p["door"]) else 1, at, 44.0)
 		# The names.
 		for n in letters:
 			var a: float = places_in if int(n["tier"]) == 1 else streets_in * (1.0 - places_in)
@@ -2233,20 +2261,16 @@ func _show_atlas() -> void:
 				y += step
 		if marker != null and marker.visible:
 			var m: Vector2 = on_paper.call(marker.position)
-			sheet.draw_arc(m, 11.0, 0, TAU, 28, Color("a8321e"), 4.0)
-			sheet.draw_circle(m, 4.0, Color("a8321e"))
+			mark.call(4, m, 56.0)
 		if incident_stage != "":
 			var tr: Vector2 = on_paper.call(to_world(incident_spot))
-			sheet.draw_circle(tr, 8.0, ink)
-			sheet.draw_circle(tr, 5.5, Color("ff8a3c"))
+			mark.call(5, tr, 56.0)
 		if not dest.is_empty() and pins != null:
 			# The pin stands with its tip on the place you asked for.
 			var g: Vector2 = on_paper.call(to_world(dest["cell"]))
 			sheet.draw_texture_rect_region(pins, Rect2(g - Vector2(32, 57) * 0.7, Vector2(64, 64) * 0.7), Rect2(0, 0, 64, 64))
 		var me: Vector2 = on_paper.call(player.position)
-		sheet.draw_circle(me, 10.0, ink)
-		sheet.draw_circle(me, 7.5, Color.WHITE)
-		sheet.draw_circle(me, 4.0, Color("2c6fb0"))
+		mark.call(2, me, 60.0)
 		if under != null and not under.has("letter"):
 			# A place with no room for its name on the paper: the name shows while you point at it.
 			var at: Vector2 = (on_paper.call(under["pos"]) as Vector2) + Vector2(10, -8)
@@ -4269,7 +4293,7 @@ func _start_chase() -> void:
 	spr.sprite_frames = frames
 	spr.centered = false
 	spr.offset = -(info["foot"] as Vector2)
-	spr.scale = Vector2.ONE * (56.0 / 103.0)
+	spr.scale = Vector2.ONE * (56.0 / float(info["visible"]))
 	spr.play("walk")
 	runner = Node2D.new()
 	runner.add_child(spr)
@@ -4891,10 +4915,12 @@ func _spawn_cart() -> void:
 	var spr := AnimatedSprite2D.new()
 	spr.sprite_frames = frames
 	spr.centered = false
-	var k: float = HUMAN / 60.0
+	# The driver is drawn sitting, about 50 px from cap to seat: at this size he comes out a little
+	# over half the height of somebody standing in the street, as a seated man should.
+	var k: float = HUMAN / 92.0
 	spr.scale = Vector2(k, k)
 	var node := Node2D.new()
-	node.add_child(_ring(34.0, Color(0, 0, 0, 0.22)))
+	node.add_child(_ring(23.0, Color(0, 0, 0, 0.22)))
 	node.add_child(spr)
 	node.position = to_world(from)
 	var cart := {"node": node, "sprite": spr, "offsets": offsets, "cell": from, "route": [], "kind": kind, "driver": id,

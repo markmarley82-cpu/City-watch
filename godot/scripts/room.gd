@@ -270,6 +270,9 @@ func _add_hotspots(list: Array) -> void:
 		var stand := _px(h["stand"])
 		var m := Node2D.new()
 		m.position = stand + Vector2(0, -human_height * 0.2)
+		if h.get("kind", "") == "talk" and data.get("npc") != null:
+			# The mark for somebody to talk to hangs over their own head, not over the spot you stand on.
+			m.position = _keeper_top() + Vector2(0, -human_height * 0.1)
 		m.z_index = 6
 		var d := Sprite2D.new()
 		d.texture = load("res://scripts/ui.gd").pointer(false)
@@ -278,6 +281,20 @@ func _add_hotspots(list: Array) -> void:
 		add_child(m)
 		markers[str(h.get("id", h["title"]))] = d
 	_case_refresh()
+
+
+func _keeper_top() -> Vector2:
+	var npc: Dictionary = data["npc"]
+	return _px(npc["position"]) + Vector2(0, -human_height * float(npc.get("relativeHeight", 1.0)))
+
+
+func _on_keeper(at: Vector2) -> bool:
+	## Is this point on the keeper's own figure (with a little to spare)?
+	if data.get("npc") == null:
+		return false
+	var feet := _px(data["npc"]["position"])
+	var tall: float = human_height * float(data["npc"].get("relativeHeight", 1.0))
+	return absf(at.x - feet.x) < tall * 0.34 and at.y > feet.y - tall * 1.2 and at.y < feet.y + tall * 0.12
 
 
 # ---------------------------------------------------------------- the case in hand, indoors
@@ -647,6 +664,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if gap < nearest:
 			nearest = gap
 			picked = h
+	if _on_keeper(at):
+		# Clicked on the keeper: that means "talk to them", wherever the standing spot is.
+		for h in hotspots:
+			if h.get("kind", "") == "talk":
+				picked = h
 	if picked != null:
 		_walk_to(_px(picked["stand"]), picked)
 		return
@@ -667,9 +689,16 @@ func _walk_to(goal: Vector2, spot) -> void:
 			route = pathfind(player.position, player.position.lerp(goal, k))
 			if not route.is_empty():
 				break
+	if route.is_empty() and spot != null:
+		if _frac_dist(player.position, goal) <= float(spot["radius"]) * 1.5:
+			_use(spot)
+			return
+		# No clear way right up to it: go as near as you can, and do it from there.
+		for k in [0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]:
+			route = pathfind(player.position, player.position.lerp(goal, k))
+			if not route.is_empty():
+				break
 	pending_spot = spot if not route.is_empty() else null
-	if route.is_empty() and spot != null and _frac_dist(player.position, goal) <= float(spot["radius"]):
-		_use(spot)
 
 
 func _nearest_spot():
@@ -677,6 +706,9 @@ func _nearest_spot():
 	var d := INF
 	for h in hotspots:
 		var n := _frac_dist(player.position, _px(h["stand"]))
+		if h.get("kind", "") == "talk" and data.get("npc") != null:
+			# Standing by the keeper counts as well as standing on the spot (and takes a wider reach).
+			n = minf(n, _frac_dist(player.position, _px(data["npc"]["position"])) * 0.45)
 		if n <= float(h["radius"]) and n < d:
 			d = n
 			best = h

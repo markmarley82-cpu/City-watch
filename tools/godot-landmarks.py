@@ -29,6 +29,19 @@ files = [f for f in sorted(glob.glob('godot/data/city-*.json')) if not f.endswit
 maps = {f: json.load(open(f)) for f in files}
 index = json.load(open('godot/data/city-index.json'))
 
+# ---- first put back whatever tools/godot-open-streets.py did (it runs after this tool, and must be run again)
+if os.path.exists('godot/data/open-streets.json'):
+    _os = json.load(open('godot/data/open-streets.json'))
+    for f, u in _os.get('files', {}).items():
+        if f not in maps: continue
+        m = maps[f]; _added = {tuple(c) for c in u['walk']}
+        m['walk'] = [c for c in m['walk'] if tuple(c) not in _added]
+        m['sprites'] += u['sprites']; m['sprites'].sort(key=lambda s: s.get('order', 0))
+        m.pop('view', None)
+        _a = index['areas'][os.path.basename(f)[5:-5]]
+        _a['walk'] = [c for c in _a['walk'] if tuple(c) not in _added]
+    os.remove('godot/data/open-streets.json')
+
 # ---- put back whatever the last run changed
 if os.path.exists(DATA):
     old = json.load(open(DATA)).get('undo', {})
