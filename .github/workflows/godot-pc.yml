@@ -4,15 +4,18 @@ name: Godot PC build
 # "godot-pc-latest" release: download CityWatch-windows.zip from there.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["godot/**", "tools/build-godot-windows.sh", ".github/workflows/godot-pc.yml"]
   push:
     branches: [main]
-    paths: ["godot/**", ".github/workflows/godot-pc.yml"]
+    paths: ["godot/**", "tools/build-godot-windows.sh", ".github/workflows/godot-pc.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: godot-pc
+  group: godot-pc-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Get Godot 4.3 and the Windows export template
         run: |
           set -e
@@ -31,9 +36,30 @@ jobs:
           unzip -q -j t.tpz templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe templates/version.txt -d ~/.local/share/godot/export_templates/4.3.stable
       - name: Build
         run: sh tools/build-godot-windows.sh /tmp/Godot_v4.3-stable_linux.x86_64
+      - name: Stage release zip
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-watch-windows
+          path: build/CityWatch-windows.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: city-watch-windows
+          path: build
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release delete godot-pc-latest --yes --cleanup-tag || true
           gh release create godot-pc-latest build/CityWatch-windows.zip --title "City Watch for Windows (latest)" --notes "Unzip, keep CityWatch.exe and CityWatch.pck together, and double-click CityWatch.exe. If Windows says it protected your PC, click More info, then Run anyway. F11 fullscreen, WASD or click to walk, E to interact, Esc for the menu. Built from ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
