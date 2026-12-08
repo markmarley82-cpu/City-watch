@@ -7,6 +7,9 @@ const DutyScreen := preload("res://scripts/duty.gd")
 const UI := preload("res://scripts/ui.gd")
 const BattleScreen := preload("res://scripts/battle.gd")
 const Logic := preload("res://scripts/battle_logic.gd")
+const LoadingScreen := preload("res://scripts/loading_screen.gd")
+
+var loading_screen: LoadingScreen
 
 var rooms: Array = []
 var menu_layer: CanvasLayer
@@ -188,7 +191,7 @@ func _continue() -> void:
 	var where = Game.state.get("where")
 	if typeof(where) == TYPE_DICTIONARY and FileAccess.file_exists("res://data/city-%s.json" % where.get("area", "")):
 		city_area = str(where["area"])
-		_open_city("cell:%d,%d" % [int(where["cell"][0]), int(where["cell"][1])])
+		_open_city("cell:%d,%d" % [int(where["cell"][0]), int(where["cell"][1])], true)
 	else:
 		_open_duty()
 
@@ -261,6 +264,7 @@ func _open_duty() -> void:
 	Audio.scene("interior")
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var first_start := not Game.has_recruit()
 	duty = DutyScreen.new()
 	layer.add_child(duty)
 	duty.fight_requested.connect(_open_story_fight.bind(layer))
@@ -269,7 +273,7 @@ func _open_duty() -> void:
 		duty = null
 		Audio.play("door-close")
 		city_area = "watch-square"
-		_open_city("watch"))
+		_open_city("watch", first_start))
 	duty.closed.connect(func():
 		layer.queue_free()
 		duty = null
@@ -549,7 +553,7 @@ func _district_ready(area: String) -> bool:
 	return false
 
 
-func _fetch_district(area: String, at_door: String) -> void:
+func _fetch_district(area: String, at_door: String, show_loading := false) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -575,17 +579,20 @@ func _fetch_district(area: String, at_door: String) -> void:
 		if result == HTTPRequest.RESULT_SUCCESS and code == 200 and ProjectSettings.load_resource_pack(file):
 			loaded_packs[area] = true
 			layer.queue_free()
-			_open_city(at_door)
+			_open_city(at_door, show_loading)
 		else:
 			label.text = "Couldn't reach that part of the city (no connection?). Back to Watch Square."
 			await get_tree().create_timer(2.5).timeout
 			layer.queue_free()
 			city_area = "watch-square"
-			_open_city("watch"))
+			_open_city("watch", show_loading))
 	http.request(base + "city-%s.pck" % area)
 
 
-func _open_city(at_door: String) -> void:
+func _open_city(at_door: String, show_loading := false) -> void:
+	if show_loading and loading_screen == null:
+		loading_screen = LoadingScreen.new()
+		add_child(loading_screen)
 	_close_menu()
 	if city != null:
 		city.queue_free()
@@ -595,11 +602,18 @@ func _open_city(at_door: String) -> void:
 		city_area = "watch-square"
 		at_door = "watch"
 	if not _district_ready(city_area):
-		_fetch_district(city_area, at_door)
+		_fetch_district(city_area, at_door, show_loading)
 		return
 	Audio.scene("patrol")
 	city = load("res://scripts/city.gd").new()
 	add_child(city)
+	if show_loading:
+		# City polls movement directly, so eating events alone isn't enough.
+		city.set_process(false)
+		# Let the overlay actually draw before the synchronous district build.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		loading_screen.mark_displayed()
 	city.door_open = func(id: String) -> bool: return id == "watch" or _room_for(id) != null
 	city.build(city_area, at_door)
 	city.enter_door.connect(_on_city_door)
@@ -626,6 +640,18 @@ func _open_city(at_door: String) -> void:
 		city = null
 		city_door = ""
 		_show_title())
+	if show_loading:
+		# City exposes only its ready flag, so the hourglass cycles until built.
+		while not city.built:
+			await get_tree().process_frame
+		loading_screen.set_progress(1.0)
+		while loading_screen.remaining_ms() > 0:
+			await get_tree().process_frame
+		loading_screen.hide()
+		loading_screen.set_process_input(false)
+		loading_screen.queue_free()
+		loading_screen = null
+		city.set_process(true)
 
 
 func _city_fight(kind: String) -> void:
