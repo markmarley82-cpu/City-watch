@@ -22,6 +22,10 @@ Mark's instruction, 7 December 2026. This comes before every other rule in this 
 
 ## If you are ChatGPT, Codex or any other art contributor
 
+- **Code jobs (Mark, 8 December 2026):** ChatGPT may also do a code job, but only one Claude has raised as an
+  issue titled "Code (ChatGPT): …", and only in the files that issue names. One pull request per job. Claude
+  reviews it before it goes in. Everything below still holds for all other work.
+
 - Add or replace **image files only** (`.webp`, `.png`), in the folders the art issue names.
 - Do **not** change anything under `godot/scripts/`, `godot/data/`, `godot/shaders/`, `godot/tests/`,
   `godot/scenes/`, `godot/project.godot`, `tools/` or `.github/`.
