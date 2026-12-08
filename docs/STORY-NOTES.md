@@ -38,6 +38,30 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 - Rank opens things: districts, tougher cases, your choice of partner.
 - Newspapers that follow your rise.
 
+**The scheme at the top (Mark: "that feels about right")**
+- Someone is flooding the city with **forged official paper**: fake tolls, fake permits, a fake lantern tax.
+  The money is useful, but the real aim is to make Vetinari's city look rotten so he can be pushed out.
+- That brings in **Moist von Lipwig**: he knows the best printer, he makes the banknotes, and you could go
+  to the Post Office to have the stamps checked.
+- And **Leonard of Quirm**: the stamps are backwards. Maybe he did them.
+- **Tie in basically all the guilds, and other institutions too, the religious ones.** They all fit in
+  somewhere, so that by the end you have the full view.
+- **Do not make it obvious.**
+
+**An early-game clue (Mark's idea)**
+- A thief with a **fake licence with a backwards stamp**. You do not notice it at the time, but you keep it
+  in your notebook.
+
+**How it should feel (Mark, describing a night in the Shades)**
+- Cobblestones. A main street with narrow alleys leading off God knows where. Lots of junk. A rough part of
+  town, maybe the Shades, and the Shades is very dangerous.
+- You walk on a bit. Shadows shift in the moonlight. It is hard to tell if that is a shape, or the shadow of
+  a tree.
+- You hear the scratch of a hobnail boot on the cobbles. Behind you.
+- Then you see the light. Hobnail boots and a lantern: one of your own, backing you up.
+- And whether you are safe **depends on whether you hear the daggers go back into their sheaths, or not.**
+- "That's how it should feel."
+
 ## Mark's worries (to be respected, not argued away)
 
 - "It's a very thin thread." Is one forged notice enough to hang a plot on?
@@ -58,6 +82,14 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 - Each specialist has a job from the books: Cheery reads the evidence, Angua follows a trail gone cold, Igor
   patches you up and has opinions on any body.
 - A different partner gives a different way through the same case.
+- Nobody is "in on it": each guild or temple just holds one piece and thinks it is their own small problem
+  (the Thieves' Guild furious about unlicensed takings, a temple with a fake collection licence, the Beggars
+  losing a pitch to a "city fee"). Only the copper who visits them all sees the pattern.
+- To keep it from sprawling, each rank brings in just two or three of them.
+- Leonard is kept in the Palace, so reaching him would be a late-game moment. Moist, an old forger himself,
+  would make a good early suspect.
+- The notebook becomes the place where the pattern slowly shows itself.
+- Go into the Shades alone and the daggers stay out; with a partner, they think better of it.
 - The thin thread gets strong by repeating: the same stamp on another forgery, the same paymaster behind a
   different thug, the same odd coin in a third case. Three thin threads that turn out to be one rope.
 - Each mundane early case carries one odd little detail that only makes sense later.
@@ -68,7 +100,7 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 
 ## Not talked about yet
 
-- What the scheme at the top actually is, and who is behind it.
+- **Who** is behind the scheme. (What it is: see above.)
 - How many ranks there are, and what each one opens.
 - Whether and how you meet the Patrician.
 - How much of this the game needs before it feels right, and what can wait.
