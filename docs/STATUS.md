@@ -1,11 +1,34 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:35.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:40.
 
 **The game right now:** build #111.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
 
 **Nothing is running.** Claude is waiting for Mark to say go.
+
+---
+
+## THE BIG ONE: the story is not built
+
+Mark asked, 8 December: do the cases get harder, with more layers of clues? Do you get to speak to the
+Patrician? The honest answer, checked against the game's own case data:
+
+- **All 28 cases are open from the start.** Nothing unlocks a harder one.
+- **Most are tiny.** 14 have two steps and two clues. Only one is a real mystery (The Thirteenth Chime, six steps).
+- **Only four ask you to decide anything.** The rest are go here, go there, file.
+- **They do not connect.** No clue from one case matters in another.
+- **Nobody important.** You never meet the Patrician. Colon and Carrot hand out everything.
+- **Rank does little:** a bit of health, a harder truncheon, a choice of partner. It opens no districts,
+  no tougher cases and no one new to talk to.
+
+**What Mark wanted and has not got:** a pyramid. Lots of small cases at the bottom, each leaving a clue, all
+pointing up to one scheme, probably a guild leader working to remove Vetinari, with the feel of *The Truth*.
+Rank opening districts, tougher cases and better partners. The game has the bottom row of the pyramid and
+nothing above it.
+
+**Who:** Mark decides the shape first. Then 🔧 Claude writes and builds it, and 🎨 ChatGPT paints whoever and
+whatever it needs. **Not started. Nothing happens until Mark says go.**
 
 ---
 
