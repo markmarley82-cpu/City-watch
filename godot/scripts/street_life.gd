@@ -5,6 +5,17 @@ extends Node2D
 ## The pictures are six-frame strips, 256 x 256 a frame (art-review/street-life-v1).
 
 const DIR := "res://assets/fx/street/"
+const PLACES := "res://data/street-life.json"
+const SIGNS := "res://assets/city/shop-signs-sheet.webp"
+const PLACE_REACH := 1500.0
+const PLACE_BUCKET := 512.0
+const PLACE_SPEEDS := {"chimney-smoke": 5.0, "chimney-smoke-thick": 4.0,
+	"cat-on-wall": 2.5, "washing-line": 4.0, "hide-park-duck": 4.0, "rat-drain-peek": 6.0}
+var place_buckets := {}       # world-space bucket -> placement records
+var placed := {}              # placement id -> decorative holder, with no collision or input
+var peek_clocks := {}
+var sign_atlas: Texture2D
+
 var city                      # the city this belongs to
 var moths := {}               # lamp index -> its moths
 var birds: Array = []
@@ -53,7 +64,123 @@ func _thing(file: String, speed: float, loops: bool, size: float) -> AnimatedSpr
 	return s
 
 
+func _load_places() -> void:
+	if not FileAccess.file_exists(PLACES):
+		return
+	var source = JSON.parse_string(FileAccess.get_file_as_string(PLACES))
+	if not source is Dictionary or source.get("schema") != 1:
+		return
+	var id := 0
+	for record in source.get("placements", []):
+		var at := Vector2(record["at"][0], record["at"][1])
+		record["origin"] = at
+		record["id"] = id
+		id += 1
+		var bucket := _place_bucket(at)
+		if not place_buckets.has(bucket):
+			place_buckets[bucket] = []
+		place_buckets[bucket].append(record)
+
+
+func _place_bucket(at: Vector2) -> Vector2i:
+	return Vector2i(floori(at.x / PLACE_BUCKET), floori(at.y / PLACE_BUCKET))
+
+
+func _place_visible(record: Dictionary, here: Vector2) -> bool:
+	var at: Vector2 = record["origin"]
+	if at.distance_squared_to(here) > PLACE_REACH * PLACE_REACH:
+		return false
+	if record["kind"] == "hide-park-duck" and city.area != "hidepark":
+		return false
+	for district in record["areas"]:
+		if city.loaded.has(district):
+			return true
+	return false
+
+
+func _add_place(record: Dictionary) -> void:
+	var id: int = record["id"]
+	var kind: String = record["kind"]
+	var at: Vector2 = record["origin"]
+	var size := float(record["scale"])
+	var holder := Node2D.new()
+	holder.name = "StreetPlace%d" % id
+	holder.position = Vector2(at.x, float(record["sort_y"]))
+	holder.set_meta("street_life_kind", kind)
+	holder.set_meta("street_life_origin", at)
+	var mount := Node2D.new()
+	mount.position = at - holder.position
+	mount.rotation = float(record.get("angle", 0.0))
+	holder.add_child(mount)
+	if kind == "shop-sign":
+		if sign_atlas == null:
+			if not ResourceLoader.exists(SIGNS):
+				holder.free()
+				return
+			sign_atlas = load(SIGNS)
+		var ix := int(record["cell"])
+		var texture := AtlasTexture.new()
+		texture.atlas = sign_atlas
+		texture.region = Rect2((ix % 8) * 256, floori(ix / 8.0) * 256, 256, 256)
+		texture.filter_clip = true
+		var sign := Sprite2D.new()
+		sign.texture = texture
+		sign.centered = false
+		sign.scale = Vector2.ONE * size
+		sign.position = -Vector2(40, 60) * size
+		mount.add_child(sign)
+	else:
+		var peek := kind == "rat-drain-peek"
+		var sprite := _thing(kind, float(PLACE_SPEEDS.get(kind, 4.0)), not peek, size)
+		if sprite == null:
+			holder.free()
+			return
+		sprite.position = -Vector2(128, 224) * size
+		mount.add_child(sprite)
+		if peek:
+			sprite.frame = 0
+			sprite.animation_finished.connect(func(): sprite.frame = 0)
+			peek_clocks[id] = randf_range(4.0, 12.0)
+		else:
+			sprite.play("go")
+			sprite.frame = id % 6
+	city.actors.add_child(holder)
+	placed[id] = holder
+
+
+func _refresh_places(here: Vector2) -> void:
+	var wanted := {}
+	var lower := _place_bucket(here - Vector2.ONE * PLACE_REACH)
+	var upper := _place_bucket(here + Vector2.ONE * PLACE_REACH)
+	for bx in range(lower.x, upper.x + 1):
+		for by in range(lower.y, upper.y + 1):
+			for record in place_buckets.get(Vector2i(bx, by), []):
+				if _place_visible(record, here):
+					var id: int = record["id"]
+					wanted[id] = true
+					if not placed.has(id):
+						_add_place(record)
+	for id in placed.keys():
+		if not wanted.has(id) or not is_instance_valid(placed[id]):
+			if is_instance_valid(placed[id]):
+				placed[id].queue_free()
+			placed.erase(id)
+			peek_clocks.erase(id)
+
+
+func _tick_peeks(delta: float) -> void:
+	for id in peek_clocks:
+		peek_clocks[id] -= delta
+		if peek_clocks[id] > 0.0 or not is_instance_valid(placed.get(id)):
+			continue
+		var sprite := placed[id].get_child(0).get_child(0) as AnimatedSprite2D
+		sprite.frame = 0
+		sprite.play("go")
+		peek_clocks[id] = randf_range(8.0, 20.0)
+
+
 func _ready() -> void:
+	_load_places()
 	# The rain falls in front of the street and behind the buttons and panels.
 	rain_view = Control.new()
 	rain_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -91,6 +218,7 @@ func start_rain(seconds: float) -> void:
 func _process(delta: float) -> void:
 	if city == null or city.player == null or not city.visible:
 		return
+	_tick_peeks(delta)
 	# The weather.
 	if rain_left > 0.0:
 		rain_left -= delta
@@ -152,6 +280,7 @@ func _process(delta: float) -> void:
 		return
 	think = 0.8
 	var here: Vector2 = city.player.position
+	_refresh_places(here)
 	var night: float = city.night_amount()
 	# Moths at every third lamp near you, after dark.
 	var lamps: Array = city.data.get("lights", [])
