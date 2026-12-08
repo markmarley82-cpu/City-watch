@@ -9,7 +9,8 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 20: await process_frame
 	game.state["recruit"] = {"name": "L", "look": "human"}
-	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
+	if OS.get_environment("BRIDGE") == "":
+		game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/city-index.json"))["areas"]
 	var n := 0
 	for spec in OS.get_environment("CELLS").split(";"):
@@ -24,6 +25,11 @@ func _initialize() -> void:
 		main._open_city("cell:%d,%d" % [int(c[0]), int(c[1])])
 		for i in 90: await process_frame
 		main.city.since_incident = -1e9
+		if OS.get_environment("BRIDGE") != "":
+			main.city.bridge.start()
+			game.state["bridge"]["stage"] = "carter"
+			for i in 60: await process_frame
+			print("bridge stage ", game.state["bridge"].get("stage"), " figures ", main.city.case_figs.keys())
 		main.city.player.position = main.city.to_world(Vector2i(int(xy[0]), int(xy[1])))
 		main.city.camera.reset_smoothing()
 		for i in 120: await process_frame

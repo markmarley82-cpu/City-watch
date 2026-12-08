@@ -4437,6 +4437,23 @@ func _case_people(delta: float) -> void:
 			if is_instance_valid(case_figs[id]):
 				case_figs[id].queue_free()
 			case_figs.erase(id)
+	# The carter's cart stands by him for as long as he does (art-review/opening-props-v1).
+	if case_figs.has("carter") and not case_figs.has("prop-wagon") and ResourceLoader.exists("res://assets/props/robbed-cart.webp"):
+		var cart := Node2D.new()
+		var pic := Sprite2D.new()
+		pic.texture = load("res://assets/props/robbed-cart.webp")
+		pic.centered = false
+		pic.offset = -Vector2(256, 330)
+		pic.scale = Vector2.ONE * (HUMAN / 150.0)
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		cart.add_child(pic)
+		cart.position = (case_figs["carter"] as Node2D).position + Vector2(62, -4)
+		actors.add_child(cart)
+		case_figs["prop-wagon"] = cart
+	elif not case_figs.has("carter") and case_figs.has("prop-wagon"):
+		if is_instance_valid(case_figs["prop-wagon"]):
+			case_figs["prop-wagon"].queue_free()
+		case_figs.erase("prop-wagon")
 
 
 # ---------------------------------------------------------------- city life: errands, greetings, the sound of the street
