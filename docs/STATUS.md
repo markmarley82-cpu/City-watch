@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:30.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:35.
 
 **The game right now:** build #111.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
@@ -75,6 +75,14 @@ Claude never does art. If a job needs both, the art comes first.
 - Chimney smoke, cats, washing lines, hanging shop signs, painted map marks
 
 ---
+
+## Ideas (just riffing: not agreed, not started, nobody is working on them)
+
+- **Good cop, bad cop.** How you finish fights gives you a name in the city. Always knocking people out gets you
+  known as a bit of an ass. It should change **how the city treats you**, not make fights easier: a feared
+  copper must not get a free ride just because everyone surrenders. Both ways should cost something (for
+  example: feared, and witnesses clam up; fair, and people talk but chancers try their luck). The papers could
+  pick it up. Mark, 8 December: the combat is pretty good but something is missing, some kind of progression.
 
 ## On hold, on purpose
 
