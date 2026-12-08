@@ -13919,6 +13919,558 @@
    }
   },
   {
+   "id": "lm-music-shop",
+   "name": "Music Shop",
+   "image": "res://assets/rooms/lm-music-shop.webp",
+   "walk": "res://assets/rooms/lm-music-shop-walk.png",
+   "front": "res://assets/rooms/lm-music-shop-front.webp",
+   "front_depth": "res://assets/rooms/lm-music-shop-depth.png",
+   "entry": [
+    0.79541,
+    0.80547
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-music-shop-0",
+     "title": "The lutes",
+     "stand": [
+      0.25342,
+      0.38516
+     ],
+     "text": "A row of them on pegs, bellies glowing. Each has a ticket with a price and, underneath in smaller writing, the price for people who can actually play.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-music-shop-1",
+     "title": "The fiddles and drums",
+     "stand": [
+      0.40576,
+      0.46641
+     ],
+     "text": "Fiddles hung by the neck and drums stacked by size. The smallest drum has been tested by every child who ever came in, and shows it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-music-shop-2",
+     "title": "The workbench",
+     "stand": [
+      0.55908,
+      0.54297
+     ],
+     "text": "Something with half its strings lies open under a lamp, beside a pot of glue. Brass horns hang above, waiting for somebody with the breath for them.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-music-shop-3",
+     "title": "The harp",
+     "stand": [
+      0.77686,
+      0.64609
+     ],
+     "text": "Taller than you and gilded. It hums very faintly when a cart goes by outside, as if it were thinking of joining in.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-music-shop-talk",
+     "title": "Speak with the instrument seller",
+     "stand": [
+      0.55273,
+      0.55234
+     ],
+     "text": "Look, by all means. Touch, if you must. Play, and I shall need to see your Guild card, and so will the gentlemen from the Guild, who are quicker than the Watch and not nearly so kind.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-guild-musicians-clerk",
+    "name": "The instrument seller",
+    "position": [
+     0.62378,
+     0.58086
+    ],
+    "image": "res://assets/cast/street/guild-musicians-clerk.webp",
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-pet-shop",
+   "name": "Pet Shop",
+   "image": "res://assets/rooms/lm-pet-shop.webp",
+   "walk": "res://assets/rooms/lm-pet-shop-walk.png",
+   "front": "res://assets/rooms/lm-pet-shop-front.webp",
+   "front_depth": "res://assets/rooms/lm-pet-shop-depth.png",
+   "entry": [
+    0.85742,
+    0.77812
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-pet-shop-0",
+     "title": "The bird cages",
+     "stand": [
+      0.13721,
+      0.43203
+     ],
+     "text": "Stacked to the ceiling and all talking at once. A blue one near the top has learned to do the Watch bell, and does it whenever a watchman comes in.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pet-shop-1",
+     "title": "The tank",
+     "stand": [
+      0.26514,
+      0.48438
+     ],
+     "text": "Green water, weed, and a fish that is mostly jaw. The glass has a notice shape pasted on it and a set of tooth marks beside that.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pet-shop-2",
+     "title": "The baskets and the parrot",
+     "stand": [
+      0.40137,
+      0.51953
+     ],
+     "text": "Kittens asleep in a heap, sacks of seed, and a red parrot on a perch watching the kittens the way a landlord watches lodgers.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pet-shop-3",
+     "title": "The iron pen",
+     "stand": [
+      0.57275,
+      0.60234
+     ],
+     "text": "A small swamp dragon dozes behind bars, hiccuping. The wall above is scorched black in a pattern that says it does this often.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-pet-shop-talk",
+     "title": "Speak with the pet seller",
+     "stand": [
+      0.66846,
+      0.6
+     ],
+     "text": "Everything in here is healthy, friendly and house-trained, officer, and I will thank you not to put your finger in that one. Or that one. Best keep your hands in your pockets, really.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-dragon-keeper",
+    "name": "The pet seller",
+    "position": [
+     0.72534,
+     0.67383
+    ],
+    "image": "res://assets/cast/street/dragon-keeper.webp",
+    "visibleHeight": 328,
+    "footX": 160,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-florist",
+   "name": "Florist",
+   "image": "res://assets/rooms/lm-florist.webp",
+   "walk": "res://assets/rooms/lm-florist-walk.png",
+   "front": "res://assets/rooms/lm-florist-front.webp",
+   "front_depth": "res://assets/rooms/lm-florist-depth.png",
+   "entry": [
+    0.31348,
+    0.76953
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-florist-0",
+     "title": "The cut flowers",
+     "stand": [
+      0.15625,
+      0.61979
+     ],
+     "text": "Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-1",
+     "title": "The wreaths",
+     "stand": [
+      0.43555,
+      0.48047
+     ],
+     "text": "Hung on the wall in three sizes. The middle size is the popular one: big enough to show respect, small enough to carry on a cart.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-2",
+     "title": "The potting room",
+     "stand": [
+      0.7373,
+      0.34245
+     ],
+     "text": "A bench of pots, a watering can and trays of seedlings under the window. Somebody talks to them. You can tell by how well they are doing.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-3",
+     "title": "The counter",
+     "stand": [
+      0.75098,
+      0.77865
+     ],
+     "text": "A marble slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-talk",
+     "title": "Speak with the florist",
+     "stand": [
+      0.79688,
+      0.38737
+     ],
+     "text": "Weddings on the left, funerals on the right, and \"I am very sorry and it will not happen again\" straight ahead. Which is it? You have the look of straight ahead.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-townswoman",
+    "name": "The florist",
+    "position": [
+     0.8147,
+     0.4821
+    ],
+    "image": "res://assets/cast/street/townswoman.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-barber",
+   "name": "Barber",
+   "image": "res://assets/rooms/lm-barber.webp",
+   "walk": "res://assets/rooms/lm-barber-walk.png",
+   "front": "res://assets/rooms/lm-barber-front.webp",
+   "front_depth": "res://assets/rooms/lm-barber-depth.png",
+   "entry": [
+    0.78271,
+    0.70859
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-barber-0",
+     "title": "The waiting bench",
+     "stand": [
+      0.30469,
+      0.66953
+     ],
+     "text": "Worn leather and a pile of old newspapers gone soft at the corners. Men wait here for an hour to hear ten minutes of news.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-barber-1",
+     "title": "The shelf of bottles",
+     "stand": [
+      0.43359,
+      0.65312
+     ],
+     "text": "Tonics, pomades and something green that promises hair. The barber is bald, which he says is honest advertising.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-barber-2",
+     "title": "The chairs",
+     "stand": [
+      0.56104,
+      0.61016
+     ],
+     "text": "Two great red chairs that tip back, facing two mirrors. The floor round them is a drift of every colour of hair in the city.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-barber-3",
+     "title": "The copper",
+     "stand": [
+      0.72461,
+      0.5875
+     ],
+     "text": "A hot-towel copper, polished like a helmet and steaming gently. The folded towels on top are the cleanest things in the street.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-barber-talk",
+     "title": "Speak with the barber",
+     "stand": [
+      0.73145,
+      0.56797
+     ],
+     "text": "Short back and sides, or the shave? Sit down, sit down. A man in a chair with a razor at his throat tells you everything, officer. You should try it at the Yard.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-drawings-man",
+    "name": "The barber",
+    "position": [
+     0.6604,
+     0.53945
+    ],
+    "image": "res://assets/cast/street/drawings-man.webp",
+    "visibleHeight": 315,
+    "footX": 137,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-wine-merchant",
+   "name": "Wine Merchant",
+   "image": "res://assets/rooms/lm-wine-merchant.webp",
+   "walk": "res://assets/rooms/lm-wine-merchant-walk.png",
+   "front": "res://assets/rooms/lm-wine-merchant-front.webp",
+   "front_depth": "res://assets/rooms/lm-wine-merchant-depth.png",
+   "entry": [
+    0.88672,
+    0.70547
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-wine-merchant-0",
+     "title": "The barrels",
+     "stand": [
+      0.16797,
+      0.54766
+     ],
+     "text": "Great tuns on their sides, chalked with years and vineyards. One at the end is tapped and has a small cup on a chain, for the trade.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wine-merchant-1",
+     "title": "The tasting table",
+     "stand": [
+      0.29818,
+      0.66641
+     ],
+     "text": "A bottle open, three glasses poured and a bowl for spitting in. Nobody in Ankh-Morpork has ever been known to use the bowl.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wine-merchant-2",
+     "title": "The bottle racks",
+     "stand": [
+      0.48047,
+      0.52734
+     ],
+     "text": "Hundreds of necks laid in rows under the arches, dusty at the top where the good ones are and the short customers cannot reach.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wine-merchant-3",
+     "title": "The ledger desk",
+     "stand": [
+      0.66797,
+      0.61328
+     ],
+     "text": "A slope, a pen and a book of who owes what. By the size of the book, the better the street, the slower it pays.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wine-merchant-talk",
+     "title": "Speak with the wine merchant",
+     "stand": [
+      0.27431,
+      0.50313
+     ],
+     "text": "Mind the steps, it is cool down here for a reason. We do not sell by the mug, officer. We sell by the dozen, to people who send a servant. But you may certainly look.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-p3_human_02",
+    "name": "The wine merchant",
+    "position": [
+     0.33746,
+     0.47461
+    ],
+    "image": "res://assets/cast/street/p3_human_02.webp",
+    "visibleHeight": 340,
+    "footX": 157,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-goldsmith",
+   "name": "Goldsmith",
+   "image": "res://assets/rooms/lm-goldsmith.webp",
+   "walk": "res://assets/rooms/lm-goldsmith-walk.png",
+   "front": "res://assets/rooms/lm-goldsmith-front.webp",
+   "front_depth": "res://assets/rooms/lm-goldsmith-depth.png",
+   "entry": [
+    0.62158,
+    0.85313
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-goldsmith-0",
+     "title": "The rings",
+     "stand": [
+      0.25635,
+      0.74531
+     ],
+     "text": "A glass case of rings on dark cloth. Each has a tiny ticket turned face down, so that you have to ask, and so that he can watch you ask.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-goldsmith-1",
+     "title": "The chains",
+     "stand": [
+      0.46045,
+      0.82734
+     ],
+     "text": "Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-goldsmith-2",
+     "title": "The barred hatch",
+     "stand": [
+      0.50098,
+      0.58437
+     ],
+     "text": "Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-goldsmith-3",
+     "title": "The strongbox",
+     "stand": [
+      0.85547,
+      0.47578
+     ],
+     "text": "Iron, studded and bolted through the floor into something underneath. The lock has three keyholes and, they say, only one of them is real.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-goldsmith-talk",
+     "title": "Speak with the goldsmith",
+     "stand": [
+      0.39502,
+      0.55703
+     ],
+     "text": "Good gold, officer. Dwarf-worked and weighed in front of you. You will forgive the bars. It is not that I do not trust the Watch. It is that I do not trust anybody.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-dwarf",
+    "name": "The goldsmith",
+    "position": [
+     0.46606,
+     0.58555
+    ],
+    "image": "res://assets/cast/street/dwarf.webp",
+    "visibleHeight": 236,
+    "footX": 156,
+    "footY": 426,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-shop-cobbler",
    "name": "Cobbler",
    "image": "res://assets/rooms/lm-shop-cobbler.webp",

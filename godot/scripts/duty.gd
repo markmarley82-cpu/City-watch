@@ -268,7 +268,7 @@ func show_home() -> void:
 	if places.has("desk"):
 		_button("At the desk: " + Game.place_name("desk"), show_place.bind("desk"))
 	if places.any(func(p): return p != "desk"):
-		_button("Go outside and follow the trail", func(): go_outside.emit())
+		_button("Go outside and follow the red dashes", func(): go_outside.emit())
 	_button("Notebook", show_notebook)
 
 
@@ -352,7 +352,7 @@ func _after_step(c: Dictionary, place: String) -> void:
 				elsewhere = true
 				_info("•  Next: " + lead["label"] + " — " + Game.place_name(lead["place"]))
 		if elsewhere:
-			_button("Go outside and follow the trail", func(): go_outside.emit())
+			_button("Go outside and follow the red dashes", func(): go_outside.emit())
 	_button("Back to the case", show_home)
 
 

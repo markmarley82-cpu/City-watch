@@ -1,13 +1,13 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:00.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:20.
 
 ## The game right now
 
 - Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
 - It runs, and all 28 cases can be played to the end.
 - New on 8 December: open streets, quieter sound, loading screen, chimney smoke, cats, washing lines, shop
-  signs, the cart on Brass Bridge, the exe icon, your name signed on the oath, a new title painting.
+  signs, a red dashed trail, six new shop rooms, the cart on Brass Bridge, the exe icon, your name signed on the oath, a new title painting.
 - It is not yet clear enough what to do next, and too much is done through menus.
 
 ## What Claude is doing
@@ -23,8 +23,8 @@ Full list: issue #286.
 
 ## What ChatGPT is doing
 
-- #290 a gold trail mark you can see (art).
-- #292 six shop rooms of their own: music, pets, florist, barber, wine, goldsmith (art).
+- Nothing waiting: the red dashed trail (#290) and the six shop rooms (#292) are in the game.
+- Next for it: a blind play-test review of the newest build.
 - Waiting on Mark: if you like the three repainted old houses by the Engraver, the other 44 are the next job.
 
 ## What Mark needs to do

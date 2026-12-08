@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/']
+ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/']
 OUT = 'godot/assets/rooms/'
 p = 'godot/data/rooms.json'
 data = json.load(open(p))
@@ -254,6 +254,42 @@ ROOMS = [
    ('The lever bank', 'A frame of handles, each one working a shutter overhead. The operators play them like an organ, and curse like one too.'),
    ('The stool', 'Worn to a shine by a great many anxious nights. The mugs beside it are numbered so nobody drinks the wrong tea in the dark.'),
    ('The code book', 'Open on its slope, columns of signals in a tight hand. Some pages are thumbed black. Those are the ones that mean trouble.')]),
+ ('music-shop', 'Music Shop', 'guild-musicians-clerk', 'the instrument seller',
+  'Look, by all means. Touch, if you must. Play, and I shall need to see your Guild card, and so will the gentlemen from the Guild, who are quicker than the Watch and not nearly so kind.',
+  [('The lutes', 'A row of them on pegs, bellies glowing. Each has a ticket with a price and, underneath in smaller writing, the price for people who can actually play.'),
+   ('The fiddles and drums', 'Fiddles hung by the neck and drums stacked by size. The smallest drum has been tested by every child who ever came in, and shows it.'),
+   ('The workbench', 'Something with half its strings lies open under a lamp, beside a pot of glue. Brass horns hang above, waiting for somebody with the breath for them.'),
+   ('The harp', 'Taller than you and gilded. It hums very faintly when a cart goes by outside, as if it were thinking of joining in.')]),
+ ('pet-shop', 'Pet Shop', 'dragon-keeper', 'the pet seller',
+  'Everything in here is healthy, friendly and house-trained, officer, and I will thank you not to put your finger in that one. Or that one. Best keep your hands in your pockets, really.',
+  [('The bird cages', 'Stacked to the ceiling and all talking at once. A blue one near the top has learned to do the Watch bell, and does it whenever a watchman comes in.'),
+   ('The tank', 'Green water, weed, and a fish that is mostly jaw. The glass has a notice shape pasted on it and a set of tooth marks beside that.'),
+   ('The baskets and the parrot', 'Kittens asleep in a heap, sacks of seed, and a red parrot on a perch watching the kittens the way a landlord watches lodgers.'),
+   ('The iron pen', 'A small swamp dragon dozes behind bars, hiccuping. The wall above is scorched black in a pattern that says it does this often.')]),
+ ('florist', 'Florist', 'townswoman', 'the florist',
+  'Weddings on the left, funerals on the right, and "I am very sorry and it will not happen again" straight ahead. Which is it? You have the look of straight ahead.',
+  [('The cut flowers', 'Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.'),
+   ('The wreaths', 'Hung on the wall in three sizes. The middle size is the popular one: big enough to show respect, small enough to carry on a cart.'),
+   ('The potting room', 'A bench of pots, a watering can and trays of seedlings under the window. Somebody talks to them. You can tell by how well they are doing.'),
+   ('The counter', 'A marble slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.')]),
+ ('barber', 'Barber', 'drawings-man', 'the barber',
+  'Short back and sides, or the shave? Sit down, sit down. A man in a chair with a razor at his throat tells you everything, officer. You should try it at the Yard.',
+  [('The waiting bench', 'Worn leather and a pile of old newspapers gone soft at the corners. Men wait here for an hour to hear ten minutes of news.'),
+   ('The shelf of bottles', 'Tonics, pomades and something green that promises hair. The barber is bald, which he says is honest advertising.'),
+   ('The chairs', 'Two great red chairs that tip back, facing two mirrors. The floor round them is a drift of every colour of hair in the city.'),
+   ('The copper', 'A hot-towel copper, polished like a helmet and steaming gently. The folded towels on top are the cleanest things in the street.')]),
+ ('wine-merchant', 'Wine Merchant', 'p3_human_02', 'the wine merchant',
+  'Mind the steps, it is cool down here for a reason. We do not sell by the mug, officer. We sell by the dozen, to people who send a servant. But you may certainly look.',
+  [('The barrels', 'Great tuns on their sides, chalked with years and vineyards. One at the end is tapped and has a small cup on a chain, for the trade.'),
+   ('The tasting table', 'A bottle open, three glasses poured and a bowl for spitting in. Nobody in Ankh-Morpork has ever been known to use the bowl.'),
+   ('The bottle racks', 'Hundreds of necks laid in rows under the arches, dusty at the top where the good ones are and the short customers cannot reach.'),
+   ('The ledger desk', 'A slope, a pen and a book of who owes what. By the size of the book, the better the street, the slower it pays.')]),
+ ('goldsmith', 'Goldsmith', 'dwarf', 'the goldsmith',
+  'Good gold, officer. Dwarf-worked and weighed in front of you. You will forgive the bars. It is not that I do not trust the Watch. It is that I do not trust anybody.',
+  [('The rings', 'A glass case of rings on dark cloth. Each has a tiny ticket turned face down, so that you have to ask, and so that he can watch you ask.'),
+   ('The chains', 'Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.'),
+   ('The barred hatch', 'Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.'),
+   ('The strongbox', 'Iron, studded and bolted through the floor into something underneath. The lock has three keyholes and, they say, only one of them is real.')]),
  ('shop-cobbler', 'Cobbler', 'cobbler', 'the cobbler',
   'Sit. Foot. No, the other one, the one that hurts. A watchman’s boots tell me his whole beat, and yours say you have been going round the long way.',
   [('The leather rack', 'Hides rolled like carpets, each chalked with the beast and the year. The thick ones at the bottom are for people who walk for a living.'),

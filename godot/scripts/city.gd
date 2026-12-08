@@ -1874,6 +1874,7 @@ func _towards(target: Vector2i) -> Vector2i:
 
 
 var _trail_dot: Texture2D = load("res://scripts/ui.gd").ground_ring()
+var _trail_dash: Texture2D = load("res://assets/ui/trail-marks.png")
 
 
 func _add_trail() -> void:
@@ -1882,18 +1883,19 @@ func _add_trail() -> void:
 	trail.z_index = -37
 	add_child(trail)
 	trail.draw.connect(func():
-		# A mark on every square of the way, big enough to see at a glance, with a ripple running along
-		# it towards where you are going.
+		# A red dashed line along the way, as on an old adventure map (art-review/ui-v2/trail-marks.png,
+		# six 64 px frames of one dash lying along +x). One dash per square, turned to lie along the route;
+		# at a corner the dash is left out, so the line bends through a gap and not across it.
 		var now := Time.get_ticks_msec() / 1000.0
-		for i in range(1, trail_pts.size()):
-			var p := trail_pts[i]
-			var wave := maxf(0.0, sin(now * 4.0 - float(i) * 0.55))
-			var half := Vector2(21, 11) * (1.0 + 0.3 * wave)
-			var fade := (0.78 + 0.22 * wave) * (1.0 if i > 2 else 0.45)
-			# The painted ring is a thin line, so it goes down three times, one inside the other, to read as
-			# a solid gold mark until a proper trail picture is painted.
-			for inner in [1.0, 1.0, 1.0, 0.68, 0.68, 0.68, 0.36, 0.36, 0.36]:
-				trail.draw_texture_rect(_trail_dot, Rect2(p - half * inner, half * 2.0 * inner), false, Color(1, 1, 1, fade)))
+		for i in range(1, trail_pts.size() - 1):
+			var before: Vector2 = trail_pts[i] - trail_pts[i - 1]
+			var after: Vector2 = trail_pts[i + 1] - trail_pts[i]
+			if before.normalized().dot(after.normalized()) < 0.9:
+				continue
+			var frame := int(fposmod(now * 6.0 - float(i) * 0.5, 6.0))
+			trail.draw_set_transform(trail_pts[i], after.angle(), Vector2(0.5, 0.5))
+			trail.draw_texture_rect_region(_trail_dash, Rect2(-32, -32, 64, 64), Rect2(frame * 64, 0, 64, 64), Color(1, 1, 1, 1.0 if i > 2 else 0.5))
+		trail.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
 	_build_minimap_texture()
 
 
@@ -3884,7 +3886,7 @@ func _opening_line() -> void:
 		return
 	g.state["alarm_said"] = true
 	var who: String = str(g.state.get("recruit", {}).get("name", "recruit"))
-	talk("Sergeant Colon", "“Recruit %s, is it? Here’s your badge. Try not to lose it.” A runner skids into the yard: “Thief! On Brass Bridge! A carter’s been robbed!” Colon jerks a thumb. “Well, don’t stand there. Take Nobby. Follow the gold trail.”" % who, null)
+	talk("Sergeant Colon", "“Recruit %s, is it? Here’s your badge. Try not to lose it.” A runner skids into the yard: “Thief! On Brass Bridge! A carter’s been robbed!” Colon jerks a thumb. “Well, don’t stand there. Take Nobby. Follow the red dashes.”" % who, null)
 
 
 func _case_props(c) -> void:
