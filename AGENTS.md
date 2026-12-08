@@ -14,8 +14,10 @@ Mark's instruction, 7 December 2026. This comes before every other rule in this 
 - When unsure, check Mark's lore files on Google Drive, then the books. If they do not settle it, leave it
   out or ask Mark. Never guess, and never bend the lore to make a job easier.
 - Named characters stay in character. Use them sparingly; do not give them new histories or kill them off.
-- Every word and every picture in the game is our own work. Nothing is copied from the books, their
-  covers, the films or the licensed games.
+- Respect means staying **as close to the books as we can**: the real names, ranks, mottoes, catchphrases
+  and customs, used the way the books use them. (Mark, 8 December 2026: this is a personal game, not for
+  release in any public way.) Where the books settle a detail, use it; do not swap it for an invention.
+- Our own cases and dialogue are new stories told in that world. Pictures still come only from the art jobs.
 - The humour is warm and human. Nothing cruel, nothing that sneers at the people of the city.
 
 ## If you are ChatGPT, Codex or any other art contributor
