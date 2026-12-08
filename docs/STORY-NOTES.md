@@ -104,3 +104,11 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 - How many ranks there are, and what each one opens.
 - Whether and how you meet the Patrician.
 - How much of this the game needs before it feels right, and what can wait.
+
+## Critique (ChatGPT, 8 December 2026)
+
+Review feedback only. These are suggestions, not decisions or implementation tasks.
+
+- **Keep the forged-paper scheme.** It feels right for Ankh-Morpork: start by asking who pocketed a toll, then realise someone is making the city blame Vetinari for fees he never imposed. That raises the stakes without making the recruit a chosen one.
+- **Let the backwards stamp raise a question, not point straight to Leonard.** Give the player two other reasons to connect the cases. Let the first few cases work on their own, and thread the conspiracy through only a few of the 28 cases. The rest can just be good Watch work.
+- **Make Lance-Constable the first promotion the player can feel.** Have Vimes put the player on an investigation they couldn't touch as a recruit, with a partner whose skills change what they can do on the street. Playtest that stretch before deciding who is behind the scheme.
