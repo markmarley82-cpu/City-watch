@@ -2,6 +2,16 @@
 
 Mark's instruction, 3 December 2026: **Claude is the code lead. ChatGPT supplies art only.**
 
+## ⛔ STOP: read this first
+
+Mark's instruction, 8 December 2026. **Everything stops. No more graphics, no more fixes, no more jobs, from
+Claude or from ChatGPT, until the story is resolved.**
+
+The game has 28 small cases that do not connect and nobody above a sergeant to answer to. The one job now is
+the story that ties them together. It needs a deep dive with Mark first; nothing is written, painted or built
+until he has agreed the shape. Do not open a pull request, start an art job or pick anything off a list.
+See `docs/STATUS.md`. This notice comes off only when Mark says so.
+
 ## Rule one, for everybody: lore is king
 
 Mark's instruction, 7 December 2026. This comes before every other rule in this file.

@@ -1,11 +1,21 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 8 December 2026, 23:40.
+One page, kept up to date by Claude. Last updated: 8 December 2026, 23:45.
 
 **The game right now:** build #111.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
 
-**Nothing is running.** Claude is waiting for Mark to say go.
+# ⛔ EVERYTHING STOPS
+
+**Mark, 8 December 2026, 23:30.** No more graphics. No more fixes. No more anything, from Claude or from ChatGPT,
+until the story is resolved.
+
+- The one job is **the story**: the big plot that ties the cases together, so you are not just a beat copper
+  chasing lost purses for ever.
+- It needs a big deep dive first. Nothing is written or built until Mark has agreed the shape.
+- **Rule one: lore is king.** It sticks to the spirit of Sir Terry Pratchett.
+- Everything on the lists below is **frozen** where it stands. Nothing on them is to be picked up.
+- This notice comes off only when Mark says so.
 
 ---
 
@@ -113,7 +123,7 @@ Claude never does art. If a job needs both, the art comes first.
 
 ## What ChatGPT is doing
 
-- Reworking a couple of shop interiors: smaller, natural tones, daylight.
+- **Stopped**, like everything else. The shop interiors it was reworking are frozen where they stand.
 
 ## What Mark needs to do
 
