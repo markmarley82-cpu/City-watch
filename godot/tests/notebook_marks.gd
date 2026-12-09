@@ -101,6 +101,42 @@ func _initialize() -> void:
 	_check((w == null) == (not have), "wear art %s: %s" % ["present" if have else "not yet delivered", "drawn over the book, taking no clicks" if have else "the plain book is shown, no error"])
 	if w != null:
 		_check(w.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the wear takes no clicks")
+	# With the art in: each rank's book, photographed, and the wear never in the way of a click or the writing.
+	var dir2: String = OS.get_environment("SHOTS_DIR")
+	var Compare = load("res://scripts/compare.gd")
+	for m in [0, 8, 22, 40]:
+		game.state["merit"] = m
+		game.state["findings"] = {"permit-147": {"case": "CW-SC-03"}}
+		var nb: Control = NB.open(holder, game, null, "Evidence")
+		for i in 8: await process_frame
+		var wear: Control = nb.find_child("wear", true, false)
+		var should: bool = NB.wear_path(game.rank_name()) != "" and ResourceLoader.exists(NB.wear_path(game.rank_name()))
+		var under: bool = true
+		if wear != null:
+			# Drawn straight after the book art, before the page columns: under the writing.
+			under = wear.get_index() == 1 and wear.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		_check((wear != null) == should and under, "%s: %s" % [game.rank_name(), "wear drawn over the book, under the writing, taking no clicks" if should else "plain book"])
+		# The bookmarks still answer the mouse with the wear on.
+		var bm: Button = nb.tab_buttons["Timeline"]
+		await _click(bm.get_global_rect().position + Vector2(bm.size.x / 2.0, 30))
+		for i in 3: await process_frame
+		_check(nb.tab == "Timeline", "%s: a bookmark still opens with the mouse" % game.rank_name())
+		nb.show_tab("Evidence")
+		if dir2 != "":
+			for i in 6: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/wear-%s-%d.png" % [dir2, str(game.rank_name()).to_lower(), int(win.y)])
+		nb.close()
+		for i in 3: await process_frame
+		var cmp: Control = Compare.open(holder, game, "permit-147")
+		for i in 8: await process_frame
+		var cw: Control = cmp.find_child("wear", true, false)
+		_check((cw != null) == should and cmp.marks.all(func(x): return x.visible) and cmp.note_line.visible, "%s: the permit comparison wears the same book and still shows the saved finding" % game.rank_name())
+		if dir2 != "":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/wear-compare-%s-%d.png" % [dir2, str(game.rank_name()).to_lower(), int(win.y)])
+		cmp.close()
+		for i in 3: await process_frame
 	print("FAILS ", fails)
 	game.reset()
 	quit(fails)
