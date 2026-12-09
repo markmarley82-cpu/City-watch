@@ -1,0 +1,28 @@
+{
+	"note": "Things in the notebook you compare by eye. One entry per comparison. Boxes are x, y, width, height in the art's own pixels (size), the same on both documents. answer is the id of the one target that differs.",
+	"items": {
+		"permit-147": {
+			"case": "CW-SC-03",
+			"after": "seal",
+			"offer": "Compare it with Cheery’s reference",
+			"again": "Look at the two permits again",
+			"title": "PERMIT CHECK  /  COMPARE EVIDENCE",
+			"size": [720, 1000],
+			"left": {"head": "Cheery’s reference", "art": "res://assets/evidence/permit-147-file.webp", "marks": "res://assets/evidence/permit-147-file-marks.webp"},
+			"right": {"head": "Collected permit", "art": "res://assets/evidence/permit-147-copy.webp", "marks": "res://assets/evidence/permit-147-copy-marks.webp"},
+			"targets": [
+				{"id": "number", "box": [294, 275, 57, 23]},
+				{"id": "holder", "box": [292, 334, 116, 24]},
+				{"id": "load", "box": [292, 395, 140, 23]},
+				{"id": "delivery", "box": [292, 455, 105, 23]},
+				{"id": "street", "box": [292, 514, 252, 31]},
+				{"id": "valid", "box": [293, 574, 152, 24]},
+				{"id": "seal", "box": [431, 707, 169, 170]}
+			],
+			"answer": "delivery",
+			"noted": "Noted in book: permit 147, wrong number on the copy.",
+			"waiting": "The collected permit, and Cheery’s reference for it: not yet compared.",
+			"found": "Permit 147: the copy says No. 81 where the file says No. 18."
+		}
+	}
+}

@@ -40,6 +40,7 @@ var dialogue_text: Label
 var dialogue_face: TextureRect
 var talking := false
 var shop_box: VBoxContainer
+var compare: Control = null      # two documents open side by side (scripts/compare.gd)
 var use_button: Button
 var near_spot = null
 
@@ -398,6 +399,16 @@ func _case_told(r: Dictionary, scene: Dictionary) -> void:
 	_open_dialogue(str(r["title"]), body)
 	_fill_shop(false)
 	_case_refresh()
+	# Something here to set beside what you already hold? Then you can look at the two together.
+	var Compare = load("res://scripts/compare.gd")
+	var which: String = Compare.after_scene(str(game.active_case()["id"]), str(scene["id"])) if game.active_case() != null else ""
+	if which != "":
+		var it: Dictionary = Compare.items()[which]
+		var look := func():
+			if compare == null or not is_instance_valid(compare):
+				compare = Compare.open(ui, game, which)
+				compare.closed.connect(func(): compare = null)
+		shop_box.add_child(load("res://scripts/ui.gd").leather_button(str(it["again"] if Compare.is_found(game, which) else it["offer"]), look, 22))
 
 
 # ---------------------------------------------------------------- walking rules
@@ -598,6 +609,8 @@ func _process(delta: float) -> void:
 	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position, float(_look().get("size", 1.0)))
+	if compare != null and is_instance_valid(compare):
+		return      # the notebook is open on the two documents: the room waits
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):
 			_close_dialogue()
@@ -674,6 +687,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if compare != null and is_instance_valid(compare):
 		return
 	if talking:
 		_close_dialogue()
