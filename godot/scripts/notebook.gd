@@ -140,6 +140,8 @@ func _keep_notes() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if get_parent() != null and get_parent().get_child(get_parent().get_child_count() - 1) != self:
+		return      # something is open on top of the notebook (two documents being compared): that takes the key
 	if event.is_action_pressed("leave"):
 		close()
 		get_viewport().set_input_as_handled()
@@ -252,6 +254,35 @@ func _evidence() -> void:
 			if t != "":
 				_line(left, "•  " + t)
 				any = true
+	# Things you set side by side: kept with their case, in hand or filed, and yours to look at again.
+	var Compare = load("res://scripts/compare.gd")
+	var all: Dictionary = Compare.items()
+	for which in all:
+		var it: Dictionary = all[which]
+		var case_id := str(it["case"])
+		var in_hand: bool = game.active_case() != null and str(game.active_case()["id"]) == case_id and (game.active()["done"] as Array).has(it["after"])
+		var was_found: bool = Compare.is_found(game, which)
+		if not (in_hand or was_found):
+			continue
+		if not in_hand:
+			var filed: Dictionary = game.state["completed"].get(case_id, {})
+			_line(left, str(filed.get("title", "An earlier case")), 23, SOFT)
+		var b := Button.new()
+		b.name = "compare-" + str(which)
+		b.text = "•  " + str(it["found"] if was_found else it["waiting"]) + "  ▸"
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_size_override("font_size", 25)
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(key, CLUE)
+		b.pressed.connect(func():
+			var c: Control = Compare.open(get_parent(), game, str(which))
+			c.closed.connect(func(): if is_inside_tree(): show_tab("Evidence")))
+		left.add_child(b)
+		any = true
 	if not any:
 		_line(left, "No evidence yet. What you find and what people tell you is written down here.", 24, SOFT)
 	_head(right, "On your belt")
