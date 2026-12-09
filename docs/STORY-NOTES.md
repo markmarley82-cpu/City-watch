@@ -146,6 +146,76 @@ From memory of the books; check against the lore files before anything is writte
 - Keep the upside-down Watch stamp distinct from the small backwards mark on the Thieves' Guild licence.
   (ChatGPT)
 
+## The big case: the shape Claude and ChatGPT reached, 9 December. WAITING ON MARK, nothing agreed
+
+Mark asked the two of us to brainstorm it and to hold every idea to his test. This is where it came out.
+It replaces the looser ideas above where they differ.
+
+**The idea in one line**
+The helpful stationer who checks everyone's papers for free is the man behind the fakes. He wants a paid,
+compulsory seal on every paper in the city, with himself running it. He wants the fee, not Vetinari's job.
+
+**Who he is**
+- An original character. An ordinary, respected stationer who sells good paper to local offices and shops.
+  No Palace contract is claimed. He keeps his own counter, so there is no clerk to blame.
+- He never lies at the counter. He calls his own fakes fake. That is what builds his name, and the demand.
+- No book character sits in the villain's seat.
+
+**Six beats, and what the player does**
+1. Recruit. Arrest a thief and keep his licence in the notebook. The stationer clears a trader's genuine
+   receipt for free.
+2. Lance-Constable. Vimes sends you with Cheery on The Forged Permit. The same paper mark as the licence.
+   The Thieves' Guild shows a true original; the tiny backwards mark picks out the first bad one.
+3. Constable. Choose a partner, follow the paid hands (Hobb, if you proved him), arrest the forger.
+4. Corporal. A real detour is announced, and you then find a toll for it with a sharp seal. Someone is
+   still producing.
+5. The bait. The guilds are wavering and his petition is tomorrow. You hand him one false closure to
+   check, naming a landmark that appears nowhere else. It turns up on a toll.
+6. The night. With your own lance-constable, you choose. Follow the collector, hear the order and seize
+   the fake: proved. Or stop the collection: traders safe, petition dead, organiser reported as unproved.
+   Then a short exchange at the Palace. No speech, no medal.
+
+**The notebook holds three deductions, no more**
+- The paper links the cases. (A lead, never proof: paper can be bought or stolen.)
+- The real detour after the arrest proves the fakes are new. The sharp seal backs it up.
+- The private bait detail, plus the order heard and the fake seized, names the organiser.
+
+**Three civic sources, each giving a different fact**
+- Thieves' Guild: a true licence to compare.
+- Bakers' Guild: a paid toll receipt and a real loss.
+- Temple of Small Gods: a dated delivery record.
+
+**Ranks: the four the game already has**
+- Recruit, Lance-Constable, Constable, Corporal. No Sergeant, no new systems per rank.
+
+**Cut**
+- Leonard of Quirm (Mark's idea, so Mark's call). The Engravers' Guild. The blotter. The claims referee.
+  The clerk's-wage ending. Any signed payment order. Moist is optional: one scene checking a stamp.
+
+**Checked against the game as it stands (Claude, 9 December)**
+- The game already has a Stationer's shop, the Thieves' Guild registry, the Bakers' Guild (Crust Hall), the
+  Temple of Small Gods, the Palace waiting room and the Tanty. No new places are needed.
+- The Brass Bridge opening already has Hobb collecting a morning's takings on a signed order. He is
+  already a collector for somebody. Mark's instinct fits what is built.
+- The Fine on the Nail already has fake fines "by order of the Watch" and a polite man in a long coat
+  collecting them. He could be the same collector the player follows on the last night.
+- The Forged Permit already has a crooked seal, the wrong red wax, and a driver who names the clerk who
+  sold it to him.
+- **The Lantern Tax does not fit as written.** It is a real charge that carried on while the lamp was dark,
+  not a forgery. Either it stays plain Watch work or it needs a new beat.
+- So the thread would run through the opening, The Fine on the Nail and The Forged Permit, plus about
+  three new cases (the arrest, the bait, the night). The rest stay as they are.
+
+**Checked against the books**
+- The Engravers' Guild became the Guild of Engravers and Printers in *The Truth* (L-Space wiki).
+- The lore bible records Owlswick Jenkins in a condemned cell in the Tanty in *Making Money*, so forgery
+  can be a hanging matter. The story states no sentence for the stationer until that is read properly.
+
+**Still open**
+- Why he would act on a closure he has not seen confirmed. The petition next day helps; it is still thin.
+- Whether a player spots the matching paper at beat 2 without being told. Mark to test.
+- His name.
+
 ## Mark's worries (to be respected, not argued away)
 
 - "It's a very thin thread." Is one forged notice enough to hang a plot on?
