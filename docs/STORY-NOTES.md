@@ -108,6 +108,32 @@ From memory of the books; check against the lore files before anything is writte
    Just never pin the story to those weeks.
 8. **Size.** Not every one of the 28 cases should carry the thread. Most can stay plain Watch work.
 
+## 9 December: the middle and the top
+
+**The top of the pyramid (Claude's idea; Mark: "No, that is good. That's good.")**
+- **The villain is selling the cure.** A respectable original character, the loudest voice in the city
+  complaining about the forgeries. He wants a new office or guild to certify every official paper in
+  Ankh-Morpork, for a small fee on each one, with himself running it. The forgeries exist to create the
+  demand.
+- He is not trying to topple Vetinari. He wants a cut of every document in the city for ever; making the
+  Patrician look careless is just how he gets it.
+- The player can meet him early, as a helpful victim. Every guild and temple fits in because each is being
+  asked to sign his petition.
+- Not named yet. Going to ChatGPT for a critique.
+
+**The middle (from a brainstorm with ChatGPT; NOT yet agreed by Mark)**
+- After the forger's arrest you see a real detour announced, then find a bogus toll for that very detour.
+  That proves the fakes are new. (ChatGPT)
+- The seals come out sharp again after the arrest: somebody has fresh plates. One payoff for Mark's
+  worn-plates idea. (Claude)
+- Why the mark is backwards: the forger works from used blotting paper out of the issuing office's
+  rubbish. A blotter is a mirror image. He flips everything back except one small mark he never knew had
+  a right way round. A mistake of source, not of skill. (Claude)
+- The next move: tell one office about a road closure that is not happening. If a toll turns up for it,
+  that office is the leak. (Claude)
+- Keep the upside-down Watch stamp distinct from the small backwards mark on the Thieves' Guild licence.
+  (ChatGPT)
+
 ## Mark's worries (to be respected, not argued away)
 
 - "It's a very thin thread." Is one forged notice enough to hang a plot on?
