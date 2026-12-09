@@ -13926,52 +13926,52 @@
    "front": "res://assets/rooms/lm-music-shop-front.webp",
    "front_depth": "res://assets/rooms/lm-music-shop-depth.png",
    "entry": [
-    0.79541,
-    0.80547
+    0.31787,
+    0.63828
    ],
    "humanHeight": 228,
    "hotspots": [
     {
      "id": "lm-music-shop-0",
-     "title": "The lutes",
+     "title": "The drums",
      "stand": [
-      0.25342,
-      0.38516
+      0.33447,
+      0.56484
      ],
-     "text": "A row of them on pegs, bellies glowing. Each has a ticket with a price and, underneath in smaller writing, the price for people who can actually play.",
+     "text": "Stacked by size, the smallest on top. It has been tested by every child who ever came in, and shows it.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-music-shop-1",
-     "title": "The fiddles and drums",
+     "title": "The lutes and fiddles",
      "stand": [
-      0.40576,
-      0.46641
+      0.40771,
+      0.54766
      ],
-     "text": "Fiddles hung by the neck and drums stacked by size. The smallest drum has been tested by every child who ever came in, and shows it.",
+     "text": "A row on pegs along the wall, bellies glowing. Each has a ticket with a price and, underneath in smaller writing, the price for people who can actually play.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-music-shop-2",
-     "title": "The workbench",
+     "title": "The harp",
      "stand": [
-      0.55908,
-      0.54297
+      0.53564,
+      0.52734
      ],
-     "text": "Something with half its strings lies open under a lamp, beside a pot of glue. Brass horns hang above, waiting for somebody with the breath for them.",
+     "text": "Taller than you and gilded, standing in the bay window where the street can see it. It hums very faintly when a cart goes by, as if it were thinking of joining in.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-music-shop-3",
-     "title": "The harp",
+     "title": "The luthier\u2019s bench",
      "stand": [
-      0.77686,
-      0.64609
+      0.73096,
+      0.64297
      ],
-     "text": "Taller than you and gilded. It hums very faintly when a cart goes by outside, as if it were thinking of joining in.",
+     "text": "Something with half its strings lies open under a lamp, beside a pot of glue. Brass horns hang above, waiting for somebody with the breath for them.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13979,8 +13979,8 @@
      "id": "lm-music-shop-talk",
      "title": "Speak with the instrument seller",
      "stand": [
-      0.55273,
-      0.55234
+      0.49512,
+      0.50391
      ],
      "text": "Look, by all means. Touch, if you must. Play, and I shall need to see your Guild card, and so will the gentlemen from the Guild, who are quicker than the Watch and not nearly so kind.",
      "kind": "talk",
@@ -13992,8 +13992,8 @@
     "actorId": "lm-guild-musicians-clerk",
     "name": "The instrument seller",
     "position": [
-     0.62378,
-     0.58086
+     0.56616,
+     0.53242
     ],
     "image": "res://assets/cast/street/guild-musicians-clerk.webp",
     "visibleHeight": 340,
