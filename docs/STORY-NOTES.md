@@ -62,6 +62,52 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 - And whether you are safe **depends on whether you hear the daggers go back into their sheaths, or not.**
 - "That's how it should feel."
 
+## Later on 8 December: more from Mark
+
+**Life indoors (Mark's idea)**
+- When you go into a shop you should not be the only one there. Somebody just perusing, or on the very
+  rare occasion shoplifting.
+
+**The backwards stamp is still unexplained**
+- Claude suggested a master engraver as the forger. Mark: "a master engraver wouldn't forget to make the
+  print in reverse." He is right.
+- Claude then suggested the master did it on purpose, as a cry for help. Mark: "that seems too obvious."
+  Not agreed.
+- So: why the stamp is backwards is OPEN.
+
+**A twist (Mark: "Yes, that's better. A bit of a twist.")**
+- The forgery racket is the middle of the pyramid, not the top. You catch the forger, get your big arrest,
+  and the forgeries carry on. He was only ever a hired hand.
+
+**Worn plates (Mark's idea)**
+- Plates lose consistency the more they are used. The seals get fainter and more blurry as time goes on.
+  That is a clue.
+- (Claude, not agreed: that lets Cheery or Moist put every forgery in date order, and it means whoever
+  holds the plates will need new ones sooner or later.)
+
+**Mark asked: "is that Discworld-y?"** See the check below.
+
+## Check for problems (Claude, 9 December). Suggestions only, nothing agreed
+
+From memory of the books; check against the lore files before anything is written.
+
+1. **It sits very close to two books.** Rich backers making Vetinari look bad is *The Truth*. A stamp
+   forger is *Making Money* (Owlswick Jenkins). Close is fine, a copy is not. It needs one thing of its own.
+2. **Forgery is a hanging matter in Ankh-Morpork.** A forger you half like, sitting in the Tanty, needs a
+   reason he is still alive. Vetinari keeping a useful man (as he did Moist) would be in keeping.
+3. **Leonard is Vetinari's secret, kept in the Palace.** A copper cannot call on him, and most of the city
+   does not know where he is. He only works as a late moment that comes through the Patrician. "Backwards,
+   so Leonard" is also the first thing anyone would guess.
+4. **The backwards stamp has no cause yet**, and if a whole stamp were backwards every clerk in the city
+   would spot it. It may need to be one small part that is the wrong way round.
+5. **A thief's licence is Thieves' Guild paper, not the city's.** So the forger is hitting the guilds as
+   well as Vetinari. That helps: Mr Boggis would want him found as badly as the Watch does.
+6. **Worn plates and the early licence must agree.** The licence from the early case has to be the sharpest
+   print in your notebook.
+7. **Vimes is out of the city for the events of *Snuff*.** The lore bible already says keep the date broad.
+   Just never pin the story to those weeks.
+8. **Size.** Not every one of the 28 cases should carry the thread. Most can stay plain Watch work.
+
 ## Mark's worries (to be respected, not argued away)
 
 - "It's a very thin thread." Is one forged notice enough to hang a plot on?
@@ -101,6 +147,7 @@ investigations other than someone's lost their purse, or stop a pickpocket."
 ## Not talked about yet
 
 - **Who** is behind the scheme. (What it is: see above.)
+- **Why** the stamp is backwards.
 - How many ranks there are, and what each one opens.
 - Whether and how you meet the Patrician.
 - How much of this the game needs before it feels right, and what can wait.
