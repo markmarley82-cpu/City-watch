@@ -180,10 +180,11 @@ compulsory seal on every paper in the city, with himself running it. He wants th
 - The real detour after the arrest proves the fakes are new. The sharp seal backs it up.
 - The private bait detail, plus the order heard and the fake seized, names the organiser.
 
-**Three civic sources, each giving a different fact**
+**Civic sources, each giving a different fact**
 - Thieves' Guild: a true licence to compare.
-- Bakers' Guild: a paid toll receipt and a real loss.
-- Temple of Small Gods: a dated delivery record.
+- Bakers' Guild: a paid toll receipt and a real loss. They are also the petition's key sponsor (see below).
+- Temple of Small Gods: a dated delivery record. Optional contact, not required. (Mark asked for the
+  temples to be in, so whether it stays optional is Mark's call.)
 
 **Ranks: the four the game already has**
 - Recruit, Lance-Constable, Constable, Corporal. No Sergeant, no new systems per rank.
@@ -202,7 +203,7 @@ compulsory seal on every paper in the city, with himself running it. He wants th
 - The Forged Permit already has a crooked seal, the wrong red wax, and a driver who names the clerk who
   sold it to him.
 - **The Lantern Tax does not fit as written.** It is a real charge that carried on while the lamp was dark,
-  not a forgery. Either it stays plain Watch work or it needs a new beat.
+  not a forgery. Proposal: leave it as ordinary Watch work (see the later rounds below).
 - So the thread would run through the opening, The Fine on the Nail and The Forged Permit, plus about
   three new cases (the arrest, the bait, the night). The rest stay as they are.
 
@@ -210,6 +211,56 @@ compulsory seal on every paper in the city, with himself running it. He wants th
 - The Engravers' Guild became the Guild of Engravers and Printers in *The Truth* (L-Space wiki).
 - The lore bible records Owlswick Jenkins in a condemned cell in the Tanty in *Making Money*, so forgery
   can be a hanging matter. The story states no sentence for the stationer until that is read properly.
+
+**Later rounds the same evening: PROPOSALS FOR MARK, not approvals**
+
+Where these differ from the six beats above, these are the newer version.
+
+- **The Lantern Tax stays ordinary.** A legitimate charge gone wrong. The player learns that unfair does not
+  always mean forged.
+- **One returning face: the long-coat collector.** He takes the fines in The Fine on the Nail, he sold the
+  clerk a pad of "ready-sealed" permits in The Forged Permit, and he is the collector on the last night.
+  The clerk is a lazy dupe, not a villain. The Fine on the Nail stays optional: if you played it you
+  recognise him, if not the last night is your first clear look.
+- **Hobb's opening outcome stays optional** and does not gate the main story. (Mark's wish stands: Hobb is
+  a low-level thug for something bigger. The game already has him collecting takings on a signed order.)
+- **The free pencil.** The stationer gives the new recruit a pencil: "A copper wants a sharp pencil." No
+  charge. No wink, no special quest item; a decent moment that changes meaning later.
+- **The Forged Permit, played.** Compare the wax against a genuine permit from Cheery, read the entry in the
+  issuing register, hear the driver, then choose: talk to the clerk, or accuse the carrier.
+- **A wrong accusation is recoverable.** The case files as "not proved" in the game's existing wording,
+  Cheery has one line (the clerk is still at his desk), and the player can go back to the clerk whenever
+  they like. No new branch, no shortcut to an arrest, and the big story does not vanish.
+- **A possible short chase.** At the clerk's counter the long-coat man runs. Catch him or lose him, the case
+  moves on either way. Offered because the scene is otherwise all walking, looking and reading.
+- **The last night is one timing choice.** Stop the collector before the money moves, or let him finish his
+  round while your lance-constable marks who paid, so it can all be put right after. The junior's job
+  follows from the choice; it is not a second decision.
+- **The Bakers are the petition's key sponsor.** When they get their money back and step aside, nobody is
+  willing to take their place. That shows on both routes.
+- **Vetinari, unproved route.** He refuses nothing. He remarks, once, that the petition has lost its sponsor.
+- **The last small beat is a repayment**, to the baker or to someone who paid on the bridge. Not a reward
+  speech. (In the game "the trader" in the opening is Hobb himself, so it has to be a payer.)
+- **If the evidence falls short, the organiser is reported as unproved.** Traders safe, petition dead. An
+  honest partial win, not a broken quest.
+
+**The first promotion scene, in player actions (Claude's draft)**
+1. Walk. Colon says Mister Vimes wants you. Upstairs at Pseudopolis Yard; that door has never opened before.
+2. Look. A permit on his desk: crooked seal, wax the wrong red.
+3. Ask. Vimes asks what you make of it. You answer from your own notebook; if you kept the thief's licence
+   you can put it beside the permit. No wrong answer.
+4. He assigns. "Take Sergeant Littlebottom." You are a Lance-Constable.
+5. Walk. Follow the red dashes to the issuing office with Cheery.
+6. Look. Compare the wax with her genuine permit. Read the register.
+7. Ask. The driver says who sold it to him.
+8. Choose. Talk to the clerk, or accuse the carrier.
+
+**The strongest reason it still might not be fun (Claude)**
+- That scene is walking, looking and reading. The parts Mark said work (chase, fight, arrest) do not turn
+  up until beat 3 and beat 6. Mark already said "menus, menus, menus" about the build. The short chase
+  above is the cheap fix.
+
+**Claude's view:** six beats, one returning face, one choice at the end. It should stop growing here.
 
 **Still open**
 - Why he would act on a closure he has not seen confirmed. The petition next day helps; it is still thin.
