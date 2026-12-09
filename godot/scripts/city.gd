@@ -1912,7 +1912,11 @@ func _update_trail(delta: float) -> void:
 		return
 	trail_timer = 0.35
 	var pts := PackedVector2Array()
-	if marker != null and marker.visible:
+	if incident_stage == "far":
+		# The whistle has gone: the dashes lead to the trouble until you get there or it passes.
+		for p in pathfind(to_cell(player.position), _near_walkable(incident_spot)):
+			pts.append(p)
+	elif marker != null and marker.visible:
 		var path: Array = pathfind(to_cell(player.position), _near_walkable(to_cell(marker.position)))
 		for p in path:
 			pts.append(p)
@@ -3323,6 +3327,10 @@ func _pin_at(where: Vector2, colour: Color) -> void:
 		(job_pin.get_child(0) as Sprite2D).texture = load("res://scripts/ui.gd").pointer(hot)
 	job_pin.visible = true
 	job_pin.position = where + Vector2(0, -44.0 + 5.0 * sin(Time.get_ticks_msec() / 180.0))
+	var tri0: Sprite2D = job_pin.get_child(0)
+	tri0.position = Vector2(0, -26)
+	tri0.rotation = 0.0
+	tri0.scale = Vector2(0.45, 0.45)
 
 
 func _end_job() -> void:
@@ -5645,14 +5653,23 @@ func _tick_incident() -> void:
 	var at := to_world(incident_spot)
 	var gap := at.distance_to(player.position)
 	if incident_stage == "far":
-		_job_hud(str(t["alert"]), false)
-		# The pointer hangs over the spot, or at the edge of your view in its direction when it is out of sight.
-		var pin_at := at
-		var away := at - player.position
-		var reach := Vector2(560.0, 300.0)
-		if absf(away.x) > reach.x or absf(away.y) > reach.y:
-			pin_at = player.position + away * minf(reach.x / maxf(1.0, absf(away.x)), reach.y / maxf(1.0, absf(away.y)))
-		_pin_at(pin_at + Vector2(0, -34), Color("ff8a5c"))
+		_job_hud(str(t["alert"]) + "\nFollow the red dashes.", false)
+		# The pointer hangs over the spot. When the spot is out of sight it becomes a big red arrow at the
+		# edge of your view, pointing the way, kept clear of the plates along the top and the map below
+		# (it used to sit as a small triangle half under the district plate, pointing down at nothing).
+		_pin_at(at + Vector2(0, -34), Color("ff8a5c"))
+		var ct := get_viewport().get_canvas_transform()
+		var view := get_viewport_rect().size
+		var on_view: Vector2 = ct * at
+		if not Rect2(Vector2(200, 260), view - Vector2(400, 500)).has_point(on_view):
+			var centre := view / 2.0
+			var dir := (on_view - centre).normalized()
+			var edge := centre + dir * minf((view.x / 2.0 - 200.0) / maxf(0.001, absf(dir.x)), (view.y / 2.0 - 250.0) / maxf(0.001, absf(dir.y)))
+			job_pin.position = ct.affine_inverse() * edge
+			var tri: Sprite2D = job_pin.get_child(0)
+			tri.position = dir * (10.0 + 6.0 * sin(Time.get_ticks_msec() / 160.0))
+			tri.rotation = dir.angle() - PI / 2.0     # the pointer is drawn pointing down
+			tri.scale = Vector2(0.8, 0.8)
 		# The barrel sets off down the hill once you are near enough to see it coming.
 		if gap < 560.0:
 			for n in incident_figs:
