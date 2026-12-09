@@ -94,6 +94,7 @@ func _ready() -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	book.add_child(art)
+	load("res://scripts/notebook.gd").add_wear(book, game)     # the same book, as worn as your rank has made it
 	var strap := TextureButton.new()
 	strap.texture_normal = load("res://assets/ui/book/strap.webp")
 	strap.texture_pressed = load("res://assets/ui/book/strap-down.webp")

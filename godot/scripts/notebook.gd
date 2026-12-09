@@ -10,6 +10,17 @@ const Partners := preload("res://scripts/partners.gd")
 const TABS := ["Cases", "Evidence", "Suspects", "Witnesses", "Timeline", "My Notes", "Clippings"]
 const BOOK := Vector2(1536, 1024) * 0.86   # the open ledger, drawn to fit a 1920x1080 screen
 const TAB_H := 62.0
+const SCALE := 0.86
+# The bookmarks, in the book art's own pixels times SCALE. The paper's top edge is at about y 106 in the art.
+const MARK_W := 122.0
+const MARK_GAP := 6.0
+const MARK_LEFT_X := 131.0       # first of the four in the left-hand pages
+const MARK_RIGHT_X := 694.0      # first of the three in the right-hand pages
+const MARK_TOP := 70.0           # top of a bookmark at rest, measured from the top of the whole notebook
+const MARK_PROUD := 12.0         # how much further the one in use stands up
+const MARK_FOOT := 172.0         # where every bookmark ends, out of sight behind the paper
+const EDGE_BOX := Rect2(140, 96, 1260, 44)    # the strip of book art holding the paper's top edge
+const WEAR := "res://assets/ui/book/wear-%s.webp"    # the book's wear at each rank above Recruit (optional art)
 const INK := Color("3a2a16")
 const SOFT := Color("6b5434")
 const CLUE := Color("7a3b12")
@@ -66,23 +77,40 @@ func _ready() -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	book.add_child(art)
+	add_wear(book, game)
 
-	# Tabs stick up from behind the top of the book.
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	row.position = Vector2(40, 10)
-	whole.add_child(row)
-	whole.move_child(row, 0)
+	# The seven bookmarks are tucked into the top of the page block: four in the left-hand pages, three in
+	# the right, clear of the crest on the spine. They lie over the leather and their lower ends go in
+	# behind the paper, so nothing shows between a bookmark and the book. The one in use stands a little
+	# prouder; nothing else moves when it does.
+	var marks_row := Control.new()
+	marks_row.name = "bookmarks"
+	marks_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	whole.add_child(marks_row)
+	var k := 0
 	for t in TABS:
 		var b := Button.new()
 		b.text = t
-		b.custom_minimum_size = Vector2(146, 78)
-		b.add_theme_font_size_override("font_size", 23)
+		b.name = "bookmark-" + str(t).to_lower().replace(" ", "-")
+		b.add_theme_font_size_override("font_size", 22)
 		b.focus_mode = Control.FOCUS_NONE
+		b.clip_text = false
 		b.pressed.connect(UI.click)
 		b.pressed.connect(show_tab.bind(t))
-		row.add_child(b)
+		b.set_meta("x", (MARK_LEFT_X + k * (MARK_W + MARK_GAP)) if k < 4 else (MARK_RIGHT_X + (k - 4) * (MARK_W + MARK_GAP)))
+		marks_row.add_child(b)
 		tab_buttons[t] = b
+		k += 1
+	# The paper's own top edge, drawn again over the bookmarks' lower ends.
+	var edge := TextureRect.new()
+	edge.name = "page-edge"
+	edge.texture = _page_edge()
+	edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	edge.stretch_mode = TextureRect.STRETCH_SCALE
+	edge.position = Vector2(EDGE_BOX.position.x, EDGE_BOX.position.y) * SCALE + Vector2(0, TAB_H)
+	edge.size = EDGE_BOX.size * SCALE
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	whole.add_child(edge)
 	var strap := TextureButton.new()
 	strap.texture_normal = load("res://assets/ui/book/strap.webp")
 	strap.texture_pressed = load("res://assets/ui/book/strap-down.webp")
@@ -93,7 +121,6 @@ func _ready() -> void:
 	strap.tooltip_text = "Close the notebook"
 	strap.pressed.connect(close)
 	whole.add_child(strap)
-	whole.move_child(strap, 0)
 	var strap_text := Label.new()
 	strap_text.text = "Close"
 	strap_text.add_theme_font_size_override("font_size", 23)
@@ -111,6 +138,55 @@ func _ready() -> void:
 	right = _column(book, Rect2(0.55, 0.15, 0.36, 0.71))
 	right_scroll = right.get_parent()
 	show_tab(tab)
+
+
+static var _edge_tex: Texture2D = null
+
+
+static func _page_edge() -> Texture2D:
+	## The strip of the book art that holds the top of the paper, with everything above the paper
+	## made clear, so it can be laid over the bookmarks and hide their lower ends.
+	if _edge_tex != null:
+		return _edge_tex
+	var img: Image = (load("res://assets/ui/watch-notebook-open.webp") as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var strip: Image = img.get_region(Rect2i(EDGE_BOX))
+	for x in strip.get_width():
+		var paper := strip.get_height()
+		for y in strip.get_height():
+			var c: Color = strip.get_pixel(x, y)
+			if c.r > 0.8 and c.g > 0.66 and c.b > 0.43:
+				paper = y
+				break
+		for y in paper:
+			strip.set_pixel(x, y, Color(0, 0, 0, 0))
+	_edge_tex = ImageTexture.create_from_image(strip)
+	return _edge_tex
+
+
+static func wear_path(rank_name: String) -> String:
+	## The picture of the book's wear for a rank ("" for a Recruit, whose book is new).
+	var slug := rank_name.to_lower().replace(" ", "-")
+	return "" if slug == "" or slug == "recruit" else WEAR % slug
+
+
+static func add_wear(book: Control, g) -> TextureRect:
+	## Lays the wear for your rank over the book art: under the writing, and never in the way of a click.
+	## With no picture for the rank (the art is optional) the book is shown as it is.
+	var path := wear_path(str(g.rank_name())) if g != null else ""
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var w := TextureRect.new()
+	w.name = "wear"
+	w.texture = load(path)
+	w.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	w.stretch_mode = TextureRect.STRETCH_SCALE
+	w.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(w)
+	return w
 
 
 func _column(book: Control, box: Rect2) -> VBoxContainer:
@@ -156,8 +232,16 @@ func show_tab(t: String) -> void:
 	for name in tab_buttons:
 		var b: Button = tab_buttons[name]
 		var on: bool = name == t
+		# Same foot for all, so only the top of the one in use moves.
+		var top := MARK_TOP - (MARK_PROUD if on else 0.0)
+		b.position = Vector2(float(b.get_meta("x")), top)
+		b.size = Vector2(MARK_W, MARK_FOOT - top)
 		var sb := StyleBoxTexture.new()
 		sb.texture = load("res://assets/ui/book/tab-on.webp" if on else "res://assets/ui/book/tab.webp")
+		# The picture has clear space round the tab: use the tab itself, and keep the words in the part you can see.
+		sb.region_rect = Rect2(5, 5, 234, 120)
+		sb.set_content_margin(SIDE_BOTTOM, MARK_FOOT - (TAB_H + 106.0 * SCALE) + 4.0)
+		sb.set_content_margin(SIDE_TOP, 6.0)
 		var hov: StyleBoxTexture = sb.duplicate()
 		hov.modulate_color = Color(1.12, 1.1, 1.0)
 		b.add_theme_stylebox_override("normal", sb)
