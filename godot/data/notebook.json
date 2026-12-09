@@ -1,0 +1,8 @@
+{
+	"note": "What the notebook writes down that the case data does not hold. suspects: per case, who goes on the Suspects page, why, and which clues you must hold first (when). A name goes in only when the evidence points at someone.",
+	"suspects": {
+		"CW-SC-03": [
+			{"name": "The issuing clerk", "why": "Named by the driver as the man who sold him the permit and took the fee.", "when": ["clerk"]}
+		]
+	}
+}

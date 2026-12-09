@@ -261,7 +261,7 @@ func accept(c: Dictionary) -> bool:
 	var partner = null
 	if c.has("partners"):
 		partner = "nobby" if c["partners"].has("nobby") else c["partners"][0]
-	state["active"] = {"id": c["id"], "title": c["title"], "clues": [], "done": [], "choices": {}, "partner": partner, "startedAt": Time.get_unix_time_from_system()}
+	state["active"] = {"id": c["id"], "title": c["title"], "clues": [], "done": [], "choices": {}, "partner": partner, "startedAt": Time.get_unix_time_from_system(), "clock": state.get("clock", null)}
 	return save_game()
 
 
@@ -339,6 +339,9 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 		"title": c["title"], "finding": f["id"], "outcome": f["outcome"], "choice": choice_key,
 		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
 		"at": Time.get_unix_time_from_system(),
+		# Kept so the notebook still has the case after it is filed: what you found, whom you spoke to.
+		"clues": (a["clues"] as Array).duplicate(), "done": (a["done"] as Array).duplicate(), "partner": a.get("partner"),
+		"startedAt": a.get("startedAt", 0), "startedClock": a.get("clock", null), "clock": state.get("clock", null),
 	}
 	var kit: Dictionary = state.get("kit", {})
 	for id in ["notebook", "flowers", "polish"]:
