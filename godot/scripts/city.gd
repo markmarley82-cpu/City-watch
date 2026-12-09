@@ -999,6 +999,7 @@ void fragment() {
 
 
 var _pixels := {}   # texture -> Image, for seeing whether a building really covers you
+const PEEK := 150.0   # how far the window reaches when you are behind a building (it was 74: a porthole)
 
 
 func _hides_player(t: Array) -> bool:
@@ -1124,16 +1125,25 @@ func _process(delta: float) -> void:
 
 	# Fade any building standing in front of the player, as the browser game does.
 	var body := Rect2(player.position + Vector2(-14, -HUMAN), Vector2(28, HUMAN))
+	var hidden := false
+	for t in tall:
+		if (t[1] as Node2D).position.y > player.position.y and (t[2] as Rect2).intersects(body) and _hides_player(t):
+			hidden = true
+			break
+	# A soft window in the buildings around you, not a whole building gone ghostly. Once you are behind
+	# one, the window is wide enough to show the street you are standing in, and it opens in every
+	# building in front of that patch, not only the one over your head: you can see where you can go.
+	var patch := Rect2(player.position + Vector2(-PEEK, -PEEK * 1.25 - HUMAN * 0.5), Vector2(PEEK * 2.0, PEEK * 2.5))
 	for t in tall:
 		var spr: Sprite2D = t[0]
-		var in_front: bool = (t[1] as Node2D).position.y > player.position.y and (t[2] as Rect2).intersects(body) and _hides_player(t)
-		# A soft window in the building around you, not the whole building gone ghostly.
-		if in_front and spr.material == null:
+		var open_it: bool = hidden and (t[1] as Node2D).position.y > player.position.y and (t[2] as Rect2).intersects(patch)
+		if open_it and spr.material == null:
 			spr.material = _peek_material()
-		elif not in_front and spr.material != null:
+		elif not open_it and spr.material != null:
 			spr.material = null
 	if peek != null:
 		peek.set_shader_parameter("centre", player.position + Vector2(0, -HUMAN * 0.5))
+		peek.set_shader_parameter("radius", PEEK)
 
 	var _p3 := Time.get_ticks_usec()
 	_move_people(delta)
@@ -1779,6 +1789,7 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 
 static var dest := {}    # where you've asked to be guided: {"area", "cell", "name"}
 var trail: Node2D
+var trail_over: Node2D
 var trail_pts: PackedVector2Array = PackedVector2Array()
 var trail_timer := 0.0
 var mini_tex: ImageTexture
@@ -1885,21 +1896,31 @@ func _add_trail() -> void:
 	trail = Node2D.new()
 	trail.z_index = -37
 	add_child(trail)
-	trail.draw.connect(func():
-		# A red dashed line along the way, as on an old adventure map (art-review/ui-v2/trail-marks.png,
-		# six 64 px frames of one dash lying along +x). One dash per square, turned to lie along the route;
-		# at a corner the dash is left out, so the line bends through a gap and not across it.
-		var now := Time.get_ticks_msec() / 1000.0
-		for i in range(1, trail_pts.size() - 1):
-			var before: Vector2 = trail_pts[i] - trail_pts[i - 1]
-			var after: Vector2 = trail_pts[i + 1] - trail_pts[i]
-			if before.normalized().dot(after.normalized()) < 0.9:
-				continue
-			var frame := int(fposmod(now * 6.0 - float(i) * 0.5, 6.0))
-			trail.draw_set_transform(trail_pts[i], after.angle(), Vector2(0.5, 0.5))
-			trail.draw_texture_rect_region(_trail_dash, Rect2(-32, -32, 64, 64), Rect2(frame * 64, 0, 64, 64), Color(1, 1, 1, 1.0 if i > 2 else 0.5))
-		trail.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE))
+	trail.draw.connect(_draw_trail.bind(trail))
+	# The same dashes again, faint, over the rooftops: where a street runs behind a building the way
+	# is still shown, so the dashes never seem to stop at a wall.
+	trail_over = Node2D.new()
+	trail_over.z_index = 190
+	trail_over.modulate = Color(1, 1, 1, 0.34)
+	add_child(trail_over)
+	trail_over.draw.connect(_draw_trail.bind(trail_over))
 	_build_minimap_texture()
+
+
+func _draw_trail(on: Node2D) -> void:
+	# A red dashed line along the way, as on an old adventure map (art-review/ui-v2/trail-marks.png,
+	# six 64 px frames of one dash lying along +x). One dash per square, turned to lie along the route;
+	# at a corner the dash is left out, so the line bends through a gap and not across it.
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in range(1, trail_pts.size() - 1):
+		var before: Vector2 = trail_pts[i] - trail_pts[i - 1]
+		var after: Vector2 = trail_pts[i + 1] - trail_pts[i]
+		if before.normalized().dot(after.normalized()) < 0.9:
+			continue
+		var frame := int(fposmod(now * 6.0 - float(i) * 0.5, 6.0))
+		on.draw_set_transform(trail_pts[i], after.angle(), Vector2(0.5, 0.5))
+		on.draw_texture_rect_region(_trail_dash, Rect2(-32, -32, 64, 64), Rect2(frame * 64, 0, 64, 64), Color(1, 1, 1, 1.0 if i > 2 else 0.5))
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _update_trail(delta: float) -> void:
@@ -1907,6 +1928,7 @@ func _update_trail(delta: float) -> void:
 		return
 	if not trail_pts.is_empty():
 		trail.queue_redraw()        # the ripple moves every frame
+		trail_over.queue_redraw()
 	trail_timer -= delta
 	if trail_timer > 0.0:
 		return
@@ -1922,6 +1944,7 @@ func _update_trail(delta: float) -> void:
 			pts.append(p)
 	trail_pts = pts
 	trail.queue_redraw()
+	trail_over.queue_redraw()
 	if minimap != null:
 		minimap.queue_redraw()
 
