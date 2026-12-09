@@ -5,6 +5,15 @@ Rule one: lore is king. It sticks to the spirit of Sir Terry Pratchett. Snuff er
 
 Started 8 December 2026, from Mark talking it through.
 
+## The test for every idea (Mark, 9 December)
+
+"It's not agreeable at the end of the day. It must be lore, must be fun, must be towards the game. I don't
+want ultimate complexity. I want a solid playable game."
+
+- Lore. Fun. Serves the game. Not complicated.
+- If something is no longer a live thing in the Snuff era, it stays out.
+- In the brainstorm with ChatGPT, Claude is not to be lenient: if it drifts off into fantasy, bring it back.
+
 ## The problem, in Mark's words
 
 "You're just always a beat cop. You never actually get to be involved in any big plots or any real
