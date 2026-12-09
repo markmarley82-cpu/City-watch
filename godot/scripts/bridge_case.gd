@@ -9,6 +9,7 @@ extends RefCounted
 
 const TITLE := "The Bridge That Was Closed"
 const TRADER := "Mr Hobb"
+const CARTER_STATEMENT := "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
 const LEADS := {
 	"lookout": "The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.",
 	"notice": "The notice carries an upside-down Watch stamp. It diverts carts but names no officer or end time.",
@@ -45,6 +46,18 @@ func started() -> bool:
 func in_progress() -> bool:
 	var c = state()
 	return c != null and c["status"] != "filed"
+
+
+func witness_statements() -> Array:
+	var c = state()
+	if c == null:
+		return []
+	var entries := []
+	if c["status"] != "prologue" or c.get("stage") in ["chase", "cornered", "collar", "fought"]:
+		entries.append({"speaker": "The carter", "place": STOP_NAMES["bridge"], "text": CARTER_STATEMENT})
+	if _has("tally"):
+		entries.append({"speaker": "The dispatch clerk", "place": "Lower Broad Way", "text": LEADS["tally"]})
+	return entries
 
 
 func start() -> void:
@@ -158,7 +171,7 @@ func act(id: String) -> Dictionary:
 		"carter":
 			c["stage"] = "chase"
 			r["speaker"] = "The carter"
-			r["text"] = "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
+			r["text"] = CARTER_STATEMENT
 		"chase":
 			c["stage"] = "cornered"
 			r["text"] = "You chase him off the bridge and into a yard with no way out."
