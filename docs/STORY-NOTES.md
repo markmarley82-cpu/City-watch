@@ -120,12 +120,9 @@ From memory of the books; check against the lore files before anything is writte
 - The player can meet him early, as a helpful victim. Every guild and temple fits in because each is being
   asked to sign his petition.
 - Not named yet. Going to ChatGPT for a critique.
-- **What type of person (Mark's idea):** a guild leader, maybe the Engravers' Guild, because the printing
-  press means they are getting less and less work.
-- (Claude, not agreed: he pushes for every official paper to carry a hand-cut certified seal only his
-  members can make. He never cuts the fakes himself; he hires a cheap forger, which is why the work is
-  flawed. To check against the books first: from memory, by the end of *The Truth* the Engravers' Guild
-  had already taken the printers in, so "the presses are killing us" may need care.)
+- **What type of person:** OPEN. The Engravers' Guild was tried and dropped by Mark ("it's too old": that
+  fight with the presses is years-old news by this era).
+- Mark, again: everything must stick to the lore. Remember the first rule.
 
 **The middle (from a brainstorm with ChatGPT; NOT yet agreed by Mark)**
 - After the forger's arrest you see a real detour announced, then find a bogus toll for that very detour.
