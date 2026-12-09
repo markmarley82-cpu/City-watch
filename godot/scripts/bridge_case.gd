@@ -20,6 +20,14 @@ const LEADS := {
 ## Where each step happens on the streets (cells, from dist/cases/bridge-closure.mjs STOPS).
 const STOPS := {"watch": Vector2i(121, 134), "bridge": Vector2i(133, 163), "clerk": Vector2i(125, 164),
 	"alley": Vector2i(121, 158), "copy": Vector2i(107, 162)}
+## The way the lookout runs: west along Lower Broad Way past the dispatch clerk, up through a yard,
+## round the block to the north, back east along the lane behind, and into the yard with no way out
+## (cells he passes through, in order).
+const CHASE_VIA := [Vector2i(130, 160), Vector2i(125, 161), Vector2i(125, 163), Vector2i(109, 164),
+	Vector2i(107, 161), Vector2i(107, 157), Vector2i(107, 155), Vector2i(99, 151), Vector2i(98, 146),
+	Vector2i(104, 145), Vector2i(112, 146), Vector2i(112, 152), Vector2i(120, 153), Vector2i(121, 155)]
+var chasing := false    # he is still running: nobody can be collared until he is cornered
+var lookout_at = null   # where he stopped, if you cut him off before the yard (a cell)
 const STOP_NAMES := {"watch": "Watch Square", "bridge": "Brass Bridge", "clerk": "the dispatch clerk on Lower Broad Way",
 	"alley": "the yard where the lookout ran", "copy": "Contract Bridge approach"}
 const ACTION_STOP := {"alarm": "", "carter": "bridge", "chase": "bridge", "collar": "alley", "paid": "",
@@ -242,6 +250,8 @@ func actions_at(cell: Vector2i, reach := 2.6) -> Array:
 		return out
 	for a in page()["actions"]:
 		var st := stop_of(a[0])
+		if chasing and a[0] == "collar":
+			continue
 		if st == "":
 			out.append(a)
 		elif st == "*":
@@ -249,7 +259,7 @@ func actions_at(cell: Vector2i, reach := 2.6) -> Array:
 				if Vector2(cell - STOPS[k]).length() <= reach:
 					out.append(a)
 					break
-		elif Vector2(cell - STOPS[st]).length() <= reach:
+		elif Vector2(cell - (lookout_at if a[0] == "collar" and lookout_at != null else STOPS[st])).length() <= reach:
 			out.append(a)
 	return out
 

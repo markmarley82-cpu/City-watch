@@ -17,6 +17,8 @@ const CELL_H := 14.0
 const HUMAN := 58.0        # a person's height in city pixels
 const SPEED := 170.0       # city pixels per second (hold the run key to go faster)
 const RUN := 1.65
+const RUNNER_PACE := 215.0    # the lookout on the run: faster than your walk (170), slower than your run (280)
+const RUNNER_SPURT := 300.0   # with you at his heels
 const AXES := [Vector2(0.894, 0.447), Vector2(0.894, -0.447)]   # the way the streets run on screen
 
 var data: Dictionary
@@ -59,6 +61,7 @@ var arrow: Node2D
 var task_label: Label
 var runner: Node2D = null
 var runner_route: Array = []
+var runner_time := 0.0
 var partner: Node2D
 var partner_sprite: AnimatedSprite2D
 
@@ -2615,7 +2618,8 @@ func _update_assignment() -> void:
 	var cell: Vector2i = bridge.STOPS[st]
 	cell = _towards(cell)
 	if runner != null and st == "alley":
-		task_label.text = "Next: after the lad in the flat cap!"
+		task_label.text = "Next: after the lad in the flat cap!" if not runner_route.is_empty() else "Next: collar the lad in the flat cap"
+		cell = _near_walkable(to_cell(runner.position))    # the mark and the red dashes follow him, wherever he ends up
 	else:
 		var label: String = first
 		for a in p["actions"]:
@@ -4403,7 +4407,18 @@ func _start_chase() -> void:
 	runner.add_child(spr)
 	runner.position = to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1))
 	actors.add_child(runner)
-	runner_route = pathfind(to_cell(runner.position), bridge.STOPS["alley"])
+	# He does not make straight for the yard (that was over in two seconds): he leads you round the houses.
+	runner_route = []
+	var at := to_cell(runner.position)
+	for via in (bridge.CHASE_VIA as Array) + [bridge.STOPS["alley"]]:
+		var leg: Array = pathfind(at, via)
+		if leg.is_empty():
+			continue        # no way to that corner from here: cut it out and carry on
+		runner_route.append_array(leg)
+		at = via
+	bridge.chasing = not runner_route.is_empty()
+	bridge.lookout_at = null
+	runner_time = 0.0
 
 
 func _move_runner(delta: float) -> void:
@@ -4411,17 +4426,25 @@ func _move_runner(delta: float) -> void:
 		return
 	var spr: AnimatedSprite2D = runner.get_child(0)
 	if runner_route.is_empty():
+		if bridge.chasing:
+			bridge.chasing = false
+			bridge.lookout_at = to_cell(runner.position)    # cornered: in the yard, or wherever you headed him off
 		spr.play("idle")
 		spr.flip_h = player.position.x > runner.position.x
 		return
-	# He keeps a few squares ahead of you, waiting if you fall behind.
+	# He is quicker than your walk and slower than your run, puts on a spurt if you get close, and
+	# hangs about at the next corner if you fall right behind (it is your first day; he can't be lost).
 	var gap := runner.position.distance_to(player.position)
+	runner_time += delta
+	if gap < 46.0 and runner_time > 1.5:
+		runner_route.clear()    # you cut the corner and he ran straight into you
+		return
 	if gap > 420:
 		spr.play("idle")
 		return
 	var target: Vector2 = runner_route[0]
 	var to_go := target - runner.position
-	var step := 175.0 * delta
+	var step := (RUNNER_SPURT * 1.2 if gap < 90.0 else (RUNNER_SPURT if gap < 170.0 else RUNNER_PACE)) * delta
 	if to_go.length() <= step:
 		runner.position = target
 		runner_route.pop_front()
