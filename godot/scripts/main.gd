@@ -112,7 +112,7 @@ func _screen(poster := false) -> VBoxContainer:
 	root_ui.theme = UI.theme()
 	root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu_layer.add_child(root_ui)
-	# The title screen has its own painting, with the name on it; the other screens sit on the duty desk.
+	# The title screen uses the wordless skyline; the other screens sit on the duty desk.
 	var wide := poster and ResourceLoader.exists("res://assets/ui/title-wide.webp")
 	root_ui.add_child(UI.cover("res://assets/ui/title-wide.webp" if wide else "res://assets/ui/watch-desk.webp"))
 	var shade := ColorRect.new()
@@ -126,7 +126,16 @@ func _screen(poster := false) -> VBoxContainer:
 	row.add_theme_constant_override("separation", 80)
 	center.add_child(row)
 	if wide:
-		center.offset_top = 330.0      # the buttons go below the painted name, in the dark of the picture
+		center.offset_top = 330.0
+		# The empty sky is between the Watchman at left and the moon at right.
+		var heading := VBoxContainer.new()
+		heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		heading.offset_top = 82.0
+		heading.add_theme_constant_override("separation", 4)
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root_ui.add_child(heading)
+		_title_label(heading, "City Watch", 104, Color("f3e6c4"))
+		_title_label(heading, "The Lantern Files", 50, Color("e2c98f"))
 	elif poster:
 		var pic := TextureRect.new()
 		pic.texture = load("res://assets/ui/title-poster.webp")
