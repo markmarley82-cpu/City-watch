@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 10 December 2026, 18:10.
+One page, kept up to date by Claude. Last updated: 10 December 2026, 21:30.
 
 **The game right now:** the consolidated build, everything finished on 9 December in one download.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
@@ -35,13 +35,21 @@ jobs below, and at 23:54 said to put every finished loose end into one build, al
 | **The permit case contradicted its pictures.** It said the seal was crooked and the wrong red, and the issuing clerk explained the seal away at the end. Both now fit Mark's ruling that the seal is not the clue. | fixed |
 | **Spotting the wrong number counted for nothing.** There is now a better report for Colon that needs the wrong number and the clerk's name. | fixed |
 
+## New on the evening of 10 December
+
+| What | |
+|---|---|
+| **Rooms are lit by daylight in the day.** The game was dimming every room to an orange half-light at any hour. Now a room shows as painted by day, and warm lamplight comes up from dusk. | code |
+| **The compact florist**, in daylight. Smaller, cooler, and it matches its outside. | art #301 |
+| **Stronger notebook wear.** You can tell a Recruit's book from a Corporal's at a glance. | art #313 |
+| **The Witnesses page** keeps what each witness said and where, even after the case is filed. | ChatGPT's code #314, reviewed |
+
 ## Not in this build, on purpose
 
 | What | Why |
 |---|---|
-| Stronger notebook wear (#312) | Painted (#313) and checked: passes. Goes in with the next build |
-| The other notebook pages: Witnesses, Suspects, Timeline, Clippings, filed cases | Started and parked on branch feat/notebook-pages. Not finished or tested |
-| The florist (#301) and pet shop (#300) interiors | Painted by ChatGPT, not yet looked at. The lamplit versions need code |
+| The other notebook pages: Suspects, Timeline, Clippings | Not started. Witnesses is done |
+| The pet shop (#300) | Sent back to ChatGPT: still too big, and brick outside but plaster inside |
 | ChatGPT's story critique (#302) | Words only. Its points are already in the story notes |
 
 ## What the notebook check found (job #305), still to do
