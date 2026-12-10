@@ -268,10 +268,11 @@ ROOMS = [
    ('The iron pen', 'A small swamp dragon dozes behind bars, hiccuping. The wall above is scorched black in a pattern that says it does this often.')]),
  ('florist', 'Florist', 'townswoman', 'the florist',
   'Weddings on the left, funerals on the right, and "I am very sorry and it will not happen again" straight ahead. Which is it? You have the look of straight ahead.',
-  [('The cut flowers', 'Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.'),
+  # the compact room (#301): green dots left to right are the potting bench, the slab, the wreaths, the buckets
+  [('The potting room', 'A bench of pots, a watering can and trays of seedlings under the window. Somebody talks to them. You can tell by how well they are doing.'),
+   ('The counter', 'A cold slate slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.'),
    ('The wreaths', 'Hung on the wall in three sizes. The middle size is the popular one: big enough to show respect, small enough to carry on a cart.'),
-   ('The potting room', 'A bench of pots, a watering can and trays of seedlings under the window. Somebody talks to them. You can tell by how well they are doing.'),
-   ('The counter', 'A marble slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.')]),
+   ('The cut flowers', 'Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.')]),
  ('barber', 'Barber', 'drawings-man', 'the barber',
   'Short back and sides, or the shave? Sit down, sit down. A man in a chair with a razor at his throat tells you everything, officer. You should try it at the Yard.',
   [('The waiting bench', 'Worn leather and a pile of old newspapers gone soft at the corners. Men wait here for an hour to hear ten minutes of news.'),
@@ -459,10 +460,12 @@ made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
     ART = next((d for d in ART_DIRS if os.path.exists(d + name + '.webp')), None)
     if ART is None: continue
-    paint = Image.open(ART + name + '.webp').convert('RGB')
+    # Where a room comes in daylight and lamplight (#300, #301), the game shows the daylight one for now.
+    day = '-day' if os.path.exists(ART + name + '-day.webp') and os.path.exists(ART + name + '-day-front.webp') else ''
+    paint = Image.open(ART + name + day + '.webp').convert('RGB')
     W, H = paint.size
     paint.save(OUT + 'lm-' + name + '.webp', 'WEBP', quality=92, method=6)
-    front = Image.open(ART + name + '-front.webp').convert('RGBA')
+    front = Image.open(ART + name + day + '-front.webp').convert('RGBA')
     front.save(OUT + 'lm-' + name + '-front.webp', 'WEBP', quality=92, method=6)
     depth_map(np.asarray(front)[..., 3] > 60, np.asarray(paint).astype(int)).save(OUT + 'lm-' + name + '-depth.png')
     a = np.asarray(Image.open(ART + name + '-walk.png').convert('RGB')).astype(int)

@@ -14110,52 +14110,52 @@
    "front": "res://assets/rooms/lm-florist-front.webp",
    "front_depth": "res://assets/rooms/lm-florist-depth.png",
    "entry": [
-    0.31348,
-    0.76953
+    0.71924,
+    0.72331
    ],
    "humanHeight": 228,
    "hotspots": [
     {
      "id": "lm-florist-0",
-     "title": "The cut flowers",
-     "stand": [
-      0.15625,
-      0.61979
-     ],
-     "text": "Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.",
-     "kind": "examine",
-     "radius": 0.03
-    },
-    {
-     "id": "lm-florist-1",
-     "title": "The wreaths",
-     "stand": [
-      0.43555,
-      0.48047
-     ],
-     "text": "Hung on the wall in three sizes. The middle size is the popular one: big enough to show respect, small enough to carry on a cart.",
-     "kind": "examine",
-     "radius": 0.03
-    },
-    {
-     "id": "lm-florist-2",
      "title": "The potting room",
      "stand": [
-      0.7373,
-      0.34245
+      0.33252,
+      0.48047
      ],
      "text": "A bench of pots, a watering can and trays of seedlings under the window. Somebody talks to them. You can tell by how well they are doing.",
      "kind": "examine",
      "radius": 0.03
     },
     {
-     "id": "lm-florist-3",
+     "id": "lm-florist-1",
      "title": "The counter",
      "stand": [
-      0.75098,
-      0.77865
+      0.51611,
+      0.7806
      ],
-     "text": "A marble slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.",
+     "text": "A cold slate slab with ribbon on reels and a bell. A made-up posy waits to be collected by someone who is, by the look of the ribbon, in a great deal of trouble.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-2",
+     "title": "The wreaths",
+     "stand": [
+      0.56836,
+      0.51172
+     ],
+     "text": "Hung on the wall in three sizes. The middle size is the popular one: big enough to show respect, small enough to carry on a cart.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-florist-3",
+     "title": "The cut flowers",
+     "stand": [
+      0.65771,
+      0.69076
+     ],
+     "text": "Buckets on stepped stands, lilies to violets, standing in water so cold it hurts to look at. The floor is wet and always will be.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -14163,8 +14163,8 @@
      "id": "lm-florist-talk",
      "title": "Speak with the florist",
      "stand": [
-      0.79688,
-      0.38737
+      0.3208,
+      0.50326
      ],
      "text": "Weddings on the left, funerals on the right, and \"I am very sorry and it will not happen again\" straight ahead. Which is it? You have the look of straight ahead.",
      "kind": "talk",
@@ -14176,8 +14176,8 @@
     "actorId": "lm-townswoman",
     "name": "The florist",
     "position": [
-     0.8147,
-     0.4821
+     0.33862,
+     0.59798
     ],
     "image": "res://assets/cast/street/townswoman.webp",
     "visibleHeight": 340,
