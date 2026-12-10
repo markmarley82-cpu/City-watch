@@ -43,6 +43,12 @@ var shop_box: VBoxContainer
 var compare: Control = null      # two documents open side by side (scripts/compare.gd)
 var use_button: Button
 var near_spot = null
+const HOVER_DELAY := 1.0
+var _hover_tip: Panel
+var _hover_title: Label
+var _hover_body: Label
+var _hover_target = null
+var _hover_wait := 0.0
 
 
 # ---------------------------------------------------------------- setup
@@ -332,13 +338,74 @@ func _case_refresh() -> void:
 				found = hotspots[0]
 			if found != null and not case_spots.has(str(found.get("id", found["title"]))):
 				case_spots[str(found.get("id", found["title"]))] = lead
-	for key in markers:
+	for h in hotspots:
+		var key := str(h.get("id", h["title"]))
+		(markers[key] as Sprite2D).visible = not _flavour_only(h)
 		(markers[key] as Sprite2D).texture = UI.pointer(case_spots.has(key))
 		(markers[key] as Sprite2D).scale = Vector2(0.5, 0.5) if case_spots.has(key) else Vector2(0.36, 0.36)
 
 
 func _case_at(spot: Dictionary):
 	return case_spots.get(str(spot.get("id", spot.get("title", ""))))
+
+
+func _flavour_only(spot: Dictionary) -> bool:
+	return spot.get("kind") == "examine" and _case_at(spot) == null
+
+
+func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
+	var stand := _px(spot["stand"])
+	if spot.get("kind") == "talk" and data.get("npc") != null:
+		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
+	return minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+
+
+func _clear_hover() -> void:
+	_hover_wait = 0.0
+	_hover_target = null
+	if _hover_tip != null:
+		_hover_tip.hide()
+
+
+func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
+	if talking or is_instance_valid(compare) or get_viewport().gui_get_hovered_control() != null:
+		_clear_hover()
+		return
+	var target = null
+	var nearest := 50.0
+	for spot in hotspots:
+		var gap := _hotspot_gap(at, spot)
+		if gap < nearest:
+			target = spot
+			nearest = gap
+	if target == null or not _flavour_only(target) or _on_keeper(at):
+		_clear_hover()
+		return
+	if target != _hover_target:
+		_clear_hover()
+		_hover_target = target
+		return
+	_hover_wait += delta
+	if _hover_wait < HOVER_DELAY:
+		return
+	var view := get_viewport_rect().size
+	if not _hover_tip.visible:
+		_hover_title.text = str(target["title"])
+		_hover_body.text = str(target["text"])
+		var width := minf(390.0, view.x - 16.0)
+		var title_size := _hover_title.get_theme_font_size("font_size")
+		var body_size := _hover_body.get_theme_font_size("font_size")
+		var title_height := _hover_title.get_theme_font("font").get_multiline_string_size(
+			_hover_title.text, HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, title_size).y
+		var body_height := _hover_body.get_theme_font("font").get_multiline_string_size(
+			_hover_body.text, HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, body_size).y
+		_hover_title.position = Vector2(10, 8)
+		_hover_title.size = Vector2(width - 20.0, title_height)
+		_hover_body.position = Vector2(10, 12 + title_height)
+		_hover_body.size = Vector2(width - 20.0, body_height)
+		_hover_tip.size = Vector2(width, 27 + title_height + body_height)
+		_hover_tip.show()
+	_hover_tip.position = (screen + Vector2(18, 22)).clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
 func _case_scene(lead: Dictionary) -> void:
@@ -609,6 +676,7 @@ func _process(delta: float) -> void:
 	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position, float(_look().get("size", 1.0)))
+	_tick_hover(delta, get_global_mouse_position(), get_viewport().get_mouse_position())
 	if compare != null and is_instance_valid(compare):
 		return      # the notebook is open on the two documents: the room waits
 	if talking:
@@ -699,8 +767,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var picked = null
 	var nearest := 50.0
 	for h in hotspots:
-		var stand := _px(h["stand"])
-		var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+		if _flavour_only(h):
+			continue
+		var gap := _hotspot_gap(at, h)
 		if gap < nearest:
 			nearest = gap
 			picked = h
@@ -745,6 +814,8 @@ func _nearest_spot():
 	var best = null
 	var d := INF
 	for h in hotspots:
+		if _flavour_only(h):
+			continue
 		var n := _frac_dist(player.position, _px(h["stand"]))
 		if h.get("kind", "") == "talk" and data.get("npc") != null:
 			# Standing by the keeper counts as well as standing on the spot (and takes a wider reach).
@@ -952,6 +1023,29 @@ func _build_ui(title_text: String) -> void:
 	box.add_child(hint)
 	dialogue.visible = false
 	ui.add_child(dialogue)
+	_build_hover_tip()
+
+
+func _build_hover_tip() -> void:
+	_hover_tip = Panel.new()
+	_hover_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("efe3c2")
+	paper.border_color = Color("6b4f2c")
+	paper.set_border_width_all(2)
+	paper.set_corner_radius_all(5)
+	paper.set_content_margin_all(10)
+	_hover_tip.add_theme_stylebox_override("panel", paper)
+	_hover_title = Label.new()
+	_hover_body = Label.new()
+	for label in [_hover_title, _hover_body]:
+		label.add_theme_color_override("font_color", Color("342613"))
+		label.add_theme_font_size_override("font_size", 23 if label == _hover_title else 21)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hover_tip.add_child(label)
+	_hover_tip.hide()
+	ui.add_child(_hover_tip)
 
 
 func _open_dialogue(title_text: String, body: String) -> void:
