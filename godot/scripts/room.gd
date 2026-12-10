@@ -779,22 +779,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_dialogue()
 		return
 	var at := get_global_mouse_position()
-	# Clicked on (or near) something to look at? Walk there and use it.
-	# Where two markers sit close together, the one nearest the click is the one you meant.
-	var picked = null
-	var nearest := 50.0
-	for h in hotspots:
-		if _flavour_only(h):
-			continue
-		var gap := _hotspot_gap(at, h)
-		if gap < nearest:
-			nearest = gap
-			picked = h
-	if _on_keeper(at):
-		# Clicked on the keeper: that means "talk to them", wherever the standing spot is.
-		for h in hotspots:
-			if h.get("kind", "") == "talk":
-				picked = h
+	var picked = _click_spot(at)
 	if picked != null:
 		_walk_to(_px(picked["stand"]), picked)
 		return
@@ -805,6 +790,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		goal = walkable[id]
 	_walk_to(goal, null)
+
+
+func _click_spot(at: Vector2):
+	# Deliberate markers outrank a character sprite that overlaps them.
+	var picked = null
+	var nearest := 50.0
+	for h in hotspots:
+		if _flavour_only(h):
+			continue
+		var gap := _hotspot_gap(at, h)
+		if gap < nearest:
+			nearest = gap
+			picked = h
+	if picked != null and _case_at(picked) != null:
+		return picked
+	if _on_keeper(at):
+		for h in hotspots:
+			if h.get("kind") == "talk":
+				return h
+	return picked
 
 
 func _walk_to(goal: Vector2, spot) -> void:
