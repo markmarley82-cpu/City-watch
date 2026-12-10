@@ -39,7 +39,7 @@ jobs below, and at 23:54 said to put every finished loose end into one build, al
 
 | What | Why |
 |---|---|
-| Stronger notebook wear (#312) | ChatGPT has not painted it yet |
+| Stronger notebook wear (#312) | Painted (#313) and checked: passes. Goes in with the next build |
 | The other notebook pages: Witnesses, Suspects, Timeline, Clippings, filed cases | Started and parked on branch feat/notebook-pages. Not finished or tested |
 | The florist (#301) and pet shop (#300) interiors | Painted by ChatGPT, not yet looked at. The lamplit versions need code |
 | ChatGPT's story critique (#302) | Words only. Its points are already in the story notes |
@@ -91,10 +91,10 @@ Claude never does art. If a job needs both, the art comes first.
 | 🔧 Claude | Buildings overlap and are layered wrongly (by the Engraver, the Outfitter, the Bookbinder) | Not started. ChatGPT's tool to list them is in the project but not used yet |
 | 🔧 Claude | Some "talk to" markers have nobody standing there | Partly. Witnesses now get the mark over their head, but I have not checked every case. If a figure is missing, drawing it is 🎨 ChatGPT's |
 | 🔧 Claude | The compact Music Shop | **Done, in this build** |
-| 🎨 ChatGPT | Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. 44 more to paint. 👤 **Waits on your verdict** on those three |
-| 🎨 ChatGPT | Shop interiors are too big for what is in them, too samey, too orange | Florist (#301) and pet shop (#300) reworked and waiting. Frozen: not looked at or put in |
-| 🎨 ChatGPT | Interiors do not match the outside of the building | Not started |
-| 🎨 then 🔧 | Fights "need a little something more" (from 3 December) | Not started. Needs deciding what "more" is first |
+| 🎨 ChatGPT | Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. **Started 10 December (#316):** ChatGPT lists the other 44 for Mark to confirm, then repaints ten at a time |
+| 🎨 ChatGPT | Shop interiors are too big for what is in them, too samey, too orange | **Started 10 December (#315):** six rooms of their own for the places nearest the start (Outfitter, Engraver, Bookbinder, Stationer, Apothecary, Gimlet's). Florist (#301) and pet shop (#300) are done and waiting for Claude to check |
+| 🎨 ChatGPT | Interiors do not match the outside of the building | **Started 10 December**, as part of #315: each room painted to match its outside |
+| 🎨 then 🔧 | Fights "need a little something more" (from 3 December) | **Started 10 December (#317):** ChatGPT paints three mock-up options for Mark to choose from. Nothing goes in the game until he picks |
 | 👤 Mark | Movement and layering still worry you | Waiting for you to play and tell me |
 | 👤 Mark | It is not quite the game you imagined | Open. Waiting for you to play one sitting straight through and say what you see |
 
