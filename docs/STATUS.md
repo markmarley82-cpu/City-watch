@@ -63,6 +63,50 @@ jobs below, and at 23:54 said to put every finished loose end into one build, al
 
 ---
 
+## Mark's play test, 10 December evening: notes collected, NOTHING started
+
+About half an hour: the opening, the chase, two street incidents, three shops. Further than ever before.
+Mark took screenshots in order. Who does what is Claude's first guess, to agree before any work.
+
+**Good**
+- The lantern icon shows on Windows.
+- The chase: "a good chase", long route, ducking down alleys.
+- The guard counter works. The domestic (rolling pin, tankard) is "a good touch". The cobbler's looks well; the smithy looks nice.
+- The whistle arrow led him to the purse snatching.
+
+**Opening case**
+- 🔧 Gold circle and arrow beside the carter with nobody there; the lookout only appears when you walk into it.
+- 🔧 The text says he was cornered in a dead-end yard; on the map it was not one.
+- 🔧 Nobby's "Street distraction": nothing says what it does. It said the lad was on the floor; he never went down.
+- 🔧 After the fight the lad vanishes (maybe behind a building) but "ask what he was doing" still works.
+- 🔧/story **The notice tells you its own clues** ("upside-down Watch stamp, no officer, no end time"). Mark: "I should have to discover that", as with the permit comparison.
+- 🔧 Two doors open straight onto the river by the Watch Outpost; the one you need is hidden. Red line leads to an empty spot (probably the notice).
+- 🔧 Screens crowded: big text, too many options, hard to tell what is going on.
+- 🔧/story Closing: the only way on was "close the case, man behind it not proved" or give up. It felt like it gave up on him.
+- 🔧 Back in Watch Square, Colon was not standing at his arrow; clicking the empty arrow made him talk and pay 3 merit.
+
+**Street incidents**
+- 🔧 Purse snatch: "he's gone" while still in plain sight, then he vanished.
+- 🔧 Push the cart: good, but over before he realised he had done it.
+- 🔧 Fight wording: "Shield bash" with no shield; "talk him into giving up" when fighting her.
+- Idea: throw a Dibbler sausage. Idea: siding with one party in a domestic (both were arrested).
+
+**Rooms**
+- 🔧 **Gold triangles everywhere, hard to click** (the keeper stands over them), and they mark things that do not matter. Mark's rule: no markers on ordinary things. Hover for a second or so and a small text box pops from the cursor's bottom right; move on and nothing shows. Gold markers only for what matters to the story, small clues included.
+- 🔧 Layering problems inside and outside (two cobbler's screenshots). The smithy door frame: no door, a black square missing from the wall behind.
+- 🔧 No way to leave a room by clicking: only E.
+- 🎨 Pet shop "looks terrible" (old room; the redo is with ChatGPT).
+- 🎨 Rooms should feel alive with their trade: the smith hammering, bellows pumping, fire roaring, a bit of smoke. All rooms, each with its own.
+- Lore: the cobbler should sell a cheap pair and a dear pair of boots (Vimes's Boots theory).
+
+**Controls and screens**
+- 🔧 **Right-click to walk, left-click to use.** He kept walking into buildings by accident.
+- 🔧 The notebook's Close button does not work.
+- 🔧 No title text on the main screen.
+- Windows "protected your PC" warning: harmless; a paid signing certificate is the only cure.
+
+**Asked about:** day and night duty shifts. There are none yet (see Ideas).
+
 ## THE BIG ONE: the story
 
 **Not built. The shape is drafted and waits for Mark to agree it.**
@@ -154,6 +198,8 @@ Claude never does art. If a job needs both, the art comes first.
 ---
 
 ## Ideas (just riffing: not agreed, not started, nobody is working on them)
+
+- **Day and night duty shifts** (Mark, 10 December). The game has a clock, day and night light and shops that shut, but no shifts. Not designed yet.
 
 - **Good cop, bad cop.** How you finish fights gives you a name in the city. Always knocking people out gets you
   known as a bit of an ass. It should change **how the city treats you**, not make fights easier: a feared
