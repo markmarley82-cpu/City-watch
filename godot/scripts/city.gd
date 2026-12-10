@@ -1243,7 +1243,7 @@ func _process(delta: float) -> void:
 		# Several things to do here: they are set out round you, each a few paces off. Walk to one.
 		if spot_choice.is_empty():
 			show_case_here()
-		prompt.text = "Choose:  press %s,  or walk to one,  or click it" % " ".join(range(1, here_actions.size() + 1).map(func(n): return str(n)))
+		prompt.text = ""
 		enter_button.visible = false
 		return
 	if not here_actions.is_empty() and (not _busy()):
@@ -1383,13 +1383,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var goal := to_cell(_mouse())
 		pending = null
-		# Click one of the things set out round you (its words or its ring) and you walk to it.
-		for tg in spot_choice.get("targets", []):
-			var m := _mouse()
-			if (tg["pos"] as Vector2).distance_to(m) < 46.0 or absf(m.x - tg["pos"].x) < 150.0 and m.y > tg["pos"].y - 120.0 and m.y < tg["pos"].y - 60.0:
-				walk_to(tg["pos"])
-				mouse_walking = false
-				return
 		if not hover.is_empty():
 			# Click a door or a person: walk over and go in, or talk.
 			pending = hover.duplicate()
@@ -1515,7 +1508,7 @@ func _update_hover() -> void:
 		# The people of the case in hand, and the spot the case points at, come before anything else:
 		# pointing at the clerk means the clerk, not the door behind him.
 		for id in case_figs:
-			if id == "prop-wagon" or not is_instance_valid(case_figs[id]):
+			if str(id).begins_with("prop-") or not is_instance_valid(case_figs[id]):
 				continue
 			var at: Vector2 = (case_figs[id] as Node2D).position
 			if (at + Vector2(0, -30)).distance_to(m) < 46.0:
@@ -2651,12 +2644,21 @@ func _update_assignment() -> void:
 		cell = _near_walkable(to_cell(runner.position))    # the mark and the red dashes follow him, wherever he ends up
 	else:
 		var label: String = first
-		for a in p["actions"]:
-			if bridge.stop_of(a[0]) == st or (st == "watch" and bridge.stop_of(a[0]) == "*"):
+		var at_hand: Array = bridge.actions_at(to_cell(player.position), 4.2).filter(func(a): return a[0] not in ["alarm", "stand-down"])
+		var here_too: Array = p["actions"].filter(func(a): return a[0] != "stand-down" and (bridge.stop_of(a[0]) == st or (st == "watch" and bridge.stop_of(a[0]) == "*")))
+		if at_hand.size() >= 2:
+			label = "Decide what to do"      # standing where there is a real choice: the plate does not pick one
+			var st2: String = bridge.stop_of(at_hand[0][0])
+			if bridge.STOP_NAMES.has(st2):
+				label += " — " + str(bridge.STOP_NAMES[st2])
+		elif here_too.size() >= 2 and here_too.all(func(a): return a[0] in ["clear", "observe", "reopen", "collector", "order", "arrest", "repay"]):
+			label = "Decide what to do"      # a real choice: the plate does not pick one for you
+		else:
+			for a in here_too:
 				label = a[1]
 				break
 		var where: String = bridge.STOP_NAMES[st]
-		task_label.text = "Next: " + label if label.to_lower().contains(where.to_lower()) else "Next: %s — %s" % [label, where]
+		task_label.text = "Next: " + label if (label.to_lower().contains(where.to_lower()) or label.contains(" — ")) else "Next: %s — %s" % [label, where]
 	marker.visible = true
 	marker.position = to_world(cell)
 	(marker.get_child(0) as Node2D).position.y = -86 + sin(Time.get_ticks_msec() / 250.0) * 6
@@ -3859,19 +3861,28 @@ func _case_witnesses(delta: float) -> void:
 	_case_props(c)
 	if c == null:
 		var off := _offer()
-		if not off.is_empty() and not witness_figs.has("__giver"):
-			var gc = _case_cell(off["place"])
-			var gsheet := "partner-carrot" if off["place"] == "carrot" else "sergeant-colon"
+		var gplace := ""
+		var gwho := ""
+		if not off.is_empty():
+			gplace = str(off["place"])
+			gwho = str(off["who"])
+		elif bridge != null and bridge.in_progress() and bridge.state().get("reopened", false):
+			gplace = "colon"       # the opening case's report: Colon is there to hear it
+			gwho = "Sergeant Colon"
+		if gplace != "" and not witness_figs.has("__giver"):
+			var gc = _case_cell(gplace)
+			var gsheet := "partner-carrot" if gplace == "carrot" else "sergeant-colon"
 			if gc != null and not (gsheet == "partner-carrot" and g.partner() == "carrot"):
 				var gf := _figure("res://assets/people/%s.webp" % gsheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
-				var gs: Vector2i = gc
-				for o2 in [Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 0), Vector2i(0, -1)]:
-					if walkable.has(gc + o2):
-						gs = gc + o2
-						break
-				gf.position = to_world(gs)
-				gf.set_meta("who", off["who"])
+				# He stands right under his gold arrow (he used to stand a pace off it, often behind a
+				# building, so the arrow pointed at nobody: play test, 10 December).
+				gf.position = to_world(gc)
+				gf.set_meta("who", gwho)
 				witness_figs["__giver"] = gf
+		elif gplace == "" and witness_figs.has("__giver"):
+			if is_instance_valid(witness_figs["__giver"]):
+				witness_figs["__giver"].queue_free()
+			witness_figs.erase("__giver")
 		return
 	_case_finale(c)
 	var who := {}
@@ -4317,36 +4328,51 @@ var spot_choice := {}      # things to do here, laid out in the street: walk up 
 
 
 func _bridge_choice(acts: Array) -> void:
-	## More than one thing to do here: each gets its own spot a few paces off, with a few words over it.
+	## A real decision: one small box near the bottom of the screen, numbered, with nothing floating over the
+	## street (Mark's play test, 10 December: the words over the cobbles were hard to read and crowded the view).
 	_end_spot_choice()
-	var here := _near_walkable(to_cell(player.position))
-	var used := {here: true}
+	var box := PanelContainer.new()
+	box.name = "choice-box"
+	box.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").bubble_style())
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "What will you do?"
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color("6b5434"))
+	col.add_child(head)
 	var targets: Array = []
-	var rings: Array = [Vector2i(3, -1), Vector2i(-3, 1), Vector2i(2, 3), Vector2i(-2, -3), Vector2i(4, 2)]
 	for i in acts.size():
-		var cell: Vector2i = here
-		for k in rings.size():
-			var c2: Vector2i = _near_walkable(here + rings[(i + k) % rings.size()], 2)
-			if walkable.has(c2) and not used.has(c2) and Vector2(c2 - here).length() >= 2.0:
-				cell = c2
-				break
-		used[cell] = true
-		var tag := _world_tag(to_world(cell), "%d  ·  %s" % [i + 1, str(acts[i][1])], 22)
-		incident_tags.erase(tag)
-		var ring := _ring(30.0, Color(1.0, 0.86, 0.45, 0.6))
-		ring.position = to_world(cell)
-		ring.z_index = -38
-		add_child(ring)
-		targets.append({"pos": to_world(cell), "id": str(acts[i][0]), "tag": tag, "ring": ring})
-	spot_choice = {"targets": targets, "at": player.position}
+		var b := Button.new()
+		b.text = "%d   %s" % [i + 1, str(acts[i][1])]
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_size_override("font_size", 22)
+		for key in ["font_color", "font_focus_color"]:
+			b.add_theme_color_override(key, Color("3a2a16"))
+		b.add_theme_color_override("font_hover_color", Color("8a3a12"))
+		b.add_theme_color_override("font_pressed_color", Color("8a3a12"))
+		var id := str(acts[i][0])
+		b.pressed.connect(func():
+			_end_spot_choice()
+			_case_act(id))
+		col.add_child(b)
+		targets.append({"id": id})
+	ui.get_child(0).add_child(box)
+	box.reset_size()
+	var view := get_viewport_rect().size
+	box.position = Vector2((view.x - box.size.x) / 2.0, view.y - box.size.y - 150.0)
+	spot_choice = {"targets": targets, "at": player.position, "box": box}
 
 
 func _end_spot_choice() -> void:
-	for tg in spot_choice.get("targets", []):
-		if is_instance_valid(tg["tag"]):
-			tg["tag"].queue_free()
-		if tg.has("ring") and is_instance_valid(tg["ring"]):
-			tg["ring"].queue_free()
+	var box = spot_choice.get("box")
+	if box != null and is_instance_valid(box):
+		box.queue_free()
 	spot_choice = {}
 
 
@@ -4362,16 +4388,6 @@ func _tick_spot_choice(delta: float) -> void:
 			_end_spot_choice()
 			_case_act(pick)
 			return
-	for tg in spot_choice["targets"]:
-		if (tg["pos"] as Vector2).distance_to(player.position) < 40.0:
-			tg["dwell"] = 0.0 if moving else float(tg.get("dwell", 0.0)) + minf(delta, 0.1)
-			if float(tg["dwell"]) > 0.3:
-				var id: String = tg["id"]
-				_end_spot_choice()
-				_case_act(id)
-				return
-		else:
-			tg["dwell"] = 0.0
 	# Wander off and the offer is withdrawn; come back and it is made again.
 	if player.position.distance_to(spot_choice["at"]) > 420.0:
 		_end_spot_choice()
@@ -4386,6 +4402,9 @@ func _case_act(id: String) -> void:
 			panel.visible = false
 		fight_requested.emit(r["fight"])
 		return
+	if id == "paid" and runner != null:
+		runner.queue_free()      # questioned and sent on his way
+		runner = null
 	if id == "chase":
 		if panel != null:
 			panel.visible = false
@@ -4448,14 +4467,18 @@ func _make_lookout(at: Vector2) -> void:
 func _restore_lookout() -> void:
 	## Back on the streets after the chase began (a door, or a saved game): the lad is where he stopped,
 	## or in the yard if he was still running, and that is where he can be collared.
+	## Before the chase he is standing by the bridge rail, watching the carts, so the carter's "that lad by the
+	## rail!" points at somebody. After the fight he stays where you caught him until you have asked him why.
 	if runner != null or bridge == null or not bridge.in_progress():
 		return
 	var st = _game().state.get("bridge", {})
-	if str(st.get("stage", "")) != "cornered":
+	var stage := str(st.get("stage", ""))
+	var standing := stage in ["robbery", "chase"]
+	if not (standing or stage == "cornered" or (stage == "fought" and st.get("lookout") != "escaped")):
 		return
-	var cell: Vector2i = bridge.STOPS["alley"]
+	var cell: Vector2i = bridge.STOPS["bridge"] + Vector2i(-2, -1) if standing else bridge.STOPS["alley"]
 	var saved = st.get("lookout_at")
-	if saved is Array and saved.size() == 2:
+	if not standing and saved is Array and saved.size() == 2:
 		cell = Vector2i(int(saved[0]), int(saved[1]))
 	cell = _near_walkable(cell)
 	_make_lookout(to_world(cell))
@@ -4467,7 +4490,9 @@ func _restore_lookout() -> void:
 
 func _start_chase() -> void:
 	## The lookout bolts from the bridge to a dead-end yard; follow him.
-	_make_lookout(to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1)))
+	if runner == null:
+		_make_lookout(to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1)))
+	(runner.get_child(0) as AnimatedSprite2D).play("walk")
 	_game().state["bridge"].erase("lookout_at")
 	# He does not make straight for the yard (that was over in two seconds): he leads you round the houses.
 	runner_route = []
@@ -4628,6 +4653,18 @@ func _case_people(delta: float) -> void:
 			if is_instance_valid(case_figs[id]):
 				case_figs[id].queue_free()
 			case_figs.erase(id)
+	# The closure notice is pinned up on the bridge until it comes down, so there is something to look at
+	# where the gold arrow points (play test, 10 December: the red line led to an empty spot).
+	var bst = _game().state.get("bridge")
+	var notice_up: bool = bst != null and str(bst.get("status", "")) == "active" and not bst.get("reopened", false)
+	if notice_up and not case_figs.has("prop-notice"):
+		var nb := _prop("evidence", 2, 0.34)
+		nb.position = to_world(_near_walkable(bridge.STOPS["bridge"])) + Vector2(-6, 2)
+		case_figs["prop-notice"] = nb
+	elif not notice_up and case_figs.has("prop-notice"):
+		if is_instance_valid(case_figs["prop-notice"]):
+			case_figs["prop-notice"].queue_free()
+		case_figs.erase("prop-notice")
 	# The carter's cart stands by him for as long as he does (art-review/opening-props-v1).
 	if case_figs.has("carter") and not case_figs.has("prop-wagon") and ResourceLoader.exists("res://assets/props/robbed-cart.webp"):
 		var cart := Node2D.new()
@@ -6255,8 +6292,8 @@ func after_fight(kind: String, result: String) -> void:
 		return
 	if kind in ["lookout", "hobb"]:
 		var r: Dictionary = bridge.fight_over(kind, result)
-		if kind == "lookout" and runner != null:
-			runner.queue_free()
+		if kind == "lookout" and runner != null and result != "won":
+			runner.queue_free()      # he got away; caught, he stays put until you have asked him about the bridge
 			runner = null
 		_case_result(r)
 		return

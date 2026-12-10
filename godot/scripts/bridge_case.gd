@@ -12,14 +12,16 @@ const TRADER := "Mr Hobb"
 const CARTER_STATEMENT := "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
 const LEADS := {
 	"lookout": "The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.",
-	"notice": "The notice carries an upside-down Watch stamp. It diverts carts but names no officer or end time.",
+	"notice": "You copied the closure notice into your notebook, line for line. It looks official enough at a glance. Nobody at the Watch House remembers sending it.",
 	"tally": "The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted.",
 	"collector": "You saw the collector take money for directions. The payer’s identity was not visible.",
 	"order": "When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.",
 }
 
 ## Where each step happens on the streets (cells, from dist/cases/bridge-closure.mjs STOPS).
-const STOPS := {"watch": Vector2i(121, 134), "bridge": Vector2i(133, 163), "clerk": Vector2i(125, 164),
+## The dispatch clerk stands a few paces west of the Watch Outpost's door, not on it: on the door, his
+## spot and "Enter Watch Outpost" fought over the same step (play test, 10 December).
+const STOPS := {"watch": Vector2i(121, 134), "bridge": Vector2i(133, 163), "clerk": Vector2i(121, 164),
 	"alley": Vector2i(121, 158), "copy": Vector2i(107, 162)}
 ## The way the lookout runs: west along Lower Broad Way past the dispatch clerk, up through a yard,
 ## round the block to the north, back east along the lane behind, and into the yard with no way out
@@ -30,7 +32,7 @@ const CHASE_VIA := [Vector2i(130, 160), Vector2i(125, 161), Vector2i(125, 163), 
 var chasing := false    # he is still running: nobody can be collared until he is cornered
 var lookout_at = null   # where he stopped, if you cut him off before the yard (a cell)
 const STOP_NAMES := {"watch": "Watch Square", "bridge": "Brass Bridge", "clerk": "the dispatch clerk on Lower Broad Way",
-	"alley": "the yard where the lookout ran", "copy": "Contract Bridge approach"}
+	"alley": "where the lookout ran", "copy": "Contract Bridge approach"}
 const ACTION_STOP := {"alarm": "", "carter": "bridge", "chase": "bridge", "collar": "alley", "paid": "",
 	"notice": "bridge", "tally": "clerk", "clear": "bridge", "observe": "bridge", "collector": "bridge", "order": "bridge",
 	"reopen": "bridge", "confront": "bridge", "arrest": "bridge", "repay": "bridge",
@@ -102,7 +104,7 @@ func page() -> Dictionary:
 				out["text"] = "“That lad by the rail! He was watching every cart, then he had my purse!” The lad in the flat cap bolts west into the yards."
 				out["actions"] = [["chase", "After him!"]]
 			"cornered", "collar":
-				out["text"] = "You chase him off the bridge, past the fish stalls, over a stack of barrels and into a yard with no way out. Nobby arrives some time later, out of breath. The lad turns, fists up. “Come on then, copper!”"
+				out["text"] = "You chase him off the bridge, past the fish stalls and round the houses until he has nowhere left to go. Nobby arrives some time later, out of breath. The lad turns, fists up. “Come on then, copper!”"
 				out["actions"] = [["collar", "Collar the lookout (fight)"]]
 			"fought":
 				out["text"] = "He slipped away, but something fell from his pocket." if c["lookout"] == "escaped" else "The lad is caught. Ask him what he was really doing on the bridge."
@@ -148,11 +150,12 @@ func _actions() -> Array:
 		a.append(["repay", "Make him pay back every carter he turned away"])
 	if c["reopened"] and c["confront"] != "faced":
 		if c["confront"] == null:
-			a.append(["file-relief", "Close the case now: bridge reopened, collection witnessed, the man behind it NOT proved" if _has("collector") else "Close the case now: bridge reopened, the man behind it NOT proved"])
+			a.append(["file-relief", "Report to Colon: the bridge is open"])
 		if _proof() and c["confront"] != null:
 			var label: String = {"arrested": "Close the case: the arrest, the signed order and the tally", "escaped": "Close the case: the signed order and the tally; Hobb fled"}.get(c["confront"], "Close the case: the repayment, the signed order and the tally")
 			a.append(["file-proved", label])
-	a.append(["stand-down", "Give up the case"])
+	if not c["reopened"]:
+		a.append(["stand-down", "Give up the case"])    # not offered beside the report, where it read as the only way on
 	return a
 
 
@@ -162,9 +165,10 @@ func _filed_line() -> String:
 		return {"arrested": "Filed: " + TRADER + " arrested for posing as the Watch, proved by the signed order and the tally.",
 			"repaid": "Filed: " + TRADER + " repaid the carters he turned away, proved by the signed order and the tally.",
 			"escaped": "Filed: " + TRADER + " fled, but the signed order and the tally prove he ran the diversion. A warrant is out."}.get(c["confront"], "Filed.")
+	# A real win, said as one: the bridge is open. Who set it up is still an open question, kept in the notebook.
 	if c.get("outcome", "") == "collector-observed":
-		return "Filed: the passage reopened and the collection was witnessed. The organiser was not proved."
-	return "Filed: the passage reopened. The organiser was not proved."
+		return "Brass Bridge is open and the drivers are through. You saw the money change hands, but we haven't got enough to name who set it up. Keep it in your notebook."
+	return "Brass Bridge is open and the drivers are through. We haven't got enough to name who set it up. Keep it in your notebook."
 
 
 # ---------------------------------------------------------------- moving the case on
@@ -182,7 +186,7 @@ func act(id: String) -> Dictionary:
 			r["text"] = CARTER_STATEMENT
 		"chase":
 			c["stage"] = "cornered"
-			r["text"] = "You chase him off the bridge and into a yard with no way out."
+			r["text"] = "He's off! After him."
 		"collar":
 			c["stage"] = "collar"
 			r["fight"] = "lookout"
