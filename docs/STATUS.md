@@ -1,43 +1,39 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 9 December 2026, 23:30.
+One page, kept up to date by Claude. Last updated: 10 December 2026, 00:10.
 
-**The game right now:** build #111. **Unchanged today.** Nothing below is in it until Mark says "merge".
+**The game right now:** the consolidated build, everything finished on 9 December in one download.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
 
-# ⛔ The freeze is still on, with four jobs Mark has cleared
+# ⛔ The freeze is still on, for everything not listed here
 
-**Mark, 8 December, 23:30:** everything stops until the story is resolved. That still stands for everything
-not named here. On 9 December Mark said "go" to these, one at a time, and nothing else:
-
-1. The three fixes: the chase, the whistle, and the mouth of the Shades.
-2. The notebook as an investigation tool, starting with one scene: Cheery's permit comparison (job #305).
-3. Notebook bookmarks and rank wear (job #309).
+**Mark, 8 December, 23:30:** everything stops until the story is resolved. On 9 December Mark cleared the
+jobs below, and at 23:54 said to put every finished loose end into one build, all approved.
 
 **Rule one: lore is king.** It sticks to the spirit of Sir Terry Pratchett.
 
 ---
 
-## Finished and waiting for Mark to say "merge"
+## In this build (new on 9 December)
 
-Each is on its own branch, tested on Linux, and **not in the download**. Merging builds a new download.
+| What | Where it came from |
+|---|---|
+| **The chase.** The lad runs round the block, about 82 squares, not 11. Walk after him and it takes about 11 seconds; run and cut the corner and you head him off. The red dashes follow him. | #303 |
+| **The whistle.** A big red arrow at the edge of the screen points to the trouble, and the red dashes lead there. | #304 |
+| **Cheery's permit comparison.** In The Forged Permit, set the collected permit beside Cheery's reference. Every row can be picked; a wrong pick shows nothing; the wrong number, once found, is ringed and kept with the case, even after filing. | #308, art #307 |
+| **Notebook bookmarks.** The seven tabs are bookmarks tucked into the top of the pages; the one in use stands prouder. | #310 |
+| **Notebook wear by rank.** Wired, with ChatGPT's first wear art. It is too faint to notice; a stronger pass is asked for in #312. | #310, art #311 |
+| **Behind buildings.** When a building hides you, a wider window opens through it (and through the buildings beside it) so you can see the street you are in. The red dashes show faintly over rooftops, so the way never seems to stop at a wall. First pass, aimed at the mouth of the Shades. | branch fix/shades-hidden-streets |
+| **The compact Music Shop.** ChatGPT's smaller room, with the four things to look at re-ordered to match. | art #299 |
 
-| Pull request | What it does | Tests |
-|---|---|---|
-| [#303](https://github.com/markmarley82-cpu/City-watch/pull/303) | **The chase.** The lad ran 11 squares and it was over in 1.9 seconds. Now he runs round the block, about 82 squares. Walk and it takes about 11 seconds; run and cut the corner and you head him off in about 7. The red dashes follow him. | 0 fails |
-| [#304](https://github.com/markmarley82-cpu/City-watch/pull/304) | **The whistle.** A big red arrow at the edge of the screen points to the trouble, and the red dashes lead there. Before, the only sign was a tiny triangle half under a plate. | 0 fails |
-| [#308](https://github.com/markmarley82-cpu/City-watch/pull/308) | **Cheery's permit comparison.** In The Forged Permit, set the collected permit beside Cheery's reference in the notebook. Every row can be picked; a wrong pick shows nothing; find the wrong number and it is ringed and kept with the case, even after filing. Includes ChatGPT's permit art (#307). | 17 checks, 0 fails |
-| [#310](https://github.com/markmarley82-cpu/City-watch/pull/310) | **Notebook bookmarks and rank wear.** The seven tabs are bookmarks tucked into the top of the pages; the one in use stands prouder. The book's wear by rank is wired and waits for the art. Sits on top of #308. | 0 fails at 720p and 1080p |
+## Not in this build, on purpose
 
-**Merge order if you want all of it:** 303, 304, then 308, then 310.
-
-## In hand
-
-| Who | What | Where it stands |
-|---|---|---|
-| 🎨 ChatGPT | Three rank-wear pictures for the notebook (job #309) | File names and measurements are on the job. Not delivered yet |
-| 🔧 Claude | The mouth of the Shades: people and paths hidden behind buildings | Next. ChatGPT's check says the ground is walkable and the path is just hidden, so it is draw order, not the ground |
-| 🔧 Claude | One shop, outside against inside: is it wired wrong or painted wrong | After the Shades |
+| What | Why |
+|---|---|
+| Stronger notebook wear (#312) | ChatGPT has not painted it yet |
+| The other notebook pages: Witnesses, Suspects, Timeline, Clippings, filed cases | Started and parked on branch feat/notebook-pages. Not finished or tested |
+| The florist (#301) and pet shop (#300) interiors | Painted by ChatGPT, not yet looked at. The lamplit versions need code |
+| ChatGPT's story critique (#302) | Words only. Its points are already in the story notes |
 
 ## What the notebook check found (job #305), still to do
 
@@ -80,12 +76,12 @@ Claude never does art. If a job needs both, the art comes first.
 
 | Who | What you said | Where it stands |
 |---|---|---|
-| 🔧 Claude | The chase after the lookout is far too short | **Fixed, waiting to be merged** (#303) |
-| 🔧 Claude | A whistle sounds and nothing shows where it came from | **Fixed, waiting to be merged** (#304) |
-| 🔧 Claude | The Shades and the outer streets look walled off by ordinary houses | Next. Cleared by Mark. The ground can be walked; the way in is hidden behind buildings |
+| 🔧 Claude | The chase after the lookout is far too short | **Done, in this build** |
+| 🔧 Claude | A whistle sounds and nothing shows where it came from | **Done, in this build** |
+| 🔧 Claude | The Shades and the outer streets look walled off by ordinary houses | **First pass in this build.** The ground was always walkable; the way in was hidden behind buildings. Now you can see through, and the dashes show over roofs. Tell me if it still looks shut |
 | 🔧 Claude | Buildings overlap and are layered wrongly (by the Engraver, the Outfitter, the Bookbinder) | Not started. ChatGPT's tool to list them is in the project but not used yet |
 | 🔧 Claude | Some "talk to" markers have nobody standing there | Partly. Witnesses now get the mark over their head, but I have not checked every case. If a figure is missing, drawing it is 🎨 ChatGPT's |
-| 🔧 Claude | The compact Music Shop | Art is in. The room is rebuilt on my side but **not in the game**. Waiting on your go |
+| 🔧 Claude | The compact Music Shop | **Done, in this build** |
 | 🎨 ChatGPT | Some old houses look low-resolution and a different style | 3 repainted as a trial, in the game. 44 more to paint. 👤 **Waits on your verdict** on those three |
 | 🎨 ChatGPT | Shop interiors are too big for what is in them, too samey, too orange | Florist (#301) and pet shop (#300) reworked and waiting. Frozen: not looked at or put in |
 | 🎨 ChatGPT | Interiors do not match the outside of the building | Not started |
@@ -161,9 +157,9 @@ Claude never does art. If a job needs both, the art comes first.
 
 ## What Mark needs to do
 
-- Say **"merge"** when you want the four finished jobs in a new download. Claude then checks the built game.
-- Say **"next"** for the Shades.
-- Read the story shape in the story notes when you feel like it, and say what is right and wrong with it.
+- Download the build above and play the opening: the oath, Brass Bridge, the chase. Then try the mouth of the Shades.
+- If you get to The Forged Permit: record the seal in the Guild Archives and try the comparison.
+- Say what is right and wrong. Claude collects the notes and starts nothing until you say go.
 
 ## How we work
 
