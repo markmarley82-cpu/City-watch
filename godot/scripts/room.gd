@@ -130,7 +130,7 @@ func build(room: Dictionary) -> void:
 			if room.has("npc") and room["npc"].has("position") and (not room["npc"].get("optional", false) or ResourceLoader.exists(str(room["npc"]["image"]))):
 				_front_body(1, _px(room["npc"]["position"]), float(room["npc"].get("relativeHeight", 1.0)))
 		add_child(front)
-	_add_hotspots(room["hotspots"])
+	_add_hotspots(_cobbler_writeups(room["hotspots"]))
 	_build_grid()
 
 	camera = Camera2D.new()
@@ -306,6 +306,18 @@ func _add_foregrounds(list: Array) -> void:
 		p.visible = false
 		add_child(p)
 		foregrounds.append({"poly": p, "base": base})
+
+
+func _cobbler_writeups(list: Array) -> Array:
+	if str(data.get("id")) not in ["street-cobbler", "lm-shop-cobbler"]:
+		return list
+	var copy := list.duplicate(true)
+	for h in copy:
+		if str(h["title"]) in ["The wall of boots", "Shelves of boots"]:
+			h["text"] = "Thin soles beside thick stitched boots. The cheap pair is already curling at the heel."
+		elif h["kind"] == "talk":
+			h["text"] = "Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter."
+	return copy
 
 
 func _add_hotspots(list: Array) -> void:
