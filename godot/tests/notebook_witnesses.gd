@@ -61,7 +61,7 @@ func _run() -> void:
 	await process_frame
 	_check(_visible_text(book.right).contains(driver["text"]), "right page shows the real statement")
 	_check(_visible_text(book.right).contains(driver["place"]), "right page shows meeting location")
-	_check(game.submit(c, c["file"]["findings"][1])["ok"], "playable filing result")
+	_check(game.submit(c, (c["file"]["findings"] as Array).filter(func(f): return f["id"] == "full")[0])["ok"], "playable filing result")
 	game.load_game()
 	_check(game.active() == null and game.state["completed"][c["id"]]["witnesses"] == records, "filing and reload preserve the statement")
 

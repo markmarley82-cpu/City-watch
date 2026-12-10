@@ -75,7 +75,7 @@ func start() -> void:
 
 
 func _has(id: String) -> bool:
-	return state()["evidence"].has(id)
+	return (state().get("evidence", []) as Array).has(id)
 
 
 func _proof() -> bool:
