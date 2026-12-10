@@ -1088,7 +1088,7 @@ func _process(delta: float) -> void:
 		if mouse_walking and (not _busy()):
 			# Hold the mouse button down and you keep walking towards the pointer.
 			hold_timer -= delta
-			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 				mouse_walking = false
 			elif hold_timer <= 0.0 and pending == null and _mouse().distance_to(player.position) > 40.0:
 				hold_timer = 0.18
@@ -1264,7 +1264,7 @@ func _process(delta: float) -> void:
 		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
 		enter_button.text = "Talk"
 	else:
-		prompt.text = "%s %s %s %s or click to walk   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("leave")]
+		prompt.text = "%s %s %s %s or right-click to walk   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("leave")]
 	enter_button.visible = (near_door != null and _is_open(near_door)) or (near_door == null and near_person != null)
 	if _busy():
 		enter_button.visible = false
@@ -1375,11 +1375,27 @@ func _enter() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Left-click uses things (doors, people, the case); right-click walks. Clicking bare paving
+	# with the left button does nothing, so a near miss never sends you off down the street.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if talking() or _busy():
+			return
+		pending = null
+		walk_to(_mouse())
+		beyond = null
+		var far2 = Districts.spot_anywhere(to_cell(_mouse()), 3)
+		if far2 != null and not _same_piece(_near_walkable(to_cell(player.position)), far2):
+			beyond = _mouse()
+		mouse_walking = true
+		hold_timer = 0.25
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if talking():
 			_next_talk()
 			return
 		if _busy():
+			return
+		if hover.is_empty():
 			return
 		var goal := to_cell(_mouse())
 		pending = null

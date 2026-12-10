@@ -31,7 +31,7 @@ func _initialize() -> void:
 			else:
 				var here: Vector2i = c.to_cell(c.player.position)
 				var click := InputEventMouseButton.new()
-				click.button_index = MOUSE_BUTTON_LEFT
+				click.button_index = MOUSE_BUTTON_RIGHT
 				click.pressed = true
 				c.fake_mouse = c.to_world(Vector2i(136, mini(here.y + 9, 200)))
 				click.position = c.get_viewport().get_canvas_transform() * c.fake_mouse
