@@ -778,10 +778,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if talking:
 		_close_dialogue()
 		return
-	var at := get_global_mouse_position()
+	var at: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var picked = _click_spot(at)
 	if picked != null:
 		_walk_to(_px(picked["stand"]), picked)
+		return
+	if _on_exit_door(at):
+		_walk_to(_px(data["entry"]), {"kind": "exit", "title": "Leave", "radius": EXIT_RADIUS})
 		return
 	var goal := at
 	if not can_stand(goal):
@@ -790,6 +793,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		goal = walkable[id]
 	_walk_to(goal, null)
+
+
+func _on_exit_door(at: Vector2) -> bool:
+	# The two photographed thresholds have measured apertures on their paintings.
+	match str(data.get("id", "")):
+		"street-cobbler":
+			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
+				Vector2(1120, 501), Vector2(1194, 459), Vector2(1194, 702), Vector2(1120, 743)]))
+		"street-smithy":
+			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
+				Vector2(1146, 464), Vector2(1216, 428), Vector2(1216, 675), Vector2(1146, 717)]))
+	# For other rooms, the authored entry is the threshold foot point.
+	var sill := _px(data["entry"])
+	var hit_box := Rect2(sill - Vector2(human_height * 0.24, human_height * 1.05),
+		Vector2(human_height * 0.48, human_height * 1.12))
+	return hit_box.has_point(at)
 
 
 func _click_spot(at: Vector2):
