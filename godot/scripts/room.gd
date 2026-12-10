@@ -13,6 +13,16 @@ const MARGIN := 0.008
 const EXIT_RADIUS := 0.05
 const CELL := 192
 const FOOT := Vector2(96, 184)
+# Measurements on the original 1536×1024 playtest paintings. The closed leaf sits
+# behind both people and the painted frame; the actor stops before the threshold.
+const CLOSED_DOORS := {
+	"street-cobbler": {"asset": "cobbler", "stand": Vector2(986, 785),
+		"jamb": [[1097, 485], [1121, 499], [1121, 745], [1100, 762]]},
+	"street-smithy": {"asset": "smithy", "stand": Vector2(1064, 690),
+		"jamb": [[1116, 453], [1146, 463], [1146, 714], [1116, 730]]},
+}
+var _closed_door_data: Dictionary = {}
+var _closed_door: Sprite2D
 
 var data: Dictionary
 var floor_poly := PackedVector2Array()
@@ -80,6 +90,7 @@ func build(room: Dictionary) -> void:
 	bg.texture = painting
 	bg.centered = false
 	add_child(bg)
+	_add_closed_door()
 
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
@@ -89,7 +100,12 @@ func build(room: Dictionary) -> void:
 		_add_npc(room["npc"])
 	_add_patrons(room.get("patrons", []))
 	_add_player(_px(room["entry"]))
-	_add_foregrounds(room.get("foreground", []))
+	var foreground: Array = room.get("foreground", [])
+	if not _closed_door_data.is_empty() and not foreground.is_empty():
+		foreground = foreground.duplicate()
+		var jamb: Array = _closed_door_data["jamb"]
+		foreground[0] = {"mask": jamb, "base": [jamb[2], jamb[3]]}
+	_add_foregrounds(foreground)
 	for layer in room.get("layers", []):
 		# A counter or bar on a sheet of its own: it sorts with the people, so whoever is behind it
 		# stands behind it and whoever is in front stands in front.
@@ -124,6 +140,25 @@ func build(room: Dictionary) -> void:
 	get_viewport().size_changed.connect(_fit_camera)
 
 	_build_ui(room["name"])
+
+
+func _add_closed_door() -> void:
+	if not is_equal_approx(W, 1536.0) or not is_equal_approx(H, 1024.0):
+		return
+	_closed_door_data = CLOSED_DOORS.get(str(data.get("id", "")), {})
+	if _closed_door_data.is_empty():
+		return
+	var stand: Vector2 = _closed_door_data["stand"]
+	# This room's instance uses the corrected point for arrival, keyboard exit and click routing.
+	if can_stand(stand):
+		data["entry"] = [stand.x / W, stand.y / H]
+	var asset := "res://assets/rooms/fx/%s-door-closed.webp" % _closed_door_data["asset"]
+	if not ResourceLoader.exists(asset):
+		return
+	_closed_door = Sprite2D.new()
+	_closed_door.texture = load(asset)
+	_closed_door.centered = false
+	add_child(_closed_door)
 
 
 func _fit_camera() -> void:
@@ -538,6 +573,8 @@ func _front_body(slot: int, feet: Vector2, tall := 1.0) -> void:
 
 
 func _inside(q: Vector2) -> bool:
+	if not _closed_door_data.is_empty() and _on_exit_door(Vector2(q.x * W, q.y * H)):
+		return false
 	if walk_mask != null:
 		var x := int(q.x * walk_mask.get_width())
 		var y := int(q.y * walk_mask.get_height())
