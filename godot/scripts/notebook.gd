@@ -411,35 +411,89 @@ func _suspects() -> void:
 
 func _witnesses() -> void:
 	_head(left, "Witnesses")
-	var any := false
+	var cases: Array[Dictionary] = []
 	if _bridge_live():
-		var b = bridge.state()
-		if not (str(b.get("status", "")) == "prologue" and str(b.get("stage", "")) in ["alarm", "robbery"]):
-			_line(left, "The carter", 25)
-			_line(left, "Robbed on Brass Bridge. Saw the lad by the rail watching the carts.", 23, SOFT)
-			any = true
-		if (b.get("evidence", []) as Array).has("tally"):
-			_line(left, "The dispatch clerk", 25)
-			_line(left, "Counts the carts on Lower Broad Way. Keeps the tally.", 23, SOFT)
-			any = true
+		cases.append({"title": BridgeCase.TITLE, "entries": bridge.witness_statements(), "filed": false})
 	if game.active_case() != null:
 		var c: Dictionary = game.active_case()
-		var a: Dictionary = game.active()
-		var seen := {}
-		for s in c["scenes"]:
-			var who := str(s.get("speaker", ""))
-			if who == "" or not (a["done"] as Array).has(s["id"]):
-				continue
-			if not seen.has(who):
-				seen[who] = []
-			seen[who].append(str(s.get("title", s.get("label", ""))))
-		for who in seen:
-			_line(left, who, 25)
-			_line(left, "Spoke to you: " + ", ".join(seen[who]) + ".", 23, SOFT)
-			any = true
-	if not any:
-		_line(left, "Nobody yet. People you question on a case are listed here.", 24, SOFT)
-	right_scroll.visible = false
+		cases.append({"title": c["title"], "entries": game.witness_statements(c, game.active()), "filed": false})
+	if cases.is_empty():
+		cases.append({"title": "No case in hand", "entries": [], "filed": false})
+	var filed: Array[Dictionary] = []
+	if bridge != null and bridge.started() and not bridge.in_progress():
+		filed.append({"title": BridgeCase.TITLE, "entries": bridge.witness_statements(), "filed": true,
+			"at": bridge.state().get("filedAt", 0)})
+	for record in game.state["completed"].values():
+		filed.append({"title": record["title"], "entries": record.get("witnesses", []), "filed": true,
+			"at": record.get("at", 0)})
+	filed.sort_custom(func(a, b): return float(a["at"]) > float(b["at"]))
+	cases.append_array(filed)
+
+	var picker := OptionButton.new()
+	picker.name = "witness-case"
+	picker.fit_to_longest_item = false
+	picker.clip_text = true
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for record in cases:
+		var label := ("Filed: " if record["filed"] else "") + str(record["title"])
+		picker.add_item(label)
+		picker.get_popup().set_item_tooltip(picker.item_count - 1, label)
+	picker.tooltip_text = picker.get_item_text(0)
+	left.add_child(picker)
+	var people := VBoxContainer.new()
+	people.name = "witness-list"
+	people.add_theme_constant_override("separation", 8)
+	left.add_child(people)
+	picker.item_selected.connect(func(i):
+		picker.tooltip_text = picker.get_item_text(i)
+		_show_witnesses(people, cases[i]))
+	_show_witnesses(people, cases[0])
+
+
+func _show_witnesses(people: VBoxContainer, record: Dictionary) -> void:
+	for child in people.get_children():
+		people.remove_child(child)
+		child.queue_free()
+	var groups := {}
+	for entry in record["entries"]:
+		var who: String = entry["speaker"]
+		if not groups.has(who):
+			groups[who] = []
+		groups[who].append(entry)
+	if groups.is_empty():
+		_line(people, "No statements were saved for this case." if record["filed"] else "Nobody questioned yet.", 24, SOFT)
+		_show_witness_statement("Witness statements", [])
+		return
+	for who in groups:
+		var button := Button.new()
+		button.text = who
+		button.flat = true
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.add_theme_font_size_override("font_size", 25)
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			button.add_theme_color_override(key, CLUE)
+		button.pressed.connect(_show_witness_statement.bind(who, groups[who]))
+		people.add_child(button)
+	var first: String = groups.keys()[0]
+	_show_witness_statement(first, groups[first])
+
+
+func _show_witness_statement(who: String, entries: Array) -> void:
+	for child in right.get_children():
+		right.remove_child(child)
+		child.queue_free()
+	right_scroll.scroll_vertical = 0
+	_head(right, who)
+	if entries.is_empty():
+		_line(right, "Choose a case and a witness to read their statement here.", 24, SOFT)
+	for entry in entries:
+		_line(right, str(entry["place"]), 23, SOFT)
+		_line(right, str(entry["text"]))
+		if not str(entry.get("follow_up", "")).is_empty():
+			_line(right, "After your decision", 23, SOFT)
+			_line(right, str(entry["follow_up"]))
 
 
 func _timeline() -> void:

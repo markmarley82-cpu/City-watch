@@ -278,6 +278,7 @@ func play_scene(c: Dictionary, s: Dictionary) -> Dictionary:
 		gives = s.get("gives", [])
 	a["done"].append(s["id"])
 	var notes := _add_clues(c, a, gives)
+	_record_witness(a, s)
 	save_game()
 	var speaker = pick(s.get("speakerByPartner"), a)
 	var text = pick(s.get("textByPartner"), a)
@@ -299,8 +300,56 @@ func choose(c: Dictionary, s: Dictionary, o: Dictionary) -> Dictionary:
 	a["done"].append(s["id"])
 	a["choices"][s["id"]] = o["id"]
 	var notes := _add_clues(c, a, gives)
+	_record_witness(a, s, o)
 	save_game()
 	return {"title": s["title"], "text": v.get("text", o["text"]), "notes": notes}
+
+
+func _witness_statement(a: Dictionary, s: Dictionary, option: Dictionary = {}) -> Dictionary:
+	# Choice prompts use the scene's base speaker and text; normal scenes can vary by partner.
+	var decision := s.has("choice")
+	var who = s.get("speaker", "") if decision else pick(s.get("speakerByPartner"), a)
+	var body = s.get("text", "") if decision else pick(s.get("textByPartner"), a)
+	var speaker := str(s.get("speaker", "") if who == null else who).strip_edges()
+	var statement := str(s.get("text", "") if body == null else body).strip_edges()
+	if speaker.is_empty() or statement.is_empty():
+		return {}
+	var entry := {"speaker": speaker, "place": place_name(str(s["place"])), "text": statement}
+	if not option.is_empty():
+		var variant: Dictionary = option.get("byPartner", {}).get(a.get("partner"), {})
+		entry["follow_up"] = str(variant.get("text", option.get("text", "")))
+	return entry
+
+
+func _record_witness(a: Dictionary, s: Dictionary, option: Dictionary = {}) -> void:
+	var entry := _witness_statement(a, s, option)
+	if not entry.is_empty():
+		if not a.has("witnesses"):
+			a["witnesses"] = {}
+		a["witnesses"][s["id"]] = entry
+
+
+func witness_statements(c: Dictionary, a: Dictionary) -> Array:
+	# Older in-progress saves still have enough information to recover completed conversations.
+	var saved: Dictionary = a.get("witnesses", {})
+	var scenes := {}
+	for scene in c["scenes"]:
+		scenes[scene["id"]] = scene
+	var entries := []
+	for id in a["done"]:
+		if saved.has(id):
+			entries.append(saved[id])
+		elif scenes.has(id):
+			var scene: Dictionary = scenes[id]
+			var selected: Dictionary = {}
+			for option in scene.get("choice", {}).get("options", []):
+				if option["id"] == a["choices"].get(id):
+					selected = option
+					break
+			var entry := _witness_statement(a, scene, selected)
+			if not entry.is_empty():
+				entries.append(entry)
+	return entries
 
 
 const PROMPT_MINUTES := 600.0    # ten hours on the streets
@@ -338,7 +387,7 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 	state["completed"][c["id"]] = {
 		"title": c["title"], "finding": f["id"], "outcome": f["outcome"], "choice": choice_key,
 		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
-		"at": Time.get_unix_time_from_system(),
+		"at": Time.get_unix_time_from_system(), "witnesses": witness_statements(c, a),
 	}
 	var kit: Dictionary = state.get("kit", {})
 	for id in ["notebook", "flowers", "polish"]:
