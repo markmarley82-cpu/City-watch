@@ -367,6 +367,23 @@ func _clear_hover() -> void:
 		_hover_tip.hide()
 
 
+func _hover_summary(body: String) -> String:
+	# One sentence, bounded so a flavour tip cannot become a dialogue panel.
+	var line := body.strip_edges().replace("\n", " ")
+	for mark in [". ", "! ", "? "]:
+		var stop := line.find(mark)
+		if stop >= 0:
+			line = line.left(stop + 1)
+	if line.length() <= 46:
+		return line
+	for mark in [",", ";", ":"]:
+		var stop := line.find(mark)
+		if stop >= 16 and stop <= 45:
+			return line.left(stop).strip_edges() + "."
+	var split := line.rfind(" ", 43)
+	return line.left(split if split > 25 else 43).strip_edges() + "…"
+
+
 func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	if talking or is_instance_valid(compare) or get_viewport().gui_get_hovered_control() != null:
 		_clear_hover()
@@ -391,19 +408,19 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	var view := get_viewport_rect().size
 	if not _hover_tip.visible:
 		_hover_title.text = str(target["title"])
-		_hover_body.text = str(target["text"])
-		var width := minf(390.0, view.x - 16.0)
+		_hover_body.text = _hover_summary(str(target["text"]))
+		var width := minf(280.0, view.x - 16.0)
 		var title_size := _hover_title.get_theme_font_size("font_size")
 		var body_size := _hover_body.get_theme_font_size("font_size")
 		var title_height := _hover_title.get_theme_font("font").get_multiline_string_size(
-			_hover_title.text, HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, title_size).y
+			_hover_title.text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, title_size).y
 		var body_height := _hover_body.get_theme_font("font").get_multiline_string_size(
-			_hover_body.text, HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, body_size).y
-		_hover_title.position = Vector2(10, 8)
-		_hover_title.size = Vector2(width - 20.0, title_height)
-		_hover_body.position = Vector2(10, 12 + title_height)
-		_hover_body.size = Vector2(width - 20.0, body_height)
-		_hover_tip.size = Vector2(width, 27 + title_height + body_height)
+			_hover_body.text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, body_size).y
+		_hover_title.position = Vector2(8, 5)
+		_hover_title.size = Vector2(width - 16.0, title_height)
+		_hover_body.position = Vector2(8, 7 + title_height)
+		_hover_body.size = Vector2(width - 16.0, body_height)
+		_hover_tip.size = Vector2(width, 14 + title_height + body_height)
 		_hover_tip.show()
 	_hover_tip.position = (screen + Vector2(18, 22)).clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
@@ -1040,7 +1057,7 @@ func _build_hover_tip() -> void:
 	_hover_body = Label.new()
 	for label in [_hover_title, _hover_body]:
 		label.add_theme_color_override("font_color", Color("342613"))
-		label.add_theme_font_size_override("font_size", 23 if label == _hover_title else 21)
+		label.add_theme_font_size_override("font_size", 21 if label == _hover_title else 20)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hover_tip.add_child(label)

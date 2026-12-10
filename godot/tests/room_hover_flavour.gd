@@ -35,6 +35,8 @@ func _initialize() -> void:
 	await process_frame
 	rm._tick_hover(0.01, at, root.get_visible_rect().size - Vector2.ONE)
 	check(root.get_visible_rect().encloses(rm._hover_tip.get_global_rect()), "tip clamps to viewport")
+	check(rm._hover_body.text.length() <= 46 and rm._hover_tip.size.x <= 280.0 and rm._hover_tip.size.y < 115.0,
+		"tip stays a compact label plus a short sentence")
 	check(rm._hover_tip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "tooltip never takes clicks")
 	var dir := OS.get_environment("SHOTS_DIR")
 	if not dir.is_empty():
