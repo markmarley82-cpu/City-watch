@@ -1,6 +1,6 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 10 December 2026, 00:10.
+One page, kept up to date by Claude. Last updated: 10 December 2026, 18:10.
 
 **The game right now:** the consolidated build, everything finished on 9 December in one download.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip
@@ -25,6 +25,15 @@ jobs below, and at 23:54 said to put every finished loose end into one build, al
 | **Notebook wear by rank.** Wired, with ChatGPT's first wear art. It is too faint to notice; a stronger pass is asked for in #312. | #310, art #311 |
 | **Behind buildings.** When a building hides you, a wider window opens through it (and through the buildings beside it) so you can see the street you are in. The red dashes show faintly over rooftops, so the way never seems to stop at a wall. First pass, aimed at the mouth of the Shades. | branch fix/shades-hidden-streets |
 | **The compact Music Shop.** ChatGPT's smaller room, with the four things to look at re-ordered to match. | art #299 |
+
+## Fixed on 10 December, after checking the build
+
+| What | |
+|---|---|
+| **The lad could vanish mid-chase.** Go through a door or reload during the chase and he was gone, with the game still telling you to collar him in an empty yard. Now he is standing where he stopped. | fixed |
+| **Door prompts during the chase.** "Enter Smithy" no longer pops up while you are after him. | fixed |
+| **The permit case contradicted its pictures.** It said the seal was crooked and the wrong red, and the issuing clerk explained the seal away at the end. Both now fit Mark's ruling that the seal is not the clue. | fixed |
+| **Spotting the wrong number counted for nothing.** There is now a better report for Colon that needs the wrong number and the clerk's name. | fixed |
 
 ## Not in this build, on purpose
 
@@ -89,7 +98,7 @@ Claude never does art. If a job needs both, the art comes first.
 | 👤 Mark | Movement and layering still worry you | Waiting for you to play and tell me |
 | 👤 Mark | It is not quite the game you imagined | Open. Waiting for you to play one sitting straight through and say what you see |
 
-## Everything Mark has raised: DONE (in build #111)
+## Everything Mark has raised: DONE (in earlier builds)
 
 **Streets and moving about**
 - Cobbles that look open can be walked on; 92 ordinary houses that blocked a way through are gone

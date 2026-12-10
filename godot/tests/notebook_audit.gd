@@ -6,6 +6,17 @@ func _shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR").path_join("nb-" + n + ".png"))
 
+func _key(action: String) -> void:
+	## Press a key the way the player does: through the input system, one frame down, then up.
+	for down in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await process_frame
+		await physics_frame
+	for i in 8: await process_frame
+
 func _initialize() -> void:
 	await process_frame
 	var game = root.get_node("Game")
@@ -49,10 +60,11 @@ func _initialize() -> void:
 	print("instruction plate: '", c.task_label.text, "' rect ", Rect2i(plate.get_global_rect()))
 	await _shot("street")
 	# Open with the key, as a player would.
-	Input.action_press("notebook")
-	for i in 3: await process_frame
-	Input.action_release("notebook")
-	for i in 8: await process_frame
+	for k in 20:
+		if not c.talking(): break
+		c.skip_talk()
+		for i in 10: await process_frame
+	await _key("notebook")
 	print("N opens it: ", c.book != null and is_instance_valid(c.book))
 	if c.book != null:
 		var eb: Control = c.enter_button
@@ -74,13 +86,12 @@ func _initialize() -> void:
 		for l in c.book.left.find_children("*", "Label", true, false) + c.book.right.find_children("*", "Label", true, false):
 			words += (l as Label).text.split(" ").size()
 		print("page ", t, ": ", words, " words")
-	Input.action_press("notebook")
-	for i in 3: await process_frame
-	Input.action_release("notebook")
-	for i in 10: await process_frame
+	for k in 20:
+		if not c.talking(): break
+		c.skip_talk()
+		for i in 10: await process_frame
+	await _key("notebook")
+	print("     after N: book ", c.book != null and is_instance_valid(c.book), "; panel ", c.panel != null and c.panel.visible, "; paper ", c.paper_sheet != null, "; talking ", c.talking())
 	print("N closes it and you can walk: ", (c.book == null or not is_instance_valid(c.book)) and not c._busy())
-	# File the case, then look for its evidence again.
-	game.file_report() if game.has_method("file_report") else null
-	print("has file_report ", game.has_method("file_report"), "; active after ", game.active() != null)
 	game.reset()
 	quit()

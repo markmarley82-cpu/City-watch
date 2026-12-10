@@ -1311,10 +1311,11 @@
    "title": "The Forged Permit",
    "where": "the Guild Archives",
    "giverLine": "Sergeant Colon: “Night cart up by the Guild Archives with a city permit that looks a bit… artistic. Driver says a clerk gave it him. Nobody’s checked the issuing book.”",
-   "brief": "Record what can be checked. An odd seal is a reason to look, not proof of forgery.",
+   "brief": "Record what can be checked. A permit that looks a bit artistic is a reason to look, not proof of forgery.",
    "clues": {
-    "seal": "You copied the unusual seal and the permit reference for the issuing office to check.",
-    "clerk": "The driver named the clerk who supplied the permit."
+    "seal": "You copied the seal and the permit reference for the issuing office to check.",
+    "clerk": "The driver named the clerk who supplied the permit.",
+    "number": "Set beside Cheery’s reference, the collected permit says No. 81 where the file says No. 18."
    },
    "scenes": [
     {
@@ -1323,7 +1324,7 @@
      "label": "Record the seal for verification",
      "hint": "What exactly does the permit say?",
      "title": "The seal",
-     "text": "The seal is pressed slightly crooked and the wax is the wrong red, although you are aware that you have no idea what the right red is. You copy the impression and the permit reference carefully.",
+     "text": "The seal looks right, as far as you can tell, which is not very far: you have no idea what the right red is. You copy the impression and the permit reference carefully, every line of it.",
      "gives": [
       "seal"
      ],
@@ -1351,6 +1352,19 @@
     "prompt": "“Go on, then. What have you actually got?”",
     "reject": "Colon squints at your notes. “That’s not what this says, is it? Have another look.”",
     "findings": [
+     {
+      "id": "copied",
+      "label": "Permit 147 is a copy with the wrong number: the clerk who sold it to be asked where he got it",
+      "requires": [
+       "number",
+       "clerk"
+      ],
+      "outcome": "full",
+      "merit": 12,
+      "coins": 3,
+      "summary": "Collected permit compared with the file: wrong number on the copy. Supplying clerk named.",
+      "reply": "Colon looks at the two numbers for a long moment. “Eighteen. Eighty-one. That’s the sort of thing a clerk does on a Monday,” he says. “Or the sort of thing someone does when he’s copying and not reading. Go and ask him which.”"
+     },
      {
       "id": "overreach",
       "label": "The driver forged it: arrest him",

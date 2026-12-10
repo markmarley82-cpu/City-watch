@@ -20,6 +20,7 @@
 				{"id": "seal", "box": [431, 707, 169, 170]}
 			],
 			"answer": "delivery",
+			"gives": "number",
 			"noted": "Noted in book: permit 147, wrong number on the copy.",
 			"waiting": "The collected permit, and Cheery’s reference for it: not yet compared.",
 			"found": "Permit 147: the copy says No. 81 where the file says No. 18."

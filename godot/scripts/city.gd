@@ -1184,6 +1184,8 @@ func _process(delta: float) -> void:
 		if dist < best:
 			best = dist
 			near_door = d
+	if _lad_running():
+		near_door = null      # no "Enter Smithy" while you are after the lad: doors wait until he is cornered
 	var here_actions: Array = bridge.actions_at(to_cell(player.position), 4.2) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
 	if pending != null and pending["kind"] == "case" and route.is_empty() and not _busy():
@@ -1272,7 +1274,7 @@ func _process(delta: float) -> void:
 		# You clicked a door or a person: you've walked there, now do it.
 		var what: Dictionary = pending
 		pending = null
-		if what["kind"] == "door" and _is_open(what["ref"]) and Vector2(to_cell(player.position) - Vector2i(what["ref"]["cell"][0], what["ref"]["cell"][1])).length() < 5.0:
+		if what["kind"] == "door" and not _lad_running() and _is_open(what["ref"]) and Vector2(to_cell(player.position) - Vector2i(what["ref"]["cell"][0], what["ref"]["cell"][1])).length() < 5.0:
 			near_door = what["ref"]
 			route.clear()
 			save_where()
@@ -4411,9 +4413,12 @@ func _case_result(r: Dictionary) -> void:
 	talk(who, _brief({"text": str(r.get("text", ""))}), node, after)
 
 
-func _start_chase() -> void:
-	## The lookout bolts from the bridge to a dead-end yard; follow him.
-	var P = load("res://scripts/street_people.gd")
+func _lad_running() -> bool:
+	return runner != null and not runner_route.is_empty()
+
+
+func _make_lookout(at: Vector2) -> void:
+	## The lad in the flat cap, as a figure on the street that can run or stand.
 	var lk: Dictionary = load("res://scripts/cast.gd").sheet("combat", "opening-lookout")
 	var info := {"id": "opening-lookout", "cell": lk["cell"], "foot": lk["foot"], "visible": lk["visible"], "height": 56.0}
 	var tex_path: String = lk["path"]
@@ -4424,10 +4429,10 @@ func _start_chase() -> void:
 		frames.set_animation_speed(anim[0], anim[2])
 		frames.set_animation_loop(anim[0], true)
 		for c in 6:
-			var at := AtlasTexture.new()
-			at.atlas = tex
-			at.region = Rect2(c * 320, anim[1] * 448, 320, 448)
-			frames.add_frame(anim[0], at)
+			var atl := AtlasTexture.new()
+			atl.atlas = tex
+			atl.region = Rect2(c * 320, anim[1] * 448, 320, 448)
+			frames.add_frame(anim[0], atl)
 	var spr := AnimatedSprite2D.new()
 	spr.sprite_frames = frames
 	spr.centered = false
@@ -4436,8 +4441,34 @@ func _start_chase() -> void:
 	spr.play("walk")
 	runner = Node2D.new()
 	runner.add_child(spr)
-	runner.position = to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1))
+	runner.position = at
 	actors.add_child(runner)
+
+
+func _restore_lookout() -> void:
+	## Back on the streets after the chase began (a door, or a saved game): the lad is where he stopped,
+	## or in the yard if he was still running, and that is where he can be collared.
+	if runner != null or bridge == null or not bridge.in_progress():
+		return
+	var st = _game().state.get("bridge", {})
+	if str(st.get("stage", "")) != "cornered":
+		return
+	var cell: Vector2i = bridge.STOPS["alley"]
+	var saved = st.get("lookout_at")
+	if saved is Array and saved.size() == 2:
+		cell = Vector2i(int(saved[0]), int(saved[1]))
+	cell = _near_walkable(cell)
+	_make_lookout(to_world(cell))
+	runner_route = []
+	bridge.chasing = false
+	bridge.lookout_at = cell
+	(runner.get_child(0) as AnimatedSprite2D).play("idle")
+
+
+func _start_chase() -> void:
+	## The lookout bolts from the bridge to a dead-end yard; follow him.
+	_make_lookout(to_world(bridge.STOPS["bridge"] + Vector2i(-2, -1)))
+	_game().state["bridge"].erase("lookout_at")
 	# He does not make straight for the yard (that was over in two seconds): he leads you round the houses.
 	runner_route = []
 	var at := to_cell(runner.position)
@@ -4460,6 +4491,7 @@ func _move_runner(delta: float) -> void:
 		if bridge.chasing:
 			bridge.chasing = false
 			bridge.lookout_at = to_cell(runner.position)    # cornered: in the yard, or wherever you headed him off
+			_game().state["bridge"]["lookout_at"] = [bridge.lookout_at.x, bridge.lookout_at.y]
 		spr.play("idle")
 		spr.flip_h = player.position.x > runner.position.x
 		return
@@ -4571,6 +4603,7 @@ func _case_people(delta: float) -> void:
 	if case_figs_timer > 0.0 or bridge == null:
 		return
 	case_figs_timer = 0.5
+	_restore_lookout()
 	var want := {}
 	if bridge.in_progress():
 		var acts: Array = bridge.page()["actions"].map(func(a): return a[0])

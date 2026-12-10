@@ -59,6 +59,8 @@ static func open(parent: Node, g, which: String) -> Control:
 func _ready() -> void:
 	item = items()[id]
 	found = is_found(game, id)
+	if found:
+		_count_it()      # found before, and the case taken up again: it still counts
 	theme = UI.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -192,11 +194,21 @@ func pick(target: String) -> void:
 		if not game.state.has("findings"):
 			game.state["findings"] = {}
 		game.state["findings"][id] = {"case": str(item["case"])}
+		_count_it()
 		game.save_game()
 	var a = get_tree().root.get_node_or_null("Audio")
 	if a != null:
 		a.play("clue", 0.7)
 	noted.emit(id)
+
+
+func _count_it() -> void:
+	## With the case in hand, what you found counts when you report it.
+	if game == null or not item.has("gives"):
+		return
+	var a = game.active()
+	if a != null and str(a.get("id", "")) == str(item["case"]) and not (a["clues"] as Array).has(item["gives"]):
+		(a["clues"] as Array).append(item["gives"])
 
 
 func close() -> void:
