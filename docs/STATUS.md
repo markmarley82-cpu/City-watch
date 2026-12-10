@@ -63,7 +63,21 @@ jobs below, and at 23:54 said to put every finished loose end into one build, al
 
 ---
 
-## Mark's play test, 10 December evening: notes collected, NOTHING started
+## Working on the play test, from 10 December 22:45 (Mark said go)
+
+Agreed by Mark, Claude and ChatGPT: `docs/playtest-2026-12-10/PROPOSAL.md` and ChatGPT's review. Split so nobody treads on anyone:
+
+| Who | What | Job |
+|---|---|---|
+| 🔧 Claude | The Brass Bridge trip, carter to chase to report; clicking on the streets (right-click walks); fight wording; the notebook's Close; street incidents | this page |
+| 🎨 ChatGPT | A genuine and a fake Watch notice for the Brass Bridge comparison | #326 |
+| 🎨 ChatGPT | The smithy fire, a small looping pilot | #327 |
+| 🔧 ChatGPT | Rooms: hover tips instead of gold triangles, click the doorway to leave, doorway and feet, the cobbler's boots (`room.gd` only) | #328 |
+| 🔧 ChatGPT | The title on the main menu | #329 |
+| 🎨 ChatGPT | Already open: pet shop redo (#300), stationer redo (#318), old-house list (#319, waits on Mark), fight mock-ups (#325, waits on Mark) | |
+| 👤 Mark | Which cases belong to which rank (needed before cases are locked by rank) | |
+
+## Mark's play test, 10 December evening: the notes
 
 About half an hour: the opening, the chase, two street incidents, three shops. Further than ever before.
 Mark took screenshots in order. Who does what is Claude's first guess, to agree before any work.
