@@ -38,11 +38,31 @@ func _initialize() -> void:
 	check(rm._hover_body.text.length() <= 46 and rm._hover_tip.size.x <= 280.0 and rm._hover_tip.size.y < 115.0,
 		"tip stays a compact label plus a short sentence")
 	check(rm._hover_tip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "tooltip never takes clicks")
+	check(not rm._hover_more_label.visible, "no more hint while another action wins")
+	rm.player.position = rm._px(spot["stand"])
+	rm._tick_hover(0.02, at, rm.get_global_transform_with_canvas() * at)
+	check(rm._hover_more_label.visible and rm._hover_more_available(), "nearby hovered detail offers more")
+	var aim: Vector2 = rm.get_global_transform_with_canvas() * at
+	root.warp_mouse(aim)
+	await process_frame
+	rm._process(0.0)
 	var dir := OS.get_environment("SHOTS_DIR")
 	if not dir.is_empty():
 		rm._tick_hover(0.01, at, rm.get_global_transform_with_canvas() * at)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(dir.path_join("cobbler-hover-720.png"))
+	rm.set_process(true)
+	var key := InputEventAction.new()
+	key.action = "interact"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await process_frame
+	await physics_frame
+	key.pressed = false
+	Input.parse_input_event(key)
+	check(rm.talking and rm.dialogue_text.text == spot["text"], "interact opens the full flavour text")
+	rm._close_dialogue()
+	rm.set_process(false)
 	rm._tick_hover(0.01, Vector2(-900, -900), Vector2.ZERO)
 	check(not rm._hover_tip.visible, "moving off hides tip immediately")
 	game.reset()

@@ -47,8 +47,10 @@ const HOVER_DELAY := 1.0
 var _hover_tip: Panel
 var _hover_title: Label
 var _hover_body: Label
+var _hover_more_label: Label
 var _hover_target = null
 var _hover_wait := 0.0
+var _hover_text_end := 0.0
 
 
 # ---------------------------------------------------------------- setup
@@ -384,6 +386,12 @@ func _hover_summary(body: String) -> String:
 	return line.left(split if split > 25 else 43).strip_edges() + "…"
 
 
+func _hover_more_available() -> bool:
+	return _hover_tip.visible and _hover_target != null and _flavour_only(_hover_target) \
+		and _nearest_spot() == null \
+		and _frac_dist(player.position, _px(_hover_target["stand"])) <= float(_hover_target["radius"])
+
+
 func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	if talking or is_instance_valid(compare) or get_viewport().gui_get_hovered_control() != null:
 		_clear_hover()
@@ -420,8 +428,15 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 		_hover_title.size = Vector2(width - 16.0, title_height)
 		_hover_body.position = Vector2(8, 7 + title_height)
 		_hover_body.size = Vector2(width - 16.0, body_height)
+		_hover_text_end = _hover_body.position.y + body_height
 		_hover_tip.size = Vector2(width, 14 + title_height + body_height)
 		_hover_tip.show()
+	var more := _hover_more_available()
+	_hover_more_label.visible = more
+	var more_at := _hover_text_end + 2.0
+	_hover_more_label.position = Vector2(8, more_at)
+	_hover_more_label.text = _e().strip_edges() + " for more"
+	_hover_tip.size.y = more_at + (23.0 if more else 4.0)
 	_hover_tip.position = (screen + Vector2(18, 22)).clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
@@ -766,8 +781,11 @@ func _process(delta: float) -> void:
 	if use_button != null:
 		use_button.visible = near != null and near["kind"] != "exit"
 		use_button.text = "Talk" if near != null and near["kind"] == "talk" else "Look"
-	if Input.is_action_just_pressed("interact") and near != null:
-		_use(near)
+	if Input.is_action_just_pressed("interact"):
+		if near != null:
+			_use(near)
+		elif _hover_more_available():
+			_use(_hover_target)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1085,6 +1103,12 @@ func _build_hover_tip() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hover_tip.add_child(label)
+	_hover_more_label = Label.new()
+	_hover_more_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_more_label.add_theme_color_override("font_color", Color("5c462d"))
+	_hover_more_label.add_theme_font_size_override("font_size", 16)
+	_hover_more_label.hide()
+	_hover_tip.add_child(_hover_more_label)
 	_hover_tip.hide()
 	ui.add_child(_hover_tip)
 
