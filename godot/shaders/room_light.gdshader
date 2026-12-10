@@ -8,6 +8,7 @@ uniform vec2 you = vec2(960.0, 540.0);
 uniform float reach = 300.0;
 uniform float clock = 0.0;
 uniform float strength = 1.0;
+uniform float glow = 1.0;    // 0 by day: no carried lamp, no warm spill; 1 at night
 
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
@@ -24,11 +25,11 @@ void fragment() {
 		vec2 d = p - you;
 		d.y *= 1.6;
 		float f = clamp(1.0 - length(d) / reach, 0.0, 1.0);
-		vec3 light = ambient + vec3(1.0, 0.85, 0.62) * (f * f * 0.55 + warm_near * 0.5 * flick);
+		vec3 light = ambient + vec3(1.0, 0.85, 0.62) * (f * f * 0.55 + warm_near * 0.5 * flick) * glow;
 		light = light / (1.0 + max(light - 1.0, 0.0) * 0.5);
 		vec3 lit = c * light;
 		lit = mix(lit, c * 1.25 * flick, flame);
-		lit += max(softer - 0.3, 0.0) * vec3(1.0, 0.7, 0.4) * 0.35 * flick;
+		lit += max(softer - 0.3, 0.0) * vec3(1.0, 0.7, 0.4) * 0.35 * flick * glow;
 		COLOR = vec4(mix(c, lit, strength), 1.0);
 	}
 }

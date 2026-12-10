@@ -807,6 +807,22 @@ func _update_foregrounds() -> void:
 # ---------------------------------------------------------------- on-screen text
 
 static var fancy_light := true    # firelight indoors (Settings: lamp light)
+const DAY_AMBIENT := Vector3(0.97, 0.96, 0.95)
+const NIGHT_AMBIENT := Vector3(0.5, 0.42, 0.36)
+
+
+func _night() -> float:
+	## 0 by day, 1 at night, easing through dusk (18-21) and dawn (5-7), as on the streets.
+	var g = get_tree().root.get_node_or_null("Game")
+	var mins: float = float(g.state.get("clock", 720.0)) if g != null and g.state.get("clock") != null else 720.0
+	var h := fmod(mins / 60.0, 24.0)
+	if h >= 7.0 and h < 18.0:
+		return 0.0
+	if h >= 18.0 and h < 21.0:
+		return smoothstep(18.0, 21.0, h)
+	if h >= 5.0 and h < 7.0:
+		return 1.0 - smoothstep(5.0, 7.0, h)
+	return 1.0
 var light_rect: ColorRect
 var light_time := 0.0
 
@@ -834,6 +850,12 @@ func _tick_room_light(delta: float) -> void:
 	m.set_shader_parameter("you", t * (player.global_position + Vector2(0, -40)))
 	m.set_shader_parameter("reach", 320.0 * t.get_scale().x)
 	m.set_shader_parameter("clock", light_time)
+	# By day a room is lit by its windows: plain light, no warm half-dark. The lamplight comes up through
+	# dusk and is full at night (the same hours as the streets). Before this every room was dimmed to an
+	# orange half-light at noon, which made the daylight paintings look orange in the game.
+	var n := _night()
+	m.set_shader_parameter("ambient", DAY_AMBIENT.lerp(NIGHT_AMBIENT, n))
+	m.set_shader_parameter("glow", n)
 
 
 func _build_ui(title_text: String) -> void:
