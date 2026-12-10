@@ -1002,8 +1002,9 @@ var _pixels := {}   # texture -> Image, for seeing whether a building really cov
 const PEEK := 150.0   # how far the window reaches when you are behind a building (it was 74: a porthole)
 
 
-func _hides_player(t: Array) -> bool:
-	## Is the player actually behind this building's paint, not just inside its box?
+func _hides_player(t: Array, feet = null) -> bool:
+	## Is the player (or whoever stands at `feet`) actually behind this building's paint, not just inside its box?
+	var base: Vector2 = player.position if feet == null else feet
 	var tex: Texture2D = t[3]
 	var img: Image = _pixels.get(tex)
 	if img == null:
@@ -1018,13 +1019,22 @@ func _hides_player(t: Array) -> bool:
 	# Hidden means most of you: a roof tip over your boots doesn't count.
 	var covered := 0
 	for up in [HUMAN * 0.95, HUMAN * 0.7, HUMAN * 0.45, HUMAN * 0.2]:
-		var at: Vector2 = player.position + Vector2(0, -up)
+		var at: Vector2 = base + Vector2(0, -up)
 		if not rect.has_point(at):
 			continue
 		var px := src.position + (at - rect.position) / rect.size * src.size
 		if px.x >= 0 and px.y >= 0 and px.x < img.get_width() and px.y < img.get_height() and img.get_pixel(int(px.x), int(px.y)).a > 0.4:
 			covered += 1
 	return covered >= 2
+
+
+func _spot_covered(at: Vector2) -> bool:
+	## Would somebody (or a stall) standing here be hidden behind a building's paint?
+	## Watch Square, 10 Dec: an incident's stall stood where only the see-through showed it.
+	for t in tall:
+		if (t[1] as Node2D).position.y > at.y and (t[2] as Rect2).has_point(at + Vector2(0, -HUMAN * 0.5)) and _hides_player(t, at):
+			return true
+	return false
 
 
 func _has(item: String) -> bool:
@@ -1640,7 +1650,17 @@ func show_notebook(start := "Cases") -> void:
 	if panel != null:
 		panel.visible = false
 	info_open = true
-	book = load("res://scripts/notebook.gd").open(ui.get_child(0), _game(), bridge, start)
+	# Its own layer above the street's buttons: opened inside the HUD it sat under the Map and Menu row,
+	# which caught clicks meant for the Close strap (Mark's play test, 10 Dec).
+	var top := CanvasLayer.new()
+	top.layer = 6
+	add_child(top)
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(holder)
+	book = load("res://scripts/notebook.gd").open(holder, _game(), bridge, start)
+	book.tree_exited.connect(top.queue_free)
 	book.closed.connect(func():
 		book = null
 		info_open = false)
@@ -4167,8 +4187,24 @@ func _tick_chase(delta: float) -> void:
 	if gap < 46.0 and float(job["head"]) > float(job.get("start", 0.0)):
 		done = "caught"
 	elif route.is_empty():
-		done = "caught" if gap < 200.0 else "lost"
-	else:
+		# Out of road but still in sight: he keeps going, away from you. He is only "gone"
+		# once you've lost sight of him (Mark's play test, 10 Dec).
+		if gap < 200.0:
+			done = "caught"
+		else:
+			var me := to_cell(player.position)
+			var best: Array = []
+			for k in 3:
+				var p2 := _far_cell(_near_walkable(to_cell(fig.position)), 12, "onward%d-%d" % [k, int(job["head"] * 10.0)])
+				if p2.size() >= 4 and (best.is_empty() or Vector2(p2[-1] - me).length() > Vector2(best[-1] - me).length()):
+					best = p2
+			if best.is_empty() or Vector2(best[-1] - me).length() < Vector2(to_cell(fig.position) - me).length():
+				spr.play("idle")        # cornered: he stands there until you reach him
+				job["far"] = 0.0
+				return
+			for i in range(1, best.size()):
+				route.append(to_world(best[i]))
+	if done == "" and not route.is_empty():
 		job["far"] = float(job["far"]) + delta if gap > 620.0 else 0.0
 		if float(job["far"]) > 2.5:
 			done = "lost"
@@ -5471,7 +5507,8 @@ func show_incident() -> void:
 				# Somewhere with room: a wide street or a square, not a back alley behind a roof.
 				var open_at := -1
 				for back in range(tryp.size() - 1, maxi(tryp.size() - 10, 3), -1):
-					if _in_the_open(tryp[back]) and not _on_screen(to_world(tryp[back]), 90.0):
+					if _in_the_open(tryp[back]) and not _on_screen(to_world(tryp[back]), 90.0) \
+							and not _spot_covered(to_world(tryp[back])) and not _spot_covered(to_world(tryp[back] + Vector2i(-1, -1))):
 						open_at = back
 						break
 				if open_at < 0:
@@ -5488,6 +5525,13 @@ func show_incident() -> void:
 				if path.is_empty() or end_at.distance_to(player.position) > to_world(path[path.size() - 1]).distance_to(player.position):
 					path = tryp
 			if found:
+				break
+		# Last of all: never behind a house. Step back along the way to the first square where
+		# the people and their stall can be seen.
+		for back in range(path.size() - 1, 0, -1):
+			var cl: Vector2i = path[back]
+			if not _spot_covered(to_world(cl)) and not _spot_covered(to_world(cl + Vector2i(-1, -1))):
+				path = path.slice(0, back + 1)
 				break
 		incident_spot = path[path.size() - 1] if not path.is_empty() else here
 		incident_way = path
@@ -5540,10 +5584,14 @@ func show_incident() -> void:
 			for dy in range(-4, 5):
 				for dx in range(-4, 5):
 					var oc: Vector2i = incident_spot + Vector2i(dx, dy)
-					if _in_the_open(oc) and Vector2(dx, dy).length() >= 2.0:
+					if _in_the_open(oc) and Vector2(dx, dy).length() >= 2.0 and not _spot_covered(to_world(oc)):
 						open_cells.append(oc)
 			var lc: Vector2i = _near_walkable(incident_spot + Vector2i(-3, 1))
 			var rc: Vector2i = _near_walkable(incident_spot + Vector2i(3, -1))
+			if _spot_covered(to_world(lc)):
+				lc = incident_spot
+			if _spot_covered(to_world(rc)):
+				rc = incident_spot
 			var widest := 0.0
 			for i in open_cells.size():
 				for j in range(i + 1, open_cells.size()):
@@ -5681,8 +5729,20 @@ func _incident_after(id: String, figs: Array) -> void:
 			return
 		"push":
 			if thing != null:
+				# You put your shoulder to it, and it goes: you lean in behind it, it rocks, then rolls
+				# well clear down the street with you a step behind (Mark's play test, 10 Dec).
+				var away: Vector2 = (thing.position - player.position)
+				away = away.normalized() if away.length() > 4.0 else Vector2(-1, -0.3).normalized()
+				var body: Node2D = thing.get_child(0)
 				var shove: Tween = thing.create_tween()
-				shove.tween_property(thing, "position", thing.position + Vector2(-46, -14), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				shove.tween_property(body, "rotation", -0.06, 0.15)
+				shove.tween_property(body, "rotation", 0.05, 0.15)
+				shove.tween_property(body, "rotation", 0.0, 0.1)
+				shove.tween_property(thing, "position", thing.position + away * 130.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				if walkable.has(to_cell(player.position + away * 40.0)):
+					var me: Tween = player.create_tween()
+					me.tween_interval(0.4)
+					me.tween_property(player, "position", player.position + away * 40.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 				shove.tween_interval(5.0)
 				shove.tween_property(thing, "modulate:a", 0.0, 1.0)
 				shove.tween_callback(thing.queue_free)
@@ -6277,6 +6337,9 @@ func _incident_choose(id: String) -> void:
 		if panel != null:
 			panel.visible = false
 		fight_requested.emit(r["fight"])
+		return
+	if id == "push":
+		get_tree().create_timer(1.4).timeout.connect(func(): incident_result(r))   # see it roll first
 		return
 	incident_result(r)
 
