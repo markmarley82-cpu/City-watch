@@ -6350,14 +6350,12 @@ func _incident_choose(id: String) -> void:
 			panel.visible = false
 		fight_requested.emit(r["fight"])
 		return
-	if id == "push":
-		get_tree().create_timer(1.4).timeout.connect(incident_result.bind(r))   # see it roll first (dropped if you leave the street meanwhile)
-		return
-	incident_result(r)
+	incident_result(r, 1.4 if id == "push" else 0.0)     # the cart: see it roll before the carter speaks
 
 
-func incident_result(r: Dictionary) -> void:
-	## How it came out, said once on the street, with what it earned you.
+func incident_result(r: Dictionary, say_after := 0.0) -> void:
+	## How it came out, said once on the street, with what it earned you. Only the words wait (say_after):
+	## everything else is settled now, so a delayed line can never clear away the next thing that happens.
 	incident_stage = ""
 	_hide_actions()
 	if panel != null:
@@ -6368,11 +6366,22 @@ func incident_result(r: Dictionary) -> void:
 		incident_figs.clear()
 		_incident_after("", left)
 	var au = get_tree().root.get_node_or_null("Audio")
-	talk("", str(r["text"]), null, func():
-		if str(r["pay"]) != "":
-			if au != null:
-				au.play("reward")
-			_gain(str(r["pay"]), Color("ffd36b"), 0.1))
+	var say := func():
+		talk("", str(r["text"]), null, func():
+			if str(r["pay"]) != "":
+				if au != null:
+					au.play("reward")
+				_gain(str(r["pay"]), Color("ffd36b"), 0.1))
+	if say_after > 0.0:
+		_later(say_after, func():
+			if incident_stage != "" or talking() or not job.is_empty():
+				# Something new is already going on: don't talk over it, just pay what was earned.
+				if str(r["pay"]) != "":
+					_gain(str(r["pay"]), Color("ffd36b"), 0.1)
+				return
+			say.call())
+	else:
+		say.call()
 
 
 func after_fight(kind: String, result: String) -> void:
