@@ -245,3 +245,13 @@ Claude never does art. If a job needs both, the art comes first.
 - **Art is ChatGPT's, always.** Claude does not draw, paint or make pictures; it writes the art job and puts the result in.
 - Claude leads the code. ChatGPT does code only on jobs Claude raises. No art drawn by code.
 - Not tested: Windows. Claude's checks run on Linux.
+
+## 11 Dec 2026, overnight: play-test fixes and a bug sweep (build 97943bf)
+- In: right-click to walk / left-click to use (streets and rooms), click a room's doorway to leave, notebook Close
+  on its own top layer, Brass Bridge trip fixes, thief stays chaseable in sight, visible cart push, incidents never
+  behind houses.
+- Sweep: every script and data file loads; all 99 tests run. Fixed: old saves missing bridge fields, delayed street
+  actions outliving the street, cart's late line clearing the next incident, witness statements on a bare record.
+- Out-of-date tests (not game faults): case_show, pack_bridge, pack_flow (old sign-up), shop (fight items changed
+  shape); env-driven shot tests need their settings (checks ROW, edge_view, room_depth, shades_mouth, walk_overlay).
+- Still to do: buildings drawn over each other (item 10, second half). ChatGPT: #326, #327, #328 (rest), #329.
