@@ -308,33 +308,64 @@ func _vimes_office():
 
 
 func _vimes_promotion() -> void:
-	## Story beat 2 (docs/STORY-PLAN.md): upstairs at Pseudopolis Yard, Vimes shows you the permit, makes you a
-	## Lance-Constable and gives you The Forged Permit with Sergeant Littlebottom.
+	## Story beats 2 and 3 (docs/STORY-PLAN.md): upstairs at Pseudopolis Yard. Lance-Constable: Vimes shows you
+	## the permit and gives you The Forged Permit with Sergeant Littlebottom. Constable: the papers you brought
+	## him, The Back Room, and your own choice of partner.
 	var r = room
 	r.talk_hook = Callable()
 	r.dialogue_face.visible = false      # no portrait painted for him yet: no empty frame beside his words
-	var had_licence: bool = Game.state["completed"].has("CW-ST-01")
-	var answer := "“The seal’s crooked, sir. And the wax is the wrong red.”"
-	if had_licence:
-		answer += " You take the purse-snatcher’s licence out of your notebook and lay it beside the permit. “Same paper, sir. Feels the same.”\n\nVimes looks at the two of them for a long moment. “Does it, now.”"
-	r._open_dialogue("Commander Vimes", "“Colon says you can run and you write things down, which puts you ahead of half the Watch.” He taps a permit lying on the desk. “Night cart up by the Guild Archives had this. What do you make of it?”")
-	r.after_dialogue = func():
-		r._open_dialogue("You", answer)
-		r.after_dialogue = func():
-			r._open_dialogue("Commander Vimes", "“Could be nothing. Most things are nothing, right up until they aren’t.” He pushes a breastplate across the desk that has clearly been someone else’s first. “Lance-Constable. Don’t let it go to your head, there isn’t room in the helmet. Take Sergeant Littlebottom. Find out who made that.”")
+	var lvl := int(Game.state.get("rank_seen", 0)) + 1
+	var gift := str(load("res://scripts/partners.gd").RANKS[lvl]["gift"])
+	var lines: Array = []
+	var case_id := "CW-SC-03"
+	if lvl == 1:
+		var answer := "“The seal’s crooked, sir. And the wax is the wrong red.”"
+		if Game.state["completed"].has("CW-ST-01"):
+			answer += " You take the purse-snatcher’s licence out of your notebook and lay it beside the permit. “Same paper, sir. Feels the same.”\n\nVimes looks at the two of them for a long moment. “Does it, now.”"
+		lines = [["Commander Vimes", "“Colon says you can run and you write things down, which puts you ahead of half the Watch.” He taps a permit lying on the desk. “Night cart up by the Guild Archives had this. What do you make of it?”"],
+			["You", answer],
+			["Commander Vimes", "“Could be nothing. Most things are nothing, right up until they aren’t.” He pushes a breastplate across the desk that has clearly been someone else’s first. “Lance-Constable. Don’t let it go to your head, there isn’t room in the helmet. Take Sergeant Littlebottom. Find out who made that.”"]]
+	else:
+		case_id = "CW-ST-02"
+		var opening := "“Constable. You’ve been noticed. That’s usually bad news in this city, but today it isn’t.”"
+		if Game.state["completed"].has("CW-SC-03"):
+			opening = "“Constable.” He has the permit, the licence and the pad of forms laid out in a row on the desk. “Same paper, same hand, sold by the pad to anyone with a shilling and a reason.”"
+		lines = [["Commander Vimes", opening],
+			["Commander Vimes", "He slides an iron-bound truncheon across the desk. “Somebody is printing this city, a seal at a time. Find the press. Find who works it.” He looks at you properly for the first time. “And take who you like this time. You’ve earned the choosing.”"]]
+	var step := [0]
+	var finish := func():
+		Game.state["rank_seen"] = lvl
+		if lvl == 1:
+			Game.state["partner"] = "cheery"
+		var kase = Game.case_by_id(case_id)
+		var line := "Promoted: %s.\n\n✦  %s" % [load("res://scripts/partners.gd").RANKS[lvl]["name"], gift]
+		if kase != null and Game.active() == null and not Game.is_completed(kase) and Game.accept(kase):
+			if lvl == 1:
+				Game.active()["partner"] = "cheery"
+			line += "\n\nYour case: %s%s." % [kase["title"], ", with Sergeant Littlebottom" if lvl == 1 else ""]
+		elif kase != null and not Game.is_completed(kase):
+			line += "\n\n%s is on the board for when your hands are free." % kase["title"]
+		Game.save_game()
+		Audio.play("case-closed")
+		r._open_dialogue("Pseudopolis Yard", line)
+		if lvl == 2:
+			# Your own choice of partner, downstairs at the duty desk.
 			r.after_dialogue = func():
-				Game.state["rank_seen"] = 1
-				Game.state["partner"] = "cheery"
-				var gift := str(load("res://scripts/partners.gd").RANKS[1]["gift"])
-				var kase = Game.case_by_id("CW-SC-03")
-				var line := "Promoted: Lance-Constable.\n\n✦  " + gift + "\n\nYour case: The Forged Permit, with Sergeant Littlebottom."
-				if kase != null and Game.active() == null and Game.accept(kase):
-					Game.active()["partner"] = "cheery"
-				elif kase != null and not Game.is_completed(kase):
-					line = "Promoted: Lance-Constable.\n\n✦  " + gift + "\n\nThe Forged Permit is on the board for when your hands are free."
-				Game.save_game()
-				Audio.play("case-closed")
-				r._open_dialogue("Pseudopolis Yard", line)
+				room.queue_free()
+				room = null
+				_open_duty()
+				if duty != null:
+					duty.call_deferred("show_partners")
+	var next := [Callable()]      # held in an array so the step can hand itself on to the next line
+	next[0] = func():
+		if step[0] >= lines.size():
+			finish.call()
+			return
+		var l: Array = lines[step[0]]
+		step[0] += 1
+		r._open_dialogue(str(l[0]), str(l[1]))
+		r.after_dialogue = next[0]
+	next[0].call()
 
 
 func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:

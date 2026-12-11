@@ -1,0 +1,95 @@
+extends SceneTree
+## Story beat 3 (docs/STORY-PLAN.md): at Constable Vimes lays out the papers, gives you The Back Room and your
+## own choice of partner; the clerk confesses the Tuesday pads; the engraver lets his back room; Mr Ledgsay calls
+## the permit a forgery and asks you to sign his petition; the young printer (Mark) is arrested with the plates.
+var fails := 0
+func _check(ok: bool, what: String) -> void:
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok: fails += 1
+
+func _talk_in(main, game, place_key: String) -> String:
+	var place: Dictionary = game.cases_data["places"][place_key]
+	main._on_city_door(str(place["door"]), str(place["name"]))
+	for i in 12: await process_frame
+	var room = main.room
+	if room == null: return "no room"
+	var said := ""
+	for h in room.hotspots:
+		if room._case_at(h) != null:
+			room.player.position = room._px(h["stand"])
+			for i in 4: await process_frame
+			room._use(h)
+			for i in 3: await process_frame
+			said = str(room.dialogue_text.text)
+			break
+	room._close_dialogue()
+	room.exited.emit()
+	for i in 30: await process_frame
+	return said
+
+func _initialize() -> void:
+	await process_frame
+	var game = root.get_node("Game")
+	game.save_path = "user://test-save.json"
+	game.reset()
+	game.state["recruit"] = {"name": "L", "look": "human"}
+	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
+	for id in ["CW-ST-01", "CW-SC-03"]:
+		game.state["completed"][id] = {"title": id, "finding": "x", "outcome": "full", "merit": 6, "coins": 1}
+	game.state["merit"] = 23
+	game.state["rank_seen"] = 1
+	game.state["partner"] = "cheery"
+	game.state["clock"] = 700.0
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 5: await process_frame
+	_check(game.available_cases().any(func(c): return c["id"] == "CW-ST-02"), "The Back Room is on the board after The Forged Permit, at Constable")
+	main.city_area = "watch-square"
+	main._open_city("watch")
+	for i in 30: await process_frame
+	main._on_city_door("watch", "Watch House")
+	for i in 20: await process_frame
+	var r = main.room
+	_check(r != null and str(r.data["id"]) == "lm-vimes-office", "promoted to Constable: up to Vimes's office")
+	if r == null:
+		quit(1); return
+	var talk = null
+	for h in r.hotspots:
+		if h.get("kind") == "talk": talk = h
+	r._use(talk)
+	for i in 3: await process_frame
+	_check(str(r.dialogue_text.text).contains("Same paper, same hand"), "he has your papers laid out in a row")
+	r._close_dialogue()
+	_check(str(r.dialogue_text.text).contains("Find the press") and str(r.dialogue_text.text).contains("take who you like"), "find the press; choose your own partner")
+	r._close_dialogue()
+	_check(int(game.state["rank_seen"]) == 2 and game.active() != null and str(game.active()["id"]) == "CW-ST-02", "Constable, and The Back Room is your case")
+	r._close_dialogue()
+	for i in 20: await process_frame
+	_check(main.duty != null and main.room == null, "downstairs at the duty desk to choose your partner")
+	if main.duty != null:
+		main.duty.closed.emit()
+	for i in 30: await process_frame
+	if main.city == null:
+		main._open_city("watch")
+		for i in 30: await process_frame
+	var kase = game.case_by_id("CW-ST-02")
+	var said: String = await _talk_in(main, game, "archives")
+	_check(game.active()["clues"].has("tuesday") and said.contains("Every Tuesday"), "the clerk owns up to the Tuesday pads")
+	said = await _talk_in(main, game, "in-stationer")
+	_check(game.active()["clues"].has("petition") and said.contains("seal office"), "Mr Ledgsay calls it a forgery and wants your name on his petition")
+	said = await _talk_in(main, game, "in-engraver")
+	_check(game.active()["clues"].has("backroom") and said.contains("back room"), "the engraver lets his back room")
+	var c = main.city
+	c.skip_talk()
+	c._case_finale(kase)
+	for i in 5: await process_frame
+	_check(c.job.get("kind", "") in ["meet", "chase"], "the young printer comes out of the back room")
+	c.skip_talk()
+	(c.job["node"] as Node2D).position = c.player.position + Vector2(30, 0)
+	for i in 20: await physics_frame
+	for i in 5: await process_frame
+	_check(game.active()["clues"].has("forger") and game.active()["clues"].has("plates"), "arrested, with the plates")
+	var res: Dictionary = game.submit(kase, kase["file"]["findings"][0])
+	_check(res.get("ok", false), "Colon: that's the press stopped, but somebody's paying")
+	print("FAILS ", fails)
+	quit(1 if fails else 0)

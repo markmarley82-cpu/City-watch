@@ -158,7 +158,16 @@ func is_completed(c: Dictionary) -> bool:
 func available_cases() -> Array:
 	var out: Array = []
 	for c in all_cases():
-		if not is_completed(c):
+		if is_completed(c):
+			continue
+		# A story case waits for the one before it, and for the rank it is given at (docs/STORY-PLAN.md).
+		var ready := true
+		for before in c.get("after", []):
+			if not state["completed"].has(str(before)):
+				ready = false
+		if int(c.get("rank", 0)) > rank_level():
+			ready = false
+		if ready:
 			out.append(c)
 	return out
 

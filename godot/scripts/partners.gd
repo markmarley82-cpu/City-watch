@@ -39,8 +39,8 @@ const LIST := {
 const RANKS := [
 	{"merit": 0, "name": "Recruit", "gift": ""},
 	{"merit": 8, "name": "Lance-Constable", "gift": "You're issued a proper breastplate: +5 health in fights."},
-	{"merit": 22, "name": "Constable", "gift": "You're issued an iron-bound truncheon: every swing hits harder."},
-	{"merit": 40, "name": "Corporal", "gift": "You choose your own partner from the Watch."},
+	{"merit": 22, "name": "Constable", "gift": "You're issued an iron-bound truncheon: every swing hits harder. And you choose your own partner from the Watch."},
+	{"merit": 40, "name": "Corporal", "gift": "Two stripes, and the new recruits look to you."},
 ]
 
 
