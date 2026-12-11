@@ -67,8 +67,12 @@ CASES = [{
          'gives': ['backroom']},
         {'id': 'ledgsay', 'place': 'in-stationer', 'spot': 'talk', 'label': 'Show Mr Ledgsay the forged permit',
          'title': 'Mr Ledgsay’s counter', 'speaker': 'Mr Ledgsay',
-         'text': 'He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”',
-         'gives': ['petition']},
+         'text': 'He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures, and holds out a pen. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”',
+         'choice': {'prompt': 'The pen is held out. The ink is very good.', 'options': [
+             {'id': 'sign', 'label': 'Sign his petition', 'gives': ['petition'], 'sets': {'petition': 'signed'},
+              'text': 'You sign. He blots it for you himself, and beams. “A copper who understands paper. Come back any time, officer. I hear all sorts across this counter.”'},
+             {'id': 'refuse', 'label': 'Say you’ll think about it', 'gives': ['petition'], 'sets': {'petition': 'refused'},
+              'text': '“Of course, officer. Of course.” He takes the sheet back and smooths it flat, and for a moment he is not smiling. Then he is again. “Do think about it.”'}]}},
     ],
     'file': {
         'place': 'colon', 'label': 'Report to Sergeant Colon', 'officer': 'Sergeant Colon',
@@ -78,7 +82,7 @@ CASES = [{
             {'id': 'press', 'label': 'The forger and his plates, taken at the press in the engraver’s back room',
              'requires': ['tuesday', 'backroom', 'forger', 'plates'], 'outcome': 'full', 'merit': 16, 'coins': 4,
              'summary': 'Forger arrested at his press with the plates; he will not say who pays him.',
-             'reply': 'Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.”'},
+             'reply': 'Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.” He drops the plate on the desk. “Mister Vimes says it’s not finished. When he says that, it never is.”'},
             {'id': 'plates-only', 'label': 'The plates seized; the printer got away', 'requires': ['tuesday', 'backroom', 'plates'],
              'outcome': 'partial', 'merit': 8, 'coins': 1, 'summary': 'Plates seized at the press; the forger escaped.',
              'reply': '“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”'},
@@ -101,7 +105,7 @@ FINALES = {
         'name': 'The young printer', 'gives': ['plates'], 'gives_caught': ['forger'], 'stamp': 'NICKED', 'height': 50,
         'task': 'The young printer has come out of the back room: arrest him.',
         'see': 'The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.',
-        'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Behind him, the press, a half-printed sheet of permits, and the plates.',
+        'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” Behind him, the press, a half-printed sheet of permits, and the plates.',
         'lost': 'He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it.'},
 }
 
@@ -189,6 +193,18 @@ for c in data['cases'] + CASES:     # the story cases too: they join the list be
         add = THREAD.get((c['id'], sc['id']))
         if add and add.strip() not in sc['text']:
             sc['text'] = sc['text'] + add
+
+# ---- Mr Ledgsay at his door: passing his shop after a story case is filed, he has a word, once. The second
+# depends on whether you signed his petition (state story.petition).
+data['doorway'] = [
+    {'id': 'ledgsay-permits', 'after': 'CW-SC-03', 'place': 'in-stationer', 'speaker': 'Mr Ledgsay',
+     'text': 'Mr Ledgsay is at his door, sweeping a step that is already clean. “Forged permits, they tell me. Dreadful. A whole city running on paper and nobody checking it.” He leans on the broom. “That is all a seal office would be, officer. Somebody checking.”'},
+    {'id': 'ledgsay-printer', 'after': 'CW-ST-02', 'place': 'in-stationer', 'speaker': 'Mr Ledgsay',
+     'byPetition': {
+        'signed': 'Mr Ledgsay waves from his doorway as if you were old friends. “A printer, they say! Well done, officer, well done.” He lowers his voice. “Of course, while there is no seal office there will always be another. Do drop in. I hear all sorts.”',
+        'refused': 'Mr Ledgsay nods from his doorway, polite and cool. “A printer, they say. Well done.” He does not come down the step. “There will always be another, officer. Unless something changes.”',
+        'none': 'Mr Ledgsay nods from his doorway. “A printer, they say! Well done, officer.” He smiles. “There will always be another, of course. Unless something changes.”'}},
+]
 
 ids = {c['id'] for c in CASES}
 data['cases'] = CASES + [c for c in data['cases'] if c['id'] not in ids]

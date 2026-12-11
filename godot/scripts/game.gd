@@ -315,6 +315,11 @@ func choose(c: Dictionary, s: Dictionary, o: Dictionary) -> Dictionary:
 	a["choices"][s["id"]] = o["id"]
 	var notes := _add_clues(c, a, gives)
 	_record_witness(a, s, o)
+	if o.has("sets"):
+		# A choice the story remembers after this case is filed (signing Ledgsay's petition).
+		var st: Dictionary = state.get("story", {})
+		st.merge(o["sets"], true)
+		state["story"] = st
 	save_game()
 	return {"title": s["title"], "text": v.get("text", o["text"]), "notes": notes}
 

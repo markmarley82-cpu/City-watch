@@ -71,4 +71,14 @@ Vetinari's job. His brothers are in on it.
   9, Constable 7, Corporal 5; the board says how many wait); every forgery is on paper "better than the job
   deserves" (the fine in the Shades, the lamp repair chit, the Brass Bridge notice); and near where a filed case
   happened, people say so in passing ("Got my purse back, officer").
+- **Weak spots fixed (Mark, 11 Dec, "fix them"):**
+  - *A real choice:* in The Back Room Ledgsay holds out a pen; sign his petition or say you'll think about it.
+    Remembered as `story.petition` ("signed"/"refused"). Signed: he treats you as a friend and lets things slip
+    (beat 5: he mentions his brother is out collecting tonight). Refused: he is cool and careful, and the last
+    night gives you less warning.
+  - *Not the end:* Mark says "It won't stop with me"; Colon: "Mister Vimes says it's not finished."
+  - *More James:* a word at his shop door after The Forged Permit and after The Back Room (the second depends on
+    the petition), once each.
+  - *No more paper-comparing:* beats 4 and 5 use watching, following and the scrap instead. James turns up at
+    the toll in beat 4 to "help", kind and useful.
 - Next: beat 4 (Corporal: the real detour, the sharp-sealed toll, a scrap at the toll).

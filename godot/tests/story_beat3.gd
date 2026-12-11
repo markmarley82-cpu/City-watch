@@ -21,6 +21,14 @@ func _talk_in(main, game, place_key: String) -> String:
 			room._use(h)
 			for i in 3: await process_frame
 			said = str(room.dialogue_text.text)
+			var sign = null      # a choice: sign Mr Ledgsay's petition
+			for b in room.shop_box.get_children():
+				if b is Button and str(b.text).begins_with("Sign"):
+					sign = b
+			if sign != null:
+				sign.pressed.emit()
+				for i in 3: await process_frame
+				said += " " + str(room.dialogue_text.text)
 			break
 	room._close_dialogue()
 	room.exited.emit()
@@ -77,6 +85,7 @@ func _initialize() -> void:
 	_check(game.active()["clues"].has("tuesday") and said.contains("Every Tuesday"), "the clerk owns up to the Tuesday pads")
 	said = await _talk_in(main, game, "in-stationer")
 	_check(game.active()["clues"].has("petition") and said.contains("seal office"), "Mr Ledgsay calls it a forgery and wants your name on his petition")
+	_check(str(game.state.get("story", {}).get("petition", "")) == "signed" and said.contains("understands paper"), "you sign; he beams: a copper who understands paper")
 	said = await _talk_in(main, game, "in-engraver")
 	_check(game.active()["clues"].has("backroom") and said.contains("back room"), "the engraver lets his back room")
 	var c = main.city
@@ -90,6 +99,20 @@ func _initialize() -> void:
 	for i in 5: await process_frame
 	_check(game.active()["clues"].has("forger") and game.active()["clues"].has("plates"), "arrested, with the plates")
 	var res: Dictionary = game.submit(kase, kase["file"]["findings"][0])
-	_check(res.get("ok", false), "Colon: that's the press stopped, but somebody's paying")
+	_check(res.get("ok", false) and str(kase["file"]["findings"][0]["reply"]).contains("not finished"), "Colon: the press is stopped, but it's not finished")
+	# Passing Mr Ledgsay's shop afterwards: a word at his door, as an old friend (you signed), once.
+	c.skip_talk()
+	game.state["completed"]["CW-SC-03"] = {"title": "x"}
+	var pl = game.cases_data["places"]["in-stationer"]["at"]
+	c.player.position = c.to_world(Vector2i(int(pl[0]), int(pl[1]) + 2))
+	var words := []
+	for n in 2:
+		for i in 25: await process_frame
+		words.append(str(c.talk_text()) if c.has_method("talk_text") else str(c.talking()))
+		c.skip_talk()
+	var st: Dictionary = game.state.get("story", {})
+	_check(st.get("said-ledgsay-permits", false) and st.get("said-ledgsay-printer", false), "Mr Ledgsay has a word at his door, both times")
+	for i in 60: await process_frame
+	_check(not c.talking(), "and only once each")
 	print("FAILS ", fails)
 	quit(1 if fails else 0)
