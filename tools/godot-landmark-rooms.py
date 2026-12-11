@@ -457,6 +457,21 @@ KEEPER_HEIGHT = {'gimlets': 0.74, 'bucket': 0.9, 'burleigh-and-stronginthearm': 
 COUNTERS = {'gimlets': ('art-review/graphics-audit/gimlet-counter/lm-gimlets-counter-front.webp', 556),
             'bucket': ('art-review/graphics-audit/bucket-bar/lm-bucket-bar-front.webp', 535)}
 
+# Rooms painted in a daylight and a night version, each lit only by what is painted in it (#351-#359, 11 Dec 2026).
+# Each pair is a base painting and its foreground (path + '.webp', path + '-front.webp'), same size and outline.
+R7, DV = 'art-review/rooms-v7/', 'art-review/rooms-daylight-v1/'
+DAYNIGHT = {
+    'shop-bakery': (R7 + 'shop-bakery-daylight', R7 + 'shop-bakery-night'),
+    'shop-clockmaker': (R7 + 'shop-clockmaker-daylight', R7 + 'shop-clockmaker-night'),
+    'shop-pawnbroker': (R7 + 'shop-pawnbroker-daylight', R7 + 'shop-pawnbroker-night'),
+    'boffo-joke-shop': (DV + 'lm-boffo-joke-shop', DV + 'lm-boffo-joke-shop-night'),
+    'crumleys': (DV + 'lm-crumleys', DV + 'lm-crumleys-night'),
+    'toy-shop': (DV + 'lm-toy-shop', DV + 'lm-toy-shop-night'),
+    'hobsons-livery-stable': (DV + 'lm-hobsons-livery-stable-day', DV + 'lm-hobsons-livery-stable-night'),
+    'teemer-and-spools': (DV + 'lm-teemer-and-spools-day', DV + 'lm-teemer-and-spools-night'),
+    'bearhuggers-distillery': (DV + 'lm-bearhuggers-distillery-day', DV + 'lm-bearhuggers-distillery-night'),
+}
+
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
     # Rooms repainted later take their newest folder; the rest keep the folder they were built from.
@@ -466,8 +481,18 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     day = '-day' if os.path.exists(ART + name + '-day.webp') and os.path.exists(ART + name + '-day-front.webp') else ''
     paint = Image.open(ART + name + day + '.webp').convert('RGB')
     W, H = paint.size
+    pair = DAYNIGHT.get(name)
+    if pair and os.path.exists(pair[0] + '.webp') and os.path.exists(pair[1] + '.webp'):
+        paint = Image.open(pair[0] + '.webp').convert('RGB')
+        assert paint.size == (W, H), (name, 'daylight painting', paint.size)
+        night = Image.open(pair[1] + '.webp').convert('RGB')
+        assert night.size == (W, H), (name, 'night painting', night.size)
+        night.save(OUT + 'lm-' + name + '-night.webp', 'WEBP', quality=92, method=6)
+        Image.open(pair[1] + '-front.webp').convert('RGBA').save(OUT + 'lm-' + name + '-night-front.webp', 'WEBP', quality=92, method=6)
+    else:
+        pair = None
     paint.save(OUT + 'lm-' + name + '.webp', 'WEBP', quality=92, method=6)
-    front = Image.open(ART + name + day + '-front.webp').convert('RGBA')
+    front = Image.open((pair[0] + '-front.webp') if pair else (ART + name + day + '-front.webp')).convert('RGBA')
     front.save(OUT + 'lm-' + name + '-front.webp', 'WEBP', quality=92, method=6)
     depth_map(np.asarray(front)[..., 3] > 60, np.asarray(paint).astype(int)).save(OUT + 'lm-' + name + '-depth.png')
     a = np.asarray(Image.open(ART + name + '-walk.png').convert('RGB')).astype(int)
@@ -500,6 +525,8 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     room = {'id': 'lm-' + name, 'name': sign, 'image': 'res://assets/rooms/lm-' + name + '.webp', 'walk': 'res://assets/rooms/lm-' + name + '-walk.png',
             'front': 'res://assets/rooms/lm-' + name + '-front.webp', 'front_depth': 'res://assets/rooms/lm-' + name + '-depth.png', 'entry': [round(entry[0] / W, 5), round(entry[1] / H, 5)],
             'humanHeight': 228, 'hotspots': hs}
+    if pair:
+        room['night'] = {'image': 'res://assets/rooms/lm-' + name + '-night.webp', 'front': 'res://assets/rooms/lm-' + name + '-night-front.webp'}
     if name == 'pork-futures-warehouse':
         # cold enough to see your breath, except in the glass office with its stove
         room['breath'] = round(1750 / W, 5)

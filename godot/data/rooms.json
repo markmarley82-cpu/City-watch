@@ -11076,6 +11076,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-toy-shop-night.webp",
+    "front": "res://assets/rooms/lm-toy-shop-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-toymaker",
     "name": "The toymaker",
@@ -11904,6 +11908,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-boffo-joke-shop-night.webp",
+    "front": "res://assets/rooms/lm-boffo-joke-shop-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-boffo-shopkeeper",
     "name": "The shopkeeper",
@@ -12180,6 +12188,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-crumleys-night.webp",
+    "front": "res://assets/rooms/lm-crumleys-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-clerk-woman",
     "name": "The assistant",
@@ -12732,6 +12744,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-hobsons-livery-stable-night.webp",
+    "front": "res://assets/rooms/lm-hobsons-livery-stable-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-stable-hand",
     "name": "The stable lad",
@@ -13008,6 +13024,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-teemer-and-spools-night.webp",
+    "front": "res://assets/rooms/lm-teemer-and-spools-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-teemer-printer",
     "name": "The master printer",
@@ -13100,6 +13120,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-bearhuggers-distillery-night.webp",
+    "front": "res://assets/rooms/lm-bearhuggers-distillery-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-distillery-cooper",
     "name": "The cellarman",
@@ -14632,6 +14656,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-clockmaker-night.webp",
+    "front": "res://assets/rooms/lm-shop-clockmaker-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-artificer",
     "name": "The clockmaker",
@@ -14724,6 +14752,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-pawnbroker-night.webp",
+    "front": "res://assets/rooms/lm-shop-pawnbroker-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-pawnbroker",
     "name": "The pawnbroker",
@@ -14908,6 +14940,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-bakery-night.webp",
+    "front": "res://assets/rooms/lm-shop-bakery-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-guild-bakers-worker",
     "name": "The baker",

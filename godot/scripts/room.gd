@@ -84,6 +84,14 @@ func build(room: Dictionary) -> void:
 		walk_mask = plan.get_image()
 		if walk_mask.is_compressed():
 			walk_mask.decompress()
+	# A room painted for the night as well (lit only by its own lamps) uses that painting after dusk,
+	# with its foreground to match, and no extra tint over it (#351-#359, 11 Dec 2026).
+	painted_night = room.has("night") and _night() > 0.5 and ResourceLoader.exists(str(room["night"]["image"]))
+	if painted_night:
+		room = room.duplicate()
+		room["image"] = room["night"]["image"]
+		if room.has("front") and ResourceLoader.exists(str(room["night"].get("front", ""))):
+			room["front"] = room["night"]["front"]
 	painting = load(room["image"])
 	W = float(painting.get_width())
 	H = float(painting.get_height())
@@ -96,6 +104,8 @@ func build(room: Dictionary) -> void:
 
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
+	if painted_night:
+		actors.modulate = Color(0.74, 0.72, 0.7)     # people in a lamplit room, not lit like noon
 	add_child(actors)
 
 	if room.get("npc") != null:
@@ -1072,6 +1082,7 @@ func _night() -> float:
 		return 1.0 - smoothstep(5.0, 7.0, h)
 	return 1.0
 var light_rect: ColorRect
+var painted_night := false     # showing the room's own night painting
 var light_time := 0.0
 
 
@@ -1102,6 +1113,8 @@ func _tick_room_light(delta: float) -> void:
 	# dusk and is full at night (the same hours as the streets). Before this every room was dimmed to an
 	# orange half-light at noon, which made the daylight paintings look orange in the game.
 	var n := _night()
+	if painted_night:
+		n = 0.0      # the night painting carries its own lamplight: no orange half-dark on top
 	m.set_shader_parameter("ambient", DAY_AMBIENT.lerp(NIGHT_AMBIENT, n))
 	m.set_shader_parameter("glow", n)
 
