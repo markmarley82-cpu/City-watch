@@ -415,11 +415,17 @@ func show_board() -> void:
 		_button("Hand the case back (you lose the clues)", _abandon)
 		return
 	var list: Array = Game.available_cases()
+	var later := 0      # cases held for a higher rank (docs/STORY-PLAN.md)
+	for c in Game.all_cases():
+		if not Game.is_completed(c) and not list.has(c):
+			later += 1
 	if list.is_empty():
-		_say("Every case is filed. The city is, briefly, in order.")
+		_say("Nothing on the board for your rank just now. Walk your beat; the city will think of something." if later > 0 else "Every case is filed. The city is, briefly, in order.")
 		return
 	for c in list:
 		_button(c["title"] + "   —   " + c["where"], show_briefing.bind(c))
+	if later > 0:
+		_info("%d more %s for when you've gone up a rank." % [later, "case waits" if later == 1 else "cases wait"])
 
 
 func _abandon() -> void:

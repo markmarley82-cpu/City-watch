@@ -619,6 +619,10 @@
       "reply": "“Gone, eh? They’re quick at that age. Still, you’ve got his bit of paper.” Colon squints at it. “Keep it in your notebook. Paper has a way of turning up again.”"
      }
     ]
+   },
+   "remember": {
+    "place": "market",
+    "line": "Got my purse back, officer. Receipt and all."
    }
   },
   {
@@ -630,7 +634,7 @@
    ],
    "rank": 2,
    "where": "the Guild Archives, Holofernes Street and Upper Broad Way",
-   "giverLine": "Commander Vimes: “Somebody is printing permits, licences and anything else with a seal on it, on good paper, by the pad. Find the press. Find who works it. Bring him in.”",
+   "giverLine": "Sergeant Colon: “Mister Vimes says somebody’s printing permits, licences and anything else with a seal on it, on good paper, by the pad. Find the press, he says. Find who works it. Bring him in. His words, not mine; mine have more sitting down in them.”",
    "brief": "Ask the clerk where the pads came from, find the press, and arrest whoever is printing. Get the plates.",
    "clues": {
     "tuesday": "The issuing clerk admits the man in the long coat brought ready-sealed pads every Tuesday and paid him a shilling to stamp the top sheet. The ink smelt of an engraver’s shop.",
@@ -842,6 +846,11 @@
       "reply": "“Two coats, one peg,” says Colon, delighted. “Nobody’s a criminal, everybody gets their own coat back, and I get to write ‘peg-related’ on a form. Best kind of case.”"
      }
     ]
+   },
+   "rank": 1,
+   "remember": {
+    "place": "drum",
+    "line": "Two pegs by the Drum door now. Your doing, they say."
    }
   },
   {
@@ -862,7 +871,7 @@
      "place": "shades",
      "label": "Read the notice on the nail",
      "title": "A fine on a nail",
-     "text": "FINE: 3 COINS FOR UNLICENSED WASHING. PAY THE COLLECTOR. BY ORDER OF THE WATCH. It is nailed to a door that has clearly not been washed, licensed or otherwise, in years.",
+     "text": "FINE: 3 COINS FOR UNLICENSED WASHING. PAY THE COLLECTOR. BY ORDER OF THE WATCH. It is nailed to a door that has clearly not been washed, licensed or otherwise, in years. The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp.",
      "gives": [
       "notice"
      ],
@@ -1001,6 +1010,11 @@
       "reply": "“Fake fine, a payment you saw, and a description good enough to find him,” says Carrot. “And you warned the street once you had it. That’s the job done properly.”"
      }
     ]
+   },
+   "rank": 1,
+   "remember": {
+    "place": "shades",
+    "line": "No more fines on the doors since you came round."
    }
   },
   {
@@ -1149,6 +1163,11 @@
       "reject": "“For that I need two things,” says Colon. “A count somebody official watched you make, and a witness who saw where the bread went. Bread gets eaten. Stories get bigger. Paper stays the same size.”"
      }
     ]
+   },
+   "rank": 2,
+   "remember": {
+    "place": "quay",
+    "line": "Bread came the right way this week. Folded twice."
    }
   },
   {
@@ -1299,6 +1318,11 @@
       "reject": "“For that I need the sack kept safe where it was found, with a witness, and someone who saw the label go on,” says Carrot. “Otherwise it’s just a good guess, and good guesses aren’t evidence.”"
      }
     ]
+   },
+   "rank": 2,
+   "remember": {
+    "place": "quay",
+    "line": "That sack got where it was going, officer."
    }
   },
   {
@@ -1394,7 +1418,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-02",
@@ -1488,7 +1513,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-03",
@@ -1624,7 +1650,12 @@
      "gives": "lead"
     }
    ],
-   "story": 2
+   "story": 2,
+   "rank": 1,
+   "remember": {
+    "place": "archives",
+    "line": "Carts are through by the Archives again. Proper permits."
+   }
   },
   {
    "id": "CW-SC-04",
@@ -1718,7 +1749,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 3
   },
   {
    "id": "CW-SC-05",
@@ -1813,7 +1845,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-06",
@@ -1905,7 +1938,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-07",
@@ -1999,7 +2033,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 1
   },
   {
    "id": "CW-SC-08",
@@ -2081,7 +2116,8 @@
       "reply": "“Matched to the record and kept safe until the owner comes,” says Carrot. “That’s exactly how it should be done.”"
      }
     ]
-   }
+   },
+   "rank": 0
   },
   {
    "id": "CW-SC-09",
@@ -2176,7 +2212,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-10",
@@ -2269,7 +2306,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 1
   },
   {
    "id": "CW-SC-11",
@@ -2362,7 +2400,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-12",
@@ -2455,7 +2494,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 1
   },
   {
    "id": "CW-SC-13",
@@ -2551,7 +2591,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 0
   },
   {
    "id": "CW-SC-14",
@@ -2582,7 +2623,7 @@
      "hint": "Hear the man who takes the money.",
      "title": "The collector",
      "speaker": "The collector",
-     "text": "“Not my fault. The repair’s subcontracted. Bloke said it was done. Charges go on until somebody says it isn’t done.” He looks up at the dark lamp. “I suppose somebody’s saying it now.”",
+     "text": "“Not my fault. The repair’s subcontracted. Bloke said it was done. Charges go on until somebody says it isn’t done.” He looks up at the dark lamp. “I suppose somebody’s saying it now.” He shows you the repair chit: a proper-looking form, sealed. The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp.",
      "gives": [
       "collector"
      ]
@@ -2644,7 +2685,12 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "rank": 1,
+   "remember": {
+    "place": "lantern",
+    "line": "Lamp’s lit, and nobody’s charging for the dark."
+   }
   },
   {
    "id": "CW-MY-01",
@@ -2805,7 +2851,8 @@
       "reply": "“Every clue, both witnesses, and a recommendation that doesn’t outrun them,” says Carrot. “Whoever signed that work order has some explaining to do, and now we know where to ask.”"
      }
     ]
-   }
+   },
+   "rank": 3
   },
   {
    "id": "CW-IN-01",
@@ -2902,7 +2949,8 @@
      }
     ]
    },
-   "picture": 0
+   "picture": 0,
+   "rank": 1
   },
   {
    "id": "CW-IN-02",
@@ -3010,7 +3058,8 @@
      }
     ]
    },
-   "picture": 1
+   "picture": 1,
+   "rank": 3
   },
   {
    "id": "CW-IN-03",
@@ -3108,7 +3157,8 @@
      }
     ]
    },
-   "picture": 2
+   "picture": 2,
+   "rank": 1
   },
   {
    "id": "CW-IN-04",
@@ -3203,7 +3253,12 @@
      }
     ]
    },
-   "picture": 3
+   "picture": 3,
+   "rank": 3,
+   "remember": {
+    "place": "in-bucket",
+    "line": "The Bucket’s whisky takes the varnish off again."
+   }
   },
   {
    "id": "CW-IN-05",
@@ -3301,7 +3356,8 @@
      }
     ]
    },
-   "picture": 4
+   "picture": 4,
+   "rank": 2
   },
   {
    "id": "CW-IN-06",
@@ -3400,7 +3456,8 @@
      }
     ]
    },
-   "picture": 5
+   "picture": 5,
+   "rank": 2
   },
   {
    "id": "CW-IN-07",
@@ -3501,7 +3558,8 @@
      }
     ]
    },
-   "picture": 6
+   "picture": 6,
+   "rank": 2
   },
   {
    "id": "CW-IN-08",
@@ -3620,7 +3678,8 @@
      }
     ]
    },
-   "picture": 7
+   "picture": 7,
+   "rank": 3
   },
   {
    "id": "CW-IN-09",
@@ -3722,7 +3781,8 @@
      }
     ]
    },
-   "picture": 8
+   "picture": 8,
+   "rank": 2
   }
  ]
 }

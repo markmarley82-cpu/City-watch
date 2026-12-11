@@ -47,7 +47,7 @@ CASES = [{
     # who pays him. Given by Vimes at the Constable promotion (main.gd); after The Forged Permit on the board.
     'id': 'CW-ST-02', 'title': 'The Back Room', 'story': 3, 'after': ['CW-SC-03'], 'rank': 2,
     'where': 'the Guild Archives, Holofernes Street and Upper Broad Way',
-    'giverLine': 'Commander Vimes: “Somebody is printing permits, licences and anything else with a seal on it, on good paper, by the pad. Find the press. Find who works it. Bring him in.”',
+    'giverLine': 'Sergeant Colon: “Mister Vimes says somebody’s printing permits, licences and anything else with a seal on it, on good paper, by the pad. Find the press, he says. Find who works it. Bring him in. His words, not mine; mine have more sitting down in them.”',
     'brief': 'Ask the clerk where the pads came from, find the press, and arrest whoever is printing. Get the plates.',
     'clues': {
         'tuesday': 'The issuing clerk admits the man in the long coat brought ready-sealed pads every Tuesday and paid him a shilling to stamp the top sheet. The ink smelt of an engraver’s shop.',
@@ -148,6 +148,47 @@ if 'watch-collector' in nail and 'watch' in nail['watch-collector']:
     nail['watch-collector']['watch']['who'] = 'matthew-ledgsay'
 if '_case' in nail and 'finale' in nail['_case']:
     nail['_case']['finale']['who'] = 'matthew-ledgsay'
+
+# ---- The patrol cases open by rank (docs/STORY-PLAN.md: about seven per rank). 0 Recruit, 1 Lance-Constable,
+# 2 Constable, 3 Corporal. Short street jobs first; the long cases and the ones that end in a fight later.
+# A case not listed here is open from the start.
+RANK = {}
+for r, ids_ in enumerate([
+        ['CW-SC-01', 'CW-SC-02', 'CW-SC-05', 'CW-SC-06', 'CW-SC-08', 'CW-SC-09', 'CW-SC-11', 'CW-SC-13'],
+        ['CW-SC-03', 'CW-SC-07', 'CW-SC-10', 'CW-SC-12', 'CW-SC-14', 'CW-NC-08', 'CW-NC-12', 'CW-IN-01', 'CW-IN-03'],
+        ['CW-NC-05', 'CW-NC-43', 'CW-IN-05', 'CW-IN-06', 'CW-IN-07', 'CW-IN-09'],
+        ['CW-MY-01', 'CW-SC-04', 'CW-IN-02', 'CW-IN-04', 'CW-IN-08']]):
+    for i in ids_:
+        RANK[i] = r
+
+# ---- The thread: every forgery is on paper "better than the job deserves" (thick, smooth, does not curl in
+# the damp). Players meet it in the patrol cases before Vimes says it aloud. One sentence added to the scene
+# where the paper is looked at; nothing else changes.
+PAPER = ' The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp.'
+THREAD = {('CW-NC-12', 'read-fine'): PAPER,
+          ('CW-SC-14', 'collector'): ' He shows you the repair chit: a proper-looking form, sealed.' + PAPER}
+
+# ---- The city remembers (#330): near where a case happened, once it is filed, somebody may say so in passing.
+REMEMBER = {
+    'CW-ST-01': ('market', 'Got my purse back, officer. Receipt and all.'),
+    'CW-NC-08': ('drum', 'Two pegs by the Drum door now. Your doing, they say.'),
+    'CW-NC-12': ('shades', 'No more fines on the doors since you came round.'),
+    'CW-NC-05': ('quay', 'Bread came the right way this week. Folded twice.'),
+    'CW-NC-43': ('quay', 'That sack got where it was going, officer.'),
+    'CW-SC-14': ('lantern', 'Lamp’s lit, and nobody’s charging for the dark.'),
+    'CW-IN-04': ('in-bucket', 'The Bucket’s whisky takes the varnish off again.'),
+    'CW-SC-03': ('archives', 'Carts are through by the Archives again. Proper permits.'),
+}
+
+for c in data['cases'] + CASES:     # the story cases too: they join the list below
+    if c['id'] in REMEMBER:
+        c['remember'] = {'place': REMEMBER[c['id']][0], 'line': REMEMBER[c['id']][1]}
+    if c['id'] in RANK:
+        c['rank'] = RANK[c['id']]
+    for sc in c['scenes']:
+        add = THREAD.get((c['id'], sc['id']))
+        if add and add.strip() not in sc['text']:
+            sc['text'] = sc['text'] + add
 
 ids = {c['id'] for c in CASES}
 data['cases'] = CASES + [c for c in data['cases'] if c['id'] not in ids]

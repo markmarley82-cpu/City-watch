@@ -4886,6 +4886,25 @@ func _city_life(delta: float) -> void:
 		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45})
 
 
+func _remembered() -> Array:
+	## The city remembers (#330): near where a filed case happened, what people say about it.
+	var g = _game()
+	var out: Array = []
+	if g == null:
+		return out
+	var here := to_cell(player.position)
+	for id in g.state["completed"]:
+		var c = g.case_by_id(str(id))
+		if c == null or not c.has("remember"):
+			continue
+		var pl = g.cases_data["places"].get(str(c["remember"]["place"]))
+		if pl == null:
+			continue
+		if Vector2(here - Vector2i(int(pl["at"][0]), int(pl["at"][1]))).length() < 26.0:
+			out.append(str(c["remember"]["line"]))
+	return out
+
+
 func _greet(p: Dictionary) -> void:
 	var g = _game()
 	var pool: Array = GREETINGS["night"] if night_amount() > 0.6 else GREETINGS[mood()]
@@ -4896,6 +4915,9 @@ func _greet(p: Dictionary) -> void:
 		var b = g.state.get("bridge")
 		if b != null and b.get("status", "") == "filed" and randf() < 0.3:
 			pool = GREETINGS["famous"]
+		var heard := _remembered()
+		if not heard.is_empty() and randf() < 0.5:
+			pool = heard
 	var node: Node2D = p["node"]
 	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > node.position.x
 	p["talking"] = 2.2
