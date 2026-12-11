@@ -348,12 +348,14 @@ func _show_commands() -> void:
 	var first := _cmd_button("1   Attack", _on_attack, "Swing your truncheon. 3–5 damage.")
 	_cmd_button("2   Skill  ›", _open_skills, "Special moves that cost stamina.")
 	_cmd_button("3   Item  ›", _open_items, "Dibbler's sausages and bandages.")
-	_cmd_button("4   " + talk, _on_talk, "Talk him into giving up, or cuff him once he's beaten.")
-	_cmd_button("5   Run", _on_run, "Back off and let him go.")
+	_cmd_button("4   " + talk, _on_talk, "Talk them into giving up, or cuff them once they're beaten.")
+	_cmd_button("5   Run", _on_run, "Back off and let them go.")
 	if Logic.SPECIALS.has(logic.partner_id):
 		var sp: Dictionary = Logic.SPECIALS[logic.partner_id]
 		var used: String = "" if logic.can_use_special() else "   (used)"
-		_cmd_button("6   %s: %s%s" % [logic.partner_info["name"], sp["name"], used], _on_special, str(sp["text"]) + " Once a fight.", logic.can_use_special())
+		# Say what it does on the button itself: Mark never hovered to find out (play test, 10 December).
+		var short := ("  ·  " + str(sp["short"])) if sp.has("short") and used == "" else ""
+		_cmd_button("6   %s: %s%s%s" % [logic.partner_info["name"], sp["name"], short, used], _on_special, str(sp["text"]) + " Once a fight.", logic.can_use_special())
 	first.call_deferred("grab_focus")
 	# Keep the teaching hint showing until the player moves off the first command.
 	hint_label.set_deferred("text", logic.hint())
@@ -469,6 +471,7 @@ func _on_talk() -> void:
 func _on_special() -> void:
 	if Logic.SPECIALS[logic.partner_id]["target"]:
 		_pick_target(str(Logic.SPECIALS[logic.partner_id]["name"]) + " on", func(id: String): _act(logic.partner_special(id)))
+		hint_label.set_deferred("text", str(Logic.SPECIALS[logic.partner_id]["text"]))
 	else:
 		_act(logic.partner_special())
 

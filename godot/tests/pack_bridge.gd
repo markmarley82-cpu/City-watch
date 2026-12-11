@@ -84,17 +84,19 @@ func _initialize() -> void:
 		print("step ", step, " [", c.task_label.text, "] do ", a[0], "  figs ", c.case_figs.keys())
 		var walked_to := false
 		if acts.size() >= 2:
-			# Several things to do: they are set out in the street. Walk to the one wanted and stop.
+			# Several things to do: one small numbered box. Click the one wanted.
 			for i in 6: await process_frame
-			for tg in c.spot_choice.get("targets", []):
-				if tg["id"] == a[0]:
-					var before: String = str(game.state["bridge"])
-					c.walk_to(tg["pos"])
-					for i in 900:
-						await process_frame
-						if str(game.state["bridge"]) != before or c.talking() or _fight() != null: break
-					walked_to = str(game.state["bridge"]) != before or _fight() != null
-					print("   walked to '", a[0], "' out of ", c.spot_choice.get("targets", []).size() if not walked_to else acts.size(), " set out: ", "done" if walked_to else "NOT TAKEN")
+			var box = c.spot_choice.get("box")
+			if box != null:
+				for btn in box.find_children("*", "Button", true, false):
+					var n := int(str(btn.text).split(" ")[0]) - 1
+					if n >= 0 and n < c.spot_choice["targets"].size() and c.spot_choice["targets"][n]["id"] == a[0]:
+						var before: String = str(game.state["bridge"])
+						btn.pressed.emit()
+						for i in 30: await process_frame
+						walked_to = str(game.state["bridge"]) != before or _fight() != null
+						print("   picked '", a[0], "' from the box of ", box.find_children("*", "Button", true, false).size(), ": ", "done" if walked_to else "NOT TAKEN")
+						break
 		if not walked_to:
 			c._case_act(a[0])
 		for i in 20: await process_frame

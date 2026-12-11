@@ -11,7 +11,7 @@ const SAUSAGE_COST := 10
 
 const SKILLS := {
 	"smash": {"name": "Truncheon smash", "stamina": 8, "text": "A big two-handed swing. 6–8 damage."},
-	"bash": {"name": "Shield bash", "stamina": 5, "text": "2 damage and he loses his next turn."},
+	"bash": {"name": "Shoulder barge", "stamina": 5, "text": "2 damage and they lose their next turn."},
 	"guard": {"name": "Guard", "stamina": 0, "text": "Brace: halves the next hit, +6 stamina. Against a big swing you take nothing and hit back for free."},
 	"trip": {"name": "Trip", "stamina": 3, "text": "1 damage and he's on the floor: the next hit on him does +3. Stops a runner dead."},
 	"shove": {"name": "Shove", "stamina": 4, "rank": 1, "text": "2–3 damage. Breaks a grab before it lands. +3 if he's on the floor or off balance."},
@@ -20,7 +20,7 @@ const SKILLS := {
 ## What you can ask your partner for, once a fight, in place of your own move.
 ## Names and ideas follow the browser game's patrol mentors.
 const SPECIALS := {
-	"nobby": {"name": "Street distraction", "target": true, "text": "Nobby does something unspeakable nearby. One foe loses his turn and the next hit on him does +3."},
+	"nobby": {"name": "Street distraction", "short": "they lose a turn, next hit +3", "target": true, "text": "Nobby does something unspeakable nearby. One of them loses a turn, and your next hit on them does 3 more."},
 	"carrot": {"name": "Commanding appeal", "target": true, "text": "Carrot asks him, nicely, to stop. Twice as likely to work as your own talk; if not, Carrot covers you."},
 	"angua": {"name": "Intercept", "target": true, "text": "Angua gets round behind him. 2 damage, he loses his turn, and he won't be running anywhere."},
 	"detritus": {"name": "Piecemaker warning", "target": false, "text": "Detritus levels the Piecemaker, his converted siege bow. No shot fired: he isn't allowed. Anyone already hurting gives up; the rest freeze for a turn."},
@@ -30,7 +30,7 @@ const SPECIALS := {
 const INTENTS := {
 	"swing": {"tag": "", "tell": ""},
 	"heavy": {"tag": "Winding up a big swing", "tell": "%s draws his arm right back. This one is going to hurt.", "answer": "Guard now: you'll take nothing and hit back for free."},
-	"grab": {"tag": "Going to grab you", "tell": "%s spreads his hands and comes in low, looking for a hold.", "answer": "Hit him first with a Shield bash or a Shove. A guard won't stop a grab."},
+	"grab": {"tag": "Going to grab you", "tell": "%s spreads his hands and comes in low, looking for a hold.", "answer": "Hit first with a Shoulder barge or a Shove. A guard won't stop a grab."},
 	"bolt": {"tag": "Eyeing the way out", "tell": "%s keeps glancing past you at the open street.", "answer": "Trip him before he runs."},
 	"winded": {"tag": "Out of breath", "tell": "%s is bent over, getting his breath back.", "answer": "Hit him hard now: a Truncheon smash does half as much again."},
 }
@@ -120,7 +120,7 @@ static func bridge_hobb(seed_value := -1) -> RefCounted:
 			"won": ["Arrested!", "Mr Hobb sits on the cobbles with his hat over one eye. “A misunderstanding,” he says again, to nobody in particular.", "Mr Hobb is under arrest for posing as the Watch. His collector is cuffed beside him.", "Nobby: “Proper villain, that one. Didn't even offer us a cut.”"],
 			"escaped": ["Hobb got away", "Mr Hobb shoves past and is over the rail and onto a passing barge before anyone can stop him.", "You still have the signed order and the tally. That's enough for a warrant.", "Nobby: “He'll be back. They always come back for their ledger.”"],
 			"fled": ["You backed off", "Mr Hobb and his collector are gone by the time you've got your breath back.", "You still have the signed order and the tally. That's enough for a warrant."],
-			"lost": ["Knocked down", "Nobby gets you sitting up against the rail. Hobb is still there, looking pleased with himself.", "Tip: deal with the collector first, shield-bash Hobb to stop his big swings, and Guard when you're hurt."],
+			"lost": ["Knocked down", "Nobby gets you sitting up against the rail. Hobb is still there, looking pleased with himself.", "Tip: deal with the collector first, shoulder-barge Hobb to stop his big swings, and Guard when you're hurt."],
 		},
 	}
 	return b
@@ -144,7 +144,7 @@ static func incident_thief(seed_value := -1) -> RefCounted:
 			"won": ["Arrested!", "The purse goes back to its owner, who counts every coin twice and then, grudgingly, thanks you.", "Nobby: “Nice bit of policing, that. I'll put it in my report. If I write one.”"],
 			"escaped": ["He got away", "He's off through the crowd before you can stop him. At least he dropped the purse."],
 			"fled": ["You let him go", "He's gone, and so is the purse."],
-			"lost": ["Knocked down", "You're picking yourself up off the cobbles while he legs it.", "Tip: a shield bash stops him running for a turn."],
+			"lost": ["Knocked down", "You're picking yourself up off the cobbles while he legs it.", "Tip: a shoulder barge stops him running for a turn."],
 		},
 	}
 	return b
@@ -192,6 +192,7 @@ static func _other_brawlers(b) -> void:
 		for act in b.actors:
 			if act["id"] == slots[i]:
 				act["name"] = cast[i][1]
+				act["she"] = str(cast[i][1]).begins_with("Woman")
 				act["hp"] = cast[i][2]
 				act["max_hp"] = cast[i][2]
 				act["hit"] = cast[i][3]
@@ -363,14 +364,14 @@ func player_skill(id: String, target_id := "") -> Array:
 			ev.append(_hit(you, t, big, line))
 		"bash":
 			var was_grab: bool = t["intent"] == "grab"
-			ev.append(_hit(you, t, 2, "You barge into " + _them(t) + " shield first."))
+			ev.append(_hit(you, t, 2, "You barge into " + _them(t) + " shoulder first."))
 			if t["status"] == "ok":
 				t["stunned"] = true
 				if was_grab:
 					t["intent"] = "swing"
 					ev.append({"type": "counter", "target": t["id"], "text": t["name"] + " came in for a hold and met the shield instead."})
 				else:
-					ev.append({"type": "stun", "target": t["id"], "text": t["name"] + " staggers and loses his footing."})
+					ev.append({"type": "stun", "target": t["id"], "text": t["name"] + " staggers and loses " + _his(t) + " footing."})
 		"trip":
 			ev.append(_hit(you, t, 1, "You hook a boot round " + _them(t) + "'s ankle."))
 			if t["status"] == "ok":
@@ -421,8 +422,9 @@ func partner_special(target_id := "") -> Array:
 	var ev: Array = []
 	match partner_id:
 		"nobby":
+			# He looks away; he does not fall over (he used to be put "on the floor" here without falling).
 			t["stunned"] = true
-			t["floored"] = true
+			t["opened"] = true
 			t["intent"] = "swing"
 			ev.append({"type": "stun", "by": "partner", "target": t["id"], "text": "\"Oi! Is that your purse on the floor?\" It isn't. By the time " + str(t["name"]) + " looks up again, Nobby is somewhere else and you aren't."})
 		"carrot":
@@ -615,14 +617,23 @@ func _partner_turn(me: Dictionary) -> Array:
 # ---------------------------------------------------------------- shared
 
 func _them(t: Dictionary) -> String:
-	return "him" if foes().size() <= 1 else t["name"]
+	return ("her" if t.get("she", false) else "him") if foes().size() <= 1 else t["name"]
+
+
+func _he(t: Dictionary) -> String:
+	return "she" if t.get("she", false) else "he"
+
+
+func _his(t: Dictionary) -> String:
+	return "her" if t.get("she", false) else "his"
 
 
 func _hit(by: Dictionary, t: Dictionary, amount: int, text: String, use_floor := true) -> Dictionary:
-	if use_floor and t.get("floored", false) and by["team"] != t["team"] and amount > 1:
+	if use_floor and (t.get("floored", false) or t.get("opened", false)) and by["team"] != t["team"] and amount > 1:
 		amount += 3
+		text += (" " + _he(t).capitalize() + "'s on the floor and can't ride it.") if t.get("floored", false) else " Still looking the wrong way. That one counts."
 		t["floored"] = false
-		text += " He's on the floor and can't ride it."
+		t["opened"] = false
 	if t["guarding"]:
 		amount = maxi(1, amount / 2)
 		text += " The guard takes most of it."
@@ -685,7 +696,7 @@ func hint() -> String:
 	if round_no == 1:
 		return "Your turn. Choose Attack to swing your truncheon."
 	if round_no == 2:
-		return "Skills cost stamina but hit harder. A shield bash makes him miss his turn."
+		return "Skills cost stamina but hit harder. A shoulder barge makes them miss their turn."
 	return "Wear him down, then Talk / Arrest."
 
 
