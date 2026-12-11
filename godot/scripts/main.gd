@@ -313,7 +313,6 @@ func _vimes_promotion() -> void:
 	## him, The Back Room, and your own choice of partner.
 	var r = room
 	r.talk_hook = Callable()
-	r.dialogue_face.visible = false      # no portrait painted for him yet: no empty frame beside his words
 	var lvl := int(Game.state.get("rank_seen", 0)) + 1
 	var gift := str(load("res://scripts/partners.gd").RANKS[lvl]["gift"])
 	var lines: Array = []
@@ -347,6 +346,7 @@ func _vimes_promotion() -> void:
 			line += "\n\n%s is on the board for when your hands are free." % kase["title"]
 		Game.save_game()
 		Audio.play("case-closed")
+		r.dialogue_face.visible = false
 		r._open_dialogue("Pseudopolis Yard", line)
 		if lvl == 2:
 			# Your own choice of partner, downstairs at the duty desk.
@@ -363,6 +363,10 @@ func _vimes_promotion() -> void:
 			return
 		var l: Array = lines[step[0]]
 		step[0] += 1
+		# His face beside his own words; nobody's beside yours.
+		var face := "res://assets/portraits/vimes.webp"
+		r.dialogue_face.texture = load(face) if str(l[0]) == "Commander Vimes" and ResourceLoader.exists(face) else null
+		r.dialogue_face.visible = r.dialogue_face.texture != null
 		r._open_dialogue(str(l[0]), str(l[1]))
 		r.after_dialogue = next[0]
 	next[0].call()
