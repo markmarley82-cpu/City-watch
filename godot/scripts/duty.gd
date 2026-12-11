@@ -225,7 +225,7 @@ func _promotion_due() -> bool:
 	if not Game.state.has("recruit") or bridge.in_progress() and bridge.state()["status"] == "prologue":
 		return false
 	if int(Game.state.get("rank_seen", 0)) < Game.rank_level():
-		if int(Game.state.get("rank_seen", 0)) in [0, 1] and to_vimes.get_connections().size() > 0:
+		if int(Game.state.get("rank_seen", 0)) in [0, 1, 2] and to_vimes.get_connections().size() > 0:
 			to_vimes.emit()      # Lance-Constable is given upstairs, by Vimes himself, with a case to go with it
 			return true
 		show_promotion()

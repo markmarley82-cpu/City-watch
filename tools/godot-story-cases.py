@@ -88,6 +88,49 @@ CASES = [{
              'reply': '“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”'},
         ],
     },
+}, {
+    # ---- Beat 4, Corporal: a real detour, then a toll for it with a sharp new seal: somebody is still printing.
+    # Watching and a scrap, no paper-comparing (Mark, 11 Dec). Given by Vimes at the Corporal promotion.
+    'id': 'CW-ST-03', 'title': 'The Detour Toll', 'story': 4, 'after': ['CW-ST-02'], 'rank': 3,
+    'where': 'Short Street',
+    'giverLine': 'Sergeant Colon: “Mister Vimes has the Brass Bridge mended, proper this time, and the carts sent round by Short Street. His notice, his signature, not a penny to pay. He says if anybody charges for that detour, he wants to know who. So do I. I’ve been round Short Street. It isn’t.”',
+    'brief': 'Find out who is charging a toll on Vimes’s free detour, watch how it works, and bring the collectors in.',
+    'clues': {
+        'toll': 'A carter on Short Street paid a penny for the free detour and got a ticket for it, with a crisp new seal.',
+        'collectors': 'Two hired men work a trestle toll on Short Street. At noon a polite man in a long coat collects the takings and goes.',
+        'sharp': 'Mr Ledgsay came to help. He says the seal on the toll ticket is freshly cut: somebody has new plates.',
+        'tickets': 'The collectors’ satchel: a book of toll tickets, every seal sharp and new, on paper better than the job deserves.',
+        'collared2': 'You collared the bigger of the two collectors at the toll.',
+    },
+    'scenes': [
+        {'id': 'carter', 'place': 'short-street', 'spot': 'talk', 'label': 'Ask the carter about the toll',
+         'title': 'Short Street', 'speaker': 'A carter',
+         'text': '“Free, they said. Commander Vimes’s own notice. Then round the corner there’s a trestle and two big lads and a board: Detour Toll, one penny.” He shows you the ticket. “Very official. Look at that seal. Sharp as you like.”',
+         'gives': ['toll']},
+        {'id': 'watch', 'place': 'short-street', 'spot': 'talk', 'label': 'Watch the toll from a doorway', 'requires': ['toll'],
+         'title': 'From a doorway on Short Street', 'speaker': '',
+         'text': 'You find a doorway with a view and a smell, and wait. Two big men, a trestle and a painted board. Every cart stops; every carter pays; every carter gets a ticket. At noon a polite man in a long coat strolls up, takes the bag, says something that makes them laugh, and strolls away towards the river. He does not look back. He has never needed to.',
+         'gives': ['collectors']},
+        {'id': 'ledgsay-toll', 'place': 'short-street', 'spot': 'talk', 'label': 'Talk to Mr Ledgsay, who has come to help', 'requires': ['collectors'],
+         'title': 'Mr Ledgsay, helping', 'speaker': 'Mr Ledgsay',
+         'text': 'Mr Ledgsay has come down from Upper Broad Way, he says, because he heard there was trouble with papers. He takes a ticket from a carter, holds it to the light, and frowns. “Freshly cut, officer. Somebody has new plates.” He hands it back with a sad little smile. “You see how it is. Catch one printer and another sets up. A city without a proper seal office is a city that will always be forged.”',
+         'gives': ['sharp']},
+    ],
+    'file': {
+        'place': 'colon', 'label': 'Report to Sergeant Colon', 'officer': 'Sergeant Colon',
+        'title': 'Reporting: The Detour Toll', 'prompt': '“Well? Who’s charging for Mister Vimes’s free road?”',
+        'reject': 'Colon squints at your notes. “That’s not what this says. Have another go.”',
+        'findings': [
+            {'id': 'toll', 'label': 'Hired collectors on a toll with fresh-cut seals; the long-coat man takes the money',
+             'requires': ['toll', 'collectors', 'sharp', 'tickets', 'collared2'], 'outcome': 'full', 'merit': 18, 'coins': 4,
+             'summary': 'Toll stopped, collector arrested; fresh plates somewhere, and the long-coat man takes the money.',
+             'reply': 'Colon turns a ticket over. “New plates, and the printer’s in the cells. So somebody’s paid for another.” He jerks a thumb at the cells. “Your big lad says the gentleman in the long coat hired them. Never gave a name. Gave very good money.” He sets the ticket down. “Mister Vimes says to tell you: next time the long coat goes out collecting, he wants him followed. All the way.”'},
+            {'id': 'toll-stopped', 'label': 'The toll stopped and the tickets seized; the collectors got away',
+             'requires': ['toll', 'collectors', 'sharp', 'tickets'], 'outcome': 'partial', 'merit': 9, 'coins': 1,
+             'summary': 'Toll stopped and tickets seized; the collectors got away.',
+             'reply': '“Well, the carts are through for nothing, which is what Mister Vimes wanted.” Colon frowns at the sharp new seal. “But somebody’s still printing, and that long coat’s still walking about.”'},
+        ],
+    },
 }]
 
 FINALES = {
@@ -107,12 +150,23 @@ FINALES = {
         'see': 'The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.',
         'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” Behind him, the press, a half-printed sheet of permits, and the plates.',
         'lost': 'He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it.'},
+    'CW-ST-03': {'kind': 'meet', 'needs': ['toll', 'collectors', 'sharp'], 'place': 'short-street', 'who': 'docker', 'far': 6,
+        'name': 'The toll collector', 'gives': ['tickets'], 'gives_caught': ['collared2'], 'stamp': 'NICKED', 'height': 50,
+        'task': 'Shut the toll on Short Street: tell the collectors it is over.',
+        'see': 'You walk up to the trestle. The bigger collector puts down the money bag, looks at your stripes, looks at his mate, and rolls up his sleeves.',
+        'caught': 'He sits on his own trestle, which gives. “Gentleman paid us,” he says, to the cobbles. “Long coat. Very polite. Never said his name.” His mate is long gone. The satchel of tickets is not.',
+        'lost': 'They are off down Short Street, which takes a while. They leave the satchel: a book of tickets, every seal sharp and new.',
+        'fight': {'kind': 'thief', 'name': 'The toll collector', 'sheet': 'shades-bruiser',
+            'intro': 'The bigger collector rolls up his sleeves. His mate holds the money bag and looks for the nearest corner.',
+            'won': ['Toll closed', 'He sits down on his own trestle, which gives. The carts go through for nothing.'],
+            'lost': ['They ran for it', 'They are off down Short Street, which takes a while, but they are gone.']}},
 }
 
 # ---- Beat 2: The Forged Permit, the first case Vimes gives you, with Sergeant Littlebottom (main.gd).
 # The case already in the game keeps its seal, its wax comparison and the driver; the story adds the Thieves'
 # Guild's true licence and the man in the long coat at the clerk's counter.
-PLACES = {'thieves': {'name': 'the Thieves’ Guild registry', 'at': [135, 240, 'APRON:guild-thieves'], 'door': 'guild-thieves', 'spot': 'talk'}}
+PLACES = {'short-street': {'name': 'Short Street', 'at': [115, 262, 'STREET']},
+          'thieves': {'name': 'the Thieves’ Guild registry', 'at': [135, 240, 'APRON:guild-thieves'], 'door': 'guild-thieves', 'spot': 'talk'}}
 PERMIT = {
     'clues': {
         'key': 'Set beside a true Guild licence from Mr Boggis, the purse-snatcher’s licence has the little key by its number printed backwards. It is a forgery, and on the same paper as the permit.',
@@ -182,6 +236,7 @@ REMEMBER = {
     'CW-SC-14': ('lantern', 'Lamp’s lit, and nobody’s charging for the dark.'),
     'CW-IN-04': ('in-bucket', 'The Bucket’s whisky takes the varnish off again.'),
     'CW-SC-03': ('archives', 'Carts are through by the Archives again. Proper permits.'),
+    'CW-ST-03': ('short-street', 'Free road, like the notice says. Mister Vimes’s notice.'),
 }
 
 for c in data['cases'] + CASES:     # the story cases too: they join the list below

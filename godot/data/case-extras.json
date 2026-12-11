@@ -999,5 +999,47 @@
     "lost": "He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it."
    }
   }
+ },
+ "CW-ST-03": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "toll",
+     "collectors",
+     "sharp"
+    ],
+    "place": "short-street",
+    "who": "docker",
+    "far": 6,
+    "name": "The toll collector",
+    "gives": [
+     "tickets"
+    ],
+    "gives_caught": [
+     "collared2"
+    ],
+    "stamp": "NICKED",
+    "height": 50,
+    "task": "Shut the toll on Short Street: tell the collectors it is over.",
+    "see": "You walk up to the trestle. The bigger collector puts down the money bag, looks at your stripes, looks at his mate, and rolls up his sleeves.",
+    "caught": "He sits on his own trestle, which gives. “Gentleman paid us,” he says, to the cobbles. “Long coat. Very polite. Never said his name.” His mate is long gone. The satchel of tickets is not.",
+    "lost": "They are off down Short Street, which takes a while. They leave the satchel: a book of tickets, every seal sharp and new.",
+    "fight": {
+     "kind": "thief",
+     "name": "The toll collector",
+     "sheet": "shades-bruiser",
+     "intro": "The bigger collector rolls up his sleeves. His mate holds the money bag and looks for the nearest corner.",
+     "won": [
+      "Toll closed",
+      "He sits down on his own trestle, which gives. The carts go through for nothing."
+     ],
+     "lost": [
+      "They ran for it",
+      "They are off down Short Street, which takes a while, but they are gone."
+     ]
+    }
+   }
+  }
  }
 }
