@@ -24,7 +24,7 @@ func _initialize() -> void:
 	if not city.case_figs.has("carter"):
 		print("FAIL no carter"); quit(1); return
 	var carter: Node2D = city.case_figs["carter"]
-	var on_screen: Vector2 = city.get_viewport().get_canvas_transform() * (carter.position + Vector2(0, -30))
+	var on_screen: Vector2 = root.get_final_transform() * (city.get_viewport().get_canvas_transform() * (carter.position + Vector2(0, -30)))
 	Input.warp_mouse(on_screen)
 	var mv = InputEventMouseMotion.new()
 	mv.position = on_screen
@@ -58,7 +58,7 @@ func _initialize() -> void:
 		fails += 1; print("FAIL no clerk standing there; figs ", city.case_figs.keys(), " stage ", game.state["bridge"], " near ", city.bridge.page())
 	else:
 		var clerk: Node2D = city.case_figs["clerk"]
-		on_screen = city.get_viewport().get_canvas_transform() * (clerk.position + Vector2(0, -30))
+		on_screen = root.get_final_transform() * (city.get_viewport().get_canvas_transform() * (clerk.position + Vector2(0, -30)))
 		Input.warp_mouse(on_screen)
 		mv = InputEventMouseMotion.new()
 		mv.position = on_screen

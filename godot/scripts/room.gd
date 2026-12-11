@@ -13,6 +13,16 @@ const MARGIN := 0.008
 const EXIT_RADIUS := 0.05
 const CELL := 192
 const FOOT := Vector2(96, 184)
+# Measurements on the original 1536×1024 playtest paintings. The closed leaf sits
+# behind both people and the painted frame; the actor stops before the threshold.
+const CLOSED_DOORS := {
+	"street-cobbler": {"asset": "cobbler", "stand": Vector2(986, 785),
+		"jamb": [[1097, 485], [1121, 499], [1121, 745], [1100, 762]]},
+	"street-smithy": {"asset": "smithy", "stand": Vector2(1064, 690),
+		"jamb": [[1116, 453], [1146, 463], [1146, 714], [1116, 730]]},
+}
+var _closed_door_data: Dictionary = {}
+var _closed_door: Sprite2D
 
 var data: Dictionary
 var floor_poly := PackedVector2Array()
@@ -44,6 +54,14 @@ var shop_box: VBoxContainer
 var compare: Control = null      # two documents open side by side (scripts/compare.gd)
 var use_button: Button
 var near_spot = null
+const HOVER_DELAY := 1.0
+var _hover_tip: Panel
+var _hover_title: Label
+var _hover_body: Label
+var _hover_more_label: Label
+var _hover_target = null
+var _hover_wait := 0.0
+var _hover_text_end := 0.0
 
 
 # ---------------------------------------------------------------- setup
@@ -73,6 +91,8 @@ func build(room: Dictionary) -> void:
 	bg.texture = painting
 	bg.centered = false
 	add_child(bg)
+	_add_closed_door()
+	_add_loops()
 
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
@@ -82,7 +102,12 @@ func build(room: Dictionary) -> void:
 		_add_npc(room["npc"])
 	_add_patrons(room.get("patrons", []))
 	_add_player(_px(room["entry"]))
-	_add_foregrounds(room.get("foreground", []))
+	var foreground: Array = room.get("foreground", [])
+	if not _closed_door_data.is_empty() and not foreground.is_empty():
+		foreground = foreground.duplicate()
+		var jamb: Array = _closed_door_data["jamb"]
+		foreground[0] = {"mask": jamb, "base": [jamb[2], jamb[3]]}
+	_add_foregrounds(foreground)
 	for layer in room.get("layers", []):
 		# A counter or bar on a sheet of its own: it sorts with the people, so whoever is behind it
 		# stands behind it and whoever is in front stands in front.
@@ -107,7 +132,7 @@ func build(room: Dictionary) -> void:
 			if room.has("npc") and room["npc"].has("position") and (not room["npc"].get("optional", false) or ResourceLoader.exists(str(room["npc"]["image"]))):
 				_front_body(1, _px(room["npc"]["position"]), float(room["npc"].get("relativeHeight", 1.0)))
 		add_child(front)
-	_add_hotspots(room["hotspots"])
+	_add_hotspots(_cobbler_writeups(room["hotspots"]))
 	_build_grid()
 
 	camera = Camera2D.new()
@@ -117,6 +142,85 @@ func build(room: Dictionary) -> void:
 	get_viewport().size_changed.connect(_fit_camera)
 
 	_build_ui(room["name"])
+
+
+var loops: Array = []       # [{sprite, frames: [AtlasTexture], ms: [float], clock}]
+var loop_clocks := {}       # clock name -> {"t": seconds into the cycle}
+
+
+func _add_loops() -> void:
+	## Small painted animations: the smith's bellows, a candle, a lantern's glass (data/room-loops.json).
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/room-loops.json"))
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	var list: Array = d.get("rooms", {}).get(str(data.get("id", "")), [])
+	var lit := _night() > 0.5
+	var k := 0
+	for l in list:
+		if str(l.get("when", "always")) == "night" and not lit:
+			continue
+		if not ResourceLoader.exists(str(l["sheet"])):
+			continue
+		var tex: Texture2D = load(str(l["sheet"]))
+		var cell := Vector2(float(l["cell"][0]), float(l["cell"][1]))
+		var frames: Array = []
+		for i in int(l["frames"]):
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(Vector2(i * cell.x, 0), cell)
+			frames.append(at)
+		var ms: Array = []
+		if l.has("ms"):
+			for m in l["ms"]:
+				ms.append(float(m) / 1000.0)
+		else:
+			for i in frames.size():
+				ms.append(1.0 / float(l.get("fps", 6.0)))
+		var spr := Sprite2D.new()
+		spr.centered = false
+		spr.texture = frames[0]
+		spr.position = Vector2(float(l["at"][0]), float(l["at"][1]))
+		add_child(spr)
+		var clock := str(l.get("clock", "loop%d" % k))
+		if not loop_clocks.has(clock):
+			loop_clocks[clock] = {"t": randf() * 0.5}
+		loops.append({"sprite": spr, "frames": frames, "ms": ms, "clock": clock})
+		k += 1
+
+
+func _tick_loops(delta: float) -> void:
+	for c in loop_clocks:
+		loop_clocks[c]["t"] = float(loop_clocks[c]["t"]) + delta
+	for l in loops:
+		var ms: Array = l["ms"]
+		var total := 0.0
+		for m in ms:
+			total += float(m)
+		var t := fmod(float(loop_clocks[l["clock"]]["t"]), total)
+		var i := 0
+		while i < ms.size() - 1 and t >= float(ms[i]):
+			t -= float(ms[i])
+			i += 1
+		(l["sprite"] as Sprite2D).texture = l["frames"][i]
+
+
+func _add_closed_door() -> void:
+	if not is_equal_approx(W, 1536.0) or not is_equal_approx(H, 1024.0):
+		return
+	_closed_door_data = CLOSED_DOORS.get(str(data.get("id", "")), {})
+	if _closed_door_data.is_empty():
+		return
+	var stand: Vector2 = _closed_door_data["stand"]
+	# This room's instance uses the corrected point for arrival, keyboard exit and click routing.
+	if can_stand(stand):
+		data["entry"] = [stand.x / W, stand.y / H]
+	var asset := "res://assets/rooms/fx/%s-door-closed.webp" % _closed_door_data["asset"]
+	if not ResourceLoader.exists(asset):
+		return
+	_closed_door = Sprite2D.new()
+	_closed_door.texture = load(asset)
+	_closed_door.centered = false
+	add_child(_closed_door)
 
 
 func _fit_camera() -> void:
@@ -266,6 +370,18 @@ func _add_foregrounds(list: Array) -> void:
 		foregrounds.append({"poly": p, "base": base})
 
 
+func _cobbler_writeups(list: Array) -> Array:
+	if str(data.get("id")) not in ["street-cobbler", "lm-shop-cobbler"]:
+		return list
+	var copy := list.duplicate(true)
+	for h in copy:
+		if str(h["title"]) in ["The wall of boots", "Shelves of boots"]:
+			h["text"] = "Thin soles beside thick stitched boots. The cheap pair is already curling at the heel."
+		elif h["kind"] == "talk":
+			h["text"] = "Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter."
+	return copy
+
+
 func _add_hotspots(list: Array) -> void:
 	for h in list:
 		hotspots.append(h)
@@ -333,13 +449,104 @@ func _case_refresh() -> void:
 				found = hotspots[0]
 			if found != null and not case_spots.has(str(found.get("id", found["title"]))):
 				case_spots[str(found.get("id", found["title"]))] = lead
-	for key in markers:
+	for h in hotspots:
+		var key := str(h.get("id", h["title"]))
+		(markers[key] as Sprite2D).visible = not _flavour_only(h)
 		(markers[key] as Sprite2D).texture = UI.pointer(case_spots.has(key))
 		(markers[key] as Sprite2D).scale = Vector2(0.5, 0.5) if case_spots.has(key) else Vector2(0.36, 0.36)
 
 
 func _case_at(spot: Dictionary):
 	return case_spots.get(str(spot.get("id", spot.get("title", ""))))
+
+
+func _flavour_only(spot: Dictionary) -> bool:
+	return spot.get("kind") == "examine" and _case_at(spot) == null
+
+
+func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
+	var stand := _px(spot["stand"])
+	if spot.get("kind") == "talk" and data.get("npc") != null:
+		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
+	return minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+
+
+func _clear_hover() -> void:
+	_hover_wait = 0.0
+	_hover_target = null
+	if _hover_tip != null:
+		_hover_tip.hide()
+
+
+func _hover_summary(body: String) -> String:
+	# One sentence, bounded so a flavour tip cannot become a dialogue panel.
+	var line := body.strip_edges().replace("\n", " ")
+	for mark in [". ", "! ", "? "]:
+		var stop := line.find(mark)
+		if stop >= 0:
+			line = line.left(stop + 1)
+	if line.length() <= 46:
+		return line
+	for mark in [",", ";", ":"]:
+		var stop := line.find(mark)
+		if stop >= 16 and stop <= 45:
+			return line.left(stop).strip_edges() + "."
+	var split := line.rfind(" ", 43)
+	return line.left(split if split > 25 else 43).strip_edges() + "…"
+
+
+func _hover_more_available() -> bool:
+	return _hover_tip.visible and _hover_target != null and _flavour_only(_hover_target) \
+		and _nearest_spot() == null \
+		and _frac_dist(player.position, _px(_hover_target["stand"])) <= float(_hover_target["radius"])
+
+
+func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
+	if talking or is_instance_valid(compare) or get_viewport().gui_get_hovered_control() != null:
+		_clear_hover()
+		return
+	var target = null
+	var nearest := 50.0
+	for spot in hotspots:
+		var gap := _hotspot_gap(at, spot)
+		if gap < nearest:
+			target = spot
+			nearest = gap
+	if target == null or not _flavour_only(target) or _on_keeper(at):
+		_clear_hover()
+		return
+	if target != _hover_target:
+		_clear_hover()
+		_hover_target = target
+		return
+	_hover_wait += delta
+	if _hover_wait < HOVER_DELAY:
+		return
+	var view := get_viewport_rect().size
+	if not _hover_tip.visible:
+		_hover_title.text = str(target["title"])
+		_hover_body.text = _hover_summary(str(target["text"]))
+		var width := minf(280.0, view.x - 16.0)
+		var title_size := _hover_title.get_theme_font_size("font_size")
+		var body_size := _hover_body.get_theme_font_size("font_size")
+		var title_height := _hover_title.get_theme_font("font").get_multiline_string_size(
+			_hover_title.text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, title_size).y
+		var body_height := _hover_body.get_theme_font("font").get_multiline_string_size(
+			_hover_body.text, HORIZONTAL_ALIGNMENT_LEFT, width - 16.0, body_size).y
+		_hover_title.position = Vector2(8, 5)
+		_hover_title.size = Vector2(width - 16.0, title_height)
+		_hover_body.position = Vector2(8, 7 + title_height)
+		_hover_body.size = Vector2(width - 16.0, body_height)
+		_hover_text_end = _hover_body.position.y + body_height
+		_hover_tip.size = Vector2(width, 14 + title_height + body_height)
+		_hover_tip.show()
+	var more := _hover_more_available()
+	_hover_more_label.visible = more
+	var more_at := _hover_text_end + 2.0
+	_hover_more_label.position = Vector2(8, more_at)
+	_hover_more_label.text = _e().strip_edges() + " for more"
+	_hover_tip.size.y = more_at + (23.0 if more else 4.0)
+	_hover_tip.position = (screen + Vector2(18, 22)).clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
 func _case_scene(lead: Dictionary) -> void:
@@ -440,6 +647,8 @@ func _front_body(slot: int, feet: Vector2, tall := 1.0) -> void:
 
 
 func _inside(q: Vector2) -> bool:
+	if not _closed_door_data.is_empty() and _on_exit_door(Vector2(q.x * W, q.y * H)):
+		return false
 	if walk_mask != null:
 		var x := int(q.x * walk_mask.get_width())
 		var y := int(q.y * walk_mask.get_height())
@@ -607,9 +816,11 @@ func _tick_breath(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
+	_tick_loops(delta)
 	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position, float(_look().get("size", 1.0)))
+	_tick_hover(delta, get_global_mouse_position(), get_viewport().get_mouse_position())
 	if compare != null and is_instance_valid(compare):
 		return      # the notebook is open on the two documents: the room waits
 	if talking:
@@ -682,8 +893,11 @@ func _process(delta: float) -> void:
 	if use_button != null:
 		use_button.visible = near != null and near["kind"] != "exit"
 		use_button.text = "Talk" if near != null and near["kind"] == "talk" else "Look"
-	if Input.is_action_just_pressed("interact") and near != null:
-		_use(near)
+	if Input.is_action_just_pressed("interact"):
+		if near != null:
+			_use(near)
+		elif _hover_more_available():
+			_use(_hover_target)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -697,7 +911,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not walking:
 			_close_dialogue()
 		return
-	var at: Vector2 = _click_at if _click_at != null else get_global_mouse_position()
+	var at: Vector2 = _click_at if _click_at != null else get_canvas_transform().affine_inverse() * event.position
 	if walking:
 		var to := at
 		if not can_stand(to):
@@ -707,26 +921,50 @@ func _unhandled_input(event: InputEvent) -> void:
 			to = walkable[wid]
 		_walk_to(to, null)
 		return
-	# Clicked on (or near) something to look at? Walk there and use it.
-	# Where two markers sit close together, the one nearest the click is the one you meant.
+	# Left-click: a marker or the keeper (a clue's marker wins over a keeper standing on it), or the doorway.
+	# Bare floor does nothing.
+	var picked = _click_spot(at)
+	if picked != null:
+		_walk_to(_px(picked["stand"]), picked)
+		return
+	if _on_exit_door(at):
+		_walk_to(_px(data["entry"]), {"kind": "exit", "title": "Leave", "radius": EXIT_RADIUS})
+
+
+func _on_exit_door(at: Vector2) -> bool:
+	# The two photographed thresholds have measured apertures on their paintings.
+	match str(data.get("id", "")):
+		"street-cobbler":
+			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
+				Vector2(1120, 501), Vector2(1194, 459), Vector2(1194, 702), Vector2(1120, 743)]))
+		"street-smithy":
+			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
+				Vector2(1146, 464), Vector2(1216, 428), Vector2(1216, 675), Vector2(1146, 717)]))
+	# For other rooms, the authored entry is the threshold foot point.
+	var sill := _px(data["entry"])
+	var hit_box := Rect2(sill - Vector2(human_height * 0.24, human_height * 1.05),
+		Vector2(human_height * 0.48, human_height * 1.12))
+	return hit_box.has_point(at)
+
+
+func _click_spot(at: Vector2):
+	# Deliberate markers outrank a character sprite that overlaps them.
 	var picked = null
 	var nearest := 50.0
 	for h in hotspots:
-		var stand := _px(h["stand"])
-		var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+		if _flavour_only(h):
+			continue
+		var gap := _hotspot_gap(at, h)
 		if gap < nearest:
 			nearest = gap
 			picked = h
+	if picked != null and _case_at(picked) != null:
+		return picked
 	if _on_keeper(at):
-		# Clicked on the keeper: that means "talk to them", wherever the standing spot is.
 		for h in hotspots:
-			if h.get("kind", "") == "talk":
-				picked = h
-	if picked != null:
-		_walk_to(_px(picked["stand"]), picked)
-	elif at.distance_to(_px(data["entry"])) < 80.0 or at.distance_to(_px(data["entry"]) + Vector2(0, -human_height * 0.5)) < 70.0:
-		# The doorway you came in by: click it to walk out.
-		_walk_to(_px(data["entry"]), {"kind": "exit", "title": "Leave", "radius": EXIT_RADIUS})
+			if h.get("kind") == "talk":
+				return h
+	return picked
 
 
 func _walk_to(goal: Vector2, spot) -> void:
@@ -753,6 +991,8 @@ func _nearest_spot():
 	var best = null
 	var d := INF
 	for h in hotspots:
+		if _flavour_only(h):
+			continue
 		var n := _frac_dist(player.position, _px(h["stand"]))
 		if h.get("kind", "") == "talk" and data.get("npc") != null:
 			# Standing by the keeper counts as well as standing on the spot (and takes a wider reach).
@@ -960,6 +1200,35 @@ func _build_ui(title_text: String) -> void:
 	box.add_child(hint)
 	dialogue.visible = false
 	ui.add_child(dialogue)
+	_build_hover_tip()
+
+
+func _build_hover_tip() -> void:
+	_hover_tip = Panel.new()
+	_hover_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("efe3c2")
+	paper.border_color = Color("6b4f2c")
+	paper.set_border_width_all(2)
+	paper.set_corner_radius_all(5)
+	paper.set_content_margin_all(10)
+	_hover_tip.add_theme_stylebox_override("panel", paper)
+	_hover_title = Label.new()
+	_hover_body = Label.new()
+	for label in [_hover_title, _hover_body]:
+		label.add_theme_color_override("font_color", Color("342613"))
+		label.add_theme_font_size_override("font_size", 21 if label == _hover_title else 20)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hover_tip.add_child(label)
+	_hover_more_label = Label.new()
+	_hover_more_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_more_label.add_theme_color_override("font_color", Color("5c462d"))
+	_hover_more_label.add_theme_font_size_override("font_size", 16)
+	_hover_more_label.hide()
+	_hover_tip.add_child(_hover_more_label)
+	_hover_tip.hide()
+	ui.add_child(_hover_tip)
 
 
 func _open_dialogue(title_text: String, body: String) -> void:

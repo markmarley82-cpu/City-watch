@@ -1613,6 +1613,8 @@ var imp_mood_shown := ""
 
 func _info_keys() -> bool:
 	## N opens the notebook, M the map; either key, the menu key or the talk key shuts them.
+	if compare_box != null and is_instance_valid(compare_box):
+		return true      # the comparison takes its own keys
 	var busy := _busy()
 	if book != null and is_instance_valid(book):
 		if not book.typing() and (Input.is_action_just_pressed("notebook") or Input.is_action_just_pressed("map")):
@@ -1668,7 +1670,8 @@ func show_notebook(start := "Cases") -> void:
 
 func _busy() -> bool:
 	## A panel or the notebook is up: the streets wait.
-	return (panel != null and panel.visible) or (book != null and is_instance_valid(book)) or paper_sheet != null or talking()
+	return (panel != null and panel.visible) or (book != null and is_instance_valid(book)) or paper_sheet != null or talking() \
+		or (compare_box != null and is_instance_valid(compare_box))
 
 
 func show_organiser() -> void:
@@ -4466,13 +4469,36 @@ func _case_act(id: String) -> void:
 		return
 	if a != null and r.get("text", "") != "":
 		a.play("clue", 0.7)
-	_case_result(r)
+	_case_result(r, "notice-bridge" if id == "notice" else "")
 
 
-func _case_result(r: Dictionary) -> void:
+var compare_box: Control = null     # two documents side by side, open over the street
+
+
+func open_compare(which: String) -> void:
+	## Two documents side by side, on their own layer above the street's buttons (like the notebook).
+	var top := CanvasLayer.new()
+	top.layer = 6
+	add_child(top)
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(holder)
+	compare_box = load("res://scripts/compare.gd").open(holder, _game(), which)
+	ui.visible = false      # the street's plates would show through behind its title
+	compare_box.tree_exited.connect(func():
+		compare_box = null
+		ui.visible = true
+		top.queue_free())
+
+
+func _case_result(r: Dictionary, then_compare := "") -> void:
 	if panel != null:
 		panel.visible = false
 	var after := func():
+		if then_compare != "":
+			open_compare(then_compare)
+			return
 		var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
 		if here_acts.size() >= 2:
 			_bridge_choice(here_acts)

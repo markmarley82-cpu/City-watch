@@ -14386,8 +14386,8 @@
    "front": "res://assets/rooms/lm-goldsmith-front.webp",
    "front_depth": "res://assets/rooms/lm-goldsmith-depth.png",
    "entry": [
-    0.62158,
-    0.85313
+    0.32568,
+    0.75391
    ],
    "humanHeight": 228,
    "hotspots": [
@@ -14395,8 +14395,8 @@
      "id": "lm-goldsmith-0",
      "title": "The rings",
      "stand": [
-      0.25635,
-      0.74531
+      0.39795,
+      0.65156
      ],
      "text": "A glass case of rings on dark cloth. Each has a tiny ticket turned face down, so that you have to ask, and so that he can watch you ask.",
      "kind": "examine",
@@ -14404,23 +14404,23 @@
     },
     {
      "id": "lm-goldsmith-1",
-     "title": "The chains",
+     "title": "The barred hatch",
      "stand": [
-      0.46045,
-      0.82734
+      0.51416,
+      0.63984
      ],
-     "text": "Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.",
+     "text": "Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-goldsmith-2",
-     "title": "The barred hatch",
+     "title": "The chains",
      "stand": [
-      0.50098,
-      0.58437
+      0.6626,
+      0.68203
      ],
-     "text": "Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.",
+     "text": "Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -14428,8 +14428,8 @@
      "id": "lm-goldsmith-3",
      "title": "The strongbox",
      "stand": [
-      0.85547,
-      0.47578
+      0.71387,
+      0.47422
      ],
      "text": "Iron, studded and bolted through the floor into something underneath. The lock has three keyholes and, they say, only one of them is real.",
      "kind": "examine",
@@ -14439,8 +14439,8 @@
      "id": "lm-goldsmith-talk",
      "title": "Speak with the goldsmith",
      "stand": [
-      0.39502,
-      0.55703
+      0.65576,
+      0.59922
      ],
      "text": "Good gold, officer. Dwarf-worked and weighed in front of you. You will forgive the bars. It is not that I do not trust the Watch. It is that I do not trust anybody.",
      "kind": "talk",
@@ -14452,8 +14452,8 @@
     "actorId": "lm-dwarf",
     "name": "The goldsmith",
     "position": [
-     0.46606,
-     0.58555
+     0.71265,
+     0.52539
     ],
     "image": "res://assets/cast/street/dwarf.webp",
     "visibleHeight": 236,
@@ -14501,7 +14501,7 @@
       0.39014,
       0.5
      ],
-     "text": "Pairs and pairs, mended and waiting, each with a ticket through the lace holes. A few have waited so long they have gone out of fashion and come back.",
+     "text": "Thin soles beside thick stitched boots. The cheap pair is already curling at the heel.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -14534,7 +14534,7 @@
       0.38525,
       0.48359
      ],
-     "text": "Sit. Foot. No, the other one, the one that hurts. A watchman\u2019s boots tell me his whole beat, and yours say you have been going round the long way.",
+     "text": "Thin soles cost less today, officer. Good stitched ones won\u2019t have you paying twice by next winter.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true

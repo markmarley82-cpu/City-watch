@@ -1,5 +1,5 @@
 {
-	"note": "Things in the notebook you compare by eye. One entry per comparison. Boxes are x, y, width, height in the art's own pixels (size), the same on both documents. answer is the id of the one target that differs.",
+	"note": "Things in the notebook you compare by eye. One entry per comparison. Boxes are x, y, width, height in the art's own pixels (size), the same on both documents. answer is the id of the one target that differs, or a list of them: any one of them found marks them all.",
 	"items": {
 		"permit-147": {
 			"case": "CW-SC-03",
@@ -7,23 +7,184 @@
 			"offer": "Compare it with Cheery’s reference",
 			"again": "Look at the two permits again",
 			"title": "PERMIT CHECK  /  COMPARE EVIDENCE",
-			"size": [720, 1000],
-			"left": {"head": "Cheery’s reference", "art": "res://assets/evidence/permit-147-file.webp", "marks": "res://assets/evidence/permit-147-file-marks.webp"},
-			"right": {"head": "Collected permit", "art": "res://assets/evidence/permit-147-copy.webp", "marks": "res://assets/evidence/permit-147-copy-marks.webp"},
+			"size": [
+				720,
+				1000
+			],
+			"left": {
+				"head": "Cheery’s reference",
+				"art": "res://assets/evidence/permit-147-file.webp",
+				"marks": "res://assets/evidence/permit-147-file-marks.webp"
+			},
+			"right": {
+				"head": "Collected permit",
+				"art": "res://assets/evidence/permit-147-copy.webp",
+				"marks": "res://assets/evidence/permit-147-copy-marks.webp"
+			},
 			"targets": [
-				{"id": "number", "box": [294, 275, 57, 23]},
-				{"id": "holder", "box": [292, 334, 116, 24]},
-				{"id": "load", "box": [292, 395, 140, 23]},
-				{"id": "delivery", "box": [292, 455, 105, 23]},
-				{"id": "street", "box": [292, 514, 252, 31]},
-				{"id": "valid", "box": [293, 574, 152, 24]},
-				{"id": "seal", "box": [431, 707, 169, 170]}
+				{
+					"id": "number",
+					"box": [
+						294,
+						275,
+						57,
+						23
+					]
+				},
+				{
+					"id": "holder",
+					"box": [
+						292,
+						334,
+						116,
+						24
+					]
+				},
+				{
+					"id": "load",
+					"box": [
+						292,
+						395,
+						140,
+						23
+					]
+				},
+				{
+					"id": "delivery",
+					"box": [
+						292,
+						455,
+						105,
+						23
+					]
+				},
+				{
+					"id": "street",
+					"box": [
+						292,
+						514,
+						252,
+						31
+					]
+				},
+				{
+					"id": "valid",
+					"box": [
+						293,
+						574,
+						152,
+						24
+					]
+				},
+				{
+					"id": "seal",
+					"box": [
+						431,
+						707,
+						169,
+						170
+					]
+				}
 			],
 			"answer": "delivery",
 			"gives": "number",
 			"noted": "Noted in book: permit 147, wrong number on the copy.",
 			"waiting": "The collected permit, and Cheery’s reference for it: not yet compared.",
 			"found": "Permit 147: the copy says No. 81 where the file says No. 18."
+		},
+		"notice-bridge": {
+			"case": "bridge",
+			"after": "notice",
+			"offer": "Compare it with a genuine Watch notice",
+			"again": "Look at the two notices again",
+			"title": "NOTICE CHECK  /  COMPARE EVIDENCE",
+			"size": [
+				720,
+				1000
+			],
+			"left": {
+				"head": "A genuine Watch notice",
+				"art": "res://assets/evidence/notice-bridge-real.webp",
+				"marks": "res://assets/evidence/notice-bridge-real-marks.webp"
+			},
+			"right": {
+				"head": "The notice on the bridge",
+				"art": "res://assets/evidence/notice-bridge-fake.webp",
+				"marks": "res://assets/evidence/notice-bridge-fake-marks.webp"
+			},
+			"targets": [
+				{
+					"id": "heading",
+					"box": [
+						136,
+						148,
+						447,
+						30
+					]
+				},
+				{
+					"id": "bridge",
+					"box": [
+						177,
+						263,
+						366,
+						60
+					]
+				},
+				{
+					"id": "closed",
+					"box": [
+						187,
+						373,
+						347,
+						41
+					]
+				},
+				{
+					"id": "reason",
+					"box": [
+						136,
+						470,
+						450,
+						39
+					]
+				},
+				{
+					"id": "officer",
+					"box": [
+						130,
+						579,
+						455,
+						52
+					]
+				},
+				{
+					"id": "until",
+					"box": [
+						130,
+						669,
+						455,
+						52
+					]
+				},
+				{
+					"id": "stamp",
+					"box": [
+						439,
+						752,
+						153,
+						153
+					]
+				}
+			],
+			"answer": [
+				"officer",
+				"until",
+				"stamp"
+			],
+			"noted": "Noted: no officer, no time, stamp upside down.",
+			"waiting": "The notice from Brass Bridge, and a genuine Watch notice: not yet compared.",
+			"found": "The bridge notice: no officer named, no time given, and the Watch stamp upside down."
 		}
 	}
 }

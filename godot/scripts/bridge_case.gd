@@ -12,7 +12,7 @@ const TRADER := "Mr Hobb"
 const CARTER_STATEMENT := "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
 const LEADS := {
 	"lookout": "The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.",
-	"notice": "You copied the closure notice into your notebook, line for line. It looks official enough at a glance. Nobody at the Watch House remembers sending it.",
+	"notice": "You copied the closure notice into your notebook, line for line. It looks official enough at a glance. Nobody at the Watch House remembers sending it. Set it beside a genuine one and look again.",
 	"tally": "The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted.",
 	"collector": "You saw the collector take money for directions. The payer’s identity was not visible.",
 	"order": "When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.",
