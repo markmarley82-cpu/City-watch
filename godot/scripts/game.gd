@@ -279,6 +279,11 @@ func play_scene(c: Dictionary, s: Dictionary) -> Dictionary:
 	a["done"].append(s["id"])
 	var notes := _add_clues(c, a, gives)
 	_record_witness(a, s)
+	if s.has("kit"):
+		# Something handed to you in the scene goes on your belt (Mr Ledgsay's pencil).
+		var kit: Dictionary = state.get("kit", {})
+		kit[str(s["kit"])] = maxi(1, int(kit.get(str(s["kit"]), 0)))
+		state["kit"] = kit
 	save_game()
 	var speaker = pick(s.get("speakerByPartner"), a)
 	var text = pick(s.get("textByPartner"), a)

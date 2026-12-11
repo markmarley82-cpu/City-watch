@@ -4149,6 +4149,13 @@ func _tick_meet() -> void:
 func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 	var g = _game()
 	g.active()["finale"] = done
+	# What the ending hands you: the licence the purse-snatcher waved, caught or not; "collared" only if caught.
+	var gets: Array = (f.get("gives", []) as Array).duplicate()
+	if done == "caught":
+		gets.append_array(f.get("gives_caught", []))
+	for k in gets:
+		if not (g.active()["clues"] as Array).has(k):
+			(g.active()["clues"] as Array).append(k)
 	var a = get_tree().root.get_node_or_null("Audio")
 	if done == "caught":
 		var spr: AnimatedSprite2D = fig.get_child(0)
@@ -4229,6 +4236,13 @@ func _tick_chase(delta: float) -> void:
 	if hook != null:
 		spr.play("idle")
 		hook.call(done, fig)
+		return
+	if done == "caught" and f.has("fight"):
+		# Run down, he turns and puts his fists up: the collar is a fight (after_fight finishes it).
+		spr.play("idle")
+		spr.flip_h = player.position.x > fig.position.x
+		case_fight = {"f": f, "fig": fig}
+		talk(str(f.get("name", "")), str(f["fight"].get("intro", "")), fig, func(): fight_requested.emit(str(f["fight"]["kind"])))
 		return
 	_finale_done(done, fig, f)
 
