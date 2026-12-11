@@ -4158,7 +4158,7 @@ func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 			_stamp(str(f.get("stamp", "NICKED")), Color("7a1f14") if str(f.get("stamp", "NICKED")) == "NICKED" else Color("2f5d2a"))
 			_gain("+1 merit", Color("ffd36b"), 0.2)
 			if has_method("_partner_remark"):
-				get_tree().create_timer(1.6).timeout.connect(func():
+				_later(1.6, func():
 					if not talking() and job.is_empty():
 						_partner_remark())
 			var tw := fig.create_tween()
@@ -5441,10 +5441,22 @@ func _move_lost(delta: float) -> void:
 		_clear_lost(10.0)
 
 
+func _later(secs: float, f: Callable) -> void:
+	## Do something in a moment, unless the street is gone by then (you went indoors).
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = maxf(0.01, secs)
+	add_child(t)
+	t.timeout.connect(func():
+		t.queue_free()
+		f.call())
+	t.start()
+
+
 func _clear_lost(after: float) -> void:
 	var child := lost_child
 	var mum := lost_mum
-	get_tree().create_timer(after).timeout.connect(func():
+	_later(after, func():
 		for n in [child, mum]:
 			if n != null and is_instance_valid(n):
 				var tw: Tween = n.create_tween()

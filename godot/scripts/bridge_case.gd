@@ -54,7 +54,7 @@ func state():
 	var c = game.state.get("bridge")
 	if c is Dictionary:
 		for k in FRESH:
-			if not c.has(k):
+			if not c.has(k) and k not in ["stage", "status"]:     # "stage" is removed on purpose once the opening is over
 				c[k] = FRESH[k].duplicate() if FRESH[k] is Array else FRESH[k]
 	return c
 

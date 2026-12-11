@@ -55,7 +55,7 @@ func _initialize() -> void:
 	for i in 80: await process_frame
 	city.skip_talk()
 	if not city.case_figs.has("clerk"):
-		fails += 1; print("FAIL no clerk standing there")
+		fails += 1; print("FAIL no clerk standing there; figs ", city.case_figs.keys(), " stage ", game.state["bridge"], " near ", city.bridge.page())
 	else:
 		var clerk: Node2D = city.case_figs["clerk"]
 		on_screen = city.get_viewport().get_canvas_transform() * (clerk.position + Vector2(0, -30))
