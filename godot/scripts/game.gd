@@ -336,14 +336,14 @@ func witness_statements(c: Dictionary, a: Dictionary) -> Array:
 	for scene in c["scenes"]:
 		scenes[scene["id"]] = scene
 	var entries := []
-	for id in a["done"]:
+	for id in a.get("done", []):
 		if saved.has(id):
 			entries.append(saved[id])
 		elif scenes.has(id):
 			var scene: Dictionary = scenes[id]
 			var selected: Dictionary = {}
 			for option in scene.get("choice", {}).get("options", []):
-				if option["id"] == a["choices"].get(id):
+				if option["id"] == (a.get("choices", {}) as Dictionary).get(id):
 					selected = option
 					break
 			var entry := _witness_statement(a, scene, selected)
