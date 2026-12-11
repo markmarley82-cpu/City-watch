@@ -7,6 +7,7 @@ signal closed
 signal fight_requested(kind: String)
 signal go_outside
 signal to_vimes      # promoted to Lance-Constable: Vimes sees you in his office (story beat 2)
+signal to_palace     # the last night filed: the Patrician will see you (the end of the story)
 
 const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
@@ -224,6 +225,9 @@ func _button(text: String, action: Callable) -> Button:
 func _promotion_due() -> bool:
 	if not Game.state.has("recruit") or bridge.in_progress() and bridge.state()["status"] == "prologue":
 		return false
+	if Game.state["completed"].has("CW-ST-04") and not Game.state.get("story", {}).get("palace", false) and to_palace.get_connections().size() > 0:
+		to_palace.emit()
+		return true
 	if int(Game.state.get("rank_seen", 0)) < Game.rank_level():
 		if int(Game.state.get("rank_seen", 0)) in [0, 1, 2] and to_vimes.get_connections().size() > 0:
 			to_vimes.emit()      # Lance-Constable is given upstairs, by Vimes himself, with a case to go with it

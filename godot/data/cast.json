@@ -753,6 +753,15 @@
    "walks": true,
    "wide": 121
   },
+  "lance-constable-junior": {
+   "foot": [
+    160,
+    424
+   ],
+   "visible": 213,
+   "walks": true,
+   "wide": 104
+  },
   "lantern-and-quill-bookshop": {
    "foot": [
     150,
@@ -770,6 +779,15 @@
    "visible": 340,
    "walks": false,
    "wide": 177
+  },
+  "lord-vetinari": {
+   "foot": [
+    161,
+    425
+   ],
+   "visible": 239,
+   "walks": true,
+   "wide": 66
   },
   "lost-child": {
    "foot": [
@@ -815,6 +833,15 @@
    "visible": 223,
    "walks": true,
    "wide": 101
+  },
+  "matthew-ledgsay-lantern": {
+   "foot": [
+    157,
+    425
+   ],
+   "visible": 225,
+   "walks": true,
+   "wide": 111
   },
   "mended-drum-taproom": {
    "foot": [

@@ -209,6 +209,14 @@ func scene_open(a: Dictionary, s: Dictionary) -> bool:
 		return false
 	if not has_all(a, s.get("requires")) or not choice_ok(a, s.get("requiresChoice")):
 		return false
+	# A lead that depends on something the story remembers (whether you signed Ledgsay's petition).
+	var st: Dictionary = state.get("story", {})
+	for k in s.get("requiresStory", {}):
+		if str(st.get(k, "")) != str(s["requiresStory"][k]):
+			return false
+	for k in s.get("unlessStory", {}):
+		if str(st.get(k, "")) == str(s["unlessStory"][k]):
+			return false
 	return not s.has("requiresPartner") or s["requiresPartner"] == a.get("partner")
 
 
@@ -288,6 +296,8 @@ func play_scene(c: Dictionary, s: Dictionary) -> Dictionary:
 	a["done"].append(s["id"])
 	var notes := _add_clues(c, a, gives)
 	_record_witness(a, s)
+	if s.has("clock"):
+		state["clock"] = float(s["clock"])      # the scene moves the evening on (the last night)
 	if s.has("kit"):
 		# Something handed to you in the scene goes on your belt (Mr Ledgsay's pencil).
 		var kit: Dictionary = state.get("kit", {})

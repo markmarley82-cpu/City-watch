@@ -62,7 +62,7 @@ Vetinari's job. His brothers are in on it.
 
 - Whether the Temple of Small Gods stays optional in the last stretch.
 
-## Built so far (11 December 2026, build 7c3f10e)
+## Built so far (11 December 2026, all five beats)
 
 - **Beat 1, The Licensed Purse** (CW-ST-01, `tools/godot-story-cases.py`): first in Colon's list. Mr Ledgsay's
   pencil, the stallholder, the lad in the red cap (chase, then a collar fight), his Guild licence kept.
@@ -96,4 +96,13 @@ Vetinari's job. His brothers are in on it.
   know who." The carter's sharp-sealed ticket on Short Street; watching the toll from a doorway (the long coat
   takes the bag at noon); Mr Ledgsay comes to help ("Somebody has new plates"); the collector fights and is
   collared ("Gentleman paid us. Long coat."). Colon: Vimes wants the long coat followed, all the way.
-- Next: beat 5, the last night (needs Vetinari #380 and the takings book #382).
+- **Beat 5, The Last Night** (CW-ST-04): Colon's spindle. Signed the petition: Ledgsay lets slip that his brother
+  is out collecting tonight; refused: his shop is shut early. You follow the long coat's lantern into the Shades
+  after dark, then choose: wait for the money to change hands, or stop him now. Wait: he is collared with the
+  takings book ("For J.", "For Father", "M. Ledgsay"), held up on screen. Stop: he goes, not proved.
+- **The end:** after the report, the Watch House door takes you to the Oblong Office. Vetinari, short and dry;
+  if proved, James's one true line ("He taught us all. Mark just had the hands for it."); if not, "Not proved is
+  not the same as innocent." Then a Short Street trader gets her pennies back. No medal. The city still needs
+  walking (`story.palace`).
+- New art wired: Vetinari (#387), the takings book (#386), the junior lance-constable and Oblong Office (#388),
+  Matthew with the lantern, the stationer redo (#318). Toll tickets and board (#389) not used yet.

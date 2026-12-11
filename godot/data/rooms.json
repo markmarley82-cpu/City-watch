@@ -15105,52 +15105,52 @@
    "front": "res://assets/rooms/lm-shop-stationer-front.webp",
    "front_depth": "res://assets/rooms/lm-shop-stationer-depth.png",
    "entry": [
-    0.66943,
-    0.7625
+    0.29932,
+    0.66797
    ],
    "humanHeight": 228,
    "hotspots": [
     {
      "id": "lm-shop-stationer-0",
+     "title": "The display case",
+     "stand": [
+      0.48291,
+      0.55
+     ],
+     "text": "Sealing wax in every red the city allows, seal-stamps standing in a row like little soldiers, and one letter sealed so neatly it seems a shame to open it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-shop-stationer-1",
      "title": "The pigeonholes",
      "stand": [
-      0.26611,
-      0.50313
+      0.4873,
+      0.49375
      ],
      "text": "Paper in every weight from love letter to writ. Each hole is ticketed with a sample, and one sample has been answered.",
      "kind": "examine",
      "radius": 0.03
     },
     {
-     "id": "lm-shop-stationer-1",
+     "id": "lm-shop-stationer-2",
      "title": "The writing desk",
      "stand": [
-      0.32422,
-      0.58125
+      0.55957,
+      0.48359
      ],
      "text": "For customers, with a pen on a chain. The blotter is a history of the street written backwards.",
      "kind": "examine",
      "radius": 0.03
     },
     {
-     "id": "lm-shop-stationer-2",
-     "title": "The notebook display",
-     "stand": [
-      0.58154,
-      0.57969
-     ],
-     "text": "Bound notebooks on a slope, from pocket to ledger. The Watch buys the cheap ones and fills them with the expensive kind of trouble.",
-     "kind": "examine",
-     "radius": 0.03
-    },
-    {
      "id": "lm-shop-stationer-3",
-     "title": "The ladder",
+     "title": "The counter",
      "stand": [
-      0.66943,
-      0.64141
+      0.56885,
+      0.52187
      ],
-     "text": "It runs on a rail along the shelves. The top shelf holds paper so fine nobody has dared ask the price in years.",
+     "text": "Brass scales for weighing letters, a jar of pencils, and a tray of papers he has checked today, every one marked Genuine in a tidy hand.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -15158,8 +15158,8 @@
      "id": "lm-shop-stationer-talk",
      "title": "Speak with Mr Ledgsay",
      "stand": [
-      0.51611,
-      0.49453
+      0.45557,
+      0.48125
      ],
      "text": "Good paper, honest ink, officer. Bring me anything you are not sure of and I will look at it for nothing. A city runs on paper; somebody ought to make sure it is the right paper.",
      "kind": "talk",
@@ -15171,8 +15171,8 @@
     "actorId": "lm-james-ledgsay",
     "name": "Mr Ledgsay",
     "position": [
-     0.58716,
-     0.52305
+     0.40942,
+     0.57227
     ],
     "image": "res://assets/cast/street/james-ledgsay.webp",
     "visibleHeight": 248,
@@ -16013,6 +16013,102 @@
     "image": "res://assets/cast/street/commander-vimes.webp",
     "visibleHeight": 234,
     "footX": 160,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-oblong-office",
+   "name": "The Oblong Office",
+   "image": "res://assets/rooms/lm-oblong-office.webp",
+   "walk": "res://assets/rooms/lm-oblong-office-walk.png",
+   "front": "res://assets/rooms/lm-oblong-office-front.webp",
+   "front_depth": "res://assets/rooms/lm-oblong-office-depth.png",
+   "entry": [
+    0.1875,
+    0.67188
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-oblong-office-0",
+     "title": "The bookcase",
+     "stand": [
+      0.29004,
+      0.55703
+     ],
+     "text": "Books, every one of them read, none of them for show. There is a gap where one has been taken down and not yet put back.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-oblong-office-1",
+     "title": "The chair",
+     "stand": [
+      0.39844,
+      0.63516
+     ],
+     "text": "The chair for visitors. It is hard, and slightly too low, and nobody has ever sat in it for long.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-oblong-office-2",
+     "title": "The desk",
+     "stand": [
+      0.58838,
+      0.66484
+     ],
+     "text": "Almost nothing on it: a lamp, a pen, and one sheet of paper turned face down.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-oblong-office-3",
+     "title": "The window",
+     "stand": [
+      0.80029,
+      0.61797
+     ],
+     "text": "The city, all of it, laid out below. From here it looks almost as if it works.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-oblong-office-talk",
+     "title": "Speak with Lord Vetinari",
+     "stand": [
+      0.76514,
+      0.59531
+     ],
+     "text": "Do sit down. The chair is not comfortable. It is not meant to be.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "night": {
+    "image": "res://assets/rooms/lm-oblong-office-night.webp",
+    "front": "res://assets/rooms/lm-oblong-office-night-front.webp"
+   },
+   "npc": {
+    "actorId": "lm-lord-vetinari",
+    "name": "Lord Vetinari",
+    "position": [
+     0.69409,
+     0.62383
+    ],
+    "image": "res://assets/cast/street/lord-vetinari.webp",
+    "visibleHeight": 239,
+    "footX": 161,
     "footY": 425,
     "relativeHeight": 1,
     "nativeFacing": "right",

@@ -348,6 +348,13 @@ func _open_duty() -> void:
 			city_door = "watch"
 			_open_room(_vimes_office())
 			room.talk_hook = _vimes_promotion, CONNECT_DEFERRED)
+	if _story_room("lm-oblong-office") != null:
+		duty.to_palace.connect(func():
+			layer.queue_free()
+			duty = null
+			city_door = "watch"
+			_open_room(_story_room("lm-oblong-office"))
+			room.talk_hook = _vetinari_scene, CONNECT_DEFERRED)
 	layer.add_child(duty)
 	duty.fight_requested.connect(_open_story_fight.bind(layer))
 	duty.go_outside.connect(func():
@@ -363,6 +370,49 @@ func _open_duty() -> void:
 			_open_city(city_door)
 		else:
 			_show_title())
+
+
+func _story_room(id: String):
+	for r in rooms:
+		if r["id"] == id and ResourceLoader.exists(str(r["image"])):
+			return r.duplicate(true)
+	return null
+
+
+func _vetinari_scene() -> void:
+	## The end of the story (docs/STORY-PLAN.md): one short exchange in the Oblong Office, then a trader on Short
+	## Street gets her pennies back. No speech, no medal. The words depend on whether the Ledgsays were proved.
+	var r = room
+	r.talk_hook = Callable()
+	var proved: bool = str(Game.state["completed"].get("CW-ST-04", {}).get("finding", "")) == "proved"
+	var lines: Array = [["Lord Vetinari", "“Corporal.” He does not look up. “Do sit down.” You look at the chair. “Or stand. Most people end up standing.”"]]
+	if proved:
+		lines.append(["Lord Vetinari", "“A seal office. One seal, checked, on every paper, for a small fee.” He turns over the single sheet on his desk. “It was not a bad idea. That was rather the problem with it. The best bad ideas always arrive on very good paper.”"])
+		lines.append(["Lord Vetinari", "“Commander Vimes tells me Mr James Ledgsay said one thing when he was arrested. ‘He taught us all. Mark just had the hands for it.’ He meant their father, who cut this city’s seals once, and was not thanked for it.” A pause. “The city seldom thanks anyone. That is not, however, a licence.”"])
+	else:
+		lines.append(["Lord Vetinari", "“The petition has been withdrawn. The Bakers have discovered that they never really signed it. The traders keep their pennies.” He turns over the single sheet on his desk. “And Mr Ledgsay is selling very good paper on Upper Broad Way.”"])
+		lines.append(["Lord Vetinari", "“Not proved is not the same as innocent, Corporal. It merely means the city waits.” He almost smiles. “The city is very good at waiting. So, I find, am I.”"])
+	lines.append(["Lord Vetinari", "“You may go.” That is all. It is, you gather later from Commander Vimes, quite a lot."])
+	lines.append(["Short Street, next morning", "A trader on Short Street is handed back her pennies, counted into her palm by Lance-Constable Spindle, who loses count and starts again. She counts them twice herself. There is no medal. The carts go through for nothing, and the city goes on, which was the point.\n\nThe Lantern Files: the story is over. The city still needs walking."])
+	var step := [0]
+	var next := [Callable()]
+	next[0] = func():
+		if step[0] >= lines.size():
+			var st: Dictionary = Game.state.get("story", {})
+			st["palace"] = true
+			Game.state["story"] = st
+			Game.save_game()
+			return
+		var l: Array = lines[step[0]]
+		step[0] += 1
+		var face := "res://assets/portraits/vetinari.webp"
+		r.dialogue_face.texture = load(face) if str(l[0]) == "Lord Vetinari" and ResourceLoader.exists(face) else null
+		r.dialogue_face.visible = r.dialogue_face.texture != null
+		if step[0] == lines.size():
+			Audio.play("case-closed")
+		r._open_dialogue(str(l[0]), str(l[1]))
+		r.after_dialogue = next[0]
+	next[0].call()
 
 
 func _vimes_office():

@@ -1,0 +1,105 @@
+extends SceneTree
+## Story beat 5, The Last Night, and the end (docs/STORY-PLAN.md). Run twice: signed the petition and waited
+## (proved), refused and stopped it early (not proved). Ledgsay lets slip, or his shop is shut; the long coat's
+## lantern into the Shades; the takings book held up to look at; then the Oblong Office and Short Street.
+var fails := 0
+func _check(ok: bool, what: String) -> void:
+	print(("ok   " if ok else "FAIL ") + what)
+	if not ok: fails += 1
+
+func _scene(kase, id) -> Dictionary:
+	for s in kase["scenes"]:
+		if s["id"] == id: return s
+	return {}
+
+func _initialize() -> void:
+	await process_frame
+	var game = root.get_node("Game")
+	game.save_path = "user://test-save.json"
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 5: await process_frame
+	for run in [["signed", "wait"], ["refused", "stop"]]:
+		print("-- petition ", run[0], ", ", run[1])
+		game.reset()
+		game.state["recruit"] = {"name": "L", "look": "human"}
+		game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
+		for id in ["CW-ST-01", "CW-SC-03", "CW-ST-02", "CW-ST-03"]:
+			game.state["completed"][id] = {"title": id, "finding": "x", "outcome": "full"}
+		game.state["merit"] = 60
+		game.state["rank_seen"] = 3
+		game.state["story"] = {"petition": run[0]}
+		game.state["clock"] = 700.0
+		var kase = game.case_by_id("CW-ST-04")
+		_check(game.available_cases().has(kase), "The Last Night is on the board after The Detour Toll")
+		game.accept(kase)
+		var a = game.active()
+		game.play_scene(kase, _scene(kase, "spindle"))
+		_check(game.scene_open(a, _scene(kase, "slip")) == (run[0] == "signed") and game.scene_open(a, _scene(kase, "shut")) == (run[0] != "signed"),
+			"signed: Ledgsay lets it slip; refused: his shop is shut early")
+		game.play_scene(kase, _scene(kase, "slip" if run[0] == "signed" else "shut"))
+		game.play_scene(kase, _scene(kase, "follow"))
+		_check(a["clues"].has("followed") and float(game.state["clock"]) >= 1300.0, "you follow the lantern after dark")
+		var dec = _scene(kase, "decide-night")
+		for o in dec["choice"]["options"]:
+			if o["id"] == run[1]: game.choose(kase, dec, o)
+		_check(str(game.state["story"].get("ending", "")) == ("proved" if run[1] == "wait" else "stopped"), "your choice is remembered")
+		if main.city == null:
+			main.city_area = "watch-square"
+			main._open_city("watch")
+			for i in 30: await process_frame
+		var c = main.city
+		if run[1] == "wait":
+			c.skip_talk()
+			c._case_finale(kase)
+			for i in 5: await process_frame
+			_check(c.job.get("kind", "") == "meet", "he turns for home: step out")
+			c.skip_talk()
+			(c.job["node"] as Node2D).position = c.player.position + Vector2(30, 0)
+			for i in 20: await physics_frame
+			_check(a["clues"].has("book") and a["clues"].has("collared3"), "Matthew Ledgsay hands you the book")
+			c.skip_talk()
+			for i in 100: await process_frame
+			_check(c.compare_box != null and is_instance_valid(c.compare_box), "the takings book is held up to look at")
+			if OS.get_environment("SHOTS_DIR") != "":
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR") + "/takings.png")
+			if c.compare_box != null and c.compare_box.has_meta("close"):
+				(c.compare_box.get_meta("close") as Callable).call()
+			for i in 3: await process_frame
+			_check(c.compare_box == null and not c._busy(), "and put away again")
+		var f = kase["file"]["findings"][0 if run[1] == "wait" else 1]
+		var r: Dictionary = game.submit(kase, f)
+		_check(r.get("ok", false), "Colon takes the report: %s" % f["id"])
+		main._on_city_door("watch", "Watch House")
+		for i in 20: await process_frame
+		var room = main.room
+		_check(room != null and str(room.data["id"]) == "lm-oblong-office", "to the Palace: the Oblong Office")
+		if room == null: break
+		var talk = null
+		for h in room.hotspots:
+			if h.get("kind") == "talk": talk = h
+		room._use(talk)
+		var said := ""
+		if OS.get_environment("SHOTS_DIR") != "" and run[1] == "wait":
+			for i in 3: await process_frame
+			said += str(room.dialogue_text.text) + " "
+			room._close_dialogue()
+			for i in 15: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_environment("SHOTS_DIR") + "/vetinari.png")
+		for n in 6:
+			for i in 2: await process_frame
+			said += str(room.dialogue_text.text) + " "
+			room._close_dialogue()
+		_check(said.contains("Do sit down") and said.contains("You may go"), "Vetinari: short, dry")
+		if run[1] == "wait":
+			_check(said.contains("He taught us all") and said.contains("father"), "James's one true line, about their father")
+		else:
+			_check(said.contains("Not proved is not the same as innocent"), "not proved: the city waits")
+		_check(said.contains("pennies") and said.contains("no medal"), "Short Street: a trader gets her pennies back, no medal")
+		_check(game.state["story"].get("palace", false), "the story is over")
+		room.exited.emit()
+		for i in 30: await process_frame
+	print("FAILS ", fails)
+	quit(1 if fails else 0)
