@@ -4844,6 +4844,7 @@ func _city_life(delta: float) -> void:
 			var a = get_tree().root.get_node_or_null("Audio")
 			if a != null:
 				a.play("step", 0.22)
+	_doorway_word()
 	# People who notice the uniform.
 	greet_cool -= delta
 	if greet_cool <= 0.0 and (not _busy()):
@@ -4884,6 +4885,29 @@ func _city_life(delta: float) -> void:
 	var a2 = get_tree().root.get_node_or_null("Audio")
 	if a2 != null and a2.has_method("ambience"):
 		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45})
+
+
+func _doorway_word() -> void:
+	## Mr Ledgsay has a word at his door as you pass, once after each story case (data: city-cases.json "doorway").
+	var g = _game()
+	if g == null or _busy() or not job.is_empty() or Engine.get_process_frames() % 20 != 0:
+		return
+	var here := to_cell(player.position)
+	var st: Dictionary = g.state.get("story", {})
+	for w in g.cases_data.get("doorway", []):
+		if st.get("said-" + str(w["id"]), false) or not g.state["completed"].has(str(w["after"])):
+			continue
+		var pl = g.cases_data["places"].get(str(w["place"]))
+		if pl == null or Vector2(here - Vector2i(int(pl["at"][0]), int(pl["at"][1]))).length() > 7.0:
+			continue
+		var text := str(w.get("text", ""))
+		if w.has("byPetition"):
+			text = str(w["byPetition"].get(str(st.get("petition", "none")), w["byPetition"]["none"]))
+		st["said-" + str(w["id"])] = true
+		g.state["story"] = st
+		g.save_game()
+		talk(str(w["speaker"]), text, null)
+		return
 
 
 func _remembered() -> Array:

@@ -675,10 +675,34 @@
      "label": "Show Mr Ledgsay the forged permit",
      "title": "Mr Ledgsay’s counter",
      "speaker": "Mr Ledgsay",
-     "text": "He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”",
-     "gives": [
-      "petition"
-     ]
+     "text": "He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures, and holds out a pen. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”",
+     "choice": {
+      "prompt": "The pen is held out. The ink is very good.",
+      "options": [
+       {
+        "id": "sign",
+        "label": "Sign his petition",
+        "gives": [
+         "petition"
+        ],
+        "sets": {
+         "petition": "signed"
+        },
+        "text": "You sign. He blots it for you himself, and beams. “A copper who understands paper. Come back any time, officer. I hear all sorts across this counter.”"
+       },
+       {
+        "id": "refuse",
+        "label": "Say you’ll think about it",
+        "gives": [
+         "petition"
+        ],
+        "sets": {
+         "petition": "refused"
+        },
+        "text": "“Of course, officer. Of course.” He takes the sheet back and smooths it flat, and for a moment he is not smiling. Then he is again. “Do think about it.”"
+       }
+      ]
+     }
     }
    ],
    "file": {
@@ -702,7 +726,7 @@
       "merit": 16,
       "coins": 4,
       "summary": "Forger arrested at his press with the plates; he will not say who pays him.",
-      "reply": "Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.”"
+      "reply": "Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.” He drops the plate on the desk. “Mister Vimes says it’s not finished. When he says that, it never is.”"
      },
      {
       "id": "plates-only",
@@ -3783,6 +3807,26 @@
    },
    "picture": 8,
    "rank": 2
+  }
+ ],
+ "doorway": [
+  {
+   "id": "ledgsay-permits",
+   "after": "CW-SC-03",
+   "place": "in-stationer",
+   "speaker": "Mr Ledgsay",
+   "text": "Mr Ledgsay is at his door, sweeping a step that is already clean. “Forged permits, they tell me. Dreadful. A whole city running on paper and nobody checking it.” He leans on the broom. “That is all a seal office would be, officer. Somebody checking.”"
+  },
+  {
+   "id": "ledgsay-printer",
+   "after": "CW-ST-02",
+   "place": "in-stationer",
+   "speaker": "Mr Ledgsay",
+   "byPetition": {
+    "signed": "Mr Ledgsay waves from his doorway as if you were old friends. “A printer, they say! Well done, officer, well done.” He lowers his voice. “Of course, while there is no seal office there will always be another. Do drop in. I hear all sorts.”",
+    "refused": "Mr Ledgsay nods from his doorway, polite and cool. “A printer, they say. Well done.” He does not come down the step. “There will always be another, officer. Unless something changes.”",
+    "none": "Mr Ledgsay nods from his doorway. “A printer, they say! Well done, officer.” He smiles. “There will always be another, of course. Unless something changes.”"
+   }
   }
  ]
 }
