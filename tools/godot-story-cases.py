@@ -42,6 +42,48 @@ CASES = [{
              'reply': '“Gone, eh? They’re quick at that age. Still, you’ve got his bit of paper.” Colon squints at it. “Keep it in your notebook. Paper has a way of turning up again.”'},
         ],
     },
+}, {
+    # ---- Beat 3, Constable: follow the paper to the press and arrest the forger, Mark Ledgsay, who will not say
+    # who pays him. Given by Vimes at the Constable promotion (main.gd); after The Forged Permit on the board.
+    'id': 'CW-ST-02', 'title': 'The Back Room', 'story': 3, 'after': ['CW-SC-03'], 'rank': 2,
+    'where': 'the Guild Archives, Holofernes Street and Upper Broad Way',
+    'giverLine': 'Commander Vimes: “Somebody is printing permits, licences and anything else with a seal on it, on good paper, by the pad. Find the press. Find who works it. Bring him in.”',
+    'brief': 'Ask the clerk where the pads came from, find the press, and arrest whoever is printing. Get the plates.',
+    'clues': {
+        'tuesday': 'The issuing clerk admits the man in the long coat brought ready-sealed pads every Tuesday and paid him a shilling to stamp the top sheet. The ink smelt of an engraver’s shop.',
+        'backroom': 'The engraver on Holofernes Street lets his back room to a quiet young man who works at night and pays on time, in new coins.',
+        'petition': 'Mr Ledgsay, the stationer, looked at the forged permit for nothing, called it a forgery, and asked you to sign his petition for a proper city seal office.',
+        'forger': 'You arrested the young man in the engraver’s back room, at a little press, with a half-printed sheet of permits. He gives his name as Mark and nothing else.',
+        'plates': 'You seized the engraved plates: a Watch notice, a city permit and a Thieves’ Guild licence, with the little key cut backwards.',
+    },
+    'scenes': [
+        {'id': 'clerk-again', 'place': 'archives', 'spot': 'talk', 'label': 'Ask the clerk where the pads came from',
+         'title': 'The issuing clerk', 'speaker': 'The issuing clerk',
+         'text': '“Every Tuesday. Polite man, long coat. A pad of forms, already sealed, and a shilling for me to stamp the top one so it looked issued.” He will not look at you. “I never asked where he had them printed. The ink smelt of an engraver’s, the good black kind. I thought he was saving me work.”',
+         'gives': ['tuesday']},
+        {'id': 'engraver', 'place': 'in-engraver', 'spot': 'talk', 'label': 'Ask the engraver about the back room',
+         'title': 'The engraver, Holofernes Street', 'speaker': 'The engraver',
+         'text': '“The back room? Let to a young fellow. Quiet. Works nights, mostly, and pays on the nail in new coins, which is more than I can say for anybody else on this street.” He glances at the door at the back. “He’s in there now, I should think. He usually is.”',
+         'gives': ['backroom']},
+        {'id': 'ledgsay', 'place': 'in-stationer', 'spot': 'talk', 'label': 'Show Mr Ledgsay the forged permit',
+         'title': 'Mr Ledgsay’s counter', 'speaker': 'Mr Ledgsay',
+         'text': 'He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”',
+         'gives': ['petition']},
+    ],
+    'file': {
+        'place': 'colon', 'label': 'Report to Sergeant Colon', 'officer': 'Sergeant Colon',
+        'title': 'Reporting: The Back Room', 'prompt': '“Go on. Who’s been printing the city?”',
+        'reject': 'Colon squints at your notes. “That’s not what this says. Have another look.”',
+        'findings': [
+            {'id': 'press', 'label': 'The forger and his plates, taken at the press in the engraver’s back room',
+             'requires': ['tuesday', 'backroom', 'forger', 'plates'], 'outcome': 'full', 'merit': 16, 'coins': 4,
+             'summary': 'Forger arrested at his press with the plates; he will not say who pays him.',
+             'reply': 'Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.”'},
+            {'id': 'plates-only', 'label': 'The plates seized; the printer got away', 'requires': ['tuesday', 'backroom', 'plates'],
+             'outcome': 'partial', 'merit': 8, 'coins': 1, 'summary': 'Plates seized at the press; the forger escaped.',
+             'reply': '“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”'},
+        ],
+    },
 }]
 
 FINALES = {
@@ -55,6 +97,12 @@ FINALES = {
             'intro': 'The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.',
             'won': ['Collared!', 'He sits down hard on the cobbles. The purse is still in his fist; he lets you have it.'],
             'lost': ['Slipped away', 'He ducks under your arm and is gone into the crowd.']}},
+    'CW-ST-02': {'kind': 'meet', 'needs': ['tuesday', 'backroom'], 'place': 'in-engraver', 'who': 'mark-ledgsay', 'far': 6,
+        'name': 'The young printer', 'gives': ['plates'], 'gives_caught': ['forger'], 'stamp': 'NICKED', 'height': 50,
+        'task': 'The young printer has come out of the back room: arrest him.',
+        'see': 'The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.',
+        'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Behind him, the press, a half-printed sheet of permits, and the plates.',
+        'lost': 'He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it.'},
 }
 
 # ---- Beat 2: The Forged Permit, the first case Vimes gives you, with Sergeant Littlebottom (main.gd).
@@ -75,7 +123,7 @@ PERMIT = {
         'requires': ['number', 'clerk', 'key', 'pad'], 'outcome': 'full', 'merit': 14, 'coins': 3,
         'summary': 'Permit and Guild licence shown to be forged on the same paper; the long-coat man was selling ready-sealed forms.',
         'reply': 'Colon looks at the permit, the licence and the pad of forms, all in a row. “Same paper,” he says slowly. “Same feel. Somebody’s got a printing shop and a lot of nerve.” He pushes them back across the desk. “Mister Vimes’ll want to see these. Don’t let them out of your sight.”'},
-    'finale': {'kind': 'chase', 'needs': ['seal', 'clerk'], 'place': 'archives', 'who': 'opening-collector', 'length': 20,
+    'finale': {'kind': 'chase', 'needs': ['seal', 'clerk'], 'place': 'archives', 'who': 'matthew-ledgsay', 'length': 20,
         'name': 'The man in the long coat', 'gives': ['pad'], 'stamp': 'NICKED',
         'see': 'At the clerk’s counter a polite man in a long coat is buying a pad of permit forms, already sealed. He sees the badge, sets the pad down very carefully, and walks out. Then he runs.',
         'caught': '“I sell paper, officer. What people write on it is their own affair.” He gives his name as Smith, very politely. Nobody believes him, and you cannot hold a man for selling paper. You keep the pad.',
@@ -93,6 +141,13 @@ for c in data['cases']:
     c['file']['findings'].insert(0, PERMIT['finding'])
 ex = extras.setdefault('CW-SC-03', {})
 ex.setdefault('_case', {})['finale'] = PERMIT['finale']
+
+# Matthew Ledgsay is the polite man in the long coat wherever he turns up (Mark approved his figure, #378).
+nail = extras.get('CW-NC-12', {})
+if 'watch-collector' in nail and 'watch' in nail['watch-collector']:
+    nail['watch-collector']['watch']['who'] = 'matthew-ledgsay'
+if '_case' in nail and 'finale' in nail['_case']:
+    nail['_case']['finale']['who'] = 'matthew-ledgsay'
 
 ids = {c['id'] for c in CASES}
 data['cases'] = CASES + [c for c in data['cases'] if c['id'] not in ids]

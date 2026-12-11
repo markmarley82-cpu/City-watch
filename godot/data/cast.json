@@ -726,6 +726,15 @@
    "walks": true,
    "wide": 269
   },
+  "james-ledgsay": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 248,
+   "walks": true,
+   "wide": 79
+  },
   "kitchen-boy": {
    "foot": [
     158,
@@ -771,6 +780,15 @@
    "walks": true,
    "wide": 83
   },
+  "mark-ledgsay": {
+   "foot": [
+    158,
+    425
+   ],
+   "visible": 202,
+   "walks": true,
+   "wide": 70
+  },
   "market-goose": {
    "foot": [
     152,
@@ -788,6 +806,15 @@
    "visible": 340,
    "walks": false,
    "wide": 139
+  },
+  "matthew-ledgsay": {
+   "foot": [
+    154,
+    425
+   ],
+   "visible": 223,
+   "walks": true,
+   "wide": 101
   },
   "mended-drum-taproom": {
    "foot": [

@@ -10585,6 +10585,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-times-night.webp",
+    "front": "res://assets/rooms/lm-times-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-times-editor",
     "name": "The editor",
@@ -11059,6 +11063,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-artificers-workshop-night.webp",
+    "front": "res://assets/rooms/lm-artificers-workshop-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-artificer",
     "name": "The artificer",
@@ -12935,6 +12943,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-inquirer-office-night.webp",
+    "front": "res://assets/rooms/lm-inquirer-office-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-inquirer-hack",
     "name": "The newsman",
@@ -15156,16 +15168,16 @@
     }
    ],
    "npc": {
-    "actorId": "lm-upper-room-stationer",
+    "actorId": "lm-james-ledgsay",
     "name": "Mr Ledgsay",
     "position": [
      0.58716,
      0.52305
     ],
-    "image": "res://assets/cast/street/upper-room-stationer.webp",
-    "visibleHeight": 340,
-    "footX": 146,
-    "footY": 428,
+    "image": "res://assets/cast/street/james-ledgsay.webp",
+    "visibleHeight": 248,
+    "footX": 160,
+    "footY": 425,
     "relativeHeight": 1,
     "nativeFacing": "right",
     "region": [

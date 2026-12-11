@@ -225,7 +225,7 @@ func _promotion_due() -> bool:
 	if not Game.state.has("recruit") or bridge.in_progress() and bridge.state()["status"] == "prologue":
 		return false
 	if int(Game.state.get("rank_seen", 0)) < Game.rank_level():
-		if int(Game.state.get("rank_seen", 0)) == 0 and to_vimes.get_connections().size() > 0:
+		if int(Game.state.get("rank_seen", 0)) in [0, 1] and to_vimes.get_connections().size() > 0:
 			to_vimes.emit()      # Lance-Constable is given upstairs, by Vimes himself, with a case to go with it
 			return true
 		show_promotion()
@@ -252,7 +252,7 @@ func show_home() -> void:
 		_gap()
 		_button("Walk your beat", show_beat)
 		_button("City cases", show_board)
-		if Game.rank_level() >= 3:
+		if Game.rank_level() >= 2:      # Constable: you've earned the choosing (story beat 3)
 			_button("Choose your partner (now: %s)" % Partners.LIST[Game.partner()]["name"], show_partners)
 		_button("Notebook", show_notebook)
 		return
@@ -890,13 +890,13 @@ func show_promotion() -> void:
 	var lines := {
 		1: "“Lance-Constable. Don't let it go to your head, there isn't room in the helmet.” He hands you a breastplate that has clearly been someone else's first.",
 		2: "“Constable, then. You've been noticed. That's usually bad news in this city, but today it isn't.” He slides an iron-bound truncheon across the desk.",
-		3: "“Corporal. You'll be wanting to pick your own partner now. Choose well. You'll be trusting them with your back, and they'll be trusting you with theirs.”",
+		3: "“Corporal. You'll be training the new ones soon. Show them what you've learned, and none of the bits you've learned not to do.”",
 	}
 	_speech("Commander Vimes", lines[lvl])
 	_gap()
 	_label("✦  " + r["gift"], 24, CLUE)
 	_gap()
-	if lvl == 3:
+	if lvl >= 2:
 		_button("Choose your partner", show_partners)
 	_button("Carry on", show_home)
 
