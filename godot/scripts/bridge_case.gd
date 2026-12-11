@@ -45,8 +45,18 @@ func _init(g) -> void:
 	game = g
 
 
+const FRESH := {"status": "prologue", "stage": "alarm", "evidence": [], "choice": null,
+	"reopened": false, "confront": null, "lookout": null}
+
+
 func state():
-	return game.state.get("bridge")
+	## A save from an older build may lack a field added since: fill it in rather than crash.
+	var c = game.state.get("bridge")
+	if c is Dictionary:
+		for k in FRESH:
+			if not c.has(k) and k not in ["stage", "status"]:     # "stage" is removed on purpose once the opening is over
+				c[k] = FRESH[k].duplicate() if FRESH[k] is Array else FRESH[k]
+	return c
 
 
 func started() -> bool:
@@ -71,8 +81,7 @@ func witness_statements() -> Array:
 
 
 func start() -> void:
-	game.state["bridge"] = {"status": "prologue", "stage": "alarm", "evidence": [], "choice": null,
-		"reopened": false, "confront": null, "lookout": null}
+	game.state["bridge"] = FRESH.duplicate(true)
 	game.save_game()
 
 

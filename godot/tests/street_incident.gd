@@ -65,6 +65,8 @@ func _initialize() -> void:
 	c.fight_requested.connect(func(k): fought.append(k))
 	var dir := OS.get_environment("SHOTS_DIR")
 
+	if OS.get_environment("ONLY") == "lost":
+		pass
 	# Hawker: he edges away. Catch him up and it is his licence; let him go and he has moved on.
 	await _start("hawker")
 	_check(c.incident_stage == "far" and _no_menu() and not c._on_screen(c.to_world(c.incident_spot), 0.0), "hawker: up the street, out of view, no menu")
@@ -100,7 +102,9 @@ func _initialize() -> void:
 
 	# Lost child: he follows you, and you take him to his mam.
 	await _start("lost")
+	print("  lost started: child ", c.lost_child != null, " spot ", c.incident_spot, " stage ", c.incident_stage, " active ", game.state["incidents"]["active"])
 	await _arrive()
+	print("  lost arrived: child ", c.lost_child != null, " play ", c.incident_play, " stage ", c.incident_stage, " active ", game.state["incidents"]["active"])
 	_check(c.incident_play.get("mode", "") == "follow" and c.lost_mum != null, "lost child: his mam is somewhere up the street")
 	var mum_at: Vector2 = c.lost_mum.position
 	var child = c.lost_child

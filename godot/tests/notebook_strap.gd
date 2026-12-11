@@ -1,4 +1,5 @@
 extends SceneTree
+## (Also run in the Watch House: DUTY=1.)
 ## Mark could not close the notebook with its Close strap on his PC. Click the strap the way a mouse does
 ## (through the input system, at the window's own scale) and see that the book shuts, and say what
 ## control is under the pointer.
@@ -18,13 +19,20 @@ func _initialize() -> void:
 	for i in 30: await process_frame
 	var c = main.city
 	c.skip_talk()
+	if OS.get_environment("DUTY") == "1":
+		main._on_city_door("watch", "Watch House")
+		for i in 30: await process_frame
+		c = main.duty
 	var ev := InputEventAction.new()
 	ev.action = "notebook"
-	for down in [true, false]:
-		ev = InputEventAction.new(); ev.action = "notebook"; ev.pressed = down
-		Input.parse_input_event(ev)
-		await process_frame
-		await physics_frame
+	if OS.get_environment("DUTY") == "1":
+		c.show_notebook()
+	else:
+		for down in [true, false]:
+			ev = InputEventAction.new(); ev.action = "notebook"; ev.pressed = down
+			Input.parse_input_event(ev)
+			await process_frame
+			await physics_frame
 	for i in 20: await process_frame
 	print("book open ", c.book != null and is_instance_valid(c.book))
 	var strap: Control = null
@@ -40,7 +48,7 @@ func _initialize() -> void:
 	for i in 4: await process_frame
 	print("under pointer ", root.gui_get_hovered_control(), " ", root.gui_get_hovered_control().get_path() if root.gui_get_hovered_control() else "")
 	var hc = root.gui_get_hovered_control()
-	if hc:
+	if hc and false:
 		var lay = hc.get_parent().get_parent()
 		print("order ", c.book.get_parent().get_children().map(func(k): return k.get_class()), " book idx ", c.book.get_index())
 		print("hovered layer ", lay.layer if lay is CanvasLayer else "-", " book layer ", c.book.get_parent().get_parent().layer, " same ", lay == c.book.get_parent().get_parent(), " kids ", hc.get_children().map(func(k): return k.get_class() + ":" + (k.text if k is Button else "")), " rect ", hc.get_global_rect())

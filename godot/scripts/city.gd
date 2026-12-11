@@ -4158,7 +4158,7 @@ func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 			_stamp(str(f.get("stamp", "NICKED")), Color("7a1f14") if str(f.get("stamp", "NICKED")) == "NICKED" else Color("2f5d2a"))
 			_gain("+1 merit", Color("ffd36b"), 0.2)
 			if has_method("_partner_remark"):
-				get_tree().create_timer(1.6).timeout.connect(func():
+				_later(1.6, func():
 					if not talking() and job.is_empty():
 						_partner_remark())
 			var tw := fig.create_tween()
@@ -5441,10 +5441,22 @@ func _move_lost(delta: float) -> void:
 		_clear_lost(10.0)
 
 
+func _later(secs: float, f: Callable) -> void:
+	## Do something in a moment, unless the street is gone by then (you went indoors).
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = maxf(0.01, secs)
+	add_child(t)
+	t.timeout.connect(func():
+		t.queue_free()
+		f.call())
+	t.start()
+
+
 func _clear_lost(after: float) -> void:
 	var child := lost_child
 	var mum := lost_mum
-	get_tree().create_timer(after).timeout.connect(func():
+	_later(after, func():
 		for n in [child, mum]:
 			if n != null and is_instance_valid(n):
 				var tw: Tween = n.create_tween()
@@ -6338,14 +6350,12 @@ func _incident_choose(id: String) -> void:
 			panel.visible = false
 		fight_requested.emit(r["fight"])
 		return
-	if id == "push":
-		get_tree().create_timer(1.4).timeout.connect(func(): incident_result(r))   # see it roll first
-		return
-	incident_result(r)
+	incident_result(r, 1.4 if id == "push" else 0.0)     # the cart: see it roll before the carter speaks
 
 
-func incident_result(r: Dictionary) -> void:
-	## How it came out, said once on the street, with what it earned you.
+func incident_result(r: Dictionary, say_after := 0.0) -> void:
+	## How it came out, said once on the street, with what it earned you. Only the words wait (say_after):
+	## everything else is settled now, so a delayed line can never clear away the next thing that happens.
 	incident_stage = ""
 	_hide_actions()
 	if panel != null:
@@ -6356,11 +6366,22 @@ func incident_result(r: Dictionary) -> void:
 		incident_figs.clear()
 		_incident_after("", left)
 	var au = get_tree().root.get_node_or_null("Audio")
-	talk("", str(r["text"]), null, func():
-		if str(r["pay"]) != "":
-			if au != null:
-				au.play("reward")
-			_gain(str(r["pay"]), Color("ffd36b"), 0.1))
+	var say := func():
+		talk("", str(r["text"]), null, func():
+			if str(r["pay"]) != "":
+				if au != null:
+					au.play("reward")
+				_gain(str(r["pay"]), Color("ffd36b"), 0.1))
+	if say_after > 0.0:
+		_later(say_after, func():
+			if incident_stage != "" or talking() or not job.is_empty():
+				# Something new is already going on: don't talk over it, just pay what was earned.
+				if str(r["pay"]) != "":
+					_gain(str(r["pay"]), Color("ffd36b"), 0.1)
+				return
+			say.call())
+	else:
+		say.call()
 
 
 func after_fight(kind: String, result: String) -> void:

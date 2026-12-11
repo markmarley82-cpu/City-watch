@@ -755,7 +755,13 @@ func _hoist() -> void:
 		if bow.animation == "up":
 			bow.play("hold")
 			_fx("warning-flare", holders["partner"].position + Vector2(heights["partner"] * 0.55, -heights["partner"] * 0.5), heights["partner"] / 150.0, 45))
-	get_tree().create_timer(2.6).timeout.connect(func():
+	var tm := Timer.new()
+	tm.one_shot = true
+	tm.wait_time = 2.6
+	add_child(tm)
+	tm.start()
+	tm.timeout.connect(func():
+		tm.queue_free()
 		if is_instance_valid(bow):
 			bow.queue_free()
 		if is_instance_valid(body):
