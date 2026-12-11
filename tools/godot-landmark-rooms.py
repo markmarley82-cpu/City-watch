@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/']
+NEWEST = {'goldsmith'}   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
+ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/']
 OUT = 'godot/assets/rooms/'
 p = 'godot/data/rooms.json'
 data = json.load(open(p))
@@ -288,8 +289,8 @@ ROOMS = [
  ('goldsmith', 'Goldsmith', 'dwarf', 'the goldsmith',
   'Good gold, officer. Dwarf-worked and weighed in front of you. You will forgive the bars. It is not that I do not trust the Watch. It is that I do not trust anybody.',
   [('The rings', 'A glass case of rings on dark cloth. Each has a tiny ticket turned face down, so that you have to ask, and so that he can watch you ask.'),
-   ('The chains', 'Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.'),
    ('The barred hatch', 'Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.'),
+   ('The chains', 'Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.'),
    ('The strongbox', 'Iron, studded and bolted through the floor into something underneath. The lock has three keyholes and, they say, only one of them is real.')]),
  ('shop-cobbler', 'Cobbler', 'cobbler', 'the cobbler',
   'Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter.',
@@ -458,7 +459,8 @@ COUNTERS = {'gimlets': ('art-review/graphics-audit/gimlet-counter/lm-gimlets-cou
 
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
-    ART = next((d for d in ART_DIRS if os.path.exists(d + name + '.webp')), None)
+    # Rooms repainted later take their newest folder; the rest keep the folder they were built from.
+    ART = next((d for d in (ART_DIRS[::-1] if name in NEWEST else ART_DIRS) if os.path.exists(d + name + '.webp')), None)
     if ART is None: continue
     # Where a room comes in daylight and lamplight (#300, #301), the game shows the daylight one for now.
     day = '-day' if os.path.exists(ART + name + '-day.webp') and os.path.exists(ART + name + '-day-front.webp') else ''

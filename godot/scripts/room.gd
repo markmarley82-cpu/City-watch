@@ -92,6 +92,7 @@ func build(room: Dictionary) -> void:
 	bg.centered = false
 	add_child(bg)
 	_add_closed_door()
+	_add_loops()
 
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
@@ -141,6 +142,66 @@ func build(room: Dictionary) -> void:
 	get_viewport().size_changed.connect(_fit_camera)
 
 	_build_ui(room["name"])
+
+
+var loops: Array = []       # [{sprite, frames: [AtlasTexture], ms: [float], clock}]
+var loop_clocks := {}       # clock name -> {"t": seconds into the cycle}
+
+
+func _add_loops() -> void:
+	## Small painted animations: the smith's bellows, a candle, a lantern's glass (data/room-loops.json).
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/room-loops.json"))
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	var list: Array = d.get("rooms", {}).get(str(data.get("id", "")), [])
+	var lit := _night() > 0.5
+	var k := 0
+	for l in list:
+		if str(l.get("when", "always")) == "night" and not lit:
+			continue
+		if not ResourceLoader.exists(str(l["sheet"])):
+			continue
+		var tex: Texture2D = load(str(l["sheet"]))
+		var cell := Vector2(float(l["cell"][0]), float(l["cell"][1]))
+		var frames: Array = []
+		for i in int(l["frames"]):
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(Vector2(i * cell.x, 0), cell)
+			frames.append(at)
+		var ms: Array = []
+		if l.has("ms"):
+			for m in l["ms"]:
+				ms.append(float(m) / 1000.0)
+		else:
+			for i in frames.size():
+				ms.append(1.0 / float(l.get("fps", 6.0)))
+		var spr := Sprite2D.new()
+		spr.centered = false
+		spr.texture = frames[0]
+		spr.position = Vector2(float(l["at"][0]), float(l["at"][1]))
+		add_child(spr)
+		var clock := str(l.get("clock", "loop%d" % k))
+		if not loop_clocks.has(clock):
+			loop_clocks[clock] = {"t": randf() * 0.5}
+		loops.append({"sprite": spr, "frames": frames, "ms": ms, "clock": clock})
+		k += 1
+
+
+func _tick_loops(delta: float) -> void:
+	for c in loop_clocks:
+		loop_clocks[c]["t"] = float(loop_clocks[c]["t"]) + delta
+	for l in loops:
+		var ms: Array = l["ms"]
+		var total := 0.0
+		for m in ms:
+			total += float(m)
+		var t := fmod(float(loop_clocks[l["clock"]]["t"]), total)
+		var i := 0
+		while i < ms.size() - 1 and t >= float(ms[i]):
+			t -= float(ms[i])
+			i += 1
+		(l["sprite"] as Sprite2D).texture = l["frames"][i]
 
 
 func _add_closed_door() -> void:
@@ -755,6 +816,7 @@ func _tick_breath(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
+	_tick_loops(delta)
 	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position, float(_look().get("size", 1.0)))
