@@ -51,3 +51,14 @@ Vetinari's job. His brothers are in on it.
 
 - Which of the 28 cases open at which rank.
 - Whether the Temple of Small Gods stays optional in the last stretch.
+
+## Built so far (11 December 2026, build 7c3f10e)
+
+- **Beat 1, The Licensed Purse** (CW-ST-01, `tools/godot-story-cases.py`): first in Colon's list. Mr Ledgsay's
+  pencil, the stallholder, the lad in the red cap (chase, then a collar fight), his Guild licence kept.
+- **The promotion:** reaching Lance-Constable sends you up to Vimes's office (`lm-vimes-office`); he shows you
+  the permit, you lay the licence beside it, he promotes you and gives you The Forged Permit with Cheery.
+- **Beat 2, The Forged Permit** (CW-SC-03, extended): Cheery's wax comparison, the driver, Mr Boggis's true
+  licence (the key printed backwards on the thief's), the man in the long coat bolting from the clerk's counter
+  with a pad of ready-sealed forms. Colon: "Same paper. Same feel."
+- Next: beat 3 (Constable: choose your partner, follow the paid hands, arrest Mark Ledgsay, the forger).
