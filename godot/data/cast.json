@@ -357,6 +357,15 @@
    "walks": true,
    "wide": 226
   },
+  "commander-vimes": {
+   "foot": [
+    160,
+    425
+   ],
+   "visible": 234,
+   "walks": true,
+   "wide": 107
+  },
   "cooper": {
    "foot": [
     148,

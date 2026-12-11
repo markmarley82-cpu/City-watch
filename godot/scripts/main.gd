@@ -275,6 +275,14 @@ func _open_duty() -> void:
 	add_child(layer)
 	var first_start := not Game.has_recruit()
 	duty = DutyScreen.new()
+	if _vimes_office() != null:
+		# Connected before the screen opens: it decides about a promotion as soon as it is shown.
+		duty.to_vimes.connect(func():
+			layer.queue_free()
+			duty = null
+			city_door = "watch"
+			_open_room(_vimes_office())
+			room.talk_hook = _vimes_promotion, CONNECT_DEFERRED)
 	layer.add_child(duty)
 	duty.fight_requested.connect(_open_story_fight.bind(layer))
 	duty.go_outside.connect(func():
@@ -290,6 +298,43 @@ func _open_duty() -> void:
 			_open_city(city_door)
 		else:
 			_show_title())
+
+
+func _vimes_office():
+	for r in rooms:
+		if r["id"] == "lm-vimes-office" and ResourceLoader.exists(str(r["image"])):
+			return r.duplicate(true)
+	return null
+
+
+func _vimes_promotion() -> void:
+	## Story beat 2 (docs/STORY-PLAN.md): upstairs at Pseudopolis Yard, Vimes shows you the permit, makes you a
+	## Lance-Constable and gives you The Forged Permit with Sergeant Littlebottom.
+	var r = room
+	r.talk_hook = Callable()
+	r.dialogue_face.visible = false      # no portrait painted for him yet: no empty frame beside his words
+	var had_licence: bool = Game.state["completed"].has("CW-ST-01")
+	var answer := "“The seal’s crooked, sir. And the wax is the wrong red.”"
+	if had_licence:
+		answer += " You take the purse-snatcher’s licence out of your notebook and lay it beside the permit. “Same paper, sir. Feels the same.”\n\nVimes looks at the two of them for a long moment. “Does it, now.”"
+	r._open_dialogue("Commander Vimes", "“Colon says you can run and you write things down, which puts you ahead of half the Watch.” He taps a permit lying on the desk. “Night cart up by the Guild Archives had this. What do you make of it?”")
+	r.after_dialogue = func():
+		r._open_dialogue("You", answer)
+		r.after_dialogue = func():
+			r._open_dialogue("Commander Vimes", "“Could be nothing. Most things are nothing, right up until they aren’t.” He pushes a breastplate across the desk that has clearly been someone else’s first. “Lance-Constable. Don’t let it go to your head, there isn’t room in the helmet. Take Sergeant Littlebottom. Find out who made that.”")
+			r.after_dialogue = func():
+				Game.state["rank_seen"] = 1
+				Game.state["partner"] = "cheery"
+				var gift := str(load("res://scripts/partners.gd").RANKS[1]["gift"])
+				var kase = Game.case_by_id("CW-SC-03")
+				var line := "Promoted: Lance-Constable.\n\n✦  " + gift + "\n\nYour case: The Forged Permit, with Sergeant Littlebottom."
+				if kase != null and Game.active() == null and Game.accept(kase):
+					Game.active()["partner"] = "cheery"
+				elif kase != null and not Game.is_completed(kase):
+					line = "Promoted: Lance-Constable.\n\n✦  " + gift + "\n\nThe Forged Permit is on the board for when your hands are free."
+				Game.save_game()
+				Audio.play("case-closed")
+				r._open_dialogue("Pseudopolis Yard", line)
 
 
 func _open_story_fight(kind: String, duty_layer: CanvasLayer) -> void:

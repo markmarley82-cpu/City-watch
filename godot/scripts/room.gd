@@ -1017,9 +1017,16 @@ func _nearest_spot():
 	return best
 
 
+var talk_hook := Callable()       # set by main for a scripted scene with the keeper (Vimes's promotion)
+var after_dialogue := Callable()  # run once when the dialogue box closes
+
+
 func _use(spot: Dictionary) -> void:
 	if spot["kind"] == "exit":
 		exited.emit()
+		return
+	if spot["kind"] == "talk" and talk_hook.is_valid():
+		talk_hook.call()
 		return
 	var npc_x := _px(data["npc"]["position"]).x if data.get("npc") != null else 0.0
 	dialogue_face.texture = null
@@ -1319,3 +1326,7 @@ func _close_dialogue() -> void:
 	dialogue.visible = false
 	prompt.visible = true
 	talking = false
+	if after_dialogue.is_valid():
+		var next := after_dialogue
+		after_dialogue = Callable()
+		next.call()

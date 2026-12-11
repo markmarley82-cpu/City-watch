@@ -185,6 +185,97 @@
 			"noted": "Noted: no officer, no time, stamp upside down.",
 			"waiting": "The notice from Brass Bridge, and a genuine Watch notice: not yet compared.",
 			"found": "The bridge notice: no officer named, no time given, and the Watch stamp upside down."
+		},
+		"licence-thieves": {
+			"case": "CW-SC-03",
+			"after": "guild",
+			"offer": "Lay the purse-snatcher’s licence beside it",
+			"again": "Look at the two licences again",
+			"title": "LICENCE CHECK  /  COMPARE EVIDENCE",
+			"size": [
+				720,
+				1000
+			],
+			"left": {
+				"head": "The Guild’s own licence",
+				"art": "res://assets/evidence/licence-thieves-real.webp",
+				"marks": "res://assets/evidence/licence-thieves-real-marks.webp"
+			},
+			"right": {
+				"head": "The purse-snatcher’s licence",
+				"art": "res://assets/evidence/licence-thieves-fake.webp",
+				"marks": "res://assets/evidence/licence-thieves-fake-marks.webp"
+			},
+			"targets": [
+				{
+					"id": "heading",
+					"box": [
+						124,
+						115,
+						472,
+						113
+					]
+				},
+				{
+					"id": "title",
+					"box": [
+						76,
+						300,
+						566,
+						53
+					]
+				},
+				{
+					"id": "member",
+					"box": [
+						97,
+						453,
+						376,
+						64
+					]
+				},
+				{
+					"id": "number",
+					"box": [
+						97,
+						552,
+						315,
+						56
+					]
+				},
+				{
+					"id": "key",
+					"box": [
+						505,
+						550,
+						70,
+						52
+					]
+				},
+				{
+					"id": "year",
+					"box": [
+						96,
+						644,
+						327,
+						59
+					]
+				},
+				{
+					"id": "seal",
+					"box": [
+						456,
+						711,
+						157,
+						185
+					]
+				}
+			],
+			"answer": "key",
+			"gives": "key",
+			"noted": "Noted: the key is printed backwards on his.",
+			"waiting": "The purse-snatcher’s licence, and the Guild’s own: not yet compared.",
+			"found": "The purse-snatcher’s licence: the little key printed backwards. A forgery."
 		}
 	}
 }
