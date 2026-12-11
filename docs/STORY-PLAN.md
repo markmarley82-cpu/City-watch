@@ -21,6 +21,21 @@ Vetinari's job. His brothers are in on it.
   why the story goes on after his arrest.
 - The family link comes out late (a shared name on a ledger, a family likeness), with nothing new to build.
 
+## Their father, Mark Ledgsay Senior (Mark, 11 December)
+
+- Never on screen: **dead**. He was the city's licensed seal-cutter thirty years ago, lost the post and died
+  bitter. His sons grew up on how the city cheated him. James wants the seal office back in the family (justice,
+  to him); Matthew does as James says; Mark junior, named after him, cuts the plates because it is the nearest he
+  can get to his father ("It was never about me").
+- **The confusion:** all three sign "M. Ledgsay" (Mark Sr, Mark jr, Matthew).
+  - Beat 3: the plates are cut in an old style; the records show a licensed seal-cutter, M. Ledgsay, thirty years
+    ago. The printer gives his name as Mark. Colon: "Old Mark Ledgsay? Died years back. Unless he didn't."
+  - Beat 4: Mark junior is in the cells, yet the new seal is cut in the same old style. Who is cutting them?
+  - Beat 5: the takings book is signed "M. Ledgsay" in Matthew's hand, and the last tally is headed "For Father".
+    James, if proved: "He taught us all. Mark just had the hands for it."
+- Small touches: Ledgsay's shop sign with "& Sons" painted out; Vimes: "Ledgsay. There was an old seal-cutter by
+  that name. Before your time."
+
 ## Five beats, one per rank, with action in every one
 
 1. **Recruit.** Collar a purse-snatcher who waves a Thieves' Guild licence; keep it in the notebook. Get a
