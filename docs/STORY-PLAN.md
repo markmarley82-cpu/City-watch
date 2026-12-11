@@ -49,7 +49,6 @@ Vetinari's job. His brothers are in on it.
 
 ## Still to settle (Mark)
 
-- Which of the 28 cases open at which rank.
 - Whether the Temple of Small Gods stays optional in the last stretch.
 
 ## Built so far (11 December 2026, build 7c3f10e)
@@ -68,4 +67,8 @@ Vetinari's job. His brothers are in on it.
   petition ("The Bakers have"); the engraver lets his back room; Mark is arrested at the press with the plates
   and will not say who pays him. Partner choice moved from Corporal to Constable.
 - Art asked for beats 4 and 5: Vetinari (#380), the toll tickets and toll board (#381), Matthew's takings book (#382).
+- **Woven through the patrol** (`tools/godot-story-cases.py`): the 28 cases open by rank (Recruit 9, Lance-Constable
+  9, Constable 7, Corporal 5; the board says how many wait); every forgery is on paper "better than the job
+  deserves" (the fine in the Shades, the lamp repair chit, the Brass Bridge notice); and near where a filed case
+  happened, people say so in passing ("Got my purse back, officer").
 - Next: beat 4 (Corporal: the real detour, the sharp-sealed toll, a scrap at the toll).
