@@ -131,6 +131,63 @@ CASES = [{
              'reply': '“Well, the carts are through for nothing, which is what Mister Vimes wanted.” Colon frowns at the sharp new seal. “But somebody’s still printing, and that long coat’s still walking about.”'},
         ],
     },
+}, {
+    # ---- Beat 5, the last night: with your own lance-constable, follow the long coat; wait and prove it, or stop
+    # it early (traders safe, Ledgsay not proved). What Ledgsay lets slip depends on the petition. Then the Palace.
+    'id': 'CW-ST-04', 'title': 'The Last Night', 'story': 5, 'after': ['CW-ST-03'], 'rank': 3,
+    'where': 'Upper Broad Way and the Shades, after dark',
+    'giverLine': 'Sergeant Colon: “Mister Vimes says the long coat goes out collecting again, and when he does, you follow him. All the way. And you’re taking Lance-Constable Spindle. He’s new. Bring him back.”',
+    'brief': 'Find out when the long coat goes collecting, follow his lantern after dark, and choose your moment.',
+    'clues': {
+        'spindle': 'Lance-Constable Spindle is yours for the night: very new, very keen, helmet a size too big.',
+        'tonight': 'The long coat is out collecting tonight.',
+        'followed': 'You followed the long coat’s lantern after dark, down into the Shades, collecting at every door.',
+        'watched': 'You waited and watched him take the money and write it in his little book.',
+        'stopped': 'You stopped the collection before he reached the last doors. Nobody paid tonight.',
+        'book': 'The long coat’s takings book: every penny, street by street, headed “For J.”, the last tally “For Father”, signed M. Ledgsay.',
+        'collared3': 'You arrested the long coat, who gave his name at last: Matthew Ledgsay.',
+    },
+    'scenes': [
+        {'id': 'spindle', 'place': 'colon', 'spot': 'talk', 'label': 'Meet your lance-constable',
+         'title': 'Watch Square', 'speaker': 'Sergeant Colon',
+         'text': '“This is Lance-Constable Spindle. He’s yours.” Spindle salutes with the wrong hand, corrects it, and knocks his helmet over his eyes. “Sir! I mean, Corporal! I mean—” “Keep him alive,” says Colon. “That’s the whole of the job, really. The rest is just walking.”',
+         'gives': ['spindle']},
+        {'id': 'slip', 'place': 'in-stationer', 'spot': 'talk', 'label': 'Drop in on Mr Ledgsay', 'requires': ['spindle'],
+         'requiresStory': {'petition': 'signed'}, 'title': 'Mr Ledgsay’s counter', 'speaker': 'Mr Ledgsay',
+         'text': 'He is pleased to see you; you signed, after all. He chats about paper, and the weather, and the Bakers. Then, wrapping a parcel: “My brother’s out on his rounds again tonight, poor fellow. Works far too hard. I do worry about him, down in the Shades after dark.” He ties the string with a neat little bow.',
+         'gives': ['tonight']},
+        {'id': 'shut', 'place': 'ledgsay-door', 'spot': 'talk', 'label': 'Look in at Mr Ledgsay’s', 'requires': ['spindle'],
+         'unlessStory': {'petition': 'signed'}, 'title': 'Upper Broad Way, late', 'speaker': '',
+         'text': 'The shop is shut early: a card in the window, CLOSED, in a very tidy hand. Through the glass, a lamp burns in the back room and two cups stand on the counter. Somebody has called, and somebody is going out. Spindle presses his nose to the glass. You pull him back before it leaves a mark.',
+         'gives': ['tonight']},
+        {'id': 'follow', 'place': 'shades-street', 'spot': 'talk', 'label': 'Follow the lantern after dark', 'requires': ['tonight'], 'clock': 1320,
+         'title': 'The Shades, after dark', 'speaker': '',
+         'text': 'You find the lantern on Upper Broad Way and keep it two streets ahead. The long coat goes down into the Shades, door to door, unhurried. At every door, a hand comes out with pennies. Nobody argues. Spindle breathes very loudly, and you put a hand on his shoulder, and he stops.',
+         'gives': ['followed']},
+        {'id': 'decide-night', 'place': 'shades-street', 'label': 'Choose your moment', 'requires': ['followed'],
+         'title': 'The last doors', 'speaker': '',
+         'text': 'Three doors left. If you wait, you see the whole of it, the book and all, and some of these people pay once more. If you move now, nobody pays tonight; but a man with a lantern and an empty bag is only a man with a lantern.',
+         'choice': {'prompt': 'Spindle looks at you. So does the dark.', 'options': [
+             {'id': 'wait', 'label': 'Wait, and watch him finish', 'gives': ['watched'], 'sets': {'ending': 'proved'},
+              'text': 'You wait. Three doors, three hands, three lots of pennies, and each one written in a little book by the light of the lantern. Spindle is shaking. So, a little, are you.'},
+             {'id': 'stop', 'label': 'Stop it now', 'gives': ['stopped'], 'sets': {'ending': 'stopped'},
+              'text': 'You step out with your lantern raised and say, loudly, that the Watch is here and nobody owes anybody anything. Doors shut. The long coat looks at you for a long moment, bows very slightly, and walks away with an empty bag. You have nothing to hold him on, and he knows it.'}]}},
+    ],
+    'file': {
+        'place': 'colon', 'label': 'Report to Sergeant Colon', 'officer': 'Sergeant Colon',
+        'title': 'Reporting: The Last Night', 'prompt': '“Well? And is Spindle still in one piece?”',
+        'reject': 'Colon squints at your notes. “That’s not what happened. Try again.”',
+        'findings': [
+            {'id': 'proved', 'label': 'The long coat is Matthew Ledgsay; his book is kept “For J.” and “For Father”',
+             'requires': ['spindle', 'tonight', 'followed', 'watched', 'book'], 'outcome': 'full', 'merit': 25, 'coins': 6,
+             'summary': 'Matthew Ledgsay arrested with his takings book: “For J.”, “For Father”. The Ledgsays proved.',
+             'reply': 'Colon reads the last page twice. “For J. For Father.” He closes the book very gently. “Mister Vimes has gone up Upper Broad Way himself. Took his good truncheon, and didn’t need it.” He looks at Spindle, who is still in one piece. “And you’re wanted at the Palace. Comb your hair.”'},
+            {'id': 'stopped-early', 'label': 'The collection stopped and the traders safe; nothing to hold him on',
+             'requires': ['spindle', 'tonight', 'followed', 'stopped'], 'outcome': 'partial', 'merit': 14, 'coins': 2,
+             'summary': 'The last collection stopped; the traders safe, the petition dead; the Ledgsays not proved.',
+             'reply': '“Traders kept their pennies, and nobody got hurt.” Colon sighs. “But the long coat walked, and Mr Ledgsay is selling paper this morning same as ever. Not proved.” He shrugs. “You’re wanted at the Palace anyway. Comb your hair.”'},
+        ],
+    },
 }]
 
 FINALES = {
@@ -150,6 +207,13 @@ FINALES = {
         'see': 'The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.',
         'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” Behind him, the press, a half-printed sheet of permits, and the plates.',
         'lost': 'He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it.'},
+    'CW-ST-04': {'kind': 'meet', 'needs': ['watched'], 'place': 'shades-street', 'who': 'matthew-ledgsay-lantern', 'far': 6,
+        'name': 'The man in the long coat', 'gives': ['book'], 'gives_caught': ['collared3'], 'stamp': 'NICKED', 'height': 50,
+        'show': 'res://assets/evidence/takings-book.webp',
+        'task': 'The long coat is turning for home: step out and stop him.',
+        'see': 'He writes the last pennies in his little book by the lantern, and turns for home. You step out. Spindle steps out too, slightly too early, and falls over a bucket.',
+        'caught': 'He looks at your stripes, and at Spindle getting up, and at the little book in his own hand. He holds it out without being asked, and gives his name at last: Matthew Ledgsay. “James said you were the careful sort,” he says. “He was right. He usually is.”',
+        'lost': 'He is gone into the dark, lantern and all. But he dropped the little book when Spindle fell over the bucket, and the bucket is still there, and so is the book.'},
     'CW-ST-03': {'kind': 'meet', 'needs': ['toll', 'collectors', 'sharp'], 'place': 'short-street', 'who': 'docker', 'far': 6,
         'name': 'The toll collector', 'gives': ['tickets'], 'gives_caught': ['collared2'], 'stamp': 'NICKED', 'height': 50,
         'task': 'Shut the toll on Short Street: tell the collectors it is over.',
@@ -165,7 +229,9 @@ FINALES = {
 # ---- Beat 2: The Forged Permit, the first case Vimes gives you, with Sergeant Littlebottom (main.gd).
 # The case already in the game keeps its seal, its wax comparison and the driver; the story adds the Thieves'
 # Guild's true licence and the man in the long coat at the clerk's counter.
-PLACES = {'short-street': {'name': 'Short Street', 'at': [115, 262, 'STREET']},
+PLACES = {'shades-street': {'name': 'the Shades, after dark', 'at': [82, 246, 'STREET']},
+          'ledgsay-door': {'name': 'outside Mr Ledgsay’s, Upper Broad Way', 'at': [157, 283, 'STREET']},
+          'short-street': {'name': 'Short Street', 'at': [115, 262, 'STREET']},
           'thieves': {'name': 'the Thieves’ Guild registry', 'at': [135, 240, 'APRON:guild-thieves'], 'door': 'guild-thieves', 'spot': 'talk'}}
 PERMIT = {
     'clues': {
@@ -237,6 +303,7 @@ REMEMBER = {
     'CW-IN-04': ('in-bucket', 'The Bucket’s whisky takes the varnish off again.'),
     'CW-SC-03': ('archives', 'Carts are through by the Archives again. Proper permits.'),
     'CW-ST-03': ('short-street', 'Free road, like the notice says. Mister Vimes’s notice.'),
+    'CW-ST-04': ('shades-street', 'Nobody’s come collecting since. Not a soul. Odd, that.'),
 }
 
 for c in data['cases'] + CASES:     # the story cases too: they join the list below

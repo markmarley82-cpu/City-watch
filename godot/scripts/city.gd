@@ -1614,7 +1614,9 @@ var imp_mood_shown := ""
 func _info_keys() -> bool:
 	## N opens the notebook, M the map; either key, the menu key or the talk key shuts them.
 	if compare_box != null and is_instance_valid(compare_box):
-		return true      # the comparison takes its own keys
+		if compare_box.has_meta("close") and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave")):
+			(compare_box.get_meta("close") as Callable).call()
+		return true      # the comparison (or a picture) takes its own keys
 	var busy := _busy()
 	if book != null and is_instance_valid(book):
 		if not book.typing() and (Input.is_action_just_pressed("notebook") or Input.is_action_just_pressed("map")):
@@ -4175,12 +4177,14 @@ func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 			tw.tween_interval(4.0)
 			tw.tween_property(fig, "modulate:a", 0.0, 0.8)
 			tw.tween_callback(fig.queue_free)
+			if f.has("show"):
+				_later(1.2, func(): open_picture(str(f["show"])))
 		talk(str(f.get("name", "")), str(f.get("caught", "")), fig, after)
 	else:
 		fig.queue_free()
 		if a != null:
 			a.play("whistle", 0.5)
-		talk("", str(f.get("lost", "")), null)
+		talk("", str(f.get("lost", "")), null, (func(): open_picture(str(f["show"]))) if f.has("show") else Callable())
 	g.save_game()
 
 
@@ -4487,6 +4491,45 @@ func _case_act(id: String) -> void:
 
 
 var compare_box: Control = null     # two documents side by side, open over the street
+
+
+func open_picture(path: String) -> void:
+	## One piece of evidence held up to look at (the long coat's takings book). Click, E or Esc puts it away.
+	if not ResourceLoader.exists(path):
+		return
+	var top := CanvasLayer.new()
+	top.layer = 6
+	add_child(top)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.78)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	top.add_child(shade)
+	var pic := TextureRect.new()
+	pic.texture = load(path)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.offset_left = 160; pic.offset_right = -160; pic.offset_top = 90; pic.offset_bottom = -110
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(pic)
+	var hint := Label.new()
+	hint.text = "Click, E or Esc to put it away"
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.add_theme_color_override("font_color", Color("e2c98f"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_top = -80; hint.offset_bottom = -40
+	top.add_child(hint)
+	compare_box = shade      # the street waits while you look (see _busy)
+	ui.visible = false
+	var close := func():
+		if is_instance_valid(top):
+			compare_box = null
+			ui.visible = true
+			top.queue_free()
+	shade.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed: close.call())
+	shade.set_meta("close", close)
 
 
 func open_compare(which: String) -> void:

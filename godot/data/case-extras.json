@@ -1041,5 +1041,32 @@
     }
    }
   }
+ },
+ "CW-ST-04": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "watched"
+    ],
+    "place": "shades-street",
+    "who": "matthew-ledgsay-lantern",
+    "far": 6,
+    "name": "The man in the long coat",
+    "gives": [
+     "book"
+    ],
+    "gives_caught": [
+     "collared3"
+    ],
+    "stamp": "NICKED",
+    "height": 50,
+    "show": "res://assets/evidence/takings-book.webp",
+    "task": "The long coat is turning for home: step out and stop him.",
+    "see": "He writes the last pennies in his little book by the lantern, and turns for home. You step out. Spindle steps out too, slightly too early, and falls over a bucket.",
+    "caught": "He looks at your stripes, and at Spindle getting up, and at the little book in his own hand. He holds it out without being asked, and gives his name at last: Matthew Ledgsay. “James said you were the careful sort,” he says. “He was right. He usually is.”",
+    "lost": "He is gone into the dark, lantern and all. But he dropped the little book when Spindle fell over the bucket, and the bucket is still there, and so is the book."
+   }
+  }
  }
 }

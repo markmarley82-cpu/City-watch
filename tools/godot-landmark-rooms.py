@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-NEWEST = {'goldsmith'}   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
-ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/', 'art-review/rooms-v11/']
+NEWEST = {'goldsmith', 'shop-stationer'}   # shop-stationer: Mr Ledgsay's shop, repainted (#318)   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
+ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/', 'art-review/rooms-v11/', 'art-review/rooms-v12/']
 OUT = 'godot/assets/rooms/'
 p = 'godot/data/rooms.json'
 data = json.load(open(p))
@@ -324,10 +324,10 @@ ROOMS = [
    ('The bread racks', 'Loaves on the slant so the street can see them: long, round, plaited, and one very small hard one at the end for dwarf customers.')]),
  ('shop-stationer', 'J. Ledgsay, Stationer', 'james-ledgsay', 'Mr Ledgsay',
   'Good paper, honest ink, officer. Bring me anything you are not sure of and I will look at it for nothing. A city runs on paper; somebody ought to make sure it is the right paper.',
-  [('The pigeonholes', 'Paper in every weight from love letter to writ. Each hole is ticketed with a sample, and one sample has been answered.'),
+  [('The display case', 'Sealing wax in every red the city allows, seal-stamps standing in a row like little soldiers, and one letter sealed so neatly it seems a shame to open it.'),
+   ('The pigeonholes', 'Paper in every weight from love letter to writ. Each hole is ticketed with a sample, and one sample has been answered.'),
    ('The writing desk', 'For customers, with a pen on a chain. The blotter is a history of the street written backwards.'),
-   ('The notebook display', 'Bound notebooks on a slope, from pocket to ledger. The Watch buys the cheap ones and fills them with the expensive kind of trouble.'),
-   ('The ladder', 'It runs on a rail along the shelves. The top shelf holds paper so fine nobody has dared ask the price in years.')]),
+   ('The counter', 'Brass scales for weighing letters, a jar of pencils, and a tray of papers he has checked today, every one marked Genuine in a tidy hand.')]),
  ('shop-fortune', 'Parlour', 'townswoman', 'the fortune teller',
   'I knew you were coming. No, really, I saw you through the window. Sit down, dear. Cross my palm and I shall tell you what you were going to do anyway.',
   [('The jars and charms', 'Dried things, bright things and things in jars that have turned to look at you. The charms are priced. The jars are not for sale and would not want to go.'),
@@ -382,6 +382,12 @@ ROOMS = [
    ('The desk', 'A scuffed desk, and on it a permit with the wax seal turned to the light, as though somebody wanted you to see it.'),
    ('The window', 'It looks down on the yard: the comings and goings of the Watch, and the gate where the city comes to complain.'),
    ('The in-tray', 'Paperwork, stacked with great care so that it can all be ignored at once.')]),
+ ('oblong-office', 'The Oblong Office', 'lord-vetinari', 'Lord Vetinari',
+  'Do sit down. The chair is not comfortable. It is not meant to be.',
+  [('The bookcase', 'Books, every one of them read, none of them for show. There is a gap where one has been taken down and not yet put back.'),
+   ('The chair', 'The chair for visitors. It is hard, and slightly too low, and nobody has ever sat in it for long.'),
+   ('The desk', 'Almost nothing on it: a lamp, a pen, and one sheet of paper turned face down.'),
+   ('The window', 'The city, all of it, laid out below. From here it looks almost as if it works.')])
 ]
 
 def depth_map(front_alpha, paint_rgb):
@@ -485,6 +491,7 @@ DAYNIGHT = {
     'inquirer-office': ('art-review/source-lit-rooms/presses-and-artificers/lm-inquirer-office-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-inquirer-office-night'),
     'artificers-workshop': ('art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-night'),
     'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
+    'oblong-office': ('art-review/rooms-v11/oblong-office-day', 'art-review/rooms-v11/oblong-office-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
            'bucket', 'trolls-head', 'butchers-eagle', 'singing-hippos', 'stab-in-the-back']:
