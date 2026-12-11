@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Daylight and night paintings for the street rooms (ChatGPT's fixture-lighting pass, #363, #365, #366, #368).
+
+The street rooms cut their foreground from the painting itself, so each needs only its painting: the daylight
+one replaces the room's painting, the night one is added as room['night'] in godot/data/rooms.json, and the
+room uses it after dusk (room.gd). Run after tools/godot-landmark-rooms.py. Sizes must match the room's own."""
+import json, os
+from PIL import Image
+SRC, OUT, P = 'art-review/rooms-daylight-v1/', 'godot/assets/rooms/', 'godot/data/rooms.json'
+# painting name in the game -> source name under SRC (street/ unless noted); None = keep the daytime painting
+PAIRS = {n: 'street/' + n for n in ['apothecary', 'butcher', 'cobbler', 'corner-provision-shop', 'pawnbroker',
+         'upper-room-stationer', 'cooper', 'cooper-workshop', 'dye-workshop', 'rope-maker', 'ship-chandler',
+         'timber-repair-workshop', 'cloth-workers-counter', 'corner-bakery', 'curry-house',
+         'lantern-and-quill-bookshop', 'mended-drum-big', 'seamstress-workroom']}
+NIGHT_ONLY = {'smithy': 'street-smithy-night'}
+data = json.load(open(P))
+done = 0
+for r in data['rooms']:
+    name = os.path.basename(r['image'])[:-5]
+    if name in PAIRS:
+        day_src, night_src = SRC + PAIRS[name] + '-day.webp', SRC + PAIRS[name] + '-night.webp'
+    elif name in NIGHT_ONLY:
+        day_src, night_src = None, SRC + NIGHT_ONLY[name] + '.webp'
+    else:
+        continue
+    if not os.path.exists(night_src) or (day_src and not os.path.exists(day_src)):
+        print('missing art for', name); continue
+    size = Image.open(OUT + name + '.webp').size
+    if day_src:
+        day = Image.open(day_src).convert('RGB')
+        assert day.size == size, (name, 'day', day.size, size)
+        day.save(OUT + name + '.webp', 'WEBP', quality=92, method=6)
+    night = Image.open(night_src).convert('RGB')
+    assert night.size == size, (name, 'night', night.size, size)
+    night.save(OUT + name + '-night.webp', 'WEBP', quality=92, method=6)
+    r['night'] = {'image': 'res://assets/rooms/' + name + '-night.webp'}
+    done += 1
+json.dump(data, open(P, 'w'), indent=1)     # the same style as tools/godot-landmark-rooms.py
+print(done, 'street rooms with day and night')

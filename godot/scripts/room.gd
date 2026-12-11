@@ -92,6 +92,8 @@ func build(room: Dictionary) -> void:
 		room["image"] = room["night"]["image"]
 		if room.has("front") and ResourceLoader.exists(str(room["night"].get("front", ""))):
 			room["front"] = room["night"]["front"]
+		if room["night"].has("layers"):
+			room["layers"] = room["night"]["layers"]
 	painting = load(room["image"])
 	W = float(painting.get_width())
 	H = float(painting.get_height())

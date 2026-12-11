@@ -317,7 +317,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/apothecary-night.webp"
+   }
   },
   {
    "id": "street-smithy",
@@ -890,7 +893,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/smithy-night.webp"
+   }
   },
   {
    "id": "street-curry-house",
@@ -1400,7 +1406,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/curry-house-night.webp"
+   }
   },
   {
    "id": "street-butcher",
@@ -1653,7 +1662,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/butcher-night.webp"
+   }
   },
   {
    "id": "street-cooper-workshop",
@@ -2226,7 +2238,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/cooper-workshop-night.webp"
+   }
   },
   {
    "id": "street-pawnbroker",
@@ -2543,7 +2558,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/pawnbroker-night.webp"
+   }
   },
   {
    "id": "street-lodging",
@@ -3942,7 +3960,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/cobbler-night.webp"
+   }
   },
   {
    "id": "street-ship-chandler",
@@ -4324,7 +4345,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/ship-chandler-night.webp"
+   }
   },
   {
    "id": "street-bonded-warehouse",
@@ -5150,7 +5174,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/rope-maker-night.webp"
+   }
   },
   {
    "id": "street-cooper",
@@ -5723,7 +5750,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/cooper-night.webp"
+   }
   },
   {
    "id": "street-provision-shop",
@@ -5856,7 +5886,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/corner-provision-shop-night.webp"
+   }
   },
   {
    "id": "street-timber-workshop",
@@ -5989,7 +6022,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/timber-repair-workshop-night.webp"
+   }
   },
   {
    "id": "street-stationer",
@@ -6122,7 +6158,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/upper-room-stationer-night.webp"
+   }
   },
   {
    "id": "street-watch-outpost",
@@ -8078,7 +8117,10 @@
     }
    ],
    "humanHeight": 235,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/mended-drum-big-night.webp"
+   }
   },
   {
    "id": "landmark-bakery",
@@ -8213,7 +8255,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/corner-bakery-night.webp"
+   }
   },
   {
    "id": "landmark-bookshop",
@@ -8348,7 +8393,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/lantern-and-quill-bookshop-night.webp"
+   }
   },
   {
    "id": "landmark-netshack",
@@ -9936,7 +9984,10 @@
    ],
    "npc": null,
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/cloth-workers-counter-night.webp"
+   }
   },
   {
    "id": "street-dyer",
@@ -10039,7 +10090,10 @@
    ],
    "npc": null,
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/dye-workshop-night.webp"
+   }
   },
   {
    "id": "street-parlour",
@@ -10245,7 +10299,10 @@
    ],
    "npc": null,
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/seamstress-workroom-night.webp"
+   }
   },
   {
    "id": "street-tenement",
@@ -10420,6 +10477,16 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-bucket-night.webp",
+    "front": "res://assets/rooms/lm-bucket-night-front.webp",
+    "layers": [
+     {
+      "image": "res://assets/rooms/lm-bucket-night-counter.webp",
+      "y": 535
+     }
+    ]
+   },
    "layers": [
     {
      "image": "res://assets/rooms/lm-bucket-counter.webp",
@@ -10708,6 +10775,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-stab-in-the-back-night.webp",
+    "front": "res://assets/rooms/lm-stab-in-the-back-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-stab-barmaid",
     "name": "The landlady",
@@ -10800,6 +10871,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-trolls-head-night.webp",
+    "front": "res://assets/rooms/lm-trolls-head-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-trolls-head-barman",
     "name": "The barman",
@@ -11448,6 +11523,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-hargas-night.webp",
+    "front": "res://assets/rooms/lm-hargas-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-harga",
     "name": "Harga",
@@ -11540,6 +11619,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-singing-hippos-night.webp",
+    "front": "res://assets/rooms/lm-singing-hippos-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-hippos-landlord",
     "name": "The landlord",
@@ -11632,6 +11715,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-butchers-eagle-night.webp",
+    "front": "res://assets/rooms/lm-butchers-eagle-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-eagle-landlord",
     "name": "The landlord",
@@ -11724,6 +11811,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-curry-gardens-night.webp",
+    "front": "res://assets/rooms/lm-curry-gardens-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-curry-cook",
     "name": "The cook",
@@ -11816,6 +11907,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-biers-night.webp",
+    "front": "res://assets/rooms/lm-biers-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-biers-barman",
     "name": "Igor",
@@ -12932,6 +13027,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-burleigh-and-stronginthearm-night.webp",
+    "front": "res://assets/rooms/lm-burleigh-and-stronginthearm-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-weaponsmith",
     "name": "Mr Stronginthearm",
@@ -14012,6 +14111,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-music-shop-night.webp",
+    "front": "res://assets/rooms/lm-music-shop-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-guild-musicians-clerk",
     "name": "The instrument seller",
@@ -14288,6 +14391,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-barber-night.webp",
+    "front": "res://assets/rooms/lm-barber-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-drawings-man",
     "name": "The barber",
@@ -14380,6 +14487,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-wine-merchant-night.webp",
+    "front": "res://assets/rooms/lm-wine-merchant-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-p3_human_02",
     "name": "The wine merchant",
@@ -14472,6 +14583,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-goldsmith-night.webp",
+    "front": "res://assets/rooms/lm-goldsmith-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-dwarf",
     "name": "The goldsmith",
@@ -14564,6 +14679,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-cobbler-night.webp",
+    "front": "res://assets/rooms/lm-shop-cobbler-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-cobbler",
     "name": "The cobbler",
@@ -15128,6 +15247,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-fortune-night.webp",
+    "front": "res://assets/rooms/lm-shop-fortune-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-townswoman",
     "name": "The fortune teller",

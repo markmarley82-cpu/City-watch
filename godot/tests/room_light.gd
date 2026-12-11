@@ -39,7 +39,11 @@ func _initialize() -> void:
 			main.room.exited.emit()
 			for i in 5: await process_frame
 		var p := _warmth(painted)
-		var ok: bool = absf(res["noon"] - p) < 8.0 and res["night"] > res["noon"] + 5.0
+		# A room with its own night painting is lit by that painting: no extra orange on top, so not warmer.
+		var own_night := false
+		for r in main.rooms:
+			if r["id"] == rid and r.has("night"): own_night = true
+		var ok: bool = absf(res["noon"] - p) < 8.0 and (res["night"] < res["noon"] + 5.0 if own_night else res["night"] > res["noon"] + 5.0)
 		if not ok: fails += 1
 		print("%s: painted %.1f, on screen at noon %.1f, at night %.1f  -> %s" % [rid, p, res["noon"], res["night"], "OK" if ok else "WRONG"])
 	print("ROOM LIGHT ", "PASS" if fails == 0 else "FAIL")

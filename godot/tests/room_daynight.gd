@@ -32,6 +32,6 @@ func _initialize() -> void:
 				root.get_texture().get_image().save_png("%s/dn-%s-%s.png" % [OS.get_environment("SHOTS_DIR"), r["id"], "night" if night else "noon"])
 			rm.exited.emit()
 			for i in 5: await process_frame
-	_check(n == 9, "nine rooms have a night painting (%d)" % n)
+	_check(n >= 40, "rooms with a night painting: %d" % n)
 	print("FAILS ", fails)
 	quit(1 if fails else 0)

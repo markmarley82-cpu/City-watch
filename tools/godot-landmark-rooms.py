@@ -470,7 +470,14 @@ DAYNIGHT = {
     'hobsons-livery-stable': (DV + 'lm-hobsons-livery-stable-day', DV + 'lm-hobsons-livery-stable-night'),
     'teemer-and-spools': (DV + 'lm-teemer-and-spools-day', DV + 'lm-teemer-and-spools-night'),
     'bearhuggers-distillery': (DV + 'lm-bearhuggers-distillery-day', DV + 'lm-bearhuggers-distillery-night'),
+    # #360-#370: the same pass for more rooms. A None daylight keeps the current daytime painting.
+    'shop-fortune': (DV + 'fortune-parlour-day', DV + 'fortune-parlour-night'),
+    'goldsmith': (None, DV + 'lm-goldsmith-night'),
+    'music-shop': (None, DV + 'lm-music-shop-night'),
 }
+for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
+           'bucket', 'trolls-head', 'butchers-eagle', 'singing-hippos', 'stab-in-the-back']:
+    DAYNIGHT[_n] = (DV + 'lm-' + _n + '-day', DV + 'lm-' + _n + '-night')
 
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
@@ -482,9 +489,10 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     paint = Image.open(ART + name + day + '.webp').convert('RGB')
     W, H = paint.size
     pair = DAYNIGHT.get(name)
-    if pair and os.path.exists(pair[0] + '.webp') and os.path.exists(pair[1] + '.webp'):
-        paint = Image.open(pair[0] + '.webp').convert('RGB')
-        assert paint.size == (W, H), (name, 'daylight painting', paint.size)
+    if pair and (pair[0] is None or os.path.exists(pair[0] + '.webp')) and os.path.exists(pair[1] + '.webp'):
+        if pair[0] is not None:
+            paint = Image.open(pair[0] + '.webp').convert('RGB')
+            assert paint.size == (W, H), (name, 'daylight painting', paint.size)
         night = Image.open(pair[1] + '.webp').convert('RGB')
         assert night.size == (W, H), (name, 'night painting', night.size)
         night.save(OUT + 'lm-' + name + '-night.webp', 'WEBP', quality=92, method=6)
@@ -492,7 +500,7 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     else:
         pair = None
     paint.save(OUT + 'lm-' + name + '.webp', 'WEBP', quality=92, method=6)
-    front = Image.open((pair[0] + '-front.webp') if pair else (ART + name + day + '-front.webp')).convert('RGBA')
+    front = Image.open((pair[0] + '-front.webp') if pair and pair[0] is not None else (ART + name + day + '-front.webp')).convert('RGBA')
     front.save(OUT + 'lm-' + name + '-front.webp', 'WEBP', quality=92, method=6)
     depth_map(np.asarray(front)[..., 3] > 60, np.asarray(paint).astype(int)).save(OUT + 'lm-' + name + '-depth.png')
     a = np.asarray(Image.open(ART + name + '-walk.png').convert('RGB')).astype(int)
@@ -544,6 +552,12 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
             assert layer.size == (W, H), (name, 'counter sheet', layer.size)
             layer.save(OUT + 'lm-' + name + '-counter.webp', 'WEBP', lossless=True)
             room['layers'] = [{'image': 'res://assets/rooms/lm-' + name + '-counter.webp', 'y': COUNTERS[name][1]}]
+            if pair:
+                # The counter cut again from the night painting, so it is lit the same as the room behind it.
+                nl = Image.open(pair[1] + '.webp').convert('RGBA')
+                nl.putalpha(layer.getchannel('A'))
+                nl.save(OUT + 'lm-' + name + '-night-counter.webp', 'WEBP', lossless=True)
+                room['night']['layers'] = [{'image': 'res://assets/rooms/lm-' + name + '-night-counter.webp', 'y': COUNTERS[name][1]}]
         c = cast[keeper]
         room['npc'] = {'actorId': 'lm-' + keeper, 'name': keeper_name[0].upper() + keeper_name[1:], 'position': [round(bx / W, 5), round(by / H, 5)],
                        'image': 'res://assets/cast/street/' + keeper + '.webp', 'visibleHeight': c['visible'], 'footX': c['foot'][0], 'footY': c['foot'][1],
