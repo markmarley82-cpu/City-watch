@@ -15916,6 +15916,102 @@
     ],
     "optional": true
    }
+  },
+  {
+   "id": "lm-vimes-office",
+   "name": "Commander Vimes\u2019s office",
+   "image": "res://assets/rooms/lm-vimes-office.webp",
+   "walk": "res://assets/rooms/lm-vimes-office-walk.png",
+   "front": "res://assets/rooms/lm-vimes-office-front.webp",
+   "front_depth": "res://assets/rooms/lm-vimes-office-depth.png",
+   "entry": [
+    0.33691,
+    0.61562
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-vimes-office-0",
+     "title": "The coat stand",
+     "stand": [
+      0.39648,
+      0.59688
+     ],
+     "text": "An old helmet, dented in places that tell stories, hangs over a cape that has seen more rain than any duke ought to. There is a ducal coronet somewhere in the building. It is not here.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-vimes-office-1",
+     "title": "The desk",
+     "stand": [
+      0.55908,
+      0.65938
+     ],
+     "text": "A scuffed desk, and on it a permit with the wax seal turned to the light, as though somebody wanted you to see it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-vimes-office-2",
+     "title": "The window",
+     "stand": [
+      0.64111,
+      0.65938
+     ],
+     "text": "It looks down on the yard: the comings and goings of the Watch, and the gate where the city comes to complain.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-vimes-office-3",
+     "title": "The in-tray",
+     "stand": [
+      0.67773,
+      0.62422
+     ],
+     "text": "Paperwork, stacked with great care so that it can all be ignored at once.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-vimes-office-talk",
+     "title": "Speak with Commander Vimes",
+     "stand": [
+      0.41992,
+      0.51406
+     ],
+     "text": "Sit down. No, stand up, you look more like a copper standing up. Right. Have a look at that.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "night": {
+    "image": "res://assets/rooms/lm-vimes-office-night.webp",
+    "front": "res://assets/rooms/lm-vimes-office-night-front.webp"
+   },
+   "npc": {
+    "actorId": "lm-commander-vimes",
+    "name": "Commander Vimes",
+    "position": [
+     0.4021,
+     0.62773
+    ],
+    "image": "res://assets/cast/street/commander-vimes.webp",
+    "visibleHeight": 234,
+    "footX": 160,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
   }
  ]
 }

@@ -6,6 +6,7 @@ extends Control
 signal closed
 signal fight_requested(kind: String)
 signal go_outside
+signal to_vimes      # promoted to Lance-Constable: Vimes sees you in his office (story beat 2)
 
 const UI := preload("res://scripts/ui.gd")
 const BridgeCase := preload("res://scripts/bridge_case.gd")
@@ -224,6 +225,9 @@ func _promotion_due() -> bool:
 	if not Game.state.has("recruit") or bridge.in_progress() and bridge.state()["status"] == "prologue":
 		return false
 	if int(Game.state.get("rank_seen", 0)) < Game.rank_level():
+		if int(Game.state.get("rank_seen", 0)) == 0 and to_vimes.get_connections().size() > 0:
+			to_vimes.emit()      # Lance-Constable is given upstairs, by Vimes himself, with a case to go with it
+			return true
 		show_promotion()
 		return true
 	return false

@@ -530,6 +530,16 @@
     267,
     "APRON:guild-musicians"
    ]
+  },
+  "thieves": {
+   "name": "the Thieves’ Guild registry",
+   "at": [
+    135,
+    240,
+    "APRON:guild-thieves"
+   ],
+   "door": "guild-thieves",
+   "spot": "talk"
   }
  },
  "cases": [
@@ -1393,7 +1403,9 @@
    "clues": {
     "seal": "You copied the seal and the permit reference for the issuing office to check.",
     "clerk": "The driver named the clerk who supplied the permit.",
-    "number": "Set beside Cheery’s reference, the collected permit says No. 81 where the file says No. 18."
+    "number": "Set beside Cheery’s reference, the collected permit says No. 81 where the file says No. 18.",
+    "key": "Set beside a true Guild licence from Mr Boggis, the purse-snatcher’s licence has the little key by its number printed backwards. It is a forgery, and on the same paper as the permit.",
+    "pad": "A polite man in a long coat was buying a pad of ready-sealed permit forms at the clerk’s counter. He ran when he saw your badge. You have the pad."
    },
    "scenes": [
     {
@@ -1420,6 +1432,15 @@
       "clerk"
      ],
      "spot": "talk"
+    },
+    {
+     "id": "guild",
+     "place": "thieves",
+     "spot": "talk",
+     "label": "Ask the Thieves’ Guild about the licence",
+     "title": "The Thieves’ Guild registry",
+     "speaker": "Mr Boggis",
+     "text": "“Spratt? Never heard of him, and I hear of everybody.” Mr Boggis takes a licence out of a drawer and lays it on the counter. “That is a licence. Ours. Put yours beside it and tell me what you see. If somebody is printing my members, officer, I should like to know who, before I find out myself.”"
     }
    ],
    "file": {
@@ -1430,6 +1451,21 @@
     "prompt": "“Go on, then. What have you actually got?”",
     "reject": "Colon squints at your notes. “That’s not what this says, is it? Have another look.”",
     "findings": [
+     {
+      "id": "paper",
+      "label": "The permit and the thief’s licence are one forger’s work; the long-coat man sold the clerk ready-sealed forms",
+      "requires": [
+       "number",
+       "clerk",
+       "key",
+       "pad"
+      ],
+      "outcome": "full",
+      "merit": 14,
+      "coins": 3,
+      "summary": "Permit and Guild licence shown to be forged on the same paper; the long-coat man was selling ready-sealed forms.",
+      "reply": "Colon looks at the permit, the licence and the pad of forms, all in a row. “Same paper,” he says slowly. “Same feel. Somebody’s got a printing shop and a lot of nerve.” He pushes them back across the desk. “Mister Vimes’ll want to see these. Don’t let them out of your sight.”"
+     },
      {
       "id": "copied",
       "label": "Permit 147 is a copy with the wrong number: the clerk who sold it to be asked where he got it",
@@ -1491,7 +1527,8 @@
      ],
      "gives": "lead"
     }
-   ]
+   ],
+   "story": 2
   },
   {
    "id": "CW-SC-04",

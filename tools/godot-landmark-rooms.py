@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage
 
 NEWEST = {'goldsmith'}   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
-ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/']
+ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/', 'art-review/rooms-v11/']
 OUT = 'godot/assets/rooms/'
 p = 'godot/data/rooms.json'
 data = json.load(open(p))
@@ -376,6 +376,12 @@ ROOMS = [
    ('The clerk’s desk', 'A high stool, a sloped desk and a ledger with a ribbon in it. The pen is laid exactly parallel to the edge.'),
    ('The safe', 'In the inner room, painted green, with a brass wheel. Whatever the firm is really for is in there.'),
    ('The letter press', 'An iron press for taking copies. Every letter that leaves this office leaves its ghost behind in a book.')]),
+ ('vimes-office', 'Commander Vimes’s office', 'commander-vimes', 'Commander Vimes',
+  'Sit down. No, stand up, you look more like a copper standing up. Right. Have a look at that.',
+  [('The coat stand', 'An old helmet, dented in places that tell stories, hangs over a cape that has seen more rain than any duke ought to. There is a ducal coronet somewhere in the building. It is not here.'),
+   ('The desk', 'A scuffed desk, and on it a permit with the wax seal turned to the light, as though somebody wanted you to see it.'),
+   ('The window', 'It looks down on the yard: the comings and goings of the Watch, and the gate where the city comes to complain.'),
+   ('The in-tray', 'Paperwork, stacked with great care so that it can all be ignored at once.')]),
 ]
 
 def depth_map(front_alpha, paint_rgb):
@@ -474,6 +480,7 @@ DAYNIGHT = {
     'shop-fortune': (DV + 'fortune-parlour-day', DV + 'fortune-parlour-night'),
     'goldsmith': (None, DV + 'lm-goldsmith-night'),
     'music-shop': (None, DV + 'lm-music-shop-night'),
+    'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
            'bucket', 'trolls-head', 'butchers-eagle', 'singing-hippos', 'stab-in-the-back']:
@@ -482,7 +489,7 @@ for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', '
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
     # Rooms repainted later take their newest folder; the rest keep the folder they were built from.
-    ART = next((d for d in (ART_DIRS[::-1] if name in NEWEST else ART_DIRS) if os.path.exists(d + name + '.webp')), None)
+    ART = next((d for d in (ART_DIRS[::-1] if name in NEWEST else ART_DIRS) if os.path.exists(d + name + '.webp') or os.path.exists(d + name + '-day.webp')), None)
     if ART is None: continue
     # Where a room comes in daylight and lamplight (#300, #301), the game shows the daylight one for now.
     day = '-day' if os.path.exists(ART + name + '-day.webp') and os.path.exists(ART + name + '-day-front.webp') else ''

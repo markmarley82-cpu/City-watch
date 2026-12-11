@@ -717,19 +717,22 @@
  "CW-SC-03": {
   "_case": {
    "finale": {
-    "kind": "meet",
+    "kind": "chase",
     "needs": [
      "seal",
      "clerk"
     ],
     "place": "archives",
-    "who": "guild-lawyers-clerk",
-    "far": 8,
-    "name": "The issuing clerk",
-    "task": "The issuing clerk: go and have a word.",
-    "see": "The driver points with his whole arm. “That’s him! That’s the clerk!” A thin man with red wax on his cuffs stops dead in the street, and waits.",
-    "caught": "“That is the office seal, right enough.” He looks at the permit for a long time. “I don’t remember writing this one.” He sees your notebook. “Is somebody saying I did?”",
-    "stamp": "CHECKED"
+    "who": "opening-collector",
+    "length": 20,
+    "name": "The man in the long coat",
+    "gives": [
+     "pad"
+    ],
+    "stamp": "NICKED",
+    "see": "At the clerk’s counter a polite man in a long coat is buying a pad of permit forms, already sealed. He sees the badge, sets the pad down very carefully, and walks out. Then he runs.",
+    "caught": "“I sell paper, officer. What people write on it is their own affair.” He gives his name as Smith, very politely. Nobody believes him, and you cannot hold a man for selling paper. You keep the pad.",
+    "lost": "He is gone round the corner, long coat flapping. He left the pad of forms on the counter: every one already sealed, and on very good paper."
    }
   },
   "seal": {
