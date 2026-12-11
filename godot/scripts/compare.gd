@@ -181,7 +181,8 @@ func pick(target: String) -> void:
 	## A wrong pick gives nothing away: no mark, no word. The right one is ringed and written down.
 	if found:
 		return
-	if target != str(item["answer"]):
+	var answers: Array = item["answer"] if item["answer"] is Array else [item["answer"]]
+	if not answers.has(target):
 		UI.click()
 		return
 	found = true

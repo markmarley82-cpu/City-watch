@@ -345,12 +345,15 @@ func _evidence() -> void:
 		var it: Dictionary = all[which]
 		var case_id := str(it["case"])
 		var in_hand: bool = game.active_case() != null and str(game.active_case()["id"]) == case_id and (game.active()["done"] as Array).has(it["after"])
+		if case_id == "bridge":      # the opening case keeps its own record
+			var bs = game.state.get("bridge")
+			in_hand = bs is Dictionary and str(bs.get("status", "")) != "filed" and (bs.get("evidence", []) as Array).has(it["after"])
 		var was_found: bool = Compare.is_found(game, which)
 		if not (in_hand or was_found):
 			continue
 		if not in_hand:
 			var filed: Dictionary = game.state["completed"].get(case_id, {})
-			_line(left, str(filed.get("title", "An earlier case")), 23, SOFT)
+			_line(left, BridgeCase.TITLE if case_id == "bridge" else str(filed.get("title", "An earlier case")), 23, SOFT)
 		var b := Button.new()
 		b.name = "compare-" + str(which)
 		b.text = "•  " + str(it["found"] if was_found else it["waiting"]) + "  ▸"
