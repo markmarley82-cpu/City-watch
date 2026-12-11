@@ -267,6 +267,16 @@ Where these differ from the six beats above, these are the newer version.
 - Whether a player spots the matching paper at beat 2 without being told. Mark to test.
 - His name.
 
+## 11 December: the villain's name (Mark)
+
+- **Mr James Ledgsay**, the stationer. His two brothers, **Matthew** and **Mark Ledgsay**, are in on it.
+- Claude's suggestion for their places, so the brothers fill slots the story already has (NOT yet agreed):
+  Matthew is the polite man in the long coat (the collector: The Fine on the Nail, the permits, the last
+  night); Mark is the forger arrested in beat 3, who keeps quiet about his brothers.
+- Claude's recommendations of 11 Dec (five beats with the bait merged into the last night, action in every
+  beat, repeats for the thin thread, patrol cases by rank, cut Moist and Leonard, build beats 1-2 as a
+  playable slice first): waiting on Mark.
+
 ## Mark's worries (to be respected, not argued away)
 
 - "It's a very thin thread." Is one forged notice enough to hang a plot on?
