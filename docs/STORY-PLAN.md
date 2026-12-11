@@ -61,4 +61,11 @@ Vetinari's job. His brothers are in on it.
 - **Beat 2, The Forged Permit** (CW-SC-03, extended): Cheery's wax comparison, the driver, Mr Boggis's true
   licence (the key printed backwards on the thief's), the man in the long coat bolting from the clerk's counter
   with a pad of ready-sealed forms. Colon: "Same paper. Same feel."
-- Next: beat 3 (Constable: choose your partner, follow the paid hands, arrest Mark Ledgsay, the forger).
+- **The brothers' figures and portraits** (#378): James keeps his shop with his face beside his words; Matthew is
+  the long-coat man in The Fine on the Nail and The Forged Permit.
+- **Beat 3, The Back Room** (CW-ST-02): at Constable Vimes lays your papers out in a row and lets you choose your
+  own partner. The clerk owns up to the Tuesday pads; Ledgsay calls the permit a forgery and asks you to sign his
+  petition ("The Bakers have"); the engraver lets his back room; Mark is arrested at the press with the plates
+  and will not say who pays him. Partner choice moved from Corporal to Constable.
+- Art asked for beats 4 and 5: Vetinari (#380), the toll tickets and toll board (#381), Matthew's takings book (#382).
+- Next: beat 4 (Corporal: the real detour, the sharp-sealed toll, a scrap at the toll).
