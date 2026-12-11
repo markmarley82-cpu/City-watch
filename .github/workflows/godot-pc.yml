@@ -62,4 +62,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete godot-pc-latest --yes --cleanup-tag || true
-          gh release create godot-pc-latest build/CityWatch-windows.zip --title "City Watch for Windows (latest)" --notes "Unzip, keep CityWatch.exe and CityWatch.pck together, and double-click CityWatch.exe. If Windows says it protected your PC, click More info, then Run anyway. F11 fullscreen, WASD or click to walk, E to interact, Esc for the menu. Built from ${GITHUB_SHA::7}." --target "$GITHUB_SHA"
+          gh release create godot-pc-latest build/CityWatch-windows.zip --title "City Watch for Windows (latest)" --notes "Unzip, keep CityWatch.exe and CityWatch.pck together, and double-click CityWatch.exe. If Windows says it protected your PC, click More info, then Run anyway. F11 fullscreen, WASD or right-click to walk, left-click or E to use things, Esc for the menu. Built from ${GITHUB_SHA::7}." --target "$GITHUB_SHA"

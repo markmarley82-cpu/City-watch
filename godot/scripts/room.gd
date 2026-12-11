@@ -31,6 +31,7 @@ var walkable := {}
 
 var route: Array = []
 var pending_spot = null
+var _click_at = null      # tests point the mouse here
 
 var ui: CanvasLayer
 var prompt: Label
@@ -670,7 +671,7 @@ func _process(delta: float) -> void:
 
 	var near = _nearest_spot()
 	if near == null:
-		prompt.text = "WASD or click to walk.   Esc to leave."
+		prompt.text = "WASD or right-click to walk.   Esc to leave."
 	elif near["kind"] == "exit":
 		prompt.text = _e() + "Leave"
 	elif _case_at(near) != null:
@@ -686,14 +687,26 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+	# As in the streets: left-click uses things, right-click walks (Mark's play test, 10 Dec).
+	if not (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
 		return
+	var walking: bool = event.button_index == MOUSE_BUTTON_RIGHT
 	if compare != null and is_instance_valid(compare):
 		return
 	if talking:
-		_close_dialogue()
+		if not walking:
+			_close_dialogue()
 		return
-	var at := get_global_mouse_position()
+	var at: Vector2 = _click_at if _click_at != null else get_global_mouse_position()
+	if walking:
+		var to := at
+		if not can_stand(to):
+			var wid := _nearest_node(to, 10.0, false)
+			if wid < 0:
+				return
+			to = walkable[wid]
+		_walk_to(to, null)
+		return
 	# Clicked on (or near) something to look at? Walk there and use it.
 	# Where two markers sit close together, the one nearest the click is the one you meant.
 	var picked = null
@@ -711,14 +724,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				picked = h
 	if picked != null:
 		_walk_to(_px(picked["stand"]), picked)
-		return
-	var goal := at
-	if not can_stand(goal):
-		var id := _nearest_node(goal, 10.0, false)
-		if id < 0:
-			return
-		goal = walkable[id]
-	_walk_to(goal, null)
+	elif at.distance_to(_px(data["entry"])) < 80.0 or at.distance_to(_px(data["entry"]) + Vector2(0, -human_height * 0.5)) < 70.0:
+		# The doorway you came in by: click it to walk out.
+		_walk_to(_px(data["entry"]), {"kind": "exit", "title": "Leave", "radius": EXIT_RADIUS})
 
 
 func _walk_to(goal: Vector2, spot) -> void:

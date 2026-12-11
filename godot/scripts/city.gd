@@ -6339,7 +6339,7 @@ func _incident_choose(id: String) -> void:
 		fight_requested.emit(r["fight"])
 		return
 	if id == "push":
-		get_tree().create_timer(1.4).timeout.connect(func(): incident_result(r))   # see it roll first
+		get_tree().create_timer(1.4).timeout.connect(incident_result.bind(r))   # see it roll first (dropped if you leave the street meanwhile)
 		return
 	incident_result(r)
 
