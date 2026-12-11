@@ -392,7 +392,6 @@ func _vimes_promotion() -> void:
 	elif lvl == 3:
 		case_id = "CW-ST-03"
 		lines = [["Commander Vimes", "“Corporal.” He says it as though it were a sentence, and you had been given one. “Two stripes. People will start asking you things. Try to know the answers, and when you don’t, look as if you’re about to.”"],
-			["Commander Vimes", "“Colon tells me the plates are cut in old Ledgsay’s style.” He is quiet for a moment. “There was a seal-cutter by that name. Before your time. Before most people’s.” He does not say anything else about it, which is its own kind of saying."],
 			["Commander Vimes", "He turns to the window. “The Brass Bridge is being mended. Properly, this time: real works, carts round by Short Street, and my own notice saying so. Not a penny to pay.” He does not turn round. “If anybody charges a penny for that detour, Corporal, I want to know who.”"]]
 	else:
 		case_id = "CW-ST-02"

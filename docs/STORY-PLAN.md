@@ -27,14 +27,10 @@ Vetinari's job. His brothers are in on it.
   bitter. His sons grew up on how the city cheated him. James wants the seal office back in the family (justice,
   to him); Matthew does as James says; Mark junior, named after him, cuts the plates because it is the nearest he
   can get to his father ("It was never about me").
-- **The confusion:** all three sign "M. Ledgsay" (Mark Sr, Mark jr, Matthew).
-  - Beat 3: the plates are cut in an old style; the records show a licensed seal-cutter, M. Ledgsay, thirty years
-    ago. The printer gives his name as Mark. Colon: "Old Mark Ledgsay? Died years back. Unless he didn't."
-  - Beat 4: Mark junior is in the cells, yet the new seal is cut in the same old style. Who is cutting them?
-  - Beat 5: the takings book is signed "M. Ledgsay" in Matthew's hand, and the last tally is headed "For Father".
-    James, if proved: "He taught us all. Mark just had the hands for it."
-- Small touches: Ledgsay's shop sign with "& Sons" painted out; Vimes: "Ledgsay. There was an old seal-cutter by
-  that name. Before your time."
+- **Shown only at the end** (Mark, 11 Dec: no name confusion, and no "M. Ledgsay" in the records earlier, which
+  would point at James too soon): the takings book's last tally is headed "For Father"; James, if proved: "He
+  taught us all. Mark just had the hands for it."
+- Small touch: Ledgsay's shop sign with "& Sons" painted out but faintly showing.
 
 ## Five beats, one per rank, with action in every one
 

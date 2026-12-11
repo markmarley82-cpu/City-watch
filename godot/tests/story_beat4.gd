@@ -38,8 +38,6 @@ func _initialize() -> void:
 	for i in 3: await process_frame
 	_check(str(r.dialogue_text.text).contains("Two stripes"), "“Corporal. Two stripes.”")
 	r._close_dialogue()
-	_check(str(r.dialogue_text.text).contains("old Ledgsay’s style") and str(r.dialogue_text.text).contains("Before your time"), "Vimes remembers old Ledgsay, the seal-cutter")
-	r._close_dialogue()
 	_check(str(r.dialogue_text.text).contains("Short Street") and str(r.dialogue_text.text).contains("I want to know who"), "the free detour, and who charges for it")
 	r._close_dialogue()
 	_check(int(game.state["rank_seen"]) == 3 and game.active() != null and str(game.active()["id"]) == "CW-ST-03", "Corporal, and The Detour Toll is your case")
