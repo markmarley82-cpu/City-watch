@@ -389,6 +389,10 @@ func _vimes_promotion() -> void:
 		lines = [["Commander Vimes", "“Colon says you can run and you write things down, which puts you ahead of half the Watch.” He taps a permit lying on the desk. “Night cart up by the Guild Archives had this. What do you make of it?”"],
 			["You", answer],
 			["Commander Vimes", "“Could be nothing. Most things are nothing, right up until they aren’t.” He pushes a breastplate across the desk that has clearly been someone else’s first. “Lance-Constable. Don’t let it go to your head, there isn’t room in the helmet. Take Sergeant Littlebottom. Find out who made that.”"]]
+	elif lvl == 3:
+		case_id = "CW-ST-03"
+		lines = [["Commander Vimes", "“Corporal.” He says it as though it were a sentence, and you had been given one. “Two stripes. People will start asking you things. Try to know the answers, and when you don’t, look as if you’re about to.”"],
+			["Commander Vimes", "He turns to the window. “The Brass Bridge is being mended. Properly, this time: real works, carts round by Short Street, and my own notice saying so. Not a penny to pay.” He does not turn round. “If anybody charges a penny for that detour, Corporal, I want to know who.”"]]
 	else:
 		case_id = "CW-ST-02"
 		var opening := "“Constable. You’ve been noticed. That’s usually bad news in this city, but today it isn’t.”"

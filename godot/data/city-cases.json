@@ -540,6 +540,14 @@
    ],
    "door": "guild-thieves",
    "spot": "talk"
+  },
+  "short-street": {
+   "name": "Short Street",
+   "at": [
+    115,
+    262,
+    "STREET"
+   ]
   }
  },
  "cases": [
@@ -743,6 +751,114 @@
       "reply": "“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”"
      }
     ]
+   }
+  },
+  {
+   "id": "CW-ST-03",
+   "title": "The Detour Toll",
+   "story": 4,
+   "after": [
+    "CW-ST-02"
+   ],
+   "rank": 3,
+   "where": "Short Street",
+   "giverLine": "Sergeant Colon: “Mister Vimes has the Brass Bridge mended, proper this time, and the carts sent round by Short Street. His notice, his signature, not a penny to pay. He says if anybody charges for that detour, he wants to know who. So do I. I’ve been round Short Street. It isn’t.”",
+   "brief": "Find out who is charging a toll on Vimes’s free detour, watch how it works, and bring the collectors in.",
+   "clues": {
+    "toll": "A carter on Short Street paid a penny for the free detour and got a ticket for it, with a crisp new seal.",
+    "collectors": "Two hired men work a trestle toll on Short Street. At noon a polite man in a long coat collects the takings and goes.",
+    "sharp": "Mr Ledgsay came to help. He says the seal on the toll ticket is freshly cut: somebody has new plates.",
+    "tickets": "The collectors’ satchel: a book of toll tickets, every seal sharp and new, on paper better than the job deserves.",
+    "collared2": "You collared the bigger of the two collectors at the toll."
+   },
+   "scenes": [
+    {
+     "id": "carter",
+     "place": "short-street",
+     "spot": "talk",
+     "label": "Ask the carter about the toll",
+     "title": "Short Street",
+     "speaker": "A carter",
+     "text": "“Free, they said. Commander Vimes’s own notice. Then round the corner there’s a trestle and two big lads and a board: Detour Toll, one penny.” He shows you the ticket. “Very official. Look at that seal. Sharp as you like.”",
+     "gives": [
+      "toll"
+     ]
+    },
+    {
+     "id": "watch",
+     "place": "short-street",
+     "spot": "talk",
+     "label": "Watch the toll from a doorway",
+     "requires": [
+      "toll"
+     ],
+     "title": "From a doorway on Short Street",
+     "speaker": "",
+     "text": "You find a doorway with a view and a smell, and wait. Two big men, a trestle and a painted board. Every cart stops; every carter pays; every carter gets a ticket. At noon a polite man in a long coat strolls up, takes the bag, says something that makes them laugh, and strolls away towards the river. He does not look back. He has never needed to.",
+     "gives": [
+      "collectors"
+     ]
+    },
+    {
+     "id": "ledgsay-toll",
+     "place": "short-street",
+     "spot": "talk",
+     "label": "Talk to Mr Ledgsay, who has come to help",
+     "requires": [
+      "collectors"
+     ],
+     "title": "Mr Ledgsay, helping",
+     "speaker": "Mr Ledgsay",
+     "text": "Mr Ledgsay has come down from Upper Broad Way, he says, because he heard there was trouble with papers. He takes a ticket from a carter, holds it to the light, and frowns. “Freshly cut, officer. Somebody has new plates.” He hands it back with a sad little smile. “You see how it is. Catch one printer and another sets up. A city without a proper seal office is a city that will always be forged.”",
+     "gives": [
+      "sharp"
+     ]
+    }
+   ],
+   "file": {
+    "place": "colon",
+    "label": "Report to Sergeant Colon",
+    "officer": "Sergeant Colon",
+    "title": "Reporting: The Detour Toll",
+    "prompt": "“Well? Who’s charging for Mister Vimes’s free road?”",
+    "reject": "Colon squints at your notes. “That’s not what this says. Have another go.”",
+    "findings": [
+     {
+      "id": "toll",
+      "label": "Hired collectors on a toll with fresh-cut seals; the long-coat man takes the money",
+      "requires": [
+       "toll",
+       "collectors",
+       "sharp",
+       "tickets",
+       "collared2"
+      ],
+      "outcome": "full",
+      "merit": 18,
+      "coins": 4,
+      "summary": "Toll stopped, collector arrested; fresh plates somewhere, and the long-coat man takes the money.",
+      "reply": "Colon turns a ticket over. “New plates, and the printer’s in the cells. So somebody’s paid for another.” He jerks a thumb at the cells. “Your big lad says the gentleman in the long coat hired them. Never gave a name. Gave very good money.” He sets the ticket down. “Mister Vimes says to tell you: next time the long coat goes out collecting, he wants him followed. All the way.”"
+     },
+     {
+      "id": "toll-stopped",
+      "label": "The toll stopped and the tickets seized; the collectors got away",
+      "requires": [
+       "toll",
+       "collectors",
+       "sharp",
+       "tickets"
+      ],
+      "outcome": "partial",
+      "merit": 9,
+      "coins": 1,
+      "summary": "Toll stopped and tickets seized; the collectors got away.",
+      "reply": "“Well, the carts are through for nothing, which is what Mister Vimes wanted.” Colon frowns at the sharp new seal. “But somebody’s still printing, and that long coat’s still walking about.”"
+     }
+    ]
+   },
+   "remember": {
+    "place": "short-street",
+    "line": "Free road, like the notice says. Mister Vimes’s notice."
    }
   },
   {

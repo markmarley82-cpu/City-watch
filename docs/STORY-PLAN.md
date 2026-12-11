@@ -81,4 +81,8 @@ Vetinari's job. His brothers are in on it.
     the petition), once each.
   - *No more paper-comparing:* beats 4 and 5 use watching, following and the scrap instead. James turns up at
     the toll in beat 4 to "help", kind and useful.
-- Next: beat 4 (Corporal: the real detour, the sharp-sealed toll, a scrap at the toll).
+- **Beat 4, The Detour Toll** (CW-ST-03): at Corporal Vimes: "If anybody charges a penny for that detour, I want to
+  know who." The carter's sharp-sealed ticket on Short Street; watching the toll from a doorway (the long coat
+  takes the bag at noon); Mr Ledgsay comes to help ("Somebody has new plates"); the collector fights and is
+  collared ("Gentleman paid us. Long coat."). Colon: Vimes wants the long coat followed, all the way.
+- Next: beat 5, the last night (needs Vetinari #380 and the takings book #382).
