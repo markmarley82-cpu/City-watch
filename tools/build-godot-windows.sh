@@ -8,7 +8,10 @@ python3 "$(dirname "$0")/godot-oath.py"
 cd "$(dirname "$0")/../godot"
 "$GODOT" --headless --import >/dev/null 2>&1 || true
 rm -rf ../build/windows && mkdir -p ../build/windows
+# Stamp the build with its commit, so the game can tell whether a newer one is out (scripts/updater.gd).
+printf '{"sha": "%s"}\n' "${BUILD_SHA:-dev}" > data/build.json
 "$GODOT" --headless --export-release "Windows" ../build/windows/CityWatch.exe
+printf '{"sha": "dev"}\n' > data/build.json
 # Stamp the exported unsigned PE directly; Wine/rcedit is not needed.
 ROOT="$(cd .. && pwd)"
 STAMP_DIR="$(mktemp -d)"

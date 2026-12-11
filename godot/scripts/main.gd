@@ -192,7 +192,72 @@ func _show_title() -> void:
 	_menu_button(box, "Extras", _show_extras)
 	if not OS.has_feature("web"):
 		_menu_button(box, "Quit", func(): get_tree().quit())
+	_update_row(box)
 	first.grab_focus()
+
+
+var updater: Node = null
+
+
+func _update_row(box: VBoxContainer) -> void:
+	## Under the menu: is this the latest build? If not, one button fetches it (scripts/updater.gd).
+	if updater == null:
+		updater = load("res://scripts/updater.gd").new()
+		add_child(updater)
+	if not updater.can_update():
+		return
+	var note := Label.new()
+	note.add_theme_font_size_override("font_size", 22)
+	note.add_theme_color_override("font_color", Color("e2c98f"))
+	note.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	note.add_theme_constant_override("shadow_offset_y", 2)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(480, 0)
+	note.text = "Checking for a newer build…"
+	box.add_child(note)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(480, 18)
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.visible = false
+	box.add_child(bar)
+	var btn: Button = null
+	var on_checked := func(state: String, detail: String):
+		if not is_instance_valid(note):
+			return
+		match state:
+			"latest":
+				note.text = "Up to date (build %s)." % detail
+			"newer":
+				note.text = "A newer build is ready (%s). Yours is %s." % [detail, updater.here]
+				btn = _menu_button(box, "Update now", func():
+					for b in box.get_children():      # no wandering off mid-download: it restarts the game
+						if b is Button: b.disabled = true
+					bar.visible = true
+					note.text = "Starting the download…"
+					updater.update())
+				box.move_child(btn, note.get_index())
+			_:
+				note.text = "Couldn’t check for a newer build (build %s)." % updater.here
+	var on_progress := func(f: float, t: String):
+		if is_instance_valid(note):
+			bar.value = f
+			note.text = t
+	var on_failed := func(t: String):
+		if is_instance_valid(note):
+			note.text = t
+			bar.visible = false
+			for b in box.get_children():
+				if b is Button: b.disabled = false
+	updater.checked.connect(on_checked)
+	updater.progress.connect(on_progress)
+	updater.failed.connect(on_failed)
+	note.tree_exiting.connect(func():      # leaving the title: stop listening
+		updater.checked.disconnect(on_checked)
+		updater.progress.disconnect(on_progress)
+		updater.failed.disconnect(on_failed))
+	updater.check()
 
 
 func _continue() -> void:
