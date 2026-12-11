@@ -534,6 +534,84 @@
  },
  "cases": [
   {
+   "id": "CW-ST-01",
+   "title": "The Licensed Purse",
+   "story": 1,
+   "where": "the Market and Upper Broad Way",
+   "giverLine": "Sergeant Colon: “Purse-snatcher working the Market, and cheeky with it: waves a bit of paper at anyone who shouts. Bring him in. And get yourself a pencil, Recruit. The Watch don’t run to pencils. There’s a stationer on Upper Broad Way, Mr Ledgsay. Very obliging.”",
+   "brief": "Get a pencil from Mr Ledgsay’s on Upper Broad Way. Ask at the Market about the purse-snatcher, then bring him in.",
+   "clues": {
+    "pencil": "Mr Ledgsay, the stationer on Upper Broad Way, gave you a pencil and would not take a penny for it.",
+    "seen": "A stallholder at the Market describes the purse-snatcher: a lad in a red cap who waves a paper and shouts “Licensed!”.",
+    "licence": "You have the paper the purse-snatcher waved: a Thieves’ Guild licence, Member H. Spratt, No. 2214.",
+    "collared": "You collared the purse-snatcher yourself."
+   },
+   "scenes": [
+    {
+     "id": "pencil",
+     "place": "in-stationer",
+     "spot": "talk",
+     "label": "Ask the stationer for a pencil",
+     "title": "Mr Ledgsay’s counter",
+     "speaker": "Mr Ledgsay",
+     "kit": "pencil",
+     "text": "A woman is showing him a receipt. He holds it up to the window, turns it over and hands it back. “Genuine, madam. Good paper, honest ink. No charge for looking.” Then he sees your badge, and smiles. “A new face.” He takes a pencil from the jar, sharpens it with three neat strokes and holds it out. “A copper wants a sharp pencil. No charge.”",
+     "gives": [
+      "pencil"
+     ]
+    },
+    {
+     "id": "stallholder",
+     "place": "market",
+     "spot": "talk",
+     "label": "Ask about the purse-snatcher",
+     "title": "At the Market",
+     "speaker": "A stallholder",
+     "text": "“Lad in a red cap, quick hands. Had my purse off the counter and then he had the nerve to wave a paper at me. ‘Licensed!’ he says. Licensed! Where’s my receipt, then? A proper Guild thief gives you a receipt.”",
+     "gives": [
+      "seen"
+     ]
+    }
+   ],
+   "file": {
+    "place": "colon",
+    "label": "Report to Sergeant Colon",
+    "officer": "Sergeant Colon",
+    "title": "Reporting: The Licensed Purse",
+    "prompt": "“Well? Did you get him, or did he get you?”",
+    "reject": "Colon squints at your notes. “That’s not what that says. Try again.”",
+    "findings": [
+     {
+      "id": "nicked",
+      "label": "Collared him, and kept the licence he waved",
+      "requires": [
+       "seen",
+       "licence",
+       "collared"
+      ],
+      "outcome": "full",
+      "merit": 6,
+      "coins": 1,
+      "summary": "Purse-snatcher collared; his Guild licence kept.",
+      "reply": "“Licensed, he says.” Colon turns the paper over. “Well, the Guild licenses thieving, but a proper Guild thief gives you a receipt, and he never. Keep that in your notebook, Recruit. The Guild’ll want a word with him, and so might we.”"
+     },
+     {
+      "id": "away",
+      "label": "He got away, but you have the paper he waved",
+      "requires": [
+       "seen",
+       "licence"
+      ],
+      "outcome": "partial",
+      "merit": 3,
+      "coins": 0,
+      "summary": "Purse-snatcher got away; his Guild licence kept.",
+      "reply": "“Gone, eh? They’re quick at that age. Still, you’ve got his bit of paper.” Colon squints at it. “Keep it in your notebook. Paper has a way of turning up again.”"
+     }
+    ]
+   }
+  },
+  {
    "id": "CW-NC-08",
    "title": "A Receipt for a Raincoat",
    "where": "the Market and the Mended Drum",

@@ -14968,7 +14968,7 @@
   },
   {
    "id": "lm-shop-stationer",
-   "name": "Stationer",
+   "name": "J. Ledgsay, Stationer",
    "image": "res://assets/rooms/lm-shop-stationer.webp",
    "walk": "res://assets/rooms/lm-shop-stationer-walk.png",
    "front": "res://assets/rooms/lm-shop-stationer-front.webp",
@@ -15025,28 +15025,28 @@
     },
     {
      "id": "lm-shop-stationer-talk",
-     "title": "Speak with the stationer",
+     "title": "Speak with Mr Ledgsay",
      "stand": [
       0.51611,
       0.49453
      ],
-     "text": "Paper, ink, pens and sealing wax, and silence, which is free. If you wish to try a nib there is a desk for it. People do write the most extraordinary things to try a nib.",
+     "text": "Good paper, honest ink, officer. Bring me anything you are not sure of and I will look at it for nothing. A city runs on paper; somebody ought to make sure it is the right paper.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
     }
    ],
    "npc": {
-    "actorId": "lm-clerk-woman",
-    "name": "The stationer",
+    "actorId": "lm-upper-room-stationer",
+    "name": "Mr Ledgsay",
     "position": [
      0.58716,
      0.52305
     ],
-    "image": "res://assets/cast/street/clerk-woman.webp",
-    "visibleHeight": 315,
-    "footX": 145,
-    "footY": 425,
+    "image": "res://assets/cast/street/upper-room-stationer.webp",
+    "visibleHeight": 340,
+    "footX": 146,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "right",
     "region": [

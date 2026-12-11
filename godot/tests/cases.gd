@@ -56,4 +56,13 @@ func _solve(c) -> bool:
 			return false
 		game.play_scene(c, s)
 		return _solve(c)
+	# No leads left: a street ending can still hand over clues (the purse-snatcher's licence), as if caught.
+	var ex = JSON.parse_string(FileAccess.get_file_as_string("res://data/case-extras.json"))
+	var fin = (ex.get(str(c["id"]), {}) as Dictionary).get("_case", {}).get("finale")
+	if fin != null and str(a.get("finale", "")) == "" and game.has_all(a, fin.get("needs", [])):
+		a["finale"] = "caught"
+		for k in fin.get("gives", []) + fin.get("gives_caught", []):
+			if not a["clues"].has(k):
+				a["clues"].append(k)
+		return _solve(c)
 	return false

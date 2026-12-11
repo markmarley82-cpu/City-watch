@@ -3,6 +3,7 @@ extends RefCounted
 
 const ITEMS := {
 	"pie": {"name": "Hot pie", "price": 1, "max": 3, "does": "For a fight."},
+	"pencil": {"name": "A sharp pencil", "price": 0, "max": 1, "does": "From Mr Ledgsay, the stationer. No charge."},
 	"curry": {"name": "Curry, extra hot", "price": 2, "max": 2, "does": "For a fight."},
 	"cordial": {"name": "Restorative cordial", "price": 3, "max": 2, "does": "For a fight."},
 	"truncheon": {"name": "Ironbound truncheon", "price": 9, "max": 1, "does": "Yours to keep: every hit lands 1 harder."},
