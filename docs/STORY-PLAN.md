@@ -1,0 +1,53 @@
+# The story: the agreed plan (Mark, 11 December 2026)
+
+Mark agreed this on 11 December ("Yea good go with that"). Background and the ideas that were dropped are in
+`docs/STORY-NOTES.md`. Rule one still comes first: lore is king, Snuff era. Mark's test for every idea: lore,
+fun, serves the game, not complicated.
+
+## The idea in one line
+
+**Mr James Ledgsay**, the helpful stationer who checks everyone's papers for free, is behind the fakes. He
+wants a paid, compulsory seal on every paper in the city, with himself running it. He wants the fee, not
+Vetinari's job. His brothers are in on it.
+
+## The three brothers
+
+- **James Ledgsay**, the stationer: the respectable face. Checks papers for free, calls fakes fake (that is
+  what builds his name), gives the new recruit a pencil ("A copper wants a sharp pencil"). Never lies at
+  his counter. The game's Upper-room stationer is James.
+- **Matthew Ledgsay**, the polite man in the long coat: the collector. Takes the fake fines in The Fine on
+  the Nail, sold the clerk the "ready-sealed" permits in The Forged Permit, and collects on the last night.
+- **Mark Ledgsay**, the forger who makes the fakes. Arrested in beat 3; will not name his brothers, which is
+  why the story goes on after his arrest.
+- The family link comes out late (a shared name on a ledger, a family likeness), with nothing new to build.
+
+## Five beats, one per rank, with action in every one
+
+1. **Recruit.** Collar a purse-snatcher who waves a Thieves' Guild licence; keep it in the notebook. Get a
+   pencil from the stationer, who is checking a trader's genuine receipt for free.
+2. **Lance-Constable.** Mister Vimes sends you, with Sergeant Littlebottom, on The Forged Permit. Compare the
+   wax, read the register, hear the driver. At the clerk's counter the long-coat man bolts: a short chase.
+   The Thieves' Guild shows a true licence; a tiny backwards mark picks out the thief's as the first fake.
+3. **Constable.** Choose your partner, follow the paid hands (Hobb, if you proved him), arrest the forger.
+4. **Corporal.** A real detour is announced, then a toll turns up for it with a sharp seal: somebody is still
+   making them. A scrap at the toll.
+5. **The last night.** With your own lance-constable: follow the collector, hear the order and seize the
+   fake on Ledgsay paper (proved), or stop the collection early (traders safe, petition dead, organiser
+   reported as unproved). The Bakers, the petition's sponsor, get their money back and step aside. Then a
+   short exchange at the Palace and a repayment to someone who paid. No speech, no medal.
+
+## Keeping it simple
+
+- **The thread repeats rather than grows:** the same paper mark in every forgery case, the same long-coat man
+  in three of them. A few lines and props in cases the game already has.
+- **The 28 small cases are the day-to-day patrol work**, opening by rank (about seven per rank). The story is
+  five beats.
+- **The city remembers** (ChatGPT's note, #330): people you have helped nod or pass on a bit of news later.
+- **Book characters keep to their own jobs, lightly:** Colon gives the small work, Vimes sends you on the case
+  at promotion, Cheery reads the evidence, Vetinari has one short scene at the end. Moist and Leonard are cut.
+- **Build in playable slices.** First slice: beat 1 and the promotion into beat 2. Mark tests it, then on.
+
+## Still to settle (Mark)
+
+- Which of the 28 cases open at which rank.
+- Whether the Temple of Small Gods stays optional in the last stretch.

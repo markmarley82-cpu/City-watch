@@ -2,15 +2,11 @@
 
 Mark's instruction, 3 December 2026: **Claude is the code lead. ChatGPT supplies art only.**
 
-## ⛔ STOP: read this first
+## The story is agreed (11 December 2026)
 
-Mark's instruction, 8 December 2026. **Everything stops. No more graphics, no more fixes, no more jobs, from
-Claude or from ChatGPT, until the story is resolved.**
-
-The game has 28 small cases that do not connect and nobody above a sergeant to answer to. The one job now is
-the story that ties them together. It needs a deep dive with Mark first; nothing is written, painted or built
-until he has agreed the shape. Do not open a pull request, start an art job or pick anything off a list.
-See `docs/STATUS.md`. This notice comes off only when Mark says so.
+Mark stopped everything on 8 December until the story was settled. On 11 December he agreed its shape:
+**read `docs/STORY-PLAN.md` before any story work.** Work goes ahead in playable slices, starting with beat 1
+and the promotion into beat 2. Art still comes only from the art issues Claude raises.
 
 ## Rule one, for everybody: lore is king
 
