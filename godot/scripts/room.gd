@@ -849,7 +849,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not walking:
 			_close_dialogue()
 		return
-	var at: Vector2 = _click_at if _click_at != null else get_global_mouse_position()
+	var at: Vector2 = _click_at if _click_at != null else get_canvas_transform().affine_inverse() * event.position
 	if walking:
 		var to := at
 		if not can_stand(to):
