@@ -616,6 +616,12 @@ func _case_told(r: Dictionary, scene: Dictionary) -> void:
 		cut.region = Rect2(int(shown) * 128, 0, 128, 128)
 		dialogue_face.texture = cut
 		dialogue_face.visible = true
+	elif str(scene.get("spot", "")) == "talk" and data.get("npc") != null:
+		# Said by the keeper: their face beside the words, when there is a portrait (the Ledgsays, #378).
+		var face := "res://assets/portraits/" + str(data["npc"]["actorId"]) + ".webp"
+		if ResourceLoader.exists(face):
+			dialogue_face.texture = load(face)
+			dialogue_face.visible = true
 	_open_dialogue(str(r["title"]), body)
 	_fill_shop(false)
 	_case_refresh()

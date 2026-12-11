@@ -171,7 +171,7 @@
   },
   "watch-collector": {
    "watch": {
-    "who": "opening-collector",
+    "who": "matthew-ledgsay",
     "start": "There he is: long coat, tapping each notice. Keep your distance, stand still, and watch where he goes.",
     "task": "Watch the collector: keep back and stand still",
     "seen": "He glances your way. Back off before he knows he’s being watched."
@@ -186,7 +186,7 @@
      "collector"
     ],
     "place": "market",
-    "who": "opening-collector",
+    "who": "matthew-ledgsay",
     "length": 22,
     "name": "The collector",
     "see": "The collector looks up from his takings, straight at your badge. Then he is off down the street.",
@@ -723,7 +723,7 @@
      "clerk"
     ],
     "place": "archives",
-    "who": "opening-collector",
+    "who": "matthew-ledgsay",
     "length": 20,
     "name": "The man in the long coat",
     "gives": [

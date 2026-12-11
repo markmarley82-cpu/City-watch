@@ -75,7 +75,7 @@ PERMIT = {
         'requires': ['number', 'clerk', 'key', 'pad'], 'outcome': 'full', 'merit': 14, 'coins': 3,
         'summary': 'Permit and Guild licence shown to be forged on the same paper; the long-coat man was selling ready-sealed forms.',
         'reply': 'Colon looks at the permit, the licence and the pad of forms, all in a row. “Same paper,” he says slowly. “Same feel. Somebody’s got a printing shop and a lot of nerve.” He pushes them back across the desk. “Mister Vimes’ll want to see these. Don’t let them out of your sight.”'},
-    'finale': {'kind': 'chase', 'needs': ['seal', 'clerk'], 'place': 'archives', 'who': 'opening-collector', 'length': 20,
+    'finale': {'kind': 'chase', 'needs': ['seal', 'clerk'], 'place': 'archives', 'who': 'matthew-ledgsay', 'length': 20,
         'name': 'The man in the long coat', 'gives': ['pad'], 'stamp': 'NICKED',
         'see': 'At the clerk’s counter a polite man in a long coat is buying a pad of permit forms, already sealed. He sees the badge, sets the pad down very carefully, and walks out. Then he runs.',
         'caught': '“I sell paper, officer. What people write on it is their own affair.” He gives his name as Smith, very politely. Nobody believes him, and you cannot hold a man for selling paper. You keep the pad.',
@@ -93,6 +93,13 @@ for c in data['cases']:
     c['file']['findings'].insert(0, PERMIT['finding'])
 ex = extras.setdefault('CW-SC-03', {})
 ex.setdefault('_case', {})['finale'] = PERMIT['finale']
+
+# Matthew Ledgsay is the polite man in the long coat wherever he turns up (Mark approved his figure, #378).
+nail = extras.get('CW-NC-12', {})
+if 'watch-collector' in nail and 'watch' in nail['watch-collector']:
+    nail['watch-collector']['watch']['who'] = 'matthew-ledgsay'
+if '_case' in nail and 'finale' in nail['_case']:
+    nail['_case']['finale']['who'] = 'matthew-ledgsay'
 
 ids = {c['id'] for c in CASES}
 data['cases'] = CASES + [c for c in data['cases'] if c['id'] not in ids]

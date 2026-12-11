@@ -322,7 +322,7 @@ ROOMS = [
    ('The kneading bench', 'A trough worn into a smooth hollow by forty years of fists. The dough in it is having a rest, which is more than the baker gets.'),
    ('The counter', 'Brass scales and a set of weights. The Guild checks them twice a year, and the baker checks the Guild’s weights right back.'),
    ('The bread racks', 'Loaves on the slant so the street can see them: long, round, plaited, and one very small hard one at the end for dwarf customers.')]),
- ('shop-stationer', 'J. Ledgsay, Stationer', 'upper-room-stationer', 'Mr Ledgsay',
+ ('shop-stationer', 'J. Ledgsay, Stationer', 'james-ledgsay', 'Mr Ledgsay',
   'Good paper, honest ink, officer. Bring me anything you are not sure of and I will look at it for nothing. A city runs on paper; somebody ought to make sure it is the right paper.',
   [('The pigeonholes', 'Paper in every weight from love letter to writ. Each hole is ticketed with a sample, and one sample has been answered.'),
    ('The writing desk', 'For customers, with a pen on a chain. The blotter is a history of the street written backwards.'),
@@ -480,6 +480,10 @@ DAYNIGHT = {
     'shop-fortune': (DV + 'fortune-parlour-day', DV + 'fortune-parlour-night'),
     'goldsmith': (None, DV + 'lm-goldsmith-night'),
     'music-shop': (None, DV + 'lm-music-shop-night'),
+    # #379: the Times, the Inquirer and the Artificers' workshop.
+    'times': ('art-review/source-lit-rooms/presses-and-artificers/lm-times-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-times-night'),
+    'inquirer-office': ('art-review/source-lit-rooms/presses-and-artificers/lm-inquirer-office-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-inquirer-office-night'),
+    'artificers-workshop': ('art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-night'),
     'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
