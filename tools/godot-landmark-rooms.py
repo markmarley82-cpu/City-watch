@@ -317,6 +317,12 @@ ROOMS = [
    ('The case', 'A glass case of finished work in red and plum leather, gilt on the spines. The best one is a book of sermons. Nobody has opened it.'),
    ('The sewing frame', 'Sections of paper hanging on cords, stitched one at a time. It is slow, and the binder is proud that it is slow.'),
    ('The glue pot', 'A pot on a little stove, keeping warm. It smells of hoof and patience.')]),
+ ('engraver-back', 'The Engraver’s Back Room', 'mark-ledgsay', 'the young printer',
+  'He does not stop working when you come in. “Engraver said there was a copper asking.”',
+  [('The plates', 'Copper plates laid out to dry, each a seal cut back to front. The little key on the corner is cut backwards, the way only a careful hand would do it.'),
+   ('The ink bench', 'Good black ink, the kind that does not smudge, rolled out thin on a slab. The same smell as the clerk’s pads.'),
+   ('The proof', 'A half-printed sheet of permits, still wet: the city’s own seal, a dozen to a sheet, ready for somebody to cut and sell.'),
+   ('The press', 'A low hand press, warm to the touch. It has been working all night, and it was not printing visiting cards.')]),
  ('shop-cobbler', 'Cobbler', 'cobbler', 'the cobbler',
   'Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter.',
   [('The leather rack', 'Hides rolled like carpets, each chalked with the beast and the year. The thick ones at the bottom are for people who walk for a living.'),
@@ -516,6 +522,8 @@ DAYNIGHT = {
     'artificers-workshop': ('art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-day', 'art-review/source-lit-rooms/presses-and-artificers/lm-artificers-workshop-night'),
     'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
     'oblong-office': ('art-review/rooms-v11/oblong-office-day', 'art-review/rooms-v11/oblong-office-night'),
+    # #390: the engraver's back room on Holofernes Street, Mark junior's press (Mark, 12 Dec: it stays at the engraver's).
+    'engraver-back': ('art-review/rooms-v12/engraver-back-day', 'art-review/rooms-v12/engraver-back-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
            'bucket', 'trolls-head', 'butchers-eagle', 'singing-hippos', 'stab-in-the-back']:

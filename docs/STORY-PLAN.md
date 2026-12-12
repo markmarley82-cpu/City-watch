@@ -76,7 +76,8 @@ Vetinari's job. His brothers are in on it.
 - **Beat 3, The Back Room** (CW-ST-02): at Constable Vimes lays your papers out in a row and lets you choose your
   own partner. The clerk owns up to the Tuesday pads; Ledgsay calls the permit a forgery and asks you to sign his
   petition ("The Bakers have"); the engraver lets his back room; Mark is arrested at the press with the plates
-  and will not say who pays him. Partner choice moved from Corporal to Constable.
+  and will not say who pays him. Since 12 Dec the engraver shows you through to the back room itself (#390;
+  Mark: the press stays at the engraver's), and the arrest happens there, at the press. Partner choice moved from Corporal to Constable.
 - Art asked for beats 4 and 5: Vetinari (#380), the toll tickets and toll board (#381), Matthew's takings book (#382).
 - **Woven through the patrol** (`tools/godot-story-cases.py`): the 28 cases open by rank (Recruit 9, Lance-Constable
   9, Constable 7, Corporal 5; the board says how many wait); every forgery is on paper "better than the job

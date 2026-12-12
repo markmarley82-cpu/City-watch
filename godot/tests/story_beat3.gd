@@ -88,16 +88,36 @@ func _initialize() -> void:
 	_check(str(game.state.get("story", {}).get("petition", "")) == "signed" and said.contains("understands paper"), "you sign; he beams: a copper who understands paper")
 	said = await _talk_in(main, game, "in-engraver")
 	_check(game.active()["clues"].has("backroom") and said.contains("back room"), "the engraver lets his back room")
-	var c = main.city
-	c.skip_talk()
-	c._case_finale(kase)
-	for i in 5: await process_frame
-	_check(c.job.get("kind", "") in ["meet", "chase"], "the young printer comes out of the back room")
-	c.skip_talk()
-	(c.job["node"] as Node2D).position = c.player.position + Vector2(30, 0)
-	for i in 20: await physics_frame
-	for i in 5: await process_frame
+	# Into the engraver's again: he shows you through to the back room, where Mark is at the press (#390).
+	main.city.skip_talk()
+	main._on_city_door("landmark:holofernes-engraver", "Engraver")
+	for i in 20: await process_frame
+	var front = main.room
+	var talk2 = null
+	if front != null:
+		for h in front.hotspots:
+			if h.get("kind") == "talk": talk2 = h
+	var go = front._case_at(talk2) if front != null and talk2 != null else null
+	_check(go != null and go.has("go") and str(go["scene"]["label"]).contains("back room"), "the engraver's talk mark says: go through to the back room")
+	if front != null and talk2 != null:
+		front._use(talk2)
+	for i in 20: await process_frame
+	var back = main.room
+	_check(back != null and str(back.data["id"]) == "lm-engraver-back" and str(back.data["npc"]["actorId"]).contains("mark-ledgsay"), "through to the back room: the young printer at his press")
+	if back == null:
+		quit(1); return
+	var talk3 = null
+	for h in back.hotspots:
+		if h.get("kind") == "talk": talk3 = h
+	back._use(talk3)
+	for i in 3: await process_frame
+	_check(str(back.dialogue_text.text).contains("It won’t stop with me") and back.dialogue_face.visible, "he gives his name as Mark, and nothing else")
 	_check(game.active()["clues"].has("forger") and game.active()["clues"].has("plates"), "arrested, with the plates")
+	back._close_dialogue()
+	back.exited.emit()
+	for i in 40: await process_frame
+	_check(main.room == null and main.city != null, "and out on Holofernes Street again")
+	var c = main.city
 	var res: Dictionary = game.submit(kase, kase["file"]["findings"][0])
 	_check(res.get("ok", false) and str(kase["file"]["findings"][0]["reply"]).contains("not finished"), "Colon: the press is stopped, but it's not finished")
 	# Passing Mr Ledgsay's shop afterwards: a word at his door, as an old friend (you signed), once.

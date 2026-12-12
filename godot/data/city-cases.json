@@ -229,6 +229,72 @@
     "E064"
    ]
   },
+  "market-street": {
+   "name": "the Market Hall approach",
+   "at": [
+    59,
+    273,
+    "E046"
+   ]
+  },
+  "dealer-street": {
+   "name": "the street outside Shades second-hand counter",
+   "at": [
+    82,
+    219,
+    "E034"
+   ]
+  },
+  "books-street": {
+   "name": "the street outside Lantern & Quill bookshop",
+   "at": [
+    177,
+    237,
+    "APRON:books"
+   ]
+  },
+  "musicians-street": {
+   "name": "the street outside Musicians’ Guild banquet stores",
+   "at": [
+    98,
+    267,
+    "APRON:guild-musicians"
+   ]
+  },
+  "thieves": {
+   "name": "the Thieves’ Guild registry",
+   "at": [
+    135,
+    240,
+    "APRON:guild-thieves"
+   ],
+   "door": "guild-thieves",
+   "spot": "talk"
+  },
+  "short-street": {
+   "name": "Short Street",
+   "at": [
+    115,
+    262,
+    "STREET"
+   ]
+  },
+  "ledgsay-door": {
+   "name": "outside Mr Ledgsay’s, Upper Broad Way",
+   "at": [
+    157,
+    283,
+    "STREET"
+   ]
+  },
+  "shades-street": {
+   "name": "the Shades, after dark",
+   "at": [
+    82,
+    246,
+    "STREET"
+   ]
+  },
   "in-pork": {
    "name": "the Pork Futures Warehouse",
    "at": [
@@ -499,71 +565,17 @@
    "door": "landmark:shades-rag-and-bone",
    "spot": "talk"
   },
-  "market-street": {
-   "name": "the Market Hall approach",
+  "in-engraver-back": {
+   "name": "the engraver’s back room, Holofernes Street",
    "at": [
-    59,
-    273,
-    "E046"
-   ]
-  },
-  "dealer-street": {
-   "name": "the street outside Shades second-hand counter",
-   "at": [
-    82,
-    219,
-    "E034"
-   ]
-  },
-  "books-street": {
-   "name": "the street outside Lantern & Quill bookshop",
-   "at": [
-    177,
-    237,
-    "APRON:books"
-   ]
-  },
-  "musicians-street": {
-   "name": "the street outside Musicians’ Guild banquet stores",
-   "at": [
-    98,
-    267,
-    "APRON:guild-musicians"
-   ]
-  },
-  "thieves": {
-   "name": "the Thieves’ Guild registry",
-   "at": [
-    135,
-    240,
-    "APRON:guild-thieves"
+    146,
+    151,
+    "DOOR"
    ],
-   "door": "guild-thieves",
-   "spot": "talk"
-  },
-  "short-street": {
-   "name": "Short Street",
-   "at": [
-    115,
-    262,
-    "STREET"
-   ]
-  },
-  "ledgsay-door": {
-   "name": "outside Mr Ledgsay’s, Upper Broad Way",
-   "at": [
-    157,
-    283,
-    "STREET"
-   ]
-  },
-  "shades-street": {
-   "name": "the Shades, after dark",
-   "at": [
-    82,
-    246,
-    "STREET"
-   ]
+   "door": "landmark:holofernes-engraver",
+   "spot": "talk",
+   "room": "lm-engraver-back",
+   "through": "Go through to the back room"
   }
  },
  "cases": [
@@ -693,6 +705,23 @@
      ]
     },
     {
+     "id": "press",
+     "place": "in-engraver-back",
+     "spot": "talk",
+     "label": "Arrest the young printer",
+     "requires": [
+      "tuesday",
+      "backroom"
+     ],
+     "title": "The engraver’s back room",
+     "speaker": "The young printer",
+     "text": "He finishes pulling the sheet before he looks up: a dozen of the city’s seals, still wet. He puts it down very carefully, and raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” You take the plates off the press. They are still warm.",
+     "gives": [
+      "plates",
+      "forger"
+     ]
+    },
+    {
      "id": "ledgsay",
      "place": "in-stationer",
      "spot": "talk",
@@ -751,20 +780,6 @@
       "coins": 4,
       "summary": "Forger arrested at his press with the plates; he will not say who pays him.",
       "reply": "Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.” He drops the plate on the desk. “Mister Vimes says it’s not finished. When he says that, it never is.”"
-     },
-     {
-      "id": "plates-only",
-      "label": "The plates seized; the printer got away",
-      "requires": [
-       "tuesday",
-       "backroom",
-       "plates"
-      ],
-      "outcome": "partial",
-      "merit": 8,
-      "coins": 1,
-      "summary": "Plates seized at the press; the forger escaped.",
-      "reply": "“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”"
      }
     ]
    }
@@ -3580,11 +3595,11 @@
     ]
    },
    "picture": 3,
-   "rank": 3,
    "remember": {
     "place": "in-bucket",
     "line": "The Bucket’s whisky takes the varnish off again."
-   }
+   },
+   "rank": 3
   },
   {
    "id": "CW-IN-05",

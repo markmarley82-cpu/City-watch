@@ -14984,6 +14984,102 @@
    }
   },
   {
+   "id": "lm-engraver-back",
+   "name": "The Engraver\u2019s Back Room",
+   "image": "res://assets/rooms/lm-engraver-back.webp",
+   "walk": "res://assets/rooms/lm-engraver-back-walk.png",
+   "front": "res://assets/rooms/lm-engraver-back-front.webp",
+   "front_depth": "res://assets/rooms/lm-engraver-back-depth.png",
+   "entry": [
+    0.35156,
+    0.61875
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-engraver-back-0",
+     "title": "The plates",
+     "stand": [
+      0.42969,
+      0.58516
+     ],
+     "text": "Copper plates laid out to dry, each a seal cut back to front. The little key on the corner is cut backwards, the way only a careful hand would do it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-back-1",
+     "title": "The ink bench",
+     "stand": [
+      0.48779,
+      0.55078
+     ],
+     "text": "Good black ink, the kind that does not smudge, rolled out thin on a slab. The same smell as the clerk\u2019s pads.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-back-2",
+     "title": "The proof",
+     "stand": [
+      0.51367,
+      0.61406
+     ],
+     "text": "A half-printed sheet of permits, still wet: the city\u2019s own seal, a dozen to a sheet, ready for somebody to cut and sell.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-back-3",
+     "title": "The press",
+     "stand": [
+      0.51709,
+      0.53984
+     ],
+     "text": "A low hand press, warm to the touch. It has been working all night, and it was not printing visiting cards.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-back-talk",
+     "title": "Speak with the young printer",
+     "stand": [
+      0.44092,
+      0.57109
+     ],
+     "text": "He does not stop working when you come in. \u201cEngraver said there was a copper asking.\u201d",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "night": {
+    "image": "res://assets/rooms/lm-engraver-back-night.webp",
+    "front": "res://assets/rooms/lm-engraver-back-night-front.webp"
+   },
+   "npc": {
+    "actorId": "lm-mark-ledgsay",
+    "name": "The young printer",
+    "position": [
+     0.51416,
+     0.57188
+    ],
+    "image": "res://assets/cast/street/mark-ledgsay.webp",
+    "visibleHeight": 202,
+    "footX": 158,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-shop-cobbler",
    "name": "Cobbler",
    "image": "res://assets/rooms/lm-shop-cobbler.webp",

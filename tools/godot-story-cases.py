@@ -65,6 +65,11 @@ CASES = [{
          'title': 'The engraver, Holofernes Street', 'speaker': 'The engraver',
          'text': '“The back room? Let to a young fellow. Quiet. Works nights, mostly, and pays on the nail in new coins, which is more than I can say for anybody else on this street.” He glances at the door at the back. “He’s in there now, I should think. He usually is.”',
          'gives': ['backroom']},
+        # The arrest, in the back room itself (#390; Mark, 12 Dec): the engraver shows you through.
+        {'id': 'press', 'place': 'in-engraver-back', 'spot': 'talk', 'label': 'Arrest the young printer', 'requires': ['tuesday', 'backroom'],
+         'title': 'The engraver’s back room', 'speaker': 'The young printer',
+         'text': 'He finishes pulling the sheet before he looks up: a dozen of the city’s seals, still wet. He puts it down very carefully, and raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” You take the plates off the press. They are still warm.',
+         'gives': ['plates', 'forger']},
         {'id': 'ledgsay', 'place': 'in-stationer', 'spot': 'talk', 'label': 'Show Mr Ledgsay the forged permit',
          'title': 'Mr Ledgsay’s counter', 'speaker': 'Mr Ledgsay',
          'text': 'He holds the permit up to the window and sighs. “A forgery, officer, and not even a good one. Look at the wax.” No charge, of course. Then he slides a sheet across the counter, already half full of signatures, and holds out a pen. “This is why the city needs a proper seal office. One seal, checked, on every paper. A small fee. Would you sign? The Bakers have.”',
@@ -83,9 +88,6 @@ CASES = [{
              'requires': ['tuesday', 'backroom', 'forger', 'plates'], 'outcome': 'full', 'merit': 16, 'coins': 4,
              'summary': 'Forger arrested at his press with the plates; he will not say who pays him.',
              'reply': 'Colon turns a plate over in his fingers: the little key, cut backwards. “Well, that’s the press stopped.” He frowns. “Won’t say who pays him, though. Somebody does. Lads like that don’t buy paper this good on what a back room earns.” He drops the plate on the desk. “Mister Vimes says it’s not finished. When he says that, it never is.”'},
-            {'id': 'plates-only', 'label': 'The plates seized; the printer got away', 'requires': ['tuesday', 'backroom', 'plates'],
-             'outcome': 'partial', 'merit': 8, 'coins': 1, 'summary': 'Plates seized at the press; the forger escaped.',
-             'reply': '“Plates is something. Can’t print without plates.” Colon sniffs. “He’ll get new ones, mind. Somebody’s paying.”'},
         ],
     },
 }, {
@@ -201,12 +203,6 @@ FINALES = {
             'intro': 'The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.',
             'won': ['Collared!', 'He sits down hard on the cobbles. The purse is still in his fist; he lets you have it.'],
             'lost': ['Slipped away', 'He ducks under your arm and is gone into the crowd.']}},
-    'CW-ST-02': {'kind': 'meet', 'needs': ['tuesday', 'backroom'], 'place': 'in-engraver', 'who': 'mark-ledgsay', 'far': 6,
-        'name': 'The young printer', 'gives': ['plates'], 'gives_caught': ['forger'], 'stamp': 'NICKED', 'height': 50,
-        'task': 'The young printer has come out of the back room: arrest him.',
-        'see': 'The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.',
-        'caught': 'He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” Behind him, the press, a half-printed sheet of permits, and the plates.',
-        'lost': 'He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it.'},
     'CW-ST-04': {'kind': 'meet', 'needs': ['watched'], 'place': 'shades-street', 'who': 'matthew-ledgsay-lantern', 'far': 6,
         'name': 'The man in the long coat', 'gives': ['book'], 'gives_caught': ['collared3'], 'stamp': 'NICKED', 'height': 50,
         'show': 'res://assets/evidence/takings-book.webp',
@@ -253,6 +249,8 @@ PERMIT = {
         'caught': '“I sell paper, officer. What people write on it is their own affair.” He gives his name as Smith, very politely. Nobody believes him, and you cannot hold a man for selling paper. You keep the pad.',
         'lost': 'He is gone round the corner, long coat flapping. He left the pad of forms on the counter: every one already sealed, and on very good paper.'},
 }
+PLACES['in-engraver-back'] = dict(data['places']['in-engraver'], name='the engraver’s back room, Holofernes Street',
+                                  room='lm-engraver-back', through='Go through to the back room')
 data['places'].update(PLACES)
 for c in data['cases']:
     if c['id'] != 'CW-SC-03':
@@ -330,6 +328,9 @@ data['doorway'] = [
 
 ids = {c['id'] for c in CASES}
 data['cases'] = CASES + [c for c in data['cases'] if c['id'] not in ids]
+for c in CASES:
+    if c['id'] not in FINALES and extras.get(c['id'], {}).get('_case', {}).get('finale'):
+        del extras[c['id']]['_case']['finale']     # a finale since replaced (CW-ST-02: the arrest is in the back room now)
 for k, f in FINALES.items():
     extras[k] = {'_case': {'finale': f}}
 json.dump(data, open(P, 'w'), ensure_ascii=False, indent=1)

@@ -2,28 +2,205 @@
 	"note": "Small looping animations painted into rooms (ChatGPT's shop-life art, 11 Dec 2026). at and cell are in the room painting's own pixels. ms is one duration per frame, or fps for an even pace. when: always, or night (lamps lit from dusk). Loops sharing a clock step together.",
 	"rooms": {
 		"street-smithy": [
-			{"sheet": "res://assets/rooms/fx/loop-smithy-bellows.webp", "cell": [192, 168], "frames": 20, "at": [270, 351], "clock": "bellows", "when": "always",
-				"ms": [210, 190, 165, 165, 140, 120, 95, 95, 95, 100, 105, 125, 135, 140, 150, 175, 195, 160, 175, 180]},
-			{"sheet": "res://assets/rooms/fx/loop-smithy-bellows-hearth.webp", "cell": [112, 88], "frames": 20, "at": [473, 351], "clock": "bellows", "when": "always",
-				"ms": [210, 190, 165, 165, 140, 120, 95, 95, 95, 100, 105, 125, 135, 140, 150, 175, 195, 160, 175, 180]}
+			{
+				"sheet": "res://assets/rooms/fx/loop-smithy-bellows.webp",
+				"cell": [
+					192,
+					168
+				],
+				"frames": 20,
+				"at": [
+					270,
+					351
+				],
+				"clock": "bellows",
+				"when": "always",
+				"ms": [
+					210,
+					190,
+					165,
+					165,
+					140,
+					120,
+					95,
+					95,
+					95,
+					100,
+					105,
+					125,
+					135,
+					140,
+					150,
+					175,
+					195,
+					160,
+					175,
+					180
+				]
+			},
+			{
+				"sheet": "res://assets/rooms/fx/loop-smithy-bellows-hearth.webp",
+				"cell": [
+					112,
+					88
+				],
+				"frames": 20,
+				"at": [
+					473,
+					351
+				],
+				"clock": "bellows",
+				"when": "always",
+				"ms": [
+					210,
+					190,
+					165,
+					165,
+					140,
+					120,
+					95,
+					95,
+					95,
+					100,
+					105,
+					125,
+					135,
+					140,
+					150,
+					175,
+					195,
+					160,
+					175,
+					180
+				]
+			}
 		],
 		"lm-goldsmith": [
-			{"sheet": "res://assets/rooms/fx/loop-goldsmith-furnace.webp", "cell": [96, 108], "frames": 6, "at": [930, 297], "when": "always", "ms": [210, 120, 100, 120, 155, 220]}
+			{
+				"sheet": "res://assets/rooms/fx/loop-goldsmith-furnace.webp",
+				"cell": [
+					96,
+					108
+				],
+				"frames": 6,
+				"at": [
+					930,
+					297
+				],
+				"when": "always",
+				"ms": [
+					210,
+					120,
+					100,
+					120,
+					155,
+					220
+				]
+			}
 		],
 		"lm-shop-fortune": [
-			{"sheet": "res://assets/rooms/fx/loop-fortune-table-candle-flicker.webp", "cell": [64, 64], "frames": 6, "at": [890, 546], "when": "always", "fps": 6.5}
+			{
+				"sheet": "res://assets/rooms/fx/loop-fortune-table-candle-flicker.webp",
+				"cell": [
+					64,
+					64
+				],
+				"frames": 6,
+				"at": [
+					890,
+					546
+				],
+				"when": "always",
+				"fps": 6.5
+			}
 		],
 		"lm-wine-merchant": [
-			{"sheet": "res://assets/rooms/fx/loop-wine-merchant-lantern.webp", "cell": [64, 64], "frames": 6, "at": [1014, 249], "when": "always", "fps": 6.0}
+			{
+				"sheet": "res://assets/rooms/fx/loop-wine-merchant-lantern.webp",
+				"cell": [
+					64,
+					64
+				],
+				"frames": 6,
+				"at": [
+					1014,
+					249
+				],
+				"when": "always",
+				"fps": 6.0
+			}
 		],
 		"lm-florist": [
-			{"sheet": "res://assets/rooms/fx/loop-florist-lantern.webp", "cell": [64, 64], "frames": 6, "at": [713, 301], "when": "night", "fps": 6.0}
+			{
+				"sheet": "res://assets/rooms/fx/loop-florist-lantern.webp",
+				"cell": [
+					64,
+					64
+				],
+				"frames": 6,
+				"at": [
+					713,
+					301
+				],
+				"when": "night",
+				"fps": 6.0
+			}
 		],
 		"lm-barber": [
-			{"sheet": "res://assets/rooms/fx/loop-barber-lantern.webp", "cell": [64, 64], "frames": 6, "at": [972, 312], "when": "night", "fps": 6.0}
+			{
+				"sheet": "res://assets/rooms/fx/loop-barber-lantern.webp",
+				"cell": [
+					64,
+					64
+				],
+				"frames": 6,
+				"at": [
+					972,
+					312
+				],
+				"when": "night",
+				"fps": 6.0
+			}
 		],
 		"lm-music-shop": [
-			{"sheet": "res://assets/rooms/fx/loop-music-shop-lantern.webp", "cell": [64, 64], "frames": 6, "at": [378, 464], "when": "night", "fps": 6.0}
+			{
+				"sheet": "res://assets/rooms/fx/loop-music-shop-lantern.webp",
+				"cell": [
+					64,
+					64
+				],
+				"frames": 6,
+				"at": [
+					378,
+					464
+				],
+				"when": "night",
+				"fps": 6.0
+			}
+		],
+		"lm-engraver-back": [
+			{
+				"sheet": "res://assets/rooms/fx/loop-engraver-back-lamp.webp",
+				"cell": [
+					160,
+					176
+				],
+				"frames": 6,
+				"at": [
+					1319,
+					529
+				],
+				"clock": "lamp",
+				"when": "night",
+				"ms": [
+					240,
+					145,
+					115,
+					175,
+					210,
+					180
+				]
+			}
 		]
 	}
 }
