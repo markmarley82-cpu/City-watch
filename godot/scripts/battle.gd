@@ -377,7 +377,7 @@ func _open_skills() -> void:
 	(first if first != null else back).call_deferred("grab_focus")
 
 
-func _open_items() -> void:
+func _open_items(page := 0) -> void:
 	submenu = "item"
 	_clear_menu()
 	var first: Button = null
@@ -388,17 +388,30 @@ func _open_items() -> void:
 		if first == null and not b.disabled:
 			first = b
 	# What you bought in the shops and brought with you.
-	# The menu has room for four: the ones that do most good come first.
+	# Keep usable supplies first, but let the player inspect everything they brought.
+	const PAGE_SIZE := 4
 	var carried: Array = logic.wares.keys().filter(func(k): return int(logic.wares[k]["count"]) > 0)
-	carried.sort_custom(func(x, y): return int(logic.wares[x]["heal"]) > int(logic.wares[y]["heal"]))
-	for id in carried.slice(0, 4):
+	carried.sort_custom(func(x, y):
+		var x_usable: bool = logic.can_use_item(x) == ""
+		var y_usable: bool = logic.can_use_item(y) == ""
+		if x_usable != y_usable:
+			return x_usable
+		return int(logic.wares[x]["heal"]) > int(logic.wares[y]["heal"]))
+	var pages := maxi(1, ceili(float(carried.size()) / PAGE_SIZE))
+	var start: int = clampi(page, 0, pages - 1) * PAGE_SIZE
+	for id in carried.slice(start, start + PAGE_SIZE):
 		var w: Dictionary = logic.wares[id]
 		var why2: String = logic.can_use_item(id)
 		var wb := _cmd_button("%s  ×%d" % [w["name"], int(w["count"])], _on_item.bind(id), str(w["text"]) if why2 == "" else why2, why2 == "")
 		if first == null and not wb.disabled:
 			first = wb
+	var more: Button = null
+	if pages > 1:
+		var next := (page + 1) % pages
+		more = _cmd_button("More supplies  (%d/%d) ›" % [page + 1, pages], _open_items.bind(next), "See the next page of supplies.")
 	var back := _cmd_button("‹  Back", _show_commands, "Back to the main commands. (Esc)")
-	(first if first != null else back).call_deferred("grab_focus")
+	var focus := more if page > 0 and more != null else first
+	(focus if focus != null else (more if more != null else back)).call_deferred("grab_focus")
 
 
 func _unhandled_input(event: InputEvent) -> void:
