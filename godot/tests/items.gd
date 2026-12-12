@@ -109,6 +109,11 @@ func _initialize() -> void:
 		elif id == "boots" or id == "lantern":
 			what = "used by the street code (%s)" % ("faster walking" if id == "boots" else "light at night")
 			ok = ok and city_src.contains("_has(\"%s\")" % id)
+		elif id == "pencil":
+			# Not sold: Mr Ledgsay hands it to you in The Licensed Purse (story beat 1). It's a gift, and a clue.
+			what = "given by Mr Ledgsay in a scene"
+			ok = ok and FileAccess.get_file_as_string("res://data/city-cases.json").contains("pencil")
+			sold[id] = -1
 		else:
 			what = "NOTHING"
 			ok = false
