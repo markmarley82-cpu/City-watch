@@ -4468,6 +4468,10 @@ func _tick_spot_choice(delta: float) -> void:
 
 func _case_act(id: String) -> void:
 	_end_spot_choice()
+	if id == "collar":
+		# Save both the street position and the fight entry state in the same write below.
+		var cell := to_cell(player.position)
+		_game().state["where"] = {"area": area, "cell": [cell.x, cell.y]}
 	var r: Dictionary = bridge.act(id)
 	var a = get_tree().root.get_node_or_null("Audio")
 	if r.has("fight"):
@@ -4609,7 +4613,7 @@ func _restore_lookout() -> void:
 	var st = _game().state.get("bridge", {})
 	var stage := str(st.get("stage", ""))
 	var standing := stage in ["robbery", "chase"]
-	if not (standing or stage == "cornered" or (stage == "fought" and st.get("lookout") != "escaped")):
+	if not (standing or stage in ["cornered", "collar"] or (stage == "fought" and st.get("lookout") != "escaped")):
 		return
 	var cell: Vector2i = bridge.STOPS["bridge"] + Vector2i(-2, -1) if standing else bridge.STOPS["alley"]
 	var saved = st.get("lookout_at")
