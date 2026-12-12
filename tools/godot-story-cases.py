@@ -100,6 +100,7 @@ CASES = [{
     'clues': {
         'toll': 'A carter on Short Street paid a penny for the free detour and got a ticket for it, with a crisp new seal.',
         'collectors': 'Two hired men work a trestle toll on Short Street. At noon a polite man in a long coat collects the takings and goes.',
+        'round': 'You found him by his old round from the washing fines: Market side first, then down to the toll. The same collector, still collecting, with the forger in the cells. A familiar face is not proof of who sends him.',
         'sharp': 'Mr Ledgsay came to help. He says the seal on the toll ticket is freshly cut: somebody has new plates.',
         'tickets': 'The collectors’ satchel: a book of toll tickets, every seal sharp and new, on paper better than the job deserves.',
         'collared2': 'You collared the bigger of the two collectors at the toll.',
@@ -109,7 +110,11 @@ CASES = [{
          'title': 'Short Street', 'speaker': 'A carter',
          'text': '“Free, they said. Commander Vimes’s own notice. Then round the corner there’s a trestle and two big lads and a board: Detour Toll, one penny.” He shows you the ticket. “Very official. Look at that seal. Sharp as you like.”',
          'gives': ['toll']},
-        {'id': 'watch', 'place': 'short-street', 'spot': 'talk', 'label': 'Watch the toll from a doorway', 'requires': ['toll'],
+        {'id': 'round', 'place': 'market', 'spot': 'talk', 'label': 'Watch the long coat’s old round', 'requires': ['toll'],
+         'requiresFiled': {'CW-NC-12': ['collector']}, 'unless': ['collectors'], 'title': 'The Market side, before noon', 'speaker': '',
+         'text': 'You saw his round once, for the washing fines: the Market side first, always. You wait there, and there he is, long coat and all, strolling as if he owns the morning. He goes straight down to Short Street, takes a bag from two big men at a trestle with a painted board, and strolls away towards the river. The toll is his round now. The forger is in the cells, and the money still goes the same way.',
+         'gives': ['collectors', 'round']},
+        {'id': 'watch', 'place': 'short-street', 'spot': 'talk', 'label': 'Watch the toll from a doorway', 'requires': ['toll'], 'unless': ['round'],
          'title': 'From a doorway on Short Street', 'speaker': '',
          'text': 'You find a doorway with a view and a smell, and wait. Two big men, a trestle and a painted board. Every cart stops; every carter pays; every carter gets a ticket. At noon a polite man in a long coat strolls up, takes the bag, says something that makes them laugh, and strolls away towards the river. He does not look back. He has never needed to.',
          'gives': ['collectors']},
@@ -238,11 +243,22 @@ PERMIT = {
     'clues': {
         'key': 'Set beside a true Guild licence from Mr Boggis, the purse-snatcher’s licence has the little key by its number printed backwards. It is a forgery, and on the same paper as the permit.',
         'pad': 'A polite man in a long coat was buying a pad of ready-sealed permit forms at the clerk’s counter. He ran when he saw your badge. You have the pad.',
+        'likecoat': 'The man at the clerk’s counter fits the neighbour’s description from the washing fines in the Shades: long coat, very polite. A possible match, no more.',
+        'samecoat': 'You have seen him before. The man at the clerk’s counter is the collector you watched working the Market side for the washing fines in the Shades: the same face, the same coat, the same unhurried walk.',
     },
     'scenes': [
         {'id': 'guild', 'place': 'thieves', 'spot': 'talk', 'label': 'Ask the Thieves’ Guild about the licence',
          'title': 'The Thieves’ Guild registry', 'speaker': 'Mr Boggis',
          'text': '“Spratt? Never heard of him, and I hear of everybody.” Mr Boggis takes a licence out of a drawer and lays it on the counter. “That is a licence. Ours. Put yours beside it and tell me what you see. If somebody is printing my members, officer, I should like to know who, before I find out myself.”'},
+        # #396: The Fine on the Nail, filed. Seen him yourself: you know him. Only heard of him: he might be the one.
+        {'id': 'samecoat', 'place': 'archives', 'spot': 'talk', 'label': 'Think back: you’ve seen that coat before', 'requires': ['pad'],
+         'requiresFiled': {'CW-NC-12': ['collector']}, 'optional': True, 'title': 'Outside the Guild Archives', 'speaker': '',
+         'text': 'It nags at you all the way down the steps, and then you have it. The Market side, the washing fines in the Shades: a long coat tapping each notice and holding out his hand. The same face. The same unhurried walk, until he saw your badge. You write it down, and you do not write down who he works for, because you do not know. Yet.',
+         'gives': ['samecoat']},
+        {'id': 'likecoat', 'place': 'archives', 'spot': 'talk', 'label': 'Think back: a long coat, very polite', 'requires': ['pad'],
+         'requiresFiled': {'CW-NC-12': ['fraud']}, 'optional': True, 'title': 'Outside the Guild Archives', 'speaker': '',
+         'text': 'Long coat, very polite. That is what the neighbour in the Shades said about the man who took her three coins for the Watch’s washing fine. It could be him. Half the city owns a long coat, and the other half is very polite to coppers. You write it down as a maybe.',
+         'gives': ['likecoat']},
     ],
     'finding': {'id': 'paper', 'label': 'The permit and the thief’s licence are one forger’s work; the long-coat man sold the clerk ready-sealed forms',
         'requires': ['number', 'clerk', 'key', 'pad'], 'outcome': 'full', 'merit': 14, 'coins': 3,
@@ -262,8 +278,8 @@ for c in data['cases']:
         continue
     c['story'] = 2
     c['clues'].update(PERMIT['clues'])
-    have = {sc['id'] for sc in c['scenes']}
-    c['scenes'] += [sc for sc in PERMIT['scenes'] if sc['id'] not in have]
+    mine = {sc['id'] for sc in PERMIT['scenes']}
+    c['scenes'] = [sc for sc in c['scenes'] if sc['id'] not in mine] + PERMIT['scenes']      # replaced, so edits here take
     c['file']['findings'] = [f for f in c['file']['findings'] if f['id'] != PERMIT['finding']['id']]
     c['file']['findings'].insert(0, PERMIT['finding'])
     # #398: the story starts from this report, so Colon takes only the whole of it. A thin report used to close
@@ -274,6 +290,19 @@ for c in data['cases']:
                             'beside his. And who sells sealed forms by the pad? Watch the clerk’s counter. Then come back.”')
 ex = extras.setdefault('CW-SC-03', {})
 ex.setdefault('_case', {})['finale'] = PERMIT['finale']
+
+# #396: if the permit case is already filed, watching the collector here is the moment you know him.
+for c in data['cases']:
+    if c['id'] != 'CW-NC-12':
+        continue
+    c['clues']['samecoat'] = ('You have seen him before: the collector is the man in the long coat who bolted from the clerk’s counter at '
+                              'the Guild Archives, leaving his pad of sealed forms. The same face, the same coat.')
+    c['scenes'] = [sc for sc in c['scenes'] if sc['id'] != 'samecoat-back']
+    if True:
+        c['scenes'].append({'id': 'samecoat-back', 'place': 'market', 'spot': 'talk', 'label': 'Think back: you’ve seen that coat before',
+            'requires': ['collector'], 'requiresFiled': {'CW-SC-03': []}, 'optional': True, 'title': 'The Market side', 'speaker': '',
+            'text': 'You know that walk. The clerk’s counter at the Guild Archives: a polite man in a long coat who set a pad of sealed forms down very carefully, and ran. The same man, collecting for a Watch that never asked him to. You write it down. Who he works for, you still do not know.',
+            'gives': ['samecoat']})
 
 # Matthew Ledgsay is the polite man in the long coat wherever he turns up (Mark approved his figure, #378).
 nail = extras.get('CW-NC-12', {})
