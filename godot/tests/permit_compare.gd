@@ -33,8 +33,9 @@ func _initialize() -> void:
 	game.accept(kase)
 	var Compare = load("res://scripts/compare.gd")
 	_check(not Compare.is_found(game, "permit-147"), "nothing noted at the start")
-	var copied0: Dictionary = (kase["file"]["findings"] as Array).filter(func(f): return f["id"] == "copied")[0]
-	_check(not game.submit(kase, copied0).get("ok", false), "before the comparison Colon will not take the wrong-number report")
+	# Since #398 the permit files only in full ("paper"): the 18/81, the clerk, the licence and the pad.
+	var copied0: Dictionary = (kase["file"]["findings"] as Array).filter(func(f): return f["id"] == "paper")[0]
+	_check(not game.submit(kase, copied0).get("ok", false), "before the comparison Colon will not take the report")
 
 	# In the Guild Archives: record the seal, and the offer to compare appears.
 	var data: Dictionary = main._room_for("archives").duplicate(true)
@@ -116,10 +117,12 @@ func _initialize() -> void:
 	book.close()
 	for i in 4: await process_frame
 	# File the case: the finding stays.
-	var copied: Dictionary = (kase["file"]["findings"] as Array).filter(func(f): return f["id"] == "copied")[0]
-	_check(not game.submit(kase, copied).get("ok", false), "the wrong number alone is not enough: Colon wants the clerk named too")
+	var copied: Dictionary = (kase["file"]["findings"] as Array).filter(func(f): return f["id"] == "paper")[0]
+	_check(not game.submit(kase, copied).get("ok", false), "the wrong number alone is not enough: Colon wants the whole of it")
 	for sc in kase["scenes"]:
 		if sc["id"] == "clerk": game.play_scene(kase, sc)
+	for k in ["key", "pad"]:
+		if not game.active()["clues"].has(k): game.active()["clues"].append(k)
 	var done: Dictionary = game.submit(kase, copied)
 	_check(done.get("ok", false), "Colon accepts the report that uses it: " + str(done.get("reply", done.get("reject", ""))).left(60))
 	for i in 4: await process_frame
