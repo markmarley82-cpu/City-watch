@@ -56,6 +56,13 @@ func _solve(c) -> bool:
 			return false
 		game.play_scene(c, s)
 		return _solve(c)
+	# The notebook comparisons a player can make once their first clue is in (the permit against the true seal).
+	var ev = JSON.parse_string(FileAccess.get_file_as_string("res://data/evidence.json"))
+	for item in (ev["items"] as Dictionary).values():
+		if item is Dictionary and str(item.get("case", "")) == str(c["id"]) and item.has("gives") \
+				and (a["done"] as Array).has(str(item.get("after", ""))) and not a["clues"].has(str(item["gives"])):
+			a["clues"].append(str(item["gives"]))
+			return _solve(c)
 	# No leads left: a street ending can still hand over clues (the purse-snatcher's licence), as if caught.
 	var ex = JSON.parse_string(FileAccess.get_file_as_string("res://data/case-extras.json"))
 	var fin = (ex.get(str(c["id"]), {}) as Dictionary).get("_case", {}).get("finale")

@@ -15,6 +15,8 @@ const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "s
 const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
 const RECRUIT_FOLDERS := {"idle": "idle", "walk": "walk", "attack": "truncheon", "guard": "guard", "hit": "hit", "down": "down", "restrain": "restrain"}
 
+var practice := false   # Extras > Practice fight: items work, but nothing leaves the real save
+
 var logic                       # set before adding to the tree; defaults to the lookout
 var story := false              # part of a case: "Carry on" instead of "Fight again"
 var view := Vector2(1920, 1080)
@@ -456,8 +458,8 @@ func _on_skill(id: String) -> void:
 func _on_item(id: String) -> void:
 	var bought: bool = logic.wares.has(id)
 	_act(logic.player_item(id))
-	if bought:
-		# It is gone from your pockets for good.
+	if bought and not practice:
+		# It is gone from your pockets for good. (Not in a practice fight: that only tries your kit, #399.)
 		var g = get_tree().root.get_node_or_null("Game")
 		if g != null:
 			load("res://scripts/wares.gd").use_up(g, id)

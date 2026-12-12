@@ -433,22 +433,33 @@ func _vimes_promotion() -> void:
 	var lvl := int(Game.state.get("rank_seen", 0)) + 1
 	var gift := str(load("res://scripts/partners.gd").RANKS[lvl]["gift"])
 	var lines: Array = []
-	var case_id := "CW-SC-03"
+	var case_id: String = {1: "CW-SC-03", 2: "CW-ST-02", 3: "CW-ST-03"}.get(lvl, "")
+	# #397: the story case only starts if the case before it is really filed. The board's own rule decides.
+	var was := int(Game.state.get("rank_seen", 0))
+	Game.state["rank_seen"] = lvl
+	var story_case = Game.case_by_id(case_id)
+	var ready: bool = story_case != null and Game.available_cases().has(story_case)
+	Game.state["rank_seen"] = was
 	if lvl == 1:
-		var answer := "“The seal’s crooked, sir. And the wax is the wrong red.”"
+		var answer := "“Looks right, sir. Feels wrong.” You can’t say why yet. Vimes seems to like that better than an answer."
 		if Game.state["completed"].has("CW-ST-01"):
 			answer += " You take the purse-snatcher’s licence out of your notebook and lay it beside the permit. “Same paper, sir. Feels the same.”\n\nVimes looks at the two of them for a long moment. “Does it, now.”"
 		lines = [["Commander Vimes", "“Colon says you can run and you write things down, which puts you ahead of half the Watch.” He taps a permit lying on the desk. “Night cart up by the Guild Archives had this. What do you make of it?”"],
 			["You", answer],
 			["Commander Vimes", "“Could be nothing. Most things are nothing, right up until they aren’t.” He pushes a breastplate across the desk that has clearly been someone else’s first. “Lance-Constable. Don’t let it go to your head, there isn’t room in the helmet. Take Sergeant Littlebottom. Find out who made that.”"]]
+	elif lvl == 3 and not ready:
+		lines = [["Commander Vimes", "“Corporal.” He says it as though it were a sentence, and you had been given one. “Two stripes. People will start asking you things. Try to know the answers, and when you don’t, look as if you’re about to.”"],
+			["Commander Vimes", "He nods at the papers on his desk. “Finish what you’re on first. Then come and see me. There’s more to this, and I want it done in the right order.”"]]
 	elif lvl == 3:
-		case_id = "CW-ST-03"
 		lines = [["Commander Vimes", "“Corporal.” He says it as though it were a sentence, and you had been given one. “Two stripes. People will start asking you things. Try to know the answers, and when you don’t, look as if you’re about to.”"],
 			["Commander Vimes", "He turns to the window. “The Brass Bridge is being mended. Properly, this time: real works, carts round by Short Street, and my own notice saying so. Not a penny to pay.” He does not turn round. “If anybody charges a penny for that detour, Corporal, I want to know who.”"]]
+	elif not ready:
+		lines = [["Commander Vimes", "“Constable. You’ve been noticed. That’s usually bad news in this city, but today it isn’t.”"],
+			["Commander Vimes", "He slides an iron-bound truncheon across the desk. “That forged permit is still out there, and whoever made it. Find them first; then we’ll talk about who’s behind them.” He looks at you properly for the first time. “And take who you like this time. You’ve earned the choosing.”"]]
 	else:
-		case_id = "CW-ST-02"
 		var opening := "“Constable. You’ve been noticed. That’s usually bad news in this city, but today it isn’t.”"
-		if Game.state["completed"].has("CW-SC-03"):
+		# Only what you really brought him (#398): a save that filed a thin report before the fix gets the plain line.
+		if str(Game.state["completed"].get("CW-SC-03", {}).get("finding", "")) == "paper":
 			opening = "“Constable.” He has the permit, the licence and the pad of forms laid out in a row on the desk. “Same paper, same hand, sold by the pad to anyone with a shilling and a reason.”"
 		lines = [["Commander Vimes", opening],
 			["Commander Vimes", "He slides an iron-bound truncheon across the desk. “Somebody is printing this city, a seal at a time. Find the press. Find who works it.” He looks at you properly for the first time. “And take who you like this time. You’ve earned the choosing.”"]]
@@ -459,6 +470,8 @@ func _vimes_promotion() -> void:
 			Game.state["partner"] = "cheery"
 		var kase = Game.case_by_id(case_id)
 		var line := "Promoted: %s.\n\n✦  %s" % [load("res://scripts/partners.gd").RANKS[lvl]["name"], gift]
+		if not ready:
+			kase = null      # it comes up on the board once the case before it is filed
 		if kase != null and Game.active() == null and not Game.is_completed(kase) and Game.accept(kase):
 			if lvl == 1:
 				Game.active()["partner"] = "cheery"
@@ -534,6 +547,7 @@ func _open_battle() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var fight = BattleScreen.new()
+	fight.practice = true
 	fight.logic = Logic.bridge_lookout()
 	fight.logic.equip(Game.partner(), Game.rank_level())
 	for line in load("res://scripts/wares.gd").apply_to_fight(Game, fight.logic):

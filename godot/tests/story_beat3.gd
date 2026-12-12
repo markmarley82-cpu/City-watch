@@ -43,7 +43,7 @@ func _initialize() -> void:
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	for id in ["CW-ST-01", "CW-SC-03"]:
-		game.state["completed"][id] = {"title": id, "finding": "x", "outcome": "full", "merit": 6, "coins": 1}
+		game.state["completed"][id] = {"title": id, "finding": "paper" if id == "CW-SC-03" else "x", "outcome": "full", "merit": 6, "coins": 1}
 	game.state["merit"] = 23
 	game.state["rank_seen"] = 1
 	game.state["partner"] = "cheery"
@@ -122,7 +122,7 @@ func _initialize() -> void:
 	_check(res.get("ok", false) and str(kase["file"]["findings"][0]["reply"]).contains("not finished"), "Colon: the press is stopped, but it's not finished")
 	# Passing Mr Ledgsay's shop afterwards: a word at his door, as an old friend (you signed), once.
 	c.skip_talk()
-	game.state["completed"]["CW-SC-03"] = {"title": "x"}
+	game.state["completed"]["CW-SC-03"] = {"title": "x", "finding": "paper"}
 	var pl = game.cases_data["places"]["in-stationer"]["at"]
 	c.player.position = c.to_world(Vector2i(int(pl[0]), int(pl[1]) + 2))
 	var words := []

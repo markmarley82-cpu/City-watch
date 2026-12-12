@@ -3606,7 +3606,7 @@ func _auto_file() -> void:
 		if best == null or (f["outcome"] == "full" and best["outcome"] != "full") or (f["outcome"] == best["outcome"] and int(f.get("merit", 0)) > int(best.get("merit", 0))):
 			best = f
 	if best == null:
-		talk(str(c["file"]["officer"]), "“That’s not enough to write up yet. Go and find out what happened.”", _witness_node(str(c["file"]["place"])))
+		talk(str(c["file"]["officer"]), str(c["file"].get("not_yet", "“That’s not enough to write up yet. Go and find out what happened.”")), _witness_node(str(c["file"]["place"])))
 		return
 	_submit(best)
 

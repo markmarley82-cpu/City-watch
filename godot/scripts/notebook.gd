@@ -51,6 +51,10 @@ func typing() -> bool:
 
 
 func _ready() -> void:
+	_notes_timer.one_shot = true
+	_notes_timer.wait_time = 1.5
+	_notes_timer.timeout.connect(_keep_notes)
+	add_child(_notes_timer)
 	theme = UI.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -202,6 +206,16 @@ func _column(book: Control, box: Rect2) -> VBoxContainer:
 	return v
 
 
+var _notes_timer := Timer.new()
+var _notes_saved := ""
+
+
+func _notification(what: int) -> void:
+	# Quitting with My Notes open: write what is there before the window goes (#400).
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		_keep_notes()
+
+
 func close() -> void:
 	_keep_notes()
 	closed.emit()
@@ -209,10 +223,15 @@ func close() -> void:
 
 
 func _keep_notes() -> void:
-	if notes != null and is_instance_valid(notes) and game != null:
-		if str(game.state.get("notes", "")) != notes.text:
-			game.state["notes"] = notes.text
-			game.save_game()
+	_notes_timer.stop()
+	if game == null:
+		return
+	if notes != null and is_instance_valid(notes):
+		game.state["notes"] = notes.text
+	var now := str(game.state.get("notes", ""))
+	if _notes_saved != now:
+		_notes_saved = now
+		game.save_game()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -532,6 +551,7 @@ func _notes() -> void:
 	_head(left, "My Notes")
 	notes = TextEdit.new()
 	notes.text = str(game.state.get("notes", ""))
+	_notes_saved = notes.text
 	notes.placeholder_text = "Write anything you want to remember. It is saved with your game."
 	notes.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	notes.custom_minimum_size = Vector2(0, 500)
@@ -548,6 +568,11 @@ func _notes() -> void:
 	notes.add_theme_stylebox_override("normal", sb)
 	notes.add_theme_stylebox_override("focus", sb)
 	left.add_child(notes)
+	# #400: keep every edit. The words go into the save at once; the disk write waits for a pause in the typing.
+	notes.text_changed.connect(func():
+		if game != null and notes != null:
+			game.state["notes"] = notes.text
+			_notes_timer.start())
 	right_scroll.visible = false
 
 

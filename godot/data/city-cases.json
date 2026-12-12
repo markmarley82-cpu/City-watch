@@ -1952,52 +1952,15 @@
       "reply": "Colon looks at the permit, the licence and the pad of forms, all in a row. “Same paper,” he says slowly. “Same feel. Somebody’s got a printing shop and a lot of nerve.” He pushes them back across the desk. “Mister Vimes’ll want to see these. Don’t let them out of your sight.”"
      },
      {
-      "id": "copied",
-      "label": "Permit 147 is a copy with the wrong number: the clerk who sold it to be asked where he got it",
-      "requires": [
-       "number",
-       "clerk"
-      ],
-      "outcome": "full",
-      "merit": 12,
-      "coins": 3,
-      "summary": "Collected permit compared with the file: wrong number on the copy. Supplying clerk named.",
-      "reply": "Colon looks at the two numbers for a long moment. “Eighteen. Eighty-one. That’s the sort of thing a clerk does on a Monday,” he says. “Or the sort of thing someone does when he’s copying and not reading. Go and ask him which.”"
-     },
-     {
       "id": "overreach",
       "label": "The driver forged it: arrest him",
       "requires": [
        "never"
       ],
       "reject": "“He paid a fee and told you who took it,” says Colon. “Forgers don’t usually volunteer that. Check before you nick.”"
-     },
-     {
-      "id": "partial",
-      "label": "The permit goes to the issuing office for checking",
-      "requires": [
-       "lead"
-      ],
-      "outcome": "partial",
-      "merit": 5,
-      "coins": 1,
-      "summary": "Permit referred to the issuing office.",
-      "reply": "“Fair enough. If the office says it’s wrong, we’ll know more,” says Colon."
-     },
-     {
-      "id": "full",
-      "label": "Seal and supplying clerk referred to the issuing office",
-      "requires": [
-       "seal",
-       "clerk"
-      ],
-      "outcome": "full",
-      "merit": 10,
-      "coins": 3,
-      "summary": "Seal copied and supplying clerk named for the issuing office to check.",
-      "reply": "“Seal copied, clerk named, office asked,” says Colon. “If it’s forged, we know who to ask. If it isn’t, nobody’s been embarrassed. Mostly us.”"
      }
-    ]
+    ],
+    "not_yet": "“Mister Vimes wants the lot, not half of it.” Colon counts on his fingers. “Is the permit really what it says? Put it beside the true seal in your notebook. Is that thief’s licence one of the Guild’s? Ask Mr Boggis, and put it beside his. And who sells sealed forms by the pad? Watch the clerk’s counter. Then come back.”"
    },
    "derive": [
     {

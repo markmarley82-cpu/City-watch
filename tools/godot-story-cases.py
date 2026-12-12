@@ -266,6 +266,12 @@ for c in data['cases']:
     c['scenes'] += [sc for sc in PERMIT['scenes'] if sc['id'] not in have]
     c['file']['findings'] = [f for f in c['file']['findings'] if f['id'] != PERMIT['finding']['id']]
     c['file']['findings'].insert(0, PERMIT['finding'])
+    # #398: the story starts from this report, so Colon takes only the whole of it. A thin report used to close
+    # the case and lock the licence and the pad away. The wrong answer (arresting the driver) stays.
+    c['file']['findings'] = [f for f in c['file']['findings'] if f['id'] in ('paper', 'overreach')]
+    c['file']['not_yet'] = ('“Mister Vimes wants the lot, not half of it.” Colon counts on his fingers. “Is the permit really what it says? '
+                            'Put it beside the true seal in your notebook. Is that thief’s licence one of the Guild’s? Ask Mr Boggis, and put it '
+                            'beside his. And who sells sealed forms by the pad? Watch the clerk’s counter. Then come back.”')
 ex = extras.setdefault('CW-SC-03', {})
 ex.setdefault('_case', {})['finale'] = PERMIT['finale']
 
