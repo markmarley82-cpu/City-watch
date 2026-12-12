@@ -209,6 +209,8 @@ func scene_open(a: Dictionary, s: Dictionary) -> bool:
 		return false
 	if not has_all(a, s.get("requires")) or not choice_ok(a, s.get("requiresChoice")):
 		return false
+	if s.has("unless") and has_all(a, s["unless"]):
+		return false      # another way already got you this
 	# A lead that depends on something the story remembers (whether you signed Ledgsay's petition).
 	var st: Dictionary = state.get("story", {})
 	for k in s.get("requiresStory", {}):
@@ -217,6 +219,18 @@ func scene_open(a: Dictionary, s: Dictionary) -> bool:
 	for k in s.get("unlessStory", {}):
 		if str(st.get(k, "")) == str(s["unlessStory"][k]):
 			return false
+	# A lead that depends on another case you filed, and how (#396: the collector from The Fine on the Nail).
+	for k in s.get("requiresFiled", {}):
+		if not state["completed"].has(str(k)):
+			return false
+		var how: Array = s["requiresFiled"][k]
+		if not how.is_empty() and not how.has(str(state["completed"][k].get("finding", ""))):
+			return false
+	for k in s.get("unlessFiled", {}):
+		if state["completed"].has(str(k)):
+			var how2: Array = s["unlessFiled"][k]
+			if how2.is_empty() or how2.has(str(state["completed"][k].get("finding", ""))):
+				return false
 	return not s.has("requiresPartner") or s["requiresPartner"] == a.get("partner")
 
 
