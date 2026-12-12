@@ -528,11 +528,30 @@ DAYNIGHT = {
     'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
     'oblong-office': ('art-review/rooms-v11/oblong-office-day', 'art-review/rooms-v11/oblong-office-night'),
     # #390: the engraver's back room on Holofernes Street, Mark junior's press (Mark, 12 Dec: it stays at the engraver's).
+    'outfitter': (None, DV + 'lm-outfitter-night'),
+    'engraver': (None, DV + 'lm-engraver-night'),
+    'apothecary': (None, DV + 'lm-apothecary-night'),
+    'gimlets': (None, DV + 'lm-gimlets-night'),
+    'bookbinder': (None, DV + 'lm-bookbinder-night'),
     'engraver-back': ('art-review/rooms-v12/engraver-back-day', 'art-review/rooms-v12/engraver-back-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',
            'bucket', 'trolls-head', 'butchers-eagle', 'singing-hippos', 'stab-in-the-back']:
     DAYNIGHT[_n] = (DV + 'lm-' + _n + '-day', DV + 'lm-' + _n + '-night')
+
+# #350/#406: closed doors over the black arches (2048 x 1280 overlays at 0,0). No night plate: the day door, dimmed.
+FX = 'godot/assets/rooms/fx/'
+DOORS = {'goldsmith': (FX + 'goldsmith-door-closed.webp', None),
+         'shop-bakery': (FX + 'bakery-door-closed-day.webp', FX + 'bakery-door-closed-night.webp')}
+def with_door(img, overlay, dim=None):
+    o = Image.open(overlay).convert('RGBA')
+    assert o.size == img.size, (overlay, o.size, img.size)
+    if dim is not None:
+        r, g, b, a = o.split()
+        o = Image.merge('RGBA', (r.point(lambda v: v * dim), g.point(lambda v: v * dim), b.point(lambda v: v * dim * 1.15), a))
+    out = img.convert('RGBA')
+    out.alpha_composite(o)
+    return out.convert('RGB')
 
 made = 0
 for name, sign, keeper, keeper_name, line, spots in ROOMS:
@@ -550,10 +569,14 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
             assert paint.size == (W, H), (name, 'daylight painting', paint.size)
         night = Image.open(pair[1] + '.webp').convert('RGB')
         assert night.size == (W, H), (name, 'night painting', night.size)
+        if name in DOORS:
+            night = with_door(night, DOORS[name][1] or DOORS[name][0], None if DOORS[name][1] else 0.42)
         night.save(OUT + 'lm-' + name + '-night.webp', 'WEBP', quality=92, method=6)
         Image.open(pair[1] + '-front.webp').convert('RGBA').save(OUT + 'lm-' + name + '-night-front.webp', 'WEBP', quality=92, method=6)
     else:
         pair = None
+    if name in DOORS:
+        paint = with_door(paint, DOORS[name][0])
     paint.save(OUT + 'lm-' + name + '.webp', 'WEBP', quality=92, method=6)
     front = Image.open((pair[0] + '-front.webp') if pair and pair[0] is not None else (ART + name + day + '-front.webp')).convert('RGBA')
     front.save(OUT + 'lm-' + name + '-front.webp', 'WEBP', quality=92, method=6)
