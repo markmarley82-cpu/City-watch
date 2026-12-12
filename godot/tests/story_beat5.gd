@@ -68,7 +68,14 @@ func _initialize() -> void:
 				(c.compare_box.get_meta("close") as Callable).call()
 			for i in 3: await process_frame
 			_check(c.compare_box == null and not c._busy(), "and put away again")
-		var f = kase["file"]["findings"][0 if run[1] == "wait" else 1]
+		var want := "proved" if run[1] == "wait" else "stopped-early"
+		var f = kase["file"]["findings"].filter(func(x): return x["id"] == want)[0]
+		if run[1] == "wait":
+			_check(str(kase["clues"]["book"]).contains("Last doors. J.") and str(kase["clues"]["book"]).contains("Mr Ledgsay’s"), "the book has James's note, in the hand you already know")
+			var away = kase["file"]["findings"].filter(func(x): return x["id"] == "proved-away")
+			_check(away.size() == 1 and not away[0]["requires"].has("collared3") and str(away[0]["reply"]).contains("by Tuesday"), "if Matthew gets away, the book still proves it")
+		else:
+			_check(str(kase["clues"]["stopped"]).contains("last three") and str(f["reply"]).contains("took their names off"), "the last three doors keep their pennies; the Bakers drop the petition")
 		var r: Dictionary = game.submit(kase, f)
 		_check(r.get("ok", false), "Colon takes the report: %s" % f["id"])
 		main._on_city_door("watch", "Watch House")

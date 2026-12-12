@@ -100,7 +100,10 @@ Vetinari's job. His brothers are in on it.
 - **Beat 5, The Last Night** (CW-ST-04): Colon's spindle. Signed the petition: Ledgsay lets slip that his brother
   is out collecting tonight; refused: his shop is shut early. You follow the long coat's lantern into the Shades
   after dark, then choose: wait for the money to change hands, or stop him now. Wait: he is collared with the
-  takings book ("For J.", "For Father", "M. Ledgsay"), held up on screen. Stop: he goes, not proved.
+  takings book ("For J.", "For Father", "M. Ledgsay"), held up on screen. Stop: the last three doors keep their pennies,
+  he walks off with a bag nobody will swear to, not proved; the Bakers drop the petition anyway. The book holds a
+  note in James's own tidy hand ("Shades, tonight. Last doors. J."), which is what proves him; it still proves him if
+  Matthew gets away (`proved-away`). From ChatGPT's brainstorm #395, agreed by Mark 12 Dec.
 - **The end:** after the report, the Watch House door takes you to the Oblong Office. Vetinari, short and dry;
   if proved, James's one true line ("He taught us all. Mark just had the hands for it."); if not, "Not proved is
   not the same as innocent." Then a Short Street trader gets her pennies back. No medal. The city still needs

@@ -908,8 +908,8 @@
     "tonight": "The long coat is out collecting tonight.",
     "followed": "You followed the long coat’s lantern after dark, down into the Shades, collecting at every door.",
     "watched": "You waited and watched him take the money and write it in his little book.",
-    "stopped": "You stopped the collection before he reached the last doors. Nobody paid tonight.",
-    "book": "The long coat’s takings book: every penny, street by street, headed “For J.”, the last tally “For Father”, signed M. Ledgsay.",
+    "stopped": "You stopped the collection at the last three doors. They kept their pennies tonight; the rest had already paid.",
+    "book": "The long coat’s takings book: every penny, street by street, headed “For J.”, the last tally “For Father”, signed M. Ledgsay. Tucked inside, a folded note: “Shades, tonight. Last doors. J.” It is in a very tidy hand, and you know that hand: Mr Ledgsay’s.",
     "collared3": "You arrested the long coat, who gave his name at last: Matthew Ledgsay."
    },
    "scenes": [
@@ -986,7 +986,7 @@
      ],
      "title": "The last doors",
      "speaker": "",
-     "text": "Three doors left. If you wait, you see the whole of it, the book and all, and some of these people pay once more. If you move now, nobody pays tonight; but a man with a lantern and an empty bag is only a man with a lantern.",
+     "text": "Three doors left. If you wait, you see the whole of it, the book and all, and some of these people pay once more. If you move now, the last three keep their pennies; but a man with a bag of pennies that nobody will swear to is only a man with a bag.",
      "choice": {
       "prompt": "Spindle looks at you. So does the dark.",
       "options": [
@@ -1010,7 +1010,7 @@
         "sets": {
          "ending": "stopped"
         },
-        "text": "You step out with your lantern raised and say, loudly, that the Watch is here and nobody owes anybody anything. Doors shut. The long coat looks at you for a long moment, bows very slightly, and walks away with an empty bag. You have nothing to hold him on, and he knows it."
+        "text": "You step out with your lantern raised and say, loudly, that the Watch is here and nobody owes anybody anything. The last three doors shut. The long coat looks at you for a long moment, bows very slightly, and walks away with a bag of other people’s pennies. Not one of them will say what they paid for. In the Shades, money in a bag proves nothing, and he knows it."
        }
       ]
      }
@@ -1026,7 +1026,24 @@
     "findings": [
      {
       "id": "proved",
-      "label": "The long coat is Matthew Ledgsay; his book is kept “For J.” and “For Father”",
+      "label": "The long coat is Matthew Ledgsay, collecting for “J.” on a note in Mr Ledgsay’s own hand; arrested",
+      "requires": [
+       "spindle",
+       "tonight",
+       "followed",
+       "watched",
+       "book",
+       "collared3"
+      ],
+      "outcome": "full",
+      "merit": 25,
+      "coins": 6,
+      "summary": "Matthew Ledgsay arrested with his takings book, “For J.”, “For Father”, and James’s note. The Ledgsays proved.",
+      "reply": "Colon reads the last page twice, and the note. “For J. For Father.” He closes the book very gently. “Mister Vimes has gone up Upper Broad Way himself. Took his good truncheon, and didn’t need it.” He looks at Spindle, who is still in one piece. “And you’re wanted at the Palace. Comb your hair.”"
+     },
+     {
+      "id": "proved-away",
+      "label": "The book is Matthew Ledgsay’s, collecting for “J.” on a note in Mr Ledgsay’s own hand; he got away",
       "requires": [
        "spindle",
        "tonight",
@@ -1035,10 +1052,10 @@
        "book"
       ],
       "outcome": "full",
-      "merit": 25,
-      "coins": 6,
-      "summary": "Matthew Ledgsay arrested with his takings book: “For J.”, “For Father”. The Ledgsays proved.",
-      "reply": "Colon reads the last page twice. “For J. For Father.” He closes the book very gently. “Mister Vimes has gone up Upper Broad Way himself. Took his good truncheon, and didn’t need it.” He looks at Spindle, who is still in one piece. “And you’re wanted at the Palace. Comb your hair.”"
+      "merit": 22,
+      "coins": 5,
+      "summary": "The takings book, signed M. Ledgsay, and James’s note in his own hand. The Ledgsays proved; Matthew still out.",
+      "reply": "Colon reads the last page twice, and the note. “For J. For Father.” He closes the book very gently. “Mister Vimes has gone up Upper Broad Way himself. As for the brother, he’s a man with a lantern in a city full of us. We’ll have him by Tuesday.” He looks at Spindle. “And you’re wanted at the Palace. Comb your hair.”"
      },
      {
       "id": "stopped-early",
@@ -1052,8 +1069,8 @@
       "outcome": "partial",
       "merit": 14,
       "coins": 2,
-      "summary": "The last collection stopped; the traders safe, the petition dead; the Ledgsays not proved.",
-      "reply": "“Traders kept their pennies, and nobody got hurt.” Colon sighs. “But the long coat walked, and Mr Ledgsay is selling paper this morning same as ever. Not proved.” He shrugs. “You’re wanted at the Palace anyway. Comb your hair.”"
+      "summary": "The last three doors kept their pennies; nobody hurt; the petition dead; the Ledgsays not proved.",
+      "reply": "“Last three doors kept their pennies, and nobody got hurt. That’s a night’s work.” Colon sighs. “But the long coat walked, and Mr Ledgsay is selling paper this morning same as ever. Not proved.” He brightens a bit. “Mind you, word’s got round there was Watch on the street at night. The Bakers have took their names off his petition, and half of Short Street with them. Nobody wants a seal office that brings coppers to the door.” He shrugs. “You’re wanted at the Palace anyway. Comb your hair.”"
      }
     ]
    },

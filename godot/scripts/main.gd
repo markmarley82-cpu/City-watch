@@ -384,7 +384,7 @@ func _vetinari_scene() -> void:
 	## Street gets her pennies back. No speech, no medal. The words depend on whether the Ledgsays were proved.
 	var r = room
 	r.talk_hook = Callable()
-	var proved: bool = str(Game.state["completed"].get("CW-ST-04", {}).get("finding", "")) == "proved"
+	var proved: bool = str(Game.state["completed"].get("CW-ST-04", {}).get("finding", "")) .begins_with("proved")
 	var lines: Array = [["Lord Vetinari", "“Corporal.” He does not look up. “Do sit down.” You look at the chair. “Or stand. Most people end up standing.”"]]
 	if proved:
 		lines.append(["Lord Vetinari", "“A seal office. One seal, checked, on every paper, for a small fee.” He turns over the single sheet on his desk. “It was not a bad idea. That was rather the problem with it. The best bad ideas always arrive on very good paper.”"])
