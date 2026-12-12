@@ -252,6 +252,34 @@ sites = [s for s in sites if 'front' in s and any(os.path.exists(d + s['name'] +
 undo = {'files': {f: {'sprites': [], 'walk': [], 'lights': []} for f in files}, 'index': {}}
 out = []
 order = 900000
+
+# ---- a house the landmark mostly hides, standing in the same row: it pokes out round the landmark (Mark, 8 Dec)
+_alpha = {}
+def opaque(sp):
+    """The sprite's solid pixels at a quarter of its drawn size, with its world box."""
+    k = (sp['tex'], tuple(sp['src']), tuple(round(v) for v in sp['dst']))
+    if k not in _alpha:
+        im = Image.open('godot/' + sp['tex'][6:]).convert('RGBA')
+        x, y, w, h = sp['src']
+        a = im.crop((x, y, x + w, y + h)).getchannel('A').resize((max(1, round(sp['dst'][2] / 4)), max(1, round(sp['dst'][3] / 4))))
+        _alpha[k] = np.asarray(a) > 100
+    return _alpha[k]
+def same_plot(sp, lm_mask, lm_dst):
+    """True when most of the house is covered by the landmark and their feet are on the same row."""
+    m = opaque(sp)
+    if m.sum() < 40: return False
+    hx, hy = sp['dst'][0] / 4, sp['dst'][1] / 4
+    lx, ly = lm_dst[0] / 4, lm_dst[1] / 4
+    ox0, oy0 = max(hx, lx), max(hy, ly)
+    ox1, oy1 = min(hx + m.shape[1], lx + lm_mask.shape[1]), min(hy + m.shape[0], ly + lm_mask.shape[0])
+    if ox1 - ox0 < 2 or oy1 - oy0 < 2: return False
+    a = m[round(oy0 - hy):round(oy1 - hy), round(ox0 - hx):round(ox1 - hx)]
+    b = lm_mask[round(oy0 - ly):round(oy1 - ly), round(ox0 - lx):round(ox1 - lx)]
+    n = min(a.shape[0], b.shape[0]), min(a.shape[1], b.shape[1])
+    both = (a[:n[0], :n[1]] & b[:n[0], :n[1]]).sum()
+    foot_h = hy + np.where(m.any(1))[0].max(); foot_l = ly + np.where(lm_mask.any(1))[0].max()
+    return both > 0.30 * m.sum() and abs(foot_h - foot_l) * 4 < 70
+
 for s in sites:
     name, F, n = s['name'], tuple(s['front']), s['size']
     day = Image.open(next(d for d in ART_DIRS if os.path.exists(d + name + '.webp')) + name + '.webp').convert('RGBA')
@@ -278,6 +306,7 @@ for s in sites:
                 sprite['glow'] = 'res://assets/city/landmarks/' + name + '-lights.webp'
     lights = [[round(px - CW * n / 2, 1), round(py - CH * n / 2 + 16, 1)], [round(px + CW * n / 2, 1), round(py - CH * n / 2 + 16, 1)]]
     gone = 0
+    lm_mask = np.asarray(small.getchannel('A').resize((max(1, round(dst[2] / 4)), max(1, round(dst[3] / 4))))) > 100
     for f, m in maps.items():
         b = m['bounds']
         if not (dst[0] < b[2] and dst[0] + dst[2] > b[0] and dst[1] < b[3] and dst[1] + dst[3] > b[1]): continue
@@ -291,6 +320,8 @@ for s in sites:
                     hit = True
                 elif r and r[0] in cells and r[1] < 3 and r[2] < 3 and r[3] <= 260:
                     hit = True      # a tree, a lamp, a crate
+                elif sp['dst'][2] <= 700 and sp['dst'][3] <= 900 and same_plot(sp, lm_mask, dst):
+                    hit = True      # a house beside the plot that the landmark mostly hides
             if hit: undo['files'][f]['sprites'].append(sp); gone += 1
             else: keep.append(sp)
         m['sprites'] = keep + [sprite]
