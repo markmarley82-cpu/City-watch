@@ -10681,6 +10681,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-gimlets-night.webp",
+    "front": "res://assets/rooms/lm-gimlets-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-gimlet",
     "name": "Gimlet",
@@ -14685,6 +14689,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-outfitter-night.webp",
+    "front": "res://assets/rooms/lm-outfitter-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-p3_human_01",
     "name": "The tailor",
@@ -14777,6 +14785,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-engraver-night.webp",
+    "front": "res://assets/rooms/lm-engraver-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-teemer-printer",
     "name": "The engraver",
@@ -14869,6 +14881,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-apothecary-night.webp",
+    "front": "res://assets/rooms/lm-apothecary-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-apothecary",
     "name": "The apothecary",
@@ -14961,6 +14977,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-bookbinder-night.webp",
+    "front": "res://assets/rooms/lm-bookbinder-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-upper-room-stationer",
     "name": "The bookbinder",
