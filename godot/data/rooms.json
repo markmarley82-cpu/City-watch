@@ -15613,6 +15613,19 @@
      "radius": 0.03
     },
     {
+     "id": "lm-shop-stationer-x0",
+     "title": "A family portrait",
+     "stand": [
+      0.5874,
+      0.43594
+     ],
+     "text": "A stern man in a good brown coat, painted with more care than skill. Somebody dusts the frame every day.",
+     "kind": "examine",
+     "radius": 0.03,
+     "after": "CW-ST-04",
+     "title_after": "Mark Ledgsay Senior"
+    },
+    {
      "id": "lm-shop-stationer-talk",
      "title": "Speak with Mr Ledgsay",
      "stand": [

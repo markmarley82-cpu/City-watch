@@ -491,6 +491,11 @@ def dots(mask):
     return sorted(out)
 
 # Keepers moved off the furniture (room picture pixels), from the keeper placement audit (issues #208, #210).
+# Look-at spots beyond the four green dots. #391/#394: Mark Ledgsay Senior's portrait in James's own shop (the
+# portrait is painted into rooms-v12/shop-stationer.webp). Only "a family portrait" until the story names him.
+EXTRA_SPOTS = {'shop-stationer': [((1215, 560), 'A family portrait',
+    'A stern man in a good brown coat, painted with more care than skill. Somebody dusts the frame every day.',
+    {'after': 'CW-ST-04', 'title_after': 'Mark Ledgsay Senior'})]}
 KEEPER_AT = {'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
              'shop-food': (760.89, 753.33), 'times': (1875.56, 824), 'treacle-mine-watch-house': (1672, 936), 'trolls-head': (1116.44, 632)}
 # Keepers who are not human height (a dwarf is about three quarters).
@@ -580,6 +585,9 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     assert len(greens) == len(spots), (name, len(greens), 'green dots for', len(spots), 'write-ups')
     hs = [{'id': 'lm-%s-%d' % (name, i), 'title': t, 'stand': [round(x / W, 5), round(y / H, 5)], 'text': text, 'kind': 'examine', 'radius': 0.03}
           for i, ((x, y), (t, text)) in enumerate(zip(greens, spots))]
+    for i, (near, t, text, extra) in enumerate(EXTRA_SPOTS.get(name, [])):
+        x, y = settle(*near, clear_of=min(greens, key=lambda g: (g[0] - near[0]) ** 2 + (g[1] - near[1]) ** 2), gap=70)
+        hs.append(dict({'id': 'lm-%s-x%d' % (name, i), 'title': t, 'stand': [round(x / W, 5), round(y / H, 5)], 'text': text, 'kind': 'examine', 'radius': 0.03}, **extra))
     room = {'id': 'lm-' + name, 'name': sign, 'image': 'res://assets/rooms/lm-' + name + '.webp', 'walk': 'res://assets/rooms/lm-' + name + '-walk.png',
             'front': 'res://assets/rooms/lm-' + name + '-front.webp', 'front_depth': 'res://assets/rooms/lm-' + name + '-depth.png', 'entry': [round(entry[0] / W, 5), round(entry[1] / H, 5)],
             'humanHeight': 228, 'hotspots': hs}

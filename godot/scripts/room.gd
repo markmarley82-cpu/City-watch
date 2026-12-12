@@ -396,7 +396,13 @@ func _cobbler_writeups(list: Array) -> Array:
 
 
 func _add_hotspots(list: Array) -> void:
-	for h in list:
+	var game = get_tree().root.get_node_or_null("Game") if is_inside_tree() else null
+	for h0 in list:
+		var h: Dictionary = h0
+		# A spot whose name the story gives later: Mark Ledgsay Senior's portrait is "a family portrait" till then (#394).
+		if h.has("title_after") and game != null and game.state.get("completed", {}).has(str(h.get("after", ""))):
+			h = h.duplicate()
+			h["title"] = h["title_after"]
 		hotspots.append(h)
 		var stand := _px(h["stand"])
 		var m := Node2D.new()
