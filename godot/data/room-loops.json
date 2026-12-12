@@ -201,6 +201,30 @@
 					180
 				]
 			}
+		],
+		"lm-shop-stationer": [
+			{
+				"sheet": "res://assets/rooms/fx/loop-shop-stationer-lamp.webp",
+				"cell": [
+					240,
+					224
+				],
+				"frames": 6,
+				"at": [
+					1360,
+					345
+				],
+				"clock": "lamp",
+				"when": "night",
+				"ms": [
+					240,
+					145,
+					115,
+					175,
+					210,
+					180
+				]
+			}
 		]
 	}
 }

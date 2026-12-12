@@ -15658,6 +15658,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-stationer-night.webp",
+    "front": "res://assets/rooms/lm-shop-stationer-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-james-ledgsay",
     "name": "Mr Ledgsay",

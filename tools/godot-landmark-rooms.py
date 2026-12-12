@@ -528,6 +528,7 @@ DAYNIGHT = {
     'vimes-office': ('art-review/rooms-v11/vimes-office-day', 'art-review/rooms-v11/vimes-office-night'),
     'oblong-office': ('art-review/rooms-v11/oblong-office-day', 'art-review/rooms-v11/oblong-office-night'),
     # #390: the engraver's back room on Holofernes Street, Mark junior's press (Mark, 12 Dec: it stays at the engraver's).
+    'shop-stationer': (None, 'art-review/rooms-v10/stationer-night'),   # #405/#408: rebased on the current room, portrait kept
     'outfitter': (None, DV + 'lm-outfitter-night'),
     'engraver': (None, DV + 'lm-engraver-night'),
     'apothecary': (None, DV + 'lm-apothecary-night'),
