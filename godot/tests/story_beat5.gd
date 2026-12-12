@@ -19,7 +19,7 @@ func _initialize() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame
-	for run in [["signed", "wait"], ["refused", "stop"]]:
+	for run in [["signed", "wait"], ["refused", "stop"], ["refused", "away"], ["signed", "stop"]]:
 		print("-- petition ", run[0], ", ", run[1])
 		game.reset()
 		game.state["recruit"] = {"name": "L", "look": "human"}
@@ -38,12 +38,14 @@ func _initialize() -> void:
 		_check(game.scene_open(a, _scene(kase, "slip")) == (run[0] == "signed") and game.scene_open(a, _scene(kase, "shut")) == (run[0] != "signed"),
 			"signed: Ledgsay lets it slip; refused: his shop is shut early")
 		game.play_scene(kase, _scene(kase, "slip" if run[0] == "signed" else "shut"))
+		_check(a["clues"].has("hand"), "an ordinary sample of Mr Ledgsay's hand, signed or refused")
 		game.play_scene(kase, _scene(kase, "follow"))
+		_check(str(kase["clues"]["followed"]).contains("Lamp money, by order of the Watch") and str(kase["clues"]["book"]).contains("lamp money, by order of the Watch"), "the order in the note is what you watched him do")
 		_check(a["clues"].has("followed") and float(game.state["clock"]) >= 1300.0, "you follow the lantern after dark")
 		var dec = _scene(kase, "decide-night")
 		for o in dec["choice"]["options"]:
-			if o["id"] == run[1]: game.choose(kase, dec, o)
-		_check(str(game.state["story"].get("ending", "")) == ("proved" if run[1] == "wait" else "stopped"), "your choice is remembered")
+			if o["id"] == ("wait" if run[1] == "away" else run[1]): game.choose(kase, dec, o)
+		_check(str(game.state["story"].get("ending", "")) == ("stopped" if run[1] == "stop" else "proved"), "your choice is remembered")
 		if main.city == null:
 			main.city_area = "watch-square"
 			main._open_city("watch")
@@ -68,13 +70,15 @@ func _initialize() -> void:
 				(c.compare_box.get_meta("close") as Callable).call()
 			for i in 3: await process_frame
 			_check(c.compare_box == null and not c._busy(), "and put away again")
-		var want := "proved" if run[1] == "wait" else "stopped-early"
+		if run[1] == "away":
+			a["clues"].append("book")      # he dropped the book and ran: the finale gives it, caught or not
+		var want: String = {"wait": "proved", "stop": "stopped-early", "away": "proved-away"}[run[1]]
 		var f = kase["file"]["findings"].filter(func(x): return x["id"] == want)[0]
 		if run[1] == "wait":
-			_check(str(kase["clues"]["book"]).contains("Last doors. J.") and str(kase["clues"]["book"]).contains("Mr Ledgsay’s"), "the book has James's note, in the hand you already know")
+			_check(str(kase["clues"]["book"]).contains("Twopence a door") and str(kase["clues"]["book"]).contains("you saw Mr Ledgsay write tonight"), "the book has James's note, in the hand you already know")
 			var away = kase["file"]["findings"].filter(func(x): return x["id"] == "proved-away")
 			_check(away.size() == 1 and not away[0]["requires"].has("collared3") and str(away[0]["reply"]).contains("by Tuesday"), "if Matthew gets away, the book still proves it")
-		else:
+		elif run[1] == "stop":
 			_check(str(kase["clues"]["stopped"]).contains("last three") and str(f["reply"]).contains("took their names off"), "the last three doors keep their pennies; the Bakers drop the petition")
 		var r: Dictionary = game.submit(kase, f)
 		_check(r.get("ok", false), "Colon takes the report: %s" % f["id"])
@@ -100,7 +104,9 @@ func _initialize() -> void:
 			said += str(room.dialogue_text.text) + " "
 			room._close_dialogue()
 		_check(said.contains("Do sit down") and said.contains("You may go"), "Vetinari: short, dry")
-		if run[1] == "wait":
+		if run[1] == "away":
+			_check(said.contains("somewhere in the Shades") and not said.contains("arrested with"), "got away: not in custody, and Vetinari says so")
+		if run[1] != "stop":
 			_check(said.contains("He taught us all") and said.contains("father"), "James's one true line, about their father")
 		else:
 			_check(said.contains("Not proved is not the same as innocent"), "not proved: the city waits")

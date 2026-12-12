@@ -388,6 +388,8 @@ func _vetinari_scene() -> void:
 	var lines: Array = [["Lord Vetinari", "“Corporal.” He does not look up. “Do sit down.” You look at the chair. “Or stand. Most people end up standing.”"]]
 	if proved:
 		lines.append(["Lord Vetinari", "“A seal office. One seal, checked, on every paper, for a small fee.” He turns over the single sheet on his desk. “It was not a bad idea. That was rather the problem with it. The best bad ideas always arrive on very good paper.”"])
+		if str(Game.state["completed"].get("CW-ST-04", {}).get("finding", "")) == "proved-away":
+			lines.append(["Lord Vetinari", "“His brother is, for the moment, somewhere in the Shades with a lantern. Commander Vimes does not expect the moment to last.”"])
 		lines.append(["Lord Vetinari", "“Commander Vimes tells me Mr James Ledgsay said one thing when he was arrested. ‘He taught us all. Mark just had the hands for it.’ He meant their father, who cut this city’s seals once, and was not thanked for it.” A pause. “The city seldom thanks anyone. That is not, however, a licence.”"])
 	else:
 		lines.append(["Lord Vetinari", "“The petition has been withdrawn. The Bakers have discovered that they never really signed it. The traders keep their pennies.” He turns over the single sheet on his desk. “And Mr Ledgsay is selling very good paper on Upper Broad Way.”"])
