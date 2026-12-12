@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-NEWEST = {'goldsmith', 'shop-stationer'}   # shop-stationer: Mr Ledgsay's shop, repainted (#318)   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
+NEWEST = {'goldsmith', 'shop-stationer', 'outfitter', 'engraver', 'apothecary', 'bookbinder', 'gimlets'}   # #315 batch 1 (#320-#324): rooms of their own, 12 Dec 2026
+# Earlier: # shop-stationer: Mr Ledgsay's shop, repainted (#318)   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
 ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/', 'art-review/rooms-v11/', 'art-review/rooms-v12/']
 OUT = 'godot/assets/rooms/'
 p = 'godot/data/rooms.json'
@@ -36,10 +37,10 @@ ROOMS = [
    ('The editor’s office', 'Glass on three sides so he can see the news coming. Paper in drifts, a spike of notes, and a pencil chewed at one end.')]),
  ('gimlets', 'Gimlet’s Hole Food Delicatessen', 'gimlet', 'Gimlet',
   'Rat and chips, rat and cream cheese, or rat. It’s all rat, copper. Some of it is very nearly all rat. You eating or looming?',
-  [('The counter', 'Stone, low and scrubbed. The griddle spits. What is on it is small, and has a tail, and you were warned by the sign.'),
-   ('The arch', 'Cut wide and low by someone who measured in dwarfs. You duck. Everyone your height ducks, and the regulars watch to see if you remember on the way out.'),
-   ('The benches', 'Dwarf height. You could sit, if you did not mind your knees meeting your chin.'),
-   ('The brazier', 'It keeps the cellar at the temperature of a comfortable mine, which is to say warm, close and faintly of coal.')]),
+  [('The bread shelf', 'Dwarf bread, sausages and a crock of pickles. The bread is the kind you could shoe a horse with. Nobody here thinks that is a fault.'),
+   ('The cheese counter', 'Wheels of hard yellow cheese on stone, and a knife that has never once been asked to be gentle.'),
+   ('The glass dome', 'Something pink under glass, and a stand of pies. The pies are labelled by what they are not, which is a dwarf kindness.'),
+   ('The jars', 'Pickled eggs, pickled onions and a jar at the back that is pickled something with a tail. Gimlet will tell you if you ask. Do not ask.')]),
  ('stab-in-the-back', 'The Stab in the Back', 'stab-barmaid', 'the landlady',
   'Darling, if you\u2019re here about last night, nobody saw anything, and they all saw it from very good seats. Drink? The Watch pays, I notice. Eventually.',
   [('The stage piano', 'An upright with a ring on the lid from every glass in the house. Two keys stick. Everybody knows which, and sings round them.'),
@@ -292,6 +293,30 @@ ROOMS = [
    ('The barred hatch', 'Through the grille you can see the bench: a small furnace glowing, a pair of scales, and a draw-plate for pulling wire finer than hair.'),
    ('The chains', 'Gold chain by the yard and a few made pieces. A mayoral sort of chain sits in the middle, waiting for a city that can afford a mayor.'),
    ('The strongbox', 'Iron, studded and bolted through the floor into something underneath. The lock has three keyholes and, they say, only one of them is real.')]),
+ ('outfitter', 'Gentlemen’s Outfitter', 'p3_human_01', 'the tailor',
+  'Good afternoon, officer. Measure twice, cut once, and never ask a gentleman his waist. Is this about a coat? It is usually about a coat.',
+  [('The shelves', 'Bolts of good wool, folded by colour, and a dummy in a waistcoat that fits it better than it will fit any customer.'),
+   ('The counter', 'Shirts in tissue, collars in boxes and a ledger of who has paid. The second list is shorter.'),
+   ('The mirror', 'Tall, oval and very kind. Every gentleman who stands in front of it looks two inches taller and a stone lighter.'),
+   ('The window', 'A long coat on a stand, the sort a man wears to look respectable on a cold night. There is a ticket on it. You do not look at the price.')]),
+ ('engraver', 'Engraver', 'teemer-printer', 'the engraver',
+  'Mind the plates, they bruise if you look at them hard. Visiting cards, bookplates, the odd brass nameplate. What can I cut for the Watch?',
+  [('The bench', 'A loupe, a row of burins and a copper plate half cut with a vine leaf. One slip and it is a different leaf.'),
+   ('The plates', 'Copper plates on the counter, polished till they look wet. Each one is a picture back to front, waiting for ink.'),
+   ('The window seat', 'A bench under the good light, with a folded cloth. The best work in this street is done here at noon and nowhere else.'),
+   ('The press', 'A small hand press with a sheet still on the bed. Good black ink, the kind that does not smudge, and smells of it.')]),
+ ('apothecary', 'Apothecary', 'apothecary', 'the apothecary',
+  'If it is for a cough, left. If it is for a headache, right. If it is for a husband, I shall need to ask some questions first.',
+  [('The jars', 'Shelves of stoppered jars, books on the top shelf and an hourglass. Every jar has a label in a hand only one man can read.'),
+   ('The drawers', 'A hundred small drawers and a counter with scales and a mortar. The smell is lavender on top and something much older underneath.'),
+   ('The great bottles', 'Glass carboys of amber, blue and red in the window, lit by the day behind them. They are not for sale. They are for the window.'),
+   ('The still', 'A little copper still on a desk, ticking as it cools. Whatever comes out of it is, the apothecary says, medicinal.')]),
+ ('bookbinder', 'Bookbinder', 'upper-room-stationer', 'the bookbinder',
+  'Come in, come in. Shut the door, the glue sets if there is a draught. Are you here about a book, or are you here about a book that somebody would rather was not bound?',
+  [('The press', 'A screw press with a stack of new books squeezed flat in it, so the boards dry true.'),
+   ('The case', 'A glass case of finished work in red and plum leather, gilt on the spines. The best one is a book of sermons. Nobody has opened it.'),
+   ('The sewing frame', 'Sections of paper hanging on cords, stitched one at a time. It is slow, and the binder is proud that it is slow.'),
+   ('The glue pot', 'A pot on a little stove, keeping warm. It smells of hoof and patience.')]),
  ('shop-cobbler', 'Cobbler', 'cobbler', 'the cobbler',
   'Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter.',
   [('The leather rack', 'Hides rolled like carpets, each chalked with the beast and the year. The thick ones at the bottom are for people who walk for a living.'),
@@ -460,14 +485,13 @@ def dots(mask):
     return sorted(out)
 
 # Keepers moved off the furniture (room picture pixels), from the keeper placement audit (issues #208, #210).
-KEEPER_AT = {'gimlets': (572, 450), 'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
+KEEPER_AT = {'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
              'shop-food': (760.89, 753.33), 'times': (1875.56, 824), 'treacle-mine-watch-house': (1672, 936), 'trolls-head': (1116.44, 632)}
 # Keepers who are not human height (a dwarf is about three quarters).
 KEEPER_HEIGHT = {'gimlets': 0.74, 'bucket': 0.9, 'burleigh-and-stronginthearm': 0.74}
 # A counter painted on a sheet of its own, drawn between the keeper behind it and the customer in front:
 # the picture (same size as the room, same corner) and how far down the room its front edge stands.
-COUNTERS = {'gimlets': ('art-review/graphics-audit/gimlet-counter/lm-gimlets-counter-front.webp', 556),
-            'bucket': ('art-review/graphics-audit/bucket-bar/lm-bucket-bar-front.webp', 535)}
+COUNTERS = {'bucket': ('art-review/graphics-audit/bucket-bar/lm-bucket-bar-front.webp', 535)}
 
 # Rooms painted in a daylight and a night version, each lit only by what is painted in it (#351-#359, 11 Dec 2026).
 # Each pair is a base painting and its foreground (path + '.webp', path + '-front.webp'), same size and outline.

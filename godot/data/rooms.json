@@ -10619,52 +10619,52 @@
    "front": "res://assets/rooms/lm-gimlets-front.webp",
    "front_depth": "res://assets/rooms/lm-gimlets-depth.png",
    "entry": [
-    0.82568,
-    0.83672
+    0.19385,
+    0.68359
    ],
    "humanHeight": 228,
    "hotspots": [
     {
      "id": "lm-gimlets-0",
-     "title": "The counter",
+     "title": "The bread shelf",
      "stand": [
-      0.27588,
-      0.50234
+      0.32373,
+      0.72266
      ],
-     "text": "Stone, low and scrubbed. The griddle spits. What is on it is small, and has a tail, and you were warned by the sign.",
+     "text": "Dwarf bread, sausages and a crock of pickles. The bread is the kind you could shoe a horse with. Nobody here thinks that is a fault.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-gimlets-1",
-     "title": "The arch",
+     "title": "The cheese counter",
      "stand": [
-      0.44189,
-      0.53984
+      0.40576,
+      0.68359
      ],
-     "text": "Cut wide and low by someone who measured in dwarfs. You duck. Everyone your height ducks, and the regulars watch to see if you remember on the way out.",
+     "text": "Wheels of hard yellow cheese on stone, and a knife that has never once been asked to be gentle.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-gimlets-2",
-     "title": "The benches",
+     "title": "The glass dome",
      "stand": [
-      0.646,
-      0.5875
+      0.52783,
+      0.71953
      ],
-     "text": "Dwarf height. You could sit, if you did not mind your knees meeting your chin.",
+     "text": "Something pink under glass, and a stand of pies. The pies are labelled by what they are not, which is a dwarf kindness.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-gimlets-3",
-     "title": "The brazier",
+     "title": "The jars",
      "stand": [
-      0.71484,
-      0.58594
+      0.62158,
+      0.76484
      ],
-     "text": "It keeps the cellar at the temperature of a comfortable mine, which is to say warm, close and faintly of coal.",
+     "text": "Pickled eggs, pickled onions and a jar at the back that is pickled something with a tail. Gimlet will tell you if you ask. Do not ask.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -10672,8 +10672,8 @@
      "id": "lm-gimlets-talk",
      "title": "Speak with Gimlet",
      "stand": [
-      0.26758,
-      0.49219
+      0.51074,
+      0.7125
      ],
      "text": "Rat and chips, rat and cream cheese, or rat. It\u2019s all rat, copper. Some of it is very nearly all rat. You eating or looming?",
      "kind": "talk",
@@ -10681,18 +10681,12 @@
      "needs_npc": true
     }
    ],
-   "layers": [
-    {
-     "image": "res://assets/rooms/lm-gimlets-counter.webp",
-     "y": 556
-    }
-   ],
    "npc": {
     "actorId": "lm-gimlet",
     "name": "Gimlet",
     "position": [
-     0.2793,
-     0.35156
+     0.58179,
+     0.68398
     ],
     "image": "res://assets/cast/street/gimlet.webp",
     "visibleHeight": 234,
@@ -14610,6 +14604,374 @@
     "visibleHeight": 236,
     "footX": 156,
     "footY": 426,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-outfitter",
+   "name": "Gentlemen\u2019s Outfitter",
+   "image": "res://assets/rooms/lm-outfitter.webp",
+   "walk": "res://assets/rooms/lm-outfitter-walk.png",
+   "front": "res://assets/rooms/lm-outfitter-front.webp",
+   "front_depth": "res://assets/rooms/lm-outfitter-depth.png",
+   "entry": [
+    0.40234,
+    0.71953
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-outfitter-0",
+     "title": "The shelves",
+     "stand": [
+      0.41602,
+      0.52734
+     ],
+     "text": "Bolts of good wool, folded by colour, and a dummy in a waistcoat that fits it better than it will fit any customer.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-outfitter-1",
+     "title": "The counter",
+     "stand": [
+      0.41797,
+      0.6125
+     ],
+     "text": "Shirts in tissue, collars in boxes and a ledger of who has paid. The second list is shorter.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-outfitter-2",
+     "title": "The mirror",
+     "stand": [
+      0.47168,
+      0.47578
+     ],
+     "text": "Tall, oval and very kind. Every gentleman who stands in front of it looks two inches taller and a stone lighter.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-outfitter-3",
+     "title": "The window",
+     "stand": [
+      0.53271,
+      0.68281
+     ],
+     "text": "A long coat on a stand, the sort a man wears to look respectable on a cold night. There is a ticket on it. You do not look at the price.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-outfitter-talk",
+     "title": "Speak with the tailor",
+     "stand": [
+      0.51514,
+      0.46484
+     ],
+     "text": "Good afternoon, officer. Measure twice, cut once, and never ask a gentleman his waist. Is this about a coat? It is usually about a coat.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-p3_human_01",
+    "name": "The tailor",
+    "position": [
+     0.44409,
+     0.49336
+    ],
+    "image": "res://assets/cast/street/p3_human_01.webp",
+    "visibleHeight": 340,
+    "footX": 160,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-engraver",
+   "name": "Engraver",
+   "image": "res://assets/rooms/lm-engraver.webp",
+   "walk": "res://assets/rooms/lm-engraver-walk.png",
+   "front": "res://assets/rooms/lm-engraver-front.webp",
+   "front_depth": "res://assets/rooms/lm-engraver-depth.png",
+   "entry": [
+    0.39062,
+    0.68672
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-engraver-0",
+     "title": "The bench",
+     "stand": [
+      0.40918,
+      0.63672
+     ],
+     "text": "A loupe, a row of burins and a copper plate half cut with a vine leaf. One slip and it is a different leaf.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-1",
+     "title": "The plates",
+     "stand": [
+      0.49365,
+      0.63438
+     ],
+     "text": "Copper plates on the counter, polished till they look wet. Each one is a picture back to front, waiting for ink.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-2",
+     "title": "The window seat",
+     "stand": [
+      0.5498,
+      0.48047
+     ],
+     "text": "A bench under the good light, with a folded cloth. The best work in this street is done here at noon and nowhere else.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-3",
+     "title": "The press",
+     "stand": [
+      0.56592,
+      0.51797
+     ],
+     "text": "A small hand press with a sheet still on the bed. Good black ink, the kind that does not smudge, and smells of it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-engraver-talk",
+     "title": "Speak with the engraver",
+     "stand": [
+      0.53223,
+      0.46953
+     ],
+     "text": "Mind the plates, they bruise if you look at them hard. Visiting cards, bookplates, the odd brass nameplate. What can I cut for the Watch?",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-teemer-printer",
+    "name": "The engraver",
+    "position": [
+     0.55005,
+     0.5832
+    ],
+    "image": "res://assets/cast/street/teemer-printer.webp",
+    "visibleHeight": 361,
+    "footX": 142,
+    "footY": 424,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-apothecary",
+   "name": "Apothecary",
+   "image": "res://assets/rooms/lm-apothecary.webp",
+   "walk": "res://assets/rooms/lm-apothecary-walk.png",
+   "front": "res://assets/rooms/lm-apothecary-front.webp",
+   "front_depth": "res://assets/rooms/lm-apothecary-depth.png",
+   "entry": [
+    0.15869,
+    0.75547
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-apothecary-0",
+     "title": "The jars",
+     "stand": [
+      0.29346,
+      0.63516
+     ],
+     "text": "Shelves of stoppered jars, books on the top shelf and an hourglass. Every jar has a label in a hand only one man can read.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-apothecary-1",
+     "title": "The drawers",
+     "stand": [
+      0.47803,
+      0.54609
+     ],
+     "text": "A hundred small drawers and a counter with scales and a mortar. The smell is lavender on top and something much older underneath.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-apothecary-2",
+     "title": "The great bottles",
+     "stand": [
+      0.69287,
+      0.50078
+     ],
+     "text": "Glass carboys of amber, blue and red in the window, lit by the day behind them. They are not for sale. They are for the window.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-apothecary-3",
+     "title": "The still",
+     "stand": [
+      0.75244,
+      0.59922
+     ],
+     "text": "A little copper still on a desk, ticking as it cools. Whatever comes out of it is, the apothecary says, medicinal.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-apothecary-talk",
+     "title": "Speak with the apothecary",
+     "stand": [
+      0.43066,
+      0.53672
+     ],
+     "text": "If it is for a cough, left. If it is for a headache, right. If it is for a husband, I shall need to ask some questions first.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-apothecary",
+    "name": "The apothecary",
+    "position": [
+     0.38452,
+     0.62773
+    ],
+    "image": "res://assets/cast/street/apothecary.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-bookbinder",
+   "name": "Bookbinder",
+   "image": "res://assets/rooms/lm-bookbinder.webp",
+   "walk": "res://assets/rooms/lm-bookbinder-walk.png",
+   "front": "res://assets/rooms/lm-bookbinder-front.webp",
+   "front_depth": "res://assets/rooms/lm-bookbinder-depth.png",
+   "entry": [
+    0.27002,
+    0.71562
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-bookbinder-0",
+     "title": "The press",
+     "stand": [
+      0.54053,
+      0.50781
+     ],
+     "text": "A screw press with a stack of new books squeezed flat in it, so the boards dry true.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bookbinder-1",
+     "title": "The case",
+     "stand": [
+      0.54541,
+      0.66094
+     ],
+     "text": "A glass case of finished work in red and plum leather, gilt on the spines. The best one is a book of sermons. Nobody has opened it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bookbinder-2",
+     "title": "The sewing frame",
+     "stand": [
+      0.58008,
+      0.58203
+     ],
+     "text": "Sections of paper hanging on cords, stitched one at a time. It is slow, and the binder is proud that it is slow.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bookbinder-3",
+     "title": "The glue pot",
+     "stand": [
+      0.62695,
+      0.63359
+     ],
+     "text": "A pot on a little stove, keeping warm. It smells of hoof and patience.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bookbinder-talk",
+     "title": "Speak with the bookbinder",
+     "stand": [
+      0.51221,
+      0.46953
+     ],
+     "text": "Come in, come in. Shut the door, the glue sets if there is a draught. Are you here about a book, or are you here about a book that somebody would rather was not bound?",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-upper-room-stationer",
+    "name": "The bookbinder",
+    "position": [
+     0.55835,
+     0.56055
+    ],
+    "image": "res://assets/cast/street/upper-room-stationer.webp",
+    "visibleHeight": 340,
+    "footX": 146,
+    "footY": 428,
     "relativeHeight": 1,
     "nativeFacing": "right",
     "region": [
