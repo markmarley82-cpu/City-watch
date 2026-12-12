@@ -4,6 +4,7 @@ extends Node2D
 ## (the paintings are 1536 x 1024); rooms.json stores most points as fractions.
 
 signal exited
+signal go_room(id: String)   # through an inside door to another room, such as the engraver's back room
 
 var W := 1536.0
 var H := 1024.0
@@ -441,12 +442,17 @@ func _case_refresh() -> void:
 	var game = get_tree().root.get_node_or_null("Game")
 	var UI = load("res://scripts/ui.gd")
 	if game != null and game.active_case() != null:
-		for lead in game.open_leads(game.active_case(), game.active()):
+		for open_lead in game.open_leads(game.active_case(), game.active()):
+			var lead: Dictionary = open_lead
 			if lead.has("file"):
 				continue
 			var place = game.cases_data["places"].get(lead["place"])
 			if place == null or not place.has("door") or str(place["door"]) != str(data.get("door", "")):
 				continue
+			# A place in a room further in (the engraver's back room): from the front room the keeper shows you through.
+			if place.has("room") and str(place["room"]) != str(data.get("id", "")):
+				lead = {"go": str(place["room"]), "place": lead["place"], "label": str(place.get("through", "Go through")),
+					"scene": {"id": "go-" + str(place["room"]), "spot": "talk", "label": str(place.get("through", "Go through"))}}
 			# "spot" says where in the room: "talk" is the keeper, a number is that thing to look at.
 			var want = lead["scene"].get("spot", place.get("spot", "talk"))
 			var found = null
@@ -562,6 +568,9 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 
 
 func _case_scene(lead: Dictionary) -> void:
+	if lead.has("go"):
+		go_room.emit(str(lead["go"]))
+		return
 	var game = get_tree().root.get_node_or_null("Game")
 	var Wares = load("res://scripts/wares.gd")
 	var need := str(lead["scene"].get("needs", ""))

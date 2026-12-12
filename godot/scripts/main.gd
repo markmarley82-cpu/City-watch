@@ -737,6 +737,19 @@ func _open_room(data: Dictionary) -> void:
 	add_child(room)
 	room.build(data)
 	room.exited.connect(_on_room_exited)
+	room.go_room.connect(_on_go_room)
+
+
+func _on_go_room(id: String) -> void:
+	## Through a door inside a building: the same street door, a different room behind it.
+	var next: Variant = _story_room(id)
+	if next == null or room == null:
+		return
+	next["door"] = room.data.get("door", "")
+	Audio.play("door-open")
+	room.queue_free()
+	room = null
+	_open_room(next)
 
 
 func _on_room_exited() -> void:

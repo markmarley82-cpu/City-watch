@@ -783,6 +783,115 @@
    "prop": 16
   }
  },
+ "CW-ST-01": {
+  "_case": {
+   "finale": {
+    "needs": [
+     "seen"
+    ],
+    "place": "market",
+    "who": "lad-red-cap",
+    "length": 20,
+    "name": "The lad in the red cap",
+    "gives": [
+     "licence"
+    ],
+    "gives_caught": [
+     "collared"
+    ],
+    "see": "A lad in a red cap comes out of the crowd with somebody’s purse in his hand. He sees the uniform, and he is off.",
+    "caught": "He waves a folded paper under your nose. “I’m licensed! Thieves’ Guild! It says so!” It does say so: Member H. Spratt, Licence No. 2214. You keep it. He keeps quiet.",
+    "lost": "Gone, under a cart and through the crowd. But he dropped the paper he was waving: a Thieves’ Guild licence, Member H. Spratt, No. 2214. You pick it up.",
+    "height": 50,
+    "fight": {
+     "kind": "thief",
+     "name": "The lad in the red cap",
+     "sheet": "cutpurse",
+     "intro": "The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.",
+     "won": [
+      "Collared!",
+      "He sits down hard on the cobbles. The purse is still in his fist; he lets you have it."
+     ],
+     "lost": [
+      "Slipped away",
+      "He ducks under your arm and is gone into the crowd."
+     ]
+    }
+   }
+  }
+ },
+ "CW-ST-02": {
+  "_case": {}
+ },
+ "CW-ST-03": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "toll",
+     "collectors",
+     "sharp"
+    ],
+    "place": "short-street",
+    "who": "docker",
+    "far": 6,
+    "name": "The toll collector",
+    "gives": [
+     "tickets"
+    ],
+    "gives_caught": [
+     "collared2"
+    ],
+    "stamp": "NICKED",
+    "height": 50,
+    "task": "Shut the toll on Short Street: tell the collectors it is over.",
+    "see": "You walk up to the trestle. The bigger collector puts down the money bag, looks at your stripes, looks at his mate, and rolls up his sleeves.",
+    "caught": "He sits on his own trestle, which gives. “Gentleman paid us,” he says, to the cobbles. “Long coat. Very polite. Never said his name.” His mate is long gone. The satchel of tickets is not.",
+    "lost": "They are off down Short Street, which takes a while. They leave the satchel: a book of tickets, every seal sharp and new.",
+    "fight": {
+     "kind": "thief",
+     "name": "The toll collector",
+     "sheet": "shades-bruiser",
+     "intro": "The bigger collector rolls up his sleeves. His mate holds the money bag and looks for the nearest corner.",
+     "won": [
+      "Toll closed",
+      "He sits down on his own trestle, which gives. The carts go through for nothing."
+     ],
+     "lost": [
+      "They ran for it",
+      "They are off down Short Street, which takes a while, but they are gone."
+     ]
+    }
+   }
+  }
+ },
+ "CW-ST-04": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "watched"
+    ],
+    "place": "shades-street",
+    "who": "matthew-ledgsay-lantern",
+    "far": 6,
+    "name": "The man in the long coat",
+    "gives": [
+     "book"
+    ],
+    "gives_caught": [
+     "collared3"
+    ],
+    "stamp": "NICKED",
+    "height": 50,
+    "show": "res://assets/evidence/takings-book.webp",
+    "task": "The long coat is turning for home: step out and stop him.",
+    "see": "He writes the last pennies in his little book by the lantern, and turns for home. You step out. Spindle steps out too, slightly too early, and falls over a bucket.",
+    "caught": "He looks at your stripes, and at Spindle getting up, and at the little book in his own hand. He holds it out without being asked, and gives his name at last: Matthew Ledgsay. “James said you were the careful sort,” he says. “He was right. He usually is.”",
+    "lost": "He is gone into the dark, lantern and all. But he dropped the little book when Spindle fell over the bucket, and the bucket is still there, and so is the book."
+   }
+  }
+ },
  "CW-IN-03": {
   "_case": {
    "finale": {
@@ -933,139 +1042,6 @@
       "He ducks under your arm and is gone down an alley, canvas and all."
      ]
     }
-   }
-  }
- },
- "CW-ST-01": {
-  "_case": {
-   "finale": {
-    "needs": [
-     "seen"
-    ],
-    "place": "market",
-    "who": "lad-red-cap",
-    "length": 20,
-    "name": "The lad in the red cap",
-    "gives": [
-     "licence"
-    ],
-    "gives_caught": [
-     "collared"
-    ],
-    "see": "A lad in a red cap comes out of the crowd with somebody’s purse in his hand. He sees the uniform, and he is off.",
-    "caught": "He waves a folded paper under your nose. “I’m licensed! Thieves’ Guild! It says so!” It does say so: Member H. Spratt, Licence No. 2214. You keep it. He keeps quiet.",
-    "lost": "Gone, under a cart and through the crowd. But he dropped the paper he was waving: a Thieves’ Guild licence, Member H. Spratt, No. 2214. You pick it up.",
-    "height": 50,
-    "fight": {
-     "kind": "thief",
-     "name": "The lad in the red cap",
-     "sheet": "cutpurse",
-     "intro": "The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.",
-     "won": [
-      "Collared!",
-      "He sits down hard on the cobbles. The purse is still in his fist; he lets you have it."
-     ],
-     "lost": [
-      "Slipped away",
-      "He ducks under your arm and is gone into the crowd."
-     ]
-    }
-   }
-  }
- },
- "CW-ST-02": {
-  "_case": {
-   "finale": {
-    "kind": "meet",
-    "needs": [
-     "tuesday",
-     "backroom"
-    ],
-    "place": "in-engraver",
-    "who": "mark-ledgsay",
-    "far": 6,
-    "name": "The young printer",
-    "gives": [
-     "plates"
-    ],
-    "gives_caught": [
-     "forger"
-    ],
-    "stamp": "NICKED",
-    "height": 50,
-    "task": "The young printer has come out of the back room: arrest him.",
-    "see": "The back door of the engraver’s opens and a young man in shirtsleeves comes out, wiping ink off his hands. He sees the badge, and stops, and puts the sheet he is holding down very carefully on the step.",
-    "caught": "He raises his hands. “I only print what I’m asked to print.” He gives his name as Mark, and nothing else. “I’m not saying who. You can ask all night.” Then, quieter: “It won’t stop with me, you know. It was never about me.” Behind him, the press, a half-printed sheet of permits, and the plates.",
-    "lost": "He is gone over the yard wall, quicker than he looks. But the press is still warm, and the plates are still on it."
-   }
-  }
- },
- "CW-ST-03": {
-  "_case": {
-   "finale": {
-    "kind": "meet",
-    "needs": [
-     "toll",
-     "collectors",
-     "sharp"
-    ],
-    "place": "short-street",
-    "who": "docker",
-    "far": 6,
-    "name": "The toll collector",
-    "gives": [
-     "tickets"
-    ],
-    "gives_caught": [
-     "collared2"
-    ],
-    "stamp": "NICKED",
-    "height": 50,
-    "task": "Shut the toll on Short Street: tell the collectors it is over.",
-    "see": "You walk up to the trestle. The bigger collector puts down the money bag, looks at your stripes, looks at his mate, and rolls up his sleeves.",
-    "caught": "He sits on his own trestle, which gives. “Gentleman paid us,” he says, to the cobbles. “Long coat. Very polite. Never said his name.” His mate is long gone. The satchel of tickets is not.",
-    "lost": "They are off down Short Street, which takes a while. They leave the satchel: a book of tickets, every seal sharp and new.",
-    "fight": {
-     "kind": "thief",
-     "name": "The toll collector",
-     "sheet": "shades-bruiser",
-     "intro": "The bigger collector rolls up his sleeves. His mate holds the money bag and looks for the nearest corner.",
-     "won": [
-      "Toll closed",
-      "He sits down on his own trestle, which gives. The carts go through for nothing."
-     ],
-     "lost": [
-      "They ran for it",
-      "They are off down Short Street, which takes a while, but they are gone."
-     ]
-    }
-   }
-  }
- },
- "CW-ST-04": {
-  "_case": {
-   "finale": {
-    "kind": "meet",
-    "needs": [
-     "watched"
-    ],
-    "place": "shades-street",
-    "who": "matthew-ledgsay-lantern",
-    "far": 6,
-    "name": "The man in the long coat",
-    "gives": [
-     "book"
-    ],
-    "gives_caught": [
-     "collared3"
-    ],
-    "stamp": "NICKED",
-    "height": 50,
-    "show": "res://assets/evidence/takings-book.webp",
-    "task": "The long coat is turning for home: step out and stop him.",
-    "see": "He writes the last pennies in his little book by the lantern, and turns for home. You step out. Spindle steps out too, slightly too early, and falls over a bucket.",
-    "caught": "He looks at your stripes, and at Spindle getting up, and at the little book in his own hand. He holds it out without being asked, and gives his name at last: Matthew Ledgsay. “James said you were the careful sort,” he says. “He was right. He usually is.”",
-    "lost": "He is gone into the dark, lantern and all. But he dropped the little book when Spindle fell over the bucket, and the bucket is still there, and so is the book."
    }
   }
  }
