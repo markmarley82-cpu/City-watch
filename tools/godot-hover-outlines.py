@@ -1,42 +1,102 @@
 #!/usr/bin/env python3
-"""Hover outlines for things you can look at in rooms (ChatGPT, #454/#455; Mark, 13 Dec: "only when hovered
-over should light up").
+"""Import native-size room hover-outlines and room-picture hit polygons.
 
-Each outline in art-review/hover-outlines-v1/ is named for the room spot it belongs to (lm-shop-cobbler-2.png)
-and painted at the room picture's own size. It is copied into the game, and the shape it draws round is worked
-out from it (the hull of the stroke, a little inside it) so pointing anywhere on the object counts, not just
-the floor in front of it. Shapes go to godot/data/hover-shapes.json in the room picture's pixels. Safe to run
-again."""
-import glob, json, os
+Unique hotspot IDs keep their existing filename/key, e.g. lm-shop-cobbler-2.
+A duplicate hotspot ID is ambiguous and must be named room-id--hotspot-id,
+e.g. guild-thieves--counter.png; the WebP and JSON key use the same stem.
+A disconnected stroke yields one polygon per component, never one shared hull.
+"""
+import json
+from collections import defaultdict
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
-from scipy.spatial import ConvexHull
 from scipy import ndimage
+from scipy.spatial import ConvexHull, QhullError
 
-SRC, OUT, DATA = 'art-review/hover-outlines-v1/', 'godot/assets/rooms/outlines/', 'godot/data/hover-shapes.json'
-rooms = {r['id']: r for r in json.load(open('godot/data/rooms.json'))['rooms']}
-spots = {h['id']: r for r in rooms.values() for h in r.get('hotspots', [])}
-os.makedirs(OUT, exist_ok=True)
-shapes = {}
-for f in sorted(glob.glob(SRC + '*.png')):
-    sid = os.path.basename(f)[:-4]
-    room = spots.get(sid)
-    assert room is not None, ('no room spot called', sid)
-    im = Image.open(f).convert('RGBA')
-    day = Image.open(room['image'].replace('res://', 'godot/'))
-    assert im.size == day.size, (sid, im.size, day.size)
-    a = np.asarray(im)[..., 3]
-    # In the game the line has to read as lit at a glance (Mark: "light up"): ChatGPT's own line, kept where it
-    # is, at full strength in lantern gold, with a soft glow either side of it.
-    line = ndimage.binary_dilation(a > 40, iterations=1)
+SRC = Path('art-review/hover-outlines-v1')
+OUT = Path('godot/assets/rooms/outlines')
+ROOMS = Path('godot/data/rooms.json')
+DATA = Path('godot/data/hover-shapes.json')
+
+
+def sources(rooms):
+    by_spot = defaultdict(list)
+    for room in rooms.values():
+        for hotspot in room.get('hotspots', []):
+            by_spot[hotspot['id']].append(room['id'])
+    resolved = {}
+    for src in sorted(SRC.glob('*.png')):
+        sid = src.stem
+        if '--' in sid:
+            rid, sid = sid.split('--', 1)
+            if rid not in by_spot.get(sid, []):
+                raise ValueError(f'{src}: no hotspot {sid!r} in room {rid!r}')
+        else:
+            matches = by_spot.get(sid, [])
+            if not matches:
+                raise ValueError(f'{src}: no hotspot {sid!r}')
+            if len(matches) != 1:
+                expected = ', '.join(f'{rid}--{sid}.png' for rid in matches)
+                raise ValueError(f'{src}: ambiguous hotspot; use one of {expected}')
+            rid = matches[0]
+        key = f'{rid}--{sid}' if len(by_spot[sid]) > 1 else sid
+        if key in resolved:
+            raise ValueError(f'{src}: more than one source outline for {key!r}')
+        resolved[key] = (src, rooms[rid])
+    return resolved
+
+
+def polygons(stroke):
+    # Eight-connected components keep diagonally painted strokes connected. Do
+    # not dilate/close between components: close but separate objects must not
+    # light up when the player points at the space between them.
+    labels, _ = ndimage.label(stroke, structure=np.ones((3, 3), dtype=bool))
+    result = []
+    for component, bounds in enumerate(ndimage.find_objects(labels), start=1):
+        ys, xs = np.nonzero(labels[bounds] == component)
+        if len(xs) < 3:
+            continue
+        pts = np.stack([xs + bounds[1].start, ys + bounds[0].start], axis=1)
+        try:
+            hull = ConvexHull(pts)
+        except QhullError:
+            # A single mathematical line cannot act as a clickable area.
+            continue
+        result.append(pts[hull.vertices].tolist())
+    return result
+
+
+def bake(stroke, path):
+    # Keep the artist's own contour in place. The visible effect is generated
+    # separately from the geometry used for hit testing.
+    line = ndimage.binary_dilation(stroke, iterations=1)
     glow = ndimage.gaussian_filter(line.astype(np.float32), 5) * 2.2
-    alpha = np.clip(np.maximum(line * 1.0, np.minimum(glow, 1.0) * 0.55), 0, 1)
+    alpha = np.maximum(line, np.minimum(glow, 1.0) * 0.55)
     rgb = np.where(line[..., None], np.array([255, 236, 170]), np.array([255, 196, 90]))
     lit = np.dstack([rgb, (alpha * 255)]).astype(np.uint8)
-    Image.fromarray(lit, 'RGBA').save(OUT + sid + '.webp', 'WEBP', lossless=True, method=6)
-    ys, xs = np.nonzero(a > 40)
-    pts = np.stack([xs, ys], 1)[:: max(1, len(xs) // 4000)]
-    hull = ConvexHull(pts)
-    shapes[sid] = [[int(pts[i][0]), int(pts[i][1])] for i in hull.vertices]
-json.dump(shapes, open(DATA, 'w'), indent=0)
-print(len(shapes), 'hover outlines')
+    Image.fromarray(lit, 'RGBA').save(path, 'WEBP', lossless=True, method=6)
+
+
+def main():
+    rooms = {room['id']: room for room in json.loads(ROOMS.read_text())['rooms']}
+    resolved = sources(rooms)
+    OUT.mkdir(parents=True, exist_ok=True)
+    shapes = {}
+    for key, (src, room) in resolved.items():
+        with Image.open(src) as im, Image.open(room['image'].replace('res://', 'godot/', 1)) as day:
+            if im.size != day.size:
+                raise ValueError(f'{src}: outline size {im.size} does not match room {day.size}')
+            stroke = np.asarray(im.convert('RGBA'))[..., 3] > 40
+        shape = polygons(stroke)
+        if not shape:
+            raise ValueError(f'{src}: no usable outline polygons')
+        bake(stroke, OUT / f'{key}.webp')
+        shapes[key] = shape
+    DATA.write_text(json.dumps(shapes, indent=0) + '\n')
+    print(len(shapes), 'hover outlines')
+
+
+if __name__ == '__main__':
+    main()

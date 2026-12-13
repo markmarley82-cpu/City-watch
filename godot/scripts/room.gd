@@ -494,8 +494,7 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
-	var shape := _hover_shape(str(spot.get("id", "")))
-	if not shape.is_empty() and Geometry2D.is_point_in_polygon(at, shape) and not _on_keeper(at):
+	if not _on_keeper(at) and not _hover_piece(at, str(spot.get("id", ""))).is_empty():
 		return 0.0      # on the painted thing itself (#454/#455 outlines)
 	var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
 	# The thing itself, not just the floor in front of it (Mark's play test, 13 Dec: "I'm not seeing any
@@ -517,26 +516,82 @@ func _keeper_gap(at: Vector2) -> float:
 
 # ---- hover outlines (ChatGPT #454/#455; Mark, 13 Dec: "only when hovered over should light up") ----
 static var _shapes: Dictionary = {}
-var _outlines := {}          # spot id -> Sprite2D, made on first hover
+var _shape_polygons := {}   # resolved key -> parsed polygons, local to this room
+var _outlines := {}         # resolved key -> Sprite2D, made on first hover
+var _outline_tweens := {}   # Sprite2D -> active fade
 var _lit_outline: Sprite2D = null
 
 
-func _hover_shape(id: String) -> PackedVector2Array:
-	if _shapes.is_empty() and FileAccess.file_exists("res://data/hover-shapes.json"):
-		_shapes = JSON.parse_string(FileAccess.get_file_as_string("res://data/hover-shapes.json"))
-		_shapes["_loaded"] = []
-	var out := PackedVector2Array()
-	for q in _shapes.get(id, []):
-		out.append(Vector2(float(q[0]), float(q[1])))
-	return out
+func _hover_key(id: String) -> String:
+	if _shapes.is_empty():
+		if FileAccess.file_exists("res://data/hover-shapes.json"):
+			var manifest = JSON.parse_string(FileAccess.get_file_as_string("res://data/hover-shapes.json"))
+			if manifest is Dictionary:
+				_shapes = manifest
+		_shapes["_loaded"] = true
+	var scoped := "%s--%s" % [str(data.get("id", "")), id]
+	return scoped if _shapes.has(scoped) else id
+
+
+func _hover_polygons(id: String) -> Array[PackedVector2Array]:
+	var key := _hover_key(id)
+	if _shape_polygons.has(key):
+		return _shape_polygons[key]
+	var result: Array[PackedVector2Array] = []
+	var raw = _shapes.get(key, [])
+	if raw is Array and not raw.is_empty() and raw[0] is Array and not raw[0].is_empty():
+		# Older manifests store one polygon directly; newer art may span disconnected pieces.
+		var polys: Array = raw if raw[0][0] is Array else [raw]
+		for poly in polys:
+			var points := PackedVector2Array()
+			for q in poly:
+				points.append(Vector2(float(q[0]), float(q[1])))
+			if points.size() >= 3:
+				result.append(points)
+	_shape_polygons[key] = result
+	return result
+
+
+func _hover_piece(at: Vector2, id: String) -> PackedVector2Array:
+	for poly in _hover_polygons(id):
+		if Geometry2D.is_point_in_polygon(at, poly):
+			return poly
+	return PackedVector2Array()
+
+
+func _hover_case_marker(at: Vector2) -> bool:
+	if case_spots.is_empty():
+		return false
+	for spot in hotspots:
+		if _case_at(spot) == null:
+			continue
+		var stand := _px(spot["stand"])
+		var marker := stand + Vector2(0, -human_height * 0.2)
+		if spot.get("kind") == "talk" and data.get("npc") != null:
+			marker = _keeper_top() + Vector2(0, -human_height * 0.1)
+		if minf(at.distance_to(marker), at.distance_to(stand) + 12.0) < 50.0:
+			return true
+	return false
+
+
+func _outline_fade(sprite: Sprite2D, alpha: float) -> void:
+	var old: Tween = _outline_tweens.get(sprite)
+	if old != null:
+		old.kill()
+	var tween := sprite.create_tween()
+	_outline_tweens[sprite] = tween
+	tween.tween_property(sprite, "modulate:a", alpha, 0.12)
+	tween.tween_callback(func():
+		_outline_tweens.erase(sprite)
+		if sprite != _lit_outline: sprite.hide())
 
 
 func _show_outline(spot) -> void:
 	var want: Sprite2D = null
 	if spot != null:
-		var id := str(spot.get("id", ""))
-		if not _outlines.has(id):
-			var path := "res://assets/rooms/outlines/%s.webp" % id
+		var key := _hover_key(str(spot.get("id", "")))
+		if not _outlines.has(key):
+			var path := "res://assets/rooms/outlines/%s.webp" % key
 			var sprite: Sprite2D = null
 			if ResourceLoader.exists(path):
 				sprite = Sprite2D.new()
@@ -546,20 +601,17 @@ func _show_outline(spot) -> void:
 				sprite.modulate.a = 0.0
 				sprite.visible = false
 				add_child(sprite)
-			_outlines[id] = sprite
-		want = _outlines[id]
+			_outlines[key] = sprite
+		want = _outlines[key]
 	if want == _lit_outline:
 		return
-	if _lit_outline != null and is_instance_valid(_lit_outline):
-		var off := _lit_outline
-		var t := off.create_tween()
-		t.tween_property(off, "modulate:a", 0.0, 0.12)
-		t.tween_callback(func():
-			if off != _lit_outline: off.visible = false)
+	var off := _lit_outline
 	_lit_outline = want
+	if is_instance_valid(off):
+		_outline_fade(off, 0.0)
 	if want != null:
-		want.visible = true
-		want.create_tween().tween_property(want, "modulate:a", 1.0, 0.12)
+		want.show()
+		_outline_fade(want, 1.0)
 
 
 func _clear_hover() -> void:
@@ -605,7 +657,10 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 			target = spot
 			nearest = gap
 	var keeper_first: bool = target != null and _on_keeper(at) and _keeper_gap(at) < nearest
-	_show_outline(null if keeper_first or target == null or target.get("kind") == "talk" else target)
+	var piece := PackedVector2Array()
+	if target != null and _flavour_only(target) and not _on_keeper(at) and not _hover_case_marker(at):
+		piece = _hover_piece(at, str(target.get("id", "")))
+	_show_outline(null if piece.is_empty() else target)
 	# The keeper only hides the tip when he is nearer the pointer than the thing (Mark, 13 Dec: "Do tool tips work
 	# now? I've not seen any": in most shops the shelves stand right behind him and the tip never showed).
 	if target == null or not _flavour_only(target) or keeper_first:
@@ -643,11 +698,10 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	_hover_more_label.text = _e().strip_edges() + " for more"
 	_hover_tip.size.y = more_at + (23.0 if more else 4.0)
 	var tip_at := screen + Vector2(18, 22)
-	var shape := _hover_shape(str(_hover_target.get("id", "")))
-	if not shape.is_empty():
+	if not piece.is_empty():
 		# Beside the lit thing, not on top of it, so the outline can be seen (13 Dec).
-		var box := Rect2(shape[0], Vector2.ZERO)
-		for q in shape:
+		var box := Rect2(piece[0], Vector2.ZERO)
+		for q in piece:
 			box = box.expand(q)
 		var xf := get_viewport().get_canvas_transform()
 		var right: Vector2 = xf * Vector2(box.end.x, box.position.y)
