@@ -494,6 +494,9 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
+	var shape := _hover_shape(str(spot.get("id", "")))
+	if not shape.is_empty() and Geometry2D.is_point_in_polygon(at, shape) and not _on_keeper(at):
+		return 0.0      # on the painted thing itself (#454/#455 outlines)
 	var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
 	# The thing itself, not just the floor in front of it (Mark's play test, 13 Dec: "I'm not seeing any
 	# tooltips"). Things stand behind and above where you stand to look at them.
@@ -510,6 +513,53 @@ func _keeper_gap(at: Vector2) -> float:
 		if spot.get("kind") == "talk":
 			return _hotspot_gap(at, spot)
 	return 0.0
+
+
+# ---- hover outlines (ChatGPT #454/#455; Mark, 13 Dec: "only when hovered over should light up") ----
+static var _shapes: Dictionary = {}
+var _outlines := {}          # spot id -> Sprite2D, made on first hover
+var _lit_outline: Sprite2D = null
+
+
+func _hover_shape(id: String) -> PackedVector2Array:
+	if _shapes.is_empty() and FileAccess.file_exists("res://data/hover-shapes.json"):
+		_shapes = JSON.parse_string(FileAccess.get_file_as_string("res://data/hover-shapes.json"))
+		_shapes["_loaded"] = []
+	var out := PackedVector2Array()
+	for q in _shapes.get(id, []):
+		out.append(Vector2(float(q[0]), float(q[1])))
+	return out
+
+
+func _show_outline(spot) -> void:
+	var want: Sprite2D = null
+	if spot != null:
+		var id := str(spot.get("id", ""))
+		if not _outlines.has(id):
+			var path := "res://assets/rooms/outlines/%s.webp" % id
+			var sprite: Sprite2D = null
+			if ResourceLoader.exists(path):
+				sprite = Sprite2D.new()
+				sprite.texture = load(path)
+				sprite.centered = false
+				sprite.z_index = 20             # over the front walls, under the HUD
+				sprite.modulate.a = 0.0
+				sprite.visible = false
+				add_child(sprite)
+			_outlines[id] = sprite
+		want = _outlines[id]
+	if want == _lit_outline:
+		return
+	if _lit_outline != null and is_instance_valid(_lit_outline):
+		var off := _lit_outline
+		var t := off.create_tween()
+		t.tween_property(off, "modulate:a", 0.0, 0.12)
+		t.tween_callback(func():
+			if off != _lit_outline: off.visible = false)
+	_lit_outline = want
+	if want != null:
+		want.visible = true
+		want.create_tween().tween_property(want, "modulate:a", 1.0, 0.12)
 
 
 func _clear_hover() -> void:
@@ -544,6 +594,7 @@ func _hover_more_available() -> bool:
 
 func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	if talking or is_instance_valid(compare) or get_viewport().gui_get_hovered_control() != null:
+		_show_outline(null)
 		_clear_hover()
 		return
 	var target = null
@@ -553,9 +604,11 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 		if gap < nearest:
 			target = spot
 			nearest = gap
+	var keeper_first: bool = target != null and _on_keeper(at) and _keeper_gap(at) < nearest
+	_show_outline(null if keeper_first or target == null or target.get("kind") == "talk" else target)
 	# The keeper only hides the tip when he is nearer the pointer than the thing (Mark, 13 Dec: "Do tool tips work
 	# now? I've not seen any": in most shops the shelves stand right behind him and the tip never showed).
-	if target == null or not _flavour_only(target) or (_on_keeper(at) and _keeper_gap(at) < nearest):
+	if target == null or not _flavour_only(target) or keeper_first:
 		_clear_hover()
 		return
 	if target != _hover_target:
@@ -589,7 +642,20 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	_hover_more_label.position = Vector2(8, more_at)
 	_hover_more_label.text = _e().strip_edges() + " for more"
 	_hover_tip.size.y = more_at + (23.0 if more else 4.0)
-	_hover_tip.position = (screen + Vector2(18, 22)).clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
+	var tip_at := screen + Vector2(18, 22)
+	var shape := _hover_shape(str(_hover_target.get("id", "")))
+	if not shape.is_empty():
+		# Beside the lit thing, not on top of it, so the outline can be seen (13 Dec).
+		var box := Rect2(shape[0], Vector2.ZERO)
+		for q in shape:
+			box = box.expand(q)
+		var xf := get_viewport().get_canvas_transform()
+		var right: Vector2 = xf * Vector2(box.end.x, box.position.y)
+		var left: Vector2 = xf * box.position
+		tip_at = right + Vector2(14, 0)
+		if tip_at.x + _hover_tip.size.x > view.x - 8:
+			tip_at = Vector2(left.x - 14 - _hover_tip.size.x, left.y)
+	_hover_tip.position = tip_at.clamp(Vector2(8, 8), (view - _hover_tip.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
 func _case_scene(lead: Dictionary) -> void:
