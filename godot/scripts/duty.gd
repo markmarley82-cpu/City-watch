@@ -420,14 +420,28 @@ func show_board() -> void:
 		return
 	var list: Array = Game.available_cases()
 	var later := 0      # cases held for a higher rank (docs/STORY-PLAN.md)
+	var story_wait := ""     # the next story beat, held for patrol work (bug sweep, 13 Dec: it said "a rank")
 	for c in Game.all_cases():
 		if not Game.is_completed(c) and not list.has(c):
-			later += 1
+			var gap: Dictionary = c.get("patrolSince", {})
+			var after_done := true
+			for b in c.get("after", []):
+				if not Game.state["completed"].has(str(b)): after_done = false
+			if not gap.is_empty() and after_done and int(c.get("rank", 0)) <= Game.rank_level():
+				var left: int = int(gap.get("count", 0)) - Game.patrol_since(str(gap.get("case", "")))
+				story_wait = "Mister Vimes's next job will keep. Walk your beat first: %d more %s." % [left, "case" if left == 1 else "cases"]
+			elif int(c.get("rank", 0)) > Game.rank_level():
+				later += 1
+	if list.is_empty() and story_wait != "":
+		_say(story_wait)
+		return
 	if list.is_empty():
 		_say("Nothing on the board for your rank just now. Walk your beat; the city will think of something." if later > 0 else "Every case is filed. The city is, briefly, in order.")
 		return
 	for c in list:
 		_button(c["title"] + "   —   " + c["where"], show_briefing.bind(c))
+	if story_wait != "":
+		_info(story_wait)
 	if later > 0:
 		_info("%d more %s for when you've gone up a rank." % [later, "case waits" if later == 1 else "cases wait"])
 

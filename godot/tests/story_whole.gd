@@ -109,6 +109,15 @@ func _initialize() -> void:
 	print("-- Corporal")
 	_play("CW-ST-03")
 	_check(not game.available_cases().has(game.case_by_id("CW-ST-04")), "the Last Night waits for some patrol work after the Detour Toll")
+	var board = load("res://scripts/duty.gd").new()
+	root.add_child(board)
+	for i in 3: await process_frame
+	board.show_board()
+	for i in 3: await process_frame
+	var said := ""
+	for n in board.find_children("*", "Label", true, false): said += (n as Label).text + " "
+	_check(said.contains("Walk your beat first") and not said.contains("gone up a rank"), "the board says why: walk your beat first")
+	board.queue_free()
 	var before: int = game.state["completed"].size()
 	for i in 6:
 		if game.available_cases().has(game.case_by_id("CW-ST-04")): break
