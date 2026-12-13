@@ -4647,23 +4647,29 @@ func _restore_lookout() -> void:
 		cell = Vector2i(int(saved[0]), int(saved[1]))
 	cell = _near_walkable(cell)
 	# Never stood where a house hides him (play test, 13 Dec: behind the tea rooms, he looked gone).
-	if _spot_covered(to_world(cell)):
-		var best := cell
-		var best_d := 1e9
-		for dy in range(-5, 6):
-			for dx in range(-5, 6):
-				var c2: Vector2i = cell + Vector2i(dx, dy)
-				if walkable.has(c2) and not _spot_covered(to_world(c2)) and not _spot_covered(to_world(c2 + Vector2i(-1, -1))):
-					var d2: float = Vector2(dx, dy).length()
-					if d2 < best_d:
-						best_d = d2
-						best = c2
-		cell = best
+	cell = _in_view_near(cell)
 	_make_lookout(to_world(cell))
 	runner_route = []
 	bridge.chasing = false
 	bridge.lookout_at = cell
 	(runner.get_child(0) as AnimatedSprite2D).play("idle")
+
+
+func _in_view_near(cell: Vector2i, reach := 5) -> Vector2i:
+	## The nearest walkable square where a person can be seen: no house drawn over them.
+	if walkable.has(cell) and not _spot_covered(to_world(cell)) and not _spot_covered(to_world(cell + Vector2i(-1, -1))):
+		return cell
+	var best := cell
+	var best_d := 1e9
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			var c2: Vector2i = cell + Vector2i(dx, dy)
+			if walkable.has(c2) and not _spot_covered(to_world(c2)) and not _spot_covered(to_world(c2 + Vector2i(-1, -1))):
+				var d2: float = Vector2(dx, dy).length()
+				if d2 < best_d:
+					best_d = d2
+					best = c2
+	return best
 
 
 func _start_chase() -> void:
@@ -4824,7 +4830,8 @@ func _case_people(delta: float) -> void:
 		if want.has(id) and not case_figs.has(id):
 			var f: Array = CASE_FIGS[id]
 			var fig := _figure(f[0], Vector2i(128, 160), Vector2(64, 152), f[3], 57.0)
-			fig.position = to_world(_near_walkable(bridge.STOPS[f[1]] + f[2]))
+			# In plain view, not behind a house (play test, 13 Dec: the dispatch clerk was an empty ring).
+			fig.position = to_world(_in_view_near(_near_walkable(bridge.STOPS[f[1]] + f[2]), 3))
 			(fig.get_child(0) as AnimatedSprite2D).flip_h = true
 			case_figs[id] = fig
 		elif not want.has(id) and case_figs.has(id):
@@ -6385,6 +6392,8 @@ func _incident_begin_play(type: String) -> void:
 			if way.is_empty() or (not tryway.is_empty() and to_world(tryway[tryway.size() - 1]).distance_to(player.position) > to_world(way[way.size() - 1]).distance_to(player.position)):
 				way = tryway
 		var end_at: Vector2 = to_world(way[way.size() - 1]) if not way.is_empty() else spot
+		# Where somebody is waiting, they're in plain view (play test, 13 Dec: his mum was an empty ring).
+		end_at = to_world(_in_view_near(to_cell(end_at), 4))
 		if type == "lost":
 			# His mam is a few streets off, looking the wrong way. Take him to her.
 			lost_mum = _figure("res://assets/people/worried-mother.webp", Vector2i(128, 160), Vector2(64, 152), 98.0, 56.0)

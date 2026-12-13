@@ -495,7 +495,7 @@ def dots(mask):
 # portrait is painted into rooms-v12/shop-stationer.webp). Only "a family portrait" until the story names him.
 EXTRA_SPOTS = {'shop-stationer': [((1215, 560), 'A family portrait',
     'A stern man in a good brown coat, painted with more care than skill. Somebody dusts the frame every day.',
-    {'after': 'CW-ST-04', 'title_after': 'Mark Ledgsay Senior'})]}
+    {'after': 'CW-ST-04', 'after_finding': 'proved', 'title_after': 'Mark Ledgsay Senior', 'look': [round(1270 / 2048, 5), round(399 / 1280, 5)]})]}
 KEEPER_AT = {'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
              'shop-food': (760.89, 753.33), 'times': (1875.56, 824), 'treacle-mine-watch-house': (1672, 936), 'trolls-head': (1116.44, 632)}
 # Keepers who are not human height (a dwarf is about three quarters).

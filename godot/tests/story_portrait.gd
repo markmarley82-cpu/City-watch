@@ -26,6 +26,9 @@ func _initialize() -> void:
 	for i in 5: await process_frame
 	var before: Array = await _titles(main)
 	_check(before.has("A family portrait") and not before.has("Mark Ledgsay Senior"), "before the end: a family portrait")
+	game.state["completed"]["CW-ST-04"] = {"title": "x", "finding": "stopped-early"}
+	var stopped: Array = await _titles(main)
+	_check(stopped.has("A family portrait") and not stopped.has("Mark Ledgsay Senior"), "stopped early: the story never named him, so neither does the label (#411)")
 	game.state["completed"]["CW-ST-04"] = {"title": "x", "finding": "proved"}
 	var after: Array = await _titles(main)
 	_check(after.has("Mark Ledgsay Senior"), "after the story names him: Mark Ledgsay Senior")
