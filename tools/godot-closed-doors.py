@@ -2,7 +2,7 @@
 """Closed doors over black doorways (Mark's play test; ChatGPT's orders #473-#479).
 
 For every room in godot/data/rooms.json, a door painted for it as godot/assets/rooms/fx/<room id>-door-closed.webp
-(and -night.webp to match a night painting) is recorded as room['door']: the pictures and the leaf's outline in
+(and -night.webp to match a night painting) is recorded as room['closed_door']: the pictures and the leaf's outline in
 the painting's own pixels. room.gd draws it over the painting, under the people, and clicking the leaf takes you
 out. Runs at the end of tools/godot-street-daynight.py, so it survives the other tools rewriting rooms.json."""
 import json, os
@@ -17,7 +17,7 @@ n = 0
 for r in data['rooms']:
     day = FX + r['id'] + '-door-closed.webp'
     if not os.path.exists(day):
-        r.pop('door', None)
+        r.pop('closed_door', None)
         continue
     im = Image.open(day).convert('RGBA')
     size = Image.open(r['image'].replace('res://', 'godot/')).size
@@ -34,7 +34,7 @@ for r in data['rooms']:
     if os.path.exists(night):
         assert Image.open(night).size == size, (r['id'], 'night door')
         door['night'] = 'res://' + night[len('godot/'):]
-    r['door'] = door
+    r['closed_door'] = door
     n += 1
 json.dump(data, open(P, 'w'), indent=1)
 print(n, 'rooms with a painted closed door')

@@ -220,9 +220,9 @@ func _tick_loops(delta: float) -> void:
 
 func _add_room_door(room: Dictionary) -> void:
 	## A closed door painted over a black doorway (#473-#479): night version after dark, or the day one dimmed.
-	if not room.has("door"):
+	if not room.get("closed_door") is Dictionary:
 		return
-	var d: Dictionary = room["door"]
+	var d: Dictionary = room["closed_door"]
 	var night := _night() > 0.5
 	var path := str(d.get("night", "")) if night and d.has("night") else str(d["image"])
 	if not ResourceLoader.exists(path):
@@ -1140,10 +1140,10 @@ const DOOR_LEAVES := {
 
 
 func _on_exit_door(at: Vector2) -> bool:
-	if data.has("door"):
+	if data.get("closed_door") is Dictionary:
 		# A painted closed door (#473-#479): its own leaf is the way out.
 		var leaf := PackedVector2Array()
-		for q in data["door"]["leaf"]:
+		for q in data["closed_door"]["leaf"]:
 			leaf.append(Vector2(float(q[0]), float(q[1])))
 		if Geometry2D.is_point_in_polygon(at, leaf):
 			return true

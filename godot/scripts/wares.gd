@@ -149,12 +149,17 @@ static func stock_for(room: Dictionary) -> Array:
 	var door := str(room.get("door", ""))
 	if BY_DOOR.has(door):
 		return BY_DOOR[door]
-	if not id.begins_with("lm-shop-"):
+	# Any shop with a keeper, not only the old shared rooms (13 Dec: shops moved into rooms of their own sold
+	# nothing, and flowers were sold nowhere). The back room at the engraver's is a story room, not a shop.
+	if not id.begins_with("lm-") or id.ends_with("-back") or room.get("npc") == null:
 		return []
-	var name := str(room.get("name", "")).to_lower()
+	if BY_TRADE.has(id) and not id.begins_with("lm-shop-"):
+		return BY_TRADE[id]
+	var words := str(room.get("name", "")).to_lower().replace("’", " ").replace("'", " ").replace("-", " ").split(" ", false)
 	for pair in BY_NAME:
-		if name.contains(str(pair[0])):
-			return pair[1]
+		for w in words:
+			if w.begins_with(str(pair[0])):     # the start of a word: "gin" is not in "lodging", "rag" not in "dragons"
+				return pair[1]
 	return BY_TRADE.get(id, [])
 
 

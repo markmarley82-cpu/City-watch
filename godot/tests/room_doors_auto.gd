@@ -9,15 +9,15 @@ func _initialize() -> void:
 	var rooms: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rooms.json"))
 	var n := 0
 	for d in rooms["rooms"]:
-		if not d.has("door"): continue
+		if not d.has("closed_door"): continue
 		n += 1
 		var r = load("res://scripts/room.gd").new()
 		root.add_child(r)
 		r.build(d)
 		await process_frame
 		var c := Vector2.ZERO
-		for q in d["door"]["leaf"]: c += Vector2(q[0], q[1])
-		c /= d["door"]["leaf"].size()
+		for q in d["closed_door"]["leaf"]: c += Vector2(q[0], q[1])
+		c /= d["closed_door"]["leaf"].size()
 		var drawn := false
 		for k in r.get_children():
 			if k is Sprite2D and (k as Sprite2D).texture != null and (k as Sprite2D).texture.resource_path.contains("-door-closed"): drawn = true
