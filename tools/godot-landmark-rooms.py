@@ -317,6 +317,13 @@ ROOMS = [
    ('The case', 'A glass case of finished work in red and plum leather, gilt on the spines. The best one is a book of sermons. Nobody has opened it.'),
    ('The sewing frame', 'Sections of paper hanging on cords, stitched one at a time. It is slow, and the binder is proud that it is slow.'),
    ('The glue pot', 'A pot on a little stove, keeping warm. It smells of hoof and patience.')]),
+ ('law-stationer', 'Law Stationer', 'guild-lawyers-clerk', 'the law stationer',
+  'Affidavits, conveyances, writs of every colour. If it wants a seal, a signature and a great deal of waiting, we have the paper for it.',
+  # #374 / #452: green dots left to right are the copying desk, the deed boxes, the counter, the tape and wax
+  [('The copying desk', 'A clerk’s desk with a fair copy half done, every letter the same height as its neighbour. The ink is the lasting sort. Lawyers like a thing to outlast the client.'),
+   ('The deed boxes', 'Black tin deed boxes up to the ceiling, each lettered with a family name in white paint. Some of the families have died out. The boxes have not.'),
+   ('The counter', 'Printed forms in neat stacks: wills, leases, bills of sale, and a form for objecting to other forms. Every one has a space marked “Seal of the issuing office”.'),
+   ('The tape and wax', 'Reels of pink tape and sticks of red sealing wax. The tape ties the bundle, and the wax tells you nobody has untied it. That is the theory.')]),
  ('engraver-back', 'The Engraver’s Back Room', 'mark-ledgsay', 'the young printer',
   'He does not stop working when you come in. “Engraver said there was a copper asking.”',
   [('The plates', 'Copper plates laid out to dry, each a seal cut back to front. The little key on the corner is cut backwards, the way only a careful hand would do it.'),
@@ -534,6 +541,7 @@ DAYNIGHT = {
     'apothecary': (None, DV + 'lm-apothecary-night'),
     'gimlets': (None, DV + 'lm-gimlets-night'),
     'bookbinder': (None, DV + 'lm-bookbinder-night'),
+    'law-stationer': (None, 'art-review/rooms-v11/law-stationer-night'),   # #452
     'engraver-back': ('art-review/rooms-v12/engraver-back-day', 'art-review/rooms-v12/engraver-back-night'),
 }
 for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', 'shop-cobbler', 'wine-merchant', 'biers',

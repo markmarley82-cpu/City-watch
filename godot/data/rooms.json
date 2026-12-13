@@ -92,7 +92,7 @@
       0.3948,
       0.56149
      ],
-     "text": "Jars of dried leaves, powders and pickled roots, every one labelled in a neat, tiny hand. Some labels are in a language you don’t read.",
+     "text": "Jars of dried leaves, powders and pickled roots, every one labelled in a neat, tiny hand. Some labels are in a language you don\u2019t read.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -506,7 +506,7 @@
       0.50638,
       0.58768
      ],
-     "text": "Mind the sparks. If it’s about those manacles, they’re for the Yard, paid in advance. Mostly in advance.",
+     "text": "Mind the sparks. If it\u2019s about those manacles, they\u2019re for the Yard, paid in advance. Mostly in advance.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -1413,7 +1413,7 @@
   },
   {
    "id": "street-butcher",
-   "name": "Butcher’s shop",
+   "name": "Butcher\u2019s shop",
    "image": "res://assets/rooms/butcher.webp",
    "floor": [
     [
@@ -1505,7 +1505,7 @@
       0.52156,
       0.64996
      ],
-     "text": "Clean scales, clean counter, licence on the wall. If anyone says otherwise, send them to me. I’ll weigh them.",
+     "text": "Clean scales, clean counter, licence on the wall. If anyone says otherwise, send them to me. I\u2019ll weigh them.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -1669,7 +1669,7 @@
   },
   {
    "id": "street-cooper-workshop",
-   "name": "Cooper’s workshop",
+   "name": "Cooper\u2019s workshop",
    "image": "res://assets/rooms/cooper-workshop.webp",
    "floor": [
     [
@@ -1840,7 +1840,7 @@
       0.35507,
       0.57948
      ],
-     "text": "Adzes, drawknives and a crozier, laid out in the order they’re used.",
+     "text": "Adzes, drawknives and a crozier, laid out in the order they\u2019re used.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -2355,7 +2355,7 @@
       0.4722,
       0.6667
      ],
-     "text": "Everything here has a ticket and every ticket has a name. If you’re looking for something particular, give me the description and I’ll give you the book.",
+     "text": "Everything here has a ticket and every ticket has a name. If you\u2019re looking for something particular, give me the description and I\u2019ll give you the book.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -3198,7 +3198,7 @@
       0.51562,
       0.55145
      ],
-     "text": "Battered chests with rope handles, each with a lodger’s mark burned into the lid.",
+     "text": "Battered chests with rope handles, each with a lodger\u2019s mark burned into the lid.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -3220,7 +3220,7 @@
       0.52412,
       0.71801
      ],
-     "text": "Sailors pay by the tide, not the night. If someone’s missed his ship, he’ll be here sulking. If he’s caught it, he won’t.",
+     "text": "Sailors pay by the tide, not the night. If someone\u2019s missed his ship, he\u2019ll be here sulking. If he\u2019s caught it, he won\u2019t.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -3665,7 +3665,7 @@
       0.46742,
       0.66125
      ],
-     "text": "Heels while you wait, soles by Thursday. And no, I don’t lend boots to anyone “just for an evening”.",
+     "text": "Heels while you wait, soles by Thursday. And no, I don\u2019t lend boots to anyone \u201cjust for an evening\u201d.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -4073,7 +4073,7 @@
       0.41417,
       0.54006
      ],
-     "text": "Lanterns, blocks, rope and tins of ship’s biscuit, locked behind iron mesh.",
+     "text": "Lanterns, blocks, rope and tins of ship\u2019s biscuit, locked behind iron mesh.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -4095,7 +4095,7 @@
       0.52799,
       0.62054
      ],
-     "text": "I supply ships, officer. Rope, tar, lamps, biscuit. If a ship sails without paying me, I’d very much like to know where to.",
+     "text": "I supply ships, officer. Rope, tar, lamps, biscuit. If a ship sails without paying me, I\u2019d very much like to know where to.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -4498,7 +4498,7 @@
       0.39684,
       0.65335
      ],
-     "text": "Nothing leaves without two signatures, officer. Mine, and whoever’s paid the duty. Today that’s nobody, so nothing’s leaving.",
+     "text": "Nothing leaves without two signatures, officer. Mine, and whoever\u2019s paid the duty. Today that\u2019s nobody, so nothing\u2019s leaving.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -4797,7 +4797,7 @@
   },
   {
    "id": "street-rope-maker",
-   "name": "Rope-maker’s shed",
+   "name": "Rope-maker\u2019s shed",
    "image": "res://assets/rooms/rope-maker.webp",
    "floor": [
     [
@@ -4925,7 +4925,7 @@
       0.5831,
       0.64021
      ],
-     "text": "Rope’s rope, officer, until someone uses it for something they shouldn’t. Then it’s evidence, and I want it back.",
+     "text": "Rope\u2019s rope, officer, until someone uses it for something they shouldn\u2019t. Then it\u2019s evidence, and I want it back.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -5827,7 +5827,7 @@
       0.44896,
       0.54299
      ],
-     "text": "Crocks and tins in tidy rows, each with a paper label. Pickled eggs, lard, something called ‘Mixed Relish’ that nobody has ever asked for.",
+     "text": "Crocks and tins in tidy rows, each with a paper label. Pickled eggs, lard, something called \u2018Mixed Relish\u2019 that nobody has ever asked for.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -5860,7 +5860,7 @@
       0.46172,
       0.63151
      ],
-     "text": "“Eggs, flour, lamp oil, string. If it isn't here, you don't need it. If you think you need it, I'll order it.” She licks her pencil. “Shopping, or asking?”",
+     "text": "\u201cEggs, flour, lamp oil, string. If it isn't here, you don't need it. If you think you need it, I'll order it.\u201d She licks her pencil. \u201cShopping, or asking?\u201d",
      "kind": "talk",
      "radius": 0.05
     }
@@ -5996,7 +5996,7 @@
       0.49362,
       0.66616
      ],
-     "text": "“Mending chairs, doors, carts, the odd coffin. Wood's honest. Tells you where it's going to split, if you listen.” He brushes sawdust off his beard. “Who's broken what?”",
+     "text": "\u201cMending chairs, doors, carts, the odd coffin. Wood's honest. Tells you where it's going to split, if you listen.\u201d He brushes sawdust off his beard. \u201cWho's broken what?\u201d",
      "kind": "talk",
      "radius": 0.05
     }
@@ -6132,7 +6132,7 @@
       0.4681,
       0.63648
      ],
-     "text": "“Paper, ink, sealing wax, and a great deal of opinion.” He peers over his spectacles. “Every forged notice in this city starts as honest paper, officer. I sell the paper. I don't sell the forgery.”",
+     "text": "\u201cPaper, ink, sealing wax, and a great deal of opinion.\u201d He peers over his spectacles. \u201cEvery forged notice in this city starts as honest paper, officer. I sell the paper. I don't sell the forgery.\u201d",
      "kind": "talk",
      "radius": 0.05
     }
@@ -6257,7 +6257,7 @@
       0.66269,
       0.63076
      ],
-     "text": "A day book, a lamp and a mug gone cold. The last entry reads: ‘Quiet. Suspiciously.’",
+     "text": "A day book, a lamp and a mug gone cold. The last entry reads: \u2018Quiet. Suspiciously.\u2019",
      "kind": "examine",
      "radius": 0.045
     },
@@ -6268,7 +6268,7 @@
       0.51276,
       0.67124
      ],
-     "text": "“Evening. Kettle's on, cell's empty, book's up to date. That's a good night, that is.” He raises the mug. “Anything for the book, or just warming your hands?”",
+     "text": "\u201cEvening. Kettle's on, cell's empty, book's up to date. That's a good night, that is.\u201d He raises the mug. \u201cAnything for the book, or just warming your hands?\u201d",
      "kind": "talk",
      "radius": 0.05
     }
@@ -6298,7 +6298,7 @@
   },
   {
    "id": "guild-assassins",
-   "name": "Assassins’ Guild · study",
+   "name": "Assassins\u2019 Guild \u00b7 study",
    "image": "res://assets/rooms/assassins.webp",
    "floor": [
     [
@@ -6438,7 +6438,7 @@
   },
   {
    "id": "guild-thieves",
-   "name": "Thieves’ Guild · registry",
+   "name": "Thieves\u2019 Guild \u00b7 registry",
    "image": "res://assets/rooms/thieves-v2.webp",
    "floor": [
     [
@@ -6608,7 +6608,7 @@
       0.71615,
       0.60059
      ],
-     "text": "Watch business? Give me a name, a place and a time. ‘Looked suspicious’ is not much to work with.",
+     "text": "Watch business? Give me a name, a place and a time. \u2018Looked suspicious\u2019 is not much to work with.",
      "kind": "talk",
      "radius": 0.045
     }
@@ -6638,7 +6638,7 @@
   },
   {
    "id": "guild-fools",
-   "name": "Fools’ Guild · Hall of Faces",
+   "name": "Fools\u2019 Guild \u00b7 Hall of Faces",
    "image": "res://assets/rooms/fools-v2.webp",
    "floor": [
     [
@@ -6719,7 +6719,7 @@
       0.82031,
       0.38574
      ],
-     "text": "The lectern stands at the gallery’s cold end. You can consult the contact without touching the records.",
+     "text": "The lectern stands at the gallery\u2019s cold end. You can consult the contact without touching the records.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -6760,7 +6760,7 @@
   },
   {
    "id": "guild-beggars",
-   "name": "Beggars’ Guild · reception",
+   "name": "Beggars\u2019 Guild \u00b7 reception",
    "image": "res://assets/rooms/beggars-v2.webp",
    "floor": [
     [
@@ -6952,7 +6952,7 @@
   },
   {
    "id": "guild-musicians",
-   "name": "Musicians’ Guild · upstairs rooms",
+   "name": "Musicians\u2019 Guild \u00b7 upstairs rooms",
    "image": "res://assets/rooms/musicians-v2.webp",
    "floor": [
     [
@@ -7121,7 +7121,7 @@
    ],
    "npc": {
     "actorId": "guild-musicians-clerk",
-    "name": "Musicians’ registration clerk",
+    "name": "Musicians\u2019 registration clerk",
     "position": [
      0.75521,
      0.49805
@@ -7144,7 +7144,7 @@
   },
   {
    "id": "guild-alchemists",
-   "name": "Alchemists’ Guild · workroom",
+   "name": "Alchemists\u2019 Guild \u00b7 workroom",
    "image": "res://assets/rooms/alchemists-v2.webp",
    "floor": [
     [
@@ -7287,7 +7287,7 @@
    ],
    "npc": {
     "actorId": "guild-alchemists-assistant",
-    "name": "Alchemists’ assistant",
+    "name": "Alchemists\u2019 assistant",
     "position": [
      0.56641,
      0.54883
@@ -7310,7 +7310,7 @@
   },
   {
    "id": "guild-butchers",
-   "name": "Butchers’ Guild · hall",
+   "name": "Butchers\u2019 Guild \u00b7 hall",
    "image": "res://assets/rooms/butchers-v2.webp",
    "floor": [
     [
@@ -7470,14 +7470,14 @@
       0.45,
       0.668
      ],
-     "text": "Guild business? Tell me what you need. If you want something for supper, this is the hall, not a member’s shop.",
+     "text": "Guild business? Tell me what you need. If you want something for supper, this is the hall, not a member\u2019s shop.",
      "kind": "talk",
      "radius": 0.045
     }
    ],
    "npc": {
     "actorId": "guild-butchers-worker",
-    "name": "Butchers’ worker",
+    "name": "Butchers\u2019 worker",
     "position": [
      0.364583,
      0.609375
@@ -7500,7 +7500,7 @@
   },
   {
    "id": "guild-bakers",
-   "name": "Bakers’ Guild · Crust Hall",
+   "name": "Bakers\u2019 Guild \u00b7 Crust Hall",
    "image": "res://assets/rooms/bakers-v2.webp",
    "floor": [
     [
@@ -7670,7 +7670,7 @@
    ],
    "npc": {
     "actorId": "guild-bakers-worker",
-    "name": "Bakers’ guild worker",
+    "name": "Bakers\u2019 guild worker",
     "position": [
      0.70638,
      0.53711
@@ -7693,7 +7693,7 @@
   },
   {
    "id": "guild-lawyers",
-   "name": "Lawyers’ Guild · records room",
+   "name": "Lawyers\u2019 Guild \u00b7 records room",
    "image": "res://assets/rooms/lawyers-v2.webp",
    "floor": [
     [
@@ -7892,7 +7892,7 @@
    ],
    "npc": {
     "actorId": "guild-lawyers-clerk",
-    "name": "Lawyers’ records clerk",
+    "name": "Lawyers\u2019 records clerk",
     "position": [
      0.72005,
      0.4248
@@ -8037,7 +8037,7 @@
       0.40516,
       0.49378
      ],
-     "text": "“Watch, is it? You’ll want the corner table. It’s got the least blood on it.” He polishes a tankard that has never been clean. “Drinking, or asking?”",
+     "text": "\u201cWatch, is it? You\u2019ll want the corner table. It\u2019s got the least blood on it.\u201d He polishes a tankard that has never been clean. \u201cDrinking, or asking?\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8227,7 +8227,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Fresh out the oven, officer. Mind, so was yesterday’s, yesterday.” A floury hand waves at the shelves. “Bun for the beat?”",
+     "text": "\u201cFresh out the oven, officer. Mind, so was yesterday\u2019s, yesterday.\u201d A floury hand waves at the shelves. \u201cBun for the beat?\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8365,7 +8365,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Looking for something particular, or just out of the rain? Either is fine. The rain sells more books than I do.”",
+     "text": "\u201cLooking for something particular, or just out of the rain? Either is fine. The rain sells more books than I do.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8400,7 +8400,7 @@
   },
   {
    "id": "landmark-netshack",
-   "name": "Netmender’s Shack",
+   "name": "Netmender\u2019s Shack",
    "image": "res://assets/rooms/netmenders-shack.webp",
    "floor": [
     [
@@ -8470,7 +8470,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Mended so often there’s more mend than net. Each knot is the same as the last.",
+     "text": "Mended so often there\u2019s more mend than net. Each knot is the same as the last.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8481,7 +8481,7 @@
       0.64674,
       0.62817
      ],
-     "text": "Cork floats and green glass buoys, each one scratched with somebody’s mark.",
+     "text": "Cork floats and green glass buoys, each one scratched with somebody\u2019s mark.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8492,7 +8492,7 @@
       0.41706,
       0.56727
      ],
-     "text": "Twine, wax and bone needles, laid out like a surgeon’s tools.",
+     "text": "Twine, wax and bone needles, laid out like a surgeon\u2019s tools.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8503,7 +8503,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Mind the nets. Took me a week, that one, and a fish’ll be through it in a morning.” The needle never stops moving. “What’s the Watch want with the river?”",
+     "text": "\u201cMind the nets. Took me a week, that one, and a fish\u2019ll be through it in a morning.\u201d The needle never stops moving. \u201cWhat\u2019s the Watch want with the river?\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8627,7 +8627,7 @@
       0.41706,
       0.56727
      ],
-     "text": "Heaped to the windowsill. One is addressed, in careful capitals, to ‘Him With The Dog’.",
+     "text": "Heaped to the windowsill. One is addressed, in careful capitals, to \u2018Him With The Dog\u2019.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8638,7 +8638,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Letters for the Watch go in the Watch’s box, sir. It’s the one with the dust on.” He hugs his bundle. “I can run one round for you. I’m quick. I have to be, on this round.”",
+     "text": "\u201cLetters for the Watch go in the Watch\u2019s box, sir. It\u2019s the one with the dust on.\u201d He hugs his bundle. \u201cI can run one round for you. I\u2019m quick. I have to be, on this round.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8751,7 +8751,7 @@
       0.41706,
       0.56727
      ],
-     "text": "Bolts of cloth in every colour that doesn’t show the dirt.",
+     "text": "Bolts of cloth in every colour that doesn\u2019t show the dirt.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8773,7 +8773,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“You buying or just looking, officer? Looking’s free, but I charge for standing in front of the cabbages.” She folds her arms and waits to see which it is.",
+     "text": "\u201cYou buying or just looking, officer? Looking\u2019s free, but I charge for standing in front of the cabbages.\u201d She folds her arms and waits to see which it is.",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -8875,7 +8875,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Stencilled with ports you’ve never heard of. One is leaking something that smells of oranges.",
+     "text": "Stencilled with ports you\u2019ve never heard of. One is leaking something that smells of oranges.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -8908,7 +8908,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Everything in here is in the book, and everything in the book is in here.” He taps the ledger. “Mostly. Ask me again at stock-taking.”",
+     "text": "\u201cEverything in here is in the book, and everything in the book is in here.\u201d He taps the ledger. \u201cMostly. Ask me again at stock-taking.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9043,7 +9043,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“No performance tonight, officer. There’s a rehearsal, which is the same thing but angrier.” He straightens his coat. “You can stand in the foyer. Everyone does.”",
+     "text": "\u201cNo performance tonight, officer. There\u2019s a rehearsal, which is the same thing but angrier.\u201d He straightens his coat. \u201cYou can stand in the foyer. Everyone does.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9075,7 +9075,7 @@
   },
   {
    "id": "landmark-palace",
-   "name": "Patrician’s Palace · waiting room",
+   "name": "Patrician\u2019s Palace \u00b7 waiting room",
    "image": "res://assets/rooms/palace-waiting-room.webp",
    "floor": [
     [
@@ -9178,7 +9178,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“His lordship is aware that the Watch exists, constable. He will send for it when he wants it.” She does not look up from the ledger. “You may wait. Most people do.”",
+     "text": "\u201cHis lordship is aware that the Watch exists, constable. He will send for it when he wants it.\u201d She does not look up from the ledger. \u201cYou may wait. Most people do.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9280,7 +9280,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Brass grilles, so that the money can see you but you can’t touch it.",
+     "text": "Brass grilles, so that the money can see you but you can\u2019t touch it.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -9313,7 +9313,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“An account, officer? On a constable’s pay?” He turns a coin over in his fingers, kindly. “Come back when you’re a sergeant. We’ll find you a very small drawer.”",
+     "text": "\u201cAn account, officer? On a constable\u2019s pay?\u201d He turns a coin over in his fingers, kindly. \u201cCome back when you\u2019re a sergeant. We\u2019ll find you a very small drawer.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9437,7 +9437,7 @@
       0.64674,
       0.62817
      ],
-     "text": "Blank discs on one side, finished coins on the other, and a man’s whole day in between.",
+     "text": "Blank discs on one side, finished coins on the other, and a man\u2019s whole day in between.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -9448,7 +9448,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Count them if you like. I do, twice, and so does the man after me.” She wipes her hands on her apron. “It’s the only job in the city where you make money all day and go home skint.”",
+     "text": "\u201cCount them if you like. I do, twice, and so does the man after me.\u201d She wipes her hands on her apron. \u201cIt\u2019s the only job in the city where you make money all day and go home skint.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9583,7 +9583,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“All welcome, officer, and all gods too, provided they’re small and don’t make a fuss.” He lifts his mug. “Tea? It’s the one miracle we can manage daily.”",
+     "text": "\u201cAll welcome, officer, and all gods too, provided they\u2019re small and don\u2019t make a fuss.\u201d He lifts his mug. \u201cTea? It\u2019s the one miracle we can manage daily.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9685,7 +9685,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Every guild’s rules, and every guild’s amendments to every other guild’s rules.",
+     "text": "Every guild\u2019s rules, and every guild\u2019s amendments to every other guild\u2019s rules.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -9707,7 +9707,7 @@
       0.64674,
       0.62817
      ],
-     "text": "A green lamp, a ledger, and a pencil on a string so it can’t be stolen by anyone in a hurry.",
+     "text": "A green lamp, a ledger, and a pencil on a string so it can\u2019t be stolen by anyone in a hurry.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -9718,7 +9718,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“If it was written down, dear, it’s in here. If it wasn’t written down, it didn’t happen, and I’ve a form that says so.” She pats her armful of scrolls.",
+     "text": "\u201cIf it was written down, dear, it\u2019s in here. If it wasn\u2019t written down, it didn\u2019t happen, and I\u2019ve a form that says so.\u201d She pats her armful of scrolls.",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9853,7 +9853,7 @@
       0.48086,
       0.64641
      ],
-     "text": "“Quiet lot, mine. No complaints in forty years.” He lifts his lantern to look at you. “You’re early, officer. I mean that kindly.”",
+     "text": "\u201cQuiet lot, mine. No complaints in forty years.\u201d He lifts his lantern to look at you. \u201cYou\u2019re early, officer. I mean that kindly.\u201d",
      "kind": "talk",
      "radius": 0.05,
      "needs_npc": true
@@ -9885,7 +9885,7 @@
   },
   {
    "id": "street-cloth",
-   "name": "Cloth worker’s counter",
+   "name": "Cloth worker\u2019s counter",
    "image": "res://assets/rooms/cloth-workers-counter.webp",
    "floor": [
     [
@@ -9955,7 +9955,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Red, blue, green, and a brown the label calls ‘practical’.",
+     "text": "Red, blue, green, and a brown the label calls \u2018practical\u2019.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -10083,7 +10083,7 @@
       0.64674,
       0.62817
      ],
-     "text": "Powders and roots. One pot is labelled ‘NOT SOUP’ in a firm hand.",
+     "text": "Powders and roots. One pot is labelled \u2018NOT SOUP\u2019 in a firm hand.",
      "kind": "examine",
      "radius": 0.045
     }
@@ -10184,7 +10184,7 @@
     },
     {
      "id": "street-parlour-2",
-     "title": "The landlady’s desk",
+     "title": "The landlady\u2019s desk",
      "stand": [
       0.64674,
       0.62817
@@ -10200,7 +10200,7 @@
   },
   {
    "id": "street-seamstress",
-   "name": "Seamstress’s workroom",
+   "name": "Seamstress\u2019s workroom",
    "image": "res://assets/rooms/seamstress-workroom.webp",
    "floor": [
     [
@@ -10270,7 +10270,7 @@
       0.56699,
       0.55627
      ],
-     "text": "Paper patterns pinned to good cloth. Somebody’s Sunday best, in pieces.",
+     "text": "Paper patterns pinned to good cloth. Somebody\u2019s Sunday best, in pieces.",
      "kind": "examine",
      "radius": 0.045
     },
@@ -10557,13 +10557,13 @@
       0.61797,
       0.68034
      ],
-     "text": "Today’s paper, tied with string and counted in dozens. By noon it will be wrapping fish. By evening somebody will believe every word.",
+     "text": "Today\u2019s paper, tied with string and counted in dozens. By noon it will be wrapping fish. By evening somebody will believe every word.",
      "kind": "examine",
      "radius": 0.03
     },
     {
      "id": "lm-times-3",
-     "title": "The editor’s office",
+     "title": "The editor\u2019s office",
      "stand": [
       0.7418,
       0.53711
@@ -10579,7 +10579,7 @@
       0.73281,
       0.63411
      ],
-     "text": "The Watch! Good. Is it true about the business at the bridge? No, don’t tell me what I can’t print, tell me what I can. Start with your name, and spell it.",
+     "text": "The Watch! Good. Is it true about the business at the bridge? No, don\u2019t tell me what I can\u2019t print, tell me what I can. Start with your name, and spell it.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -10613,7 +10613,7 @@
   },
   {
    "id": "lm-gimlets",
-   "name": "Gimlet’s Hole Food Delicatessen",
+   "name": "Gimlet\u2019s Hole Food Delicatessen",
    "image": "res://assets/rooms/lm-gimlets.webp",
    "walk": "res://assets/rooms/lm-gimlets-walk.png",
    "front": "res://assets/rooms/lm-gimlets-front.webp",
@@ -10675,7 +10675,7 @@
       0.51074,
       0.7125
      ],
-     "text": "Rat and chips, rat and cream cheese, or rat. It’s all rat, copper. Some of it is very nearly all rat. You eating or looming?",
+     "text": "Rat and chips, rat and cream cheese, or rat. It\u2019s all rat, copper. Some of it is very nearly all rat. You eating or looming?",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -10738,7 +10738,7 @@
       0.35894,
       0.35091
      ],
-     "text": "A king’s robe, a ghost’s sheet and half a horse. The stage swords above are blunted by law and by use.",
+     "text": "A king\u2019s robe, a ghost\u2019s sheet and half a horse. The stage swords above are blunted by law and by use.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -10771,7 +10771,7 @@
       0.49306,
       0.38542
      ],
-     "text": "Darling, if you’re here about last night, nobody saw anything, and they all saw it from very good seats. Drink? The Watch pays, I notice. Eventually.",
+     "text": "Darling, if you\u2019re here about last night, nobody saw anything, and they all saw it from very good seats. Drink? The Watch pays, I notice. Eventually.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -10805,7 +10805,7 @@
   },
   {
    "id": "lm-trolls-head",
-   "name": "The Troll’s Head",
+   "name": "The Troll\u2019s Head",
    "image": "res://assets/rooms/lm-trolls-head.webp",
    "walk": "res://assets/rooms/lm-trolls-head-walk.png",
    "front": "res://assets/rooms/lm-trolls-head-front.webp",
@@ -10867,7 +10867,7 @@
       0.54492,
       0.50911
      ],
-     "text": "We don’t get many coppers in here. We get some. They don’t come twice. What’ll it be, and will you be wanting it in a glass or to go, quick?",
+     "text": "We don\u2019t get many coppers in here. We get some. They don\u2019t come twice. What\u2019ll it be, and will you be wanting it in a glass or to go, quick?",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -10993,7 +10993,7 @@
   },
   {
    "id": "lm-artificers-workshop",
-   "name": "Artificers’ Workshop",
+   "name": "Artificers\u2019 Workshop",
    "image": "res://assets/rooms/lm-artificers-workshop.webp",
    "walk": "res://assets/rooms/lm-artificers-workshop-walk.png",
    "front": "res://assets/rooms/lm-artificers-workshop-front.webp",
@@ -11006,7 +11006,7 @@
    "hotspots": [
     {
      "id": "lm-artificers-workshop-0",
-     "title": "The clockmaker’s bench",
+     "title": "The clockmaker\u2019s bench",
      "stand": [
       0.21436,
       0.6224
@@ -11044,7 +11044,7 @@
       0.79395,
       0.61198
      ],
-     "text": "Half built and already beautiful. A tag on it gives a name and the words ‘paid in full’, underlined.",
+     "text": "Half built and already beautiful. A tag on it gives a name and the words \u2018paid in full\u2019, underlined.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -11055,7 +11055,7 @@
       0.28809,
       0.65104
      ],
-     "text": "Don’t touch that. Or that. That one you can touch, it’s already broken. If it ticks, turns or flies I can mend it. If it thinks, try the University.",
+     "text": "Don\u2019t touch that. Or that. That one you can touch, it\u2019s already broken. If it ticks, turns or flies I can mend it. If it thinks, try the University.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11102,7 +11102,7 @@
    "hotspots": [
     {
      "id": "lm-toy-shop-0",
-     "title": "The dolls’ house",
+     "title": "The dolls\u2019 house",
      "stand": [
       0.21094,
       0.44531
@@ -11129,7 +11129,7 @@
       0.34619,
       0.34063
      ],
-     "text": "Worked by a foot on a treadle. The shavings on the floor are curled like pigs’ tails and smell of pear wood.",
+     "text": "Worked by a foot on a treadle. The shavings on the floor are curled like pigs\u2019 tails and smell of pear wood.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -11151,7 +11151,7 @@
       0.83643,
       0.65078
      ],
-     "text": "Careful round the horse, officer, he kicks. Wood, paint and patience, that’s all it is. Children can tell if you skimp on the patience.",
+     "text": "Careful round the horse, officer, he kicks. Wood, paint and patience, that\u2019s all it is. Children can tell if you skimp on the patience.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11247,7 +11247,7 @@
       0.66059,
       0.60872
      ],
-     "text": "Treacle Mine Road. If you’re from the Yard, sign the book. If you’re not from the Yard, sign the other book. Kettle’s on, cells are empty, and that’s a good night.",
+     "text": "Treacle Mine Road. If you\u2019re from the Yard, sign the book. If you\u2019re not from the Yard, sign the other book. Kettle\u2019s on, cells are empty, and that\u2019s a good night.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11295,7 +11295,7 @@
       0.1875,
       0.38802
      ],
-     "text": "Deep, plush and arranged for conversation. A workbasket sits on one arm with a real needle in it, for form’s sake.",
+     "text": "Deep, plush and arranged for conversation. A workbasket sits on one arm with a real needle in it, for form\u2019s sake.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -11369,7 +11369,7 @@
   },
   {
    "id": "lm-mrs-cakes",
-   "name": "Mrs Cake’s Lodging House",
+   "name": "Mrs Cake\u2019s Lodging House",
    "image": "res://assets/rooms/lm-mrs-cakes.webp",
    "walk": "res://assets/rooms/lm-mrs-cakes-walk.png",
    "front": "res://assets/rooms/lm-mrs-cakes-front.webp",
@@ -11420,7 +11420,7 @@
       0.74951,
       0.72526
      ],
-     "text": "Hats, a cloak, a board of room keys. One hook has no key, only a label that says ‘comes in by the window’.",
+     "text": "Hats, a cloak, a board of room keys. One hook has no key, only a label that says \u2018comes in by the window\u2019.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -11431,7 +11431,7 @@
       0.60547,
       0.50911
      ],
-     "text": "Yes it is, and no he isn’t, he went out at dusk like always. Oh. You hadn’t asked yet. I do apologise, I had my premonition switched on. Do go on, I’ll try to keep behind you.",
+     "text": "Yes it is, and no he isn\u2019t, he went out at dusk like always. Oh. You hadn\u2019t asked yet. I do apologise, I had my premonition switched on. Do go on, I\u2019ll try to keep behind you.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11461,7 +11461,7 @@
   },
   {
    "id": "lm-hargas",
-   "name": "Harga’s House of Ribs",
+   "name": "Harga\u2019s House of Ribs",
    "image": "res://assets/rooms/lm-hargas.webp",
    "walk": "res://assets/rooms/lm-hargas-walk.png",
    "front": "res://assets/rooms/lm-hargas-front.webp",
@@ -11523,7 +11523,7 @@
       0.65625,
       0.50313
      ],
-     "text": "It’s all-you-can-eat for a dollar. That don’t mean all you want, it means all you can. You want fried slice with that? Everyone wants fried slice.",
+     "text": "It\u2019s all-you-can-eat for a dollar. That don\u2019t mean all you want, it means all you can. You want fried slice with that? Everyone wants fried slice.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11619,7 +11619,7 @@
       0.29427,
       0.46224
      ],
-     "text": "Welcome to the Hippos! Clean glasses, honest measure and no singing before nine. After nine I can’t promise anything. The Yard’s only across the way, so mind who you insult.",
+     "text": "Welcome to the Hippos! Clean glasses, honest measure and no singing before nine. After nine I can\u2019t promise anything. The Yard\u2019s only across the way, so mind who you insult.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -11653,7 +11653,7 @@
   },
   {
    "id": "lm-butchers-eagle",
-   "name": "The Butcher’s Eagle",
+   "name": "The Butcher\u2019s Eagle",
    "image": "res://assets/rooms/lm-butchers-eagle.webp",
    "walk": "res://assets/rooms/lm-butchers-eagle-walk.png",
    "front": "res://assets/rooms/lm-butchers-eagle-front.webp",
@@ -11671,7 +11671,7 @@
       0.15191,
       0.41484
      ],
-     "text": "Beer comes through it and money goes back. A barrel beside it holds the drovers’ sticks, each one notched by its owner.",
+     "text": "Beer comes through it and money goes back. A barrel beside it holds the drovers\u2019 sticks, each one notched by its owner.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -11715,7 +11715,7 @@
       0.12283,
       0.38359
      ],
-     "text": "Drovers drink first and count after, which is why I count first. You’ll be Watch. Wipe your boots, it’s a respectable house, apart from the floor.",
+     "text": "Drovers drink first and count after, which is why I count first. You\u2019ll be Watch. Wipe your boots, it\u2019s a respectable house, apart from the floor.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12099,7 +12099,7 @@
       0.49844,
       0.42448
      ],
-     "text": "No touching, no leaning, no breathing on the varnish. The big one’s gone, yes. Everyone asks. It was fifty feet long and somebody walked out with it. I only looked away to blink.",
+     "text": "No touching, no leaning, no breathing on the varnish. The big one\u2019s gone, yes. Everyone asks. It was fifty feet long and somebody walked out with it. I only looked away to blink.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12142,7 +12142,7 @@
    "hotspots": [
     {
      "id": "lm-dragon-sanctuary-0",
-     "title": "The visitors’ book",
+     "title": "The visitors\u2019 book",
      "stand": [
       0.27127,
       0.4987
@@ -12191,7 +12191,7 @@
       0.352,
       0.4375
      ],
-     "text": "Mind the third pen, he’s got a cough, and when they cough you want to be somewhere else. Don’t pat anything. They like it, and then they get excited, and then we need a new wall.",
+     "text": "Mind the third pen, he\u2019s got a cough, and when they cough you want to be somewhere else. Don\u2019t pat anything. They like it, and then they get excited, and then we need a new wall.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12221,7 +12221,7 @@
   },
   {
    "id": "lm-crumleys",
-   "name": "Crumley’s",
+   "name": "Crumley\u2019s",
    "image": "res://assets/rooms/lm-crumleys.webp",
    "walk": "res://assets/rooms/lm-crumleys-walk.png",
    "front": "res://assets/rooms/lm-crumleys-front.webp",
@@ -12379,7 +12379,7 @@
       0.74414,
       0.63672
      ],
-     "text": "Visitors by appointment, tradesmen by the back, Watch by sufferance. Don’t touch the food, it’s been counted. Don’t touch the wizards, they’ve been fed.",
+     "text": "Visitors by appointment, tradesmen by the back, Watch by sufferance. Don\u2019t touch the food, it\u2019s been counted. Don\u2019t touch the wizards, they\u2019ve been fed.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12563,7 +12563,7 @@
       0.63976,
       0.57878
      ],
-     "text": "Is it bleeding, broken or on fire? No? Then you can wait. If it is all three, you’re a watchman and you know where the bandages are. Wash your hands. Yes, again.",
+     "text": "Is it bleeding, broken or on fire? No? Then you can wait. If it is all three, you\u2019re a watchman and you know where the bandages are. Wash your hands. Yes, again.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12655,7 +12655,7 @@
       0.68012,
       0.61003
      ],
-     "text": "Come to see one of ours, sir? They’re all in. They generally are. Mind the yard, it’s been swept. We like to keep it nice for them as only sees it the once.",
+     "text": "Come to see one of ours, sir? They\u2019re all in. They generally are. Mind the yard, it\u2019s been swept. We like to keep it nice for them as only sees it the once.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12777,7 +12777,7 @@
   },
   {
    "id": "lm-hobsons-livery-stable",
-   "name": "Hobson’s Livery Stable",
+   "name": "Hobson\u2019s Livery Stable",
    "image": "res://assets/rooms/lm-hobsons-livery-stable.webp",
    "walk": "res://assets/rooms/lm-hobsons-livery-stable-walk.png",
    "front": "res://assets/rooms/lm-hobsons-livery-stable-front.webp",
@@ -12839,7 +12839,7 @@
       0.74479,
       0.62109
      ],
-     "text": "Mr Hobson says you can have any horse you like as long as it’s the one nearest the door. That one bites. They all bite, but that one means it.",
+     "text": "Mr Hobson says you can have any horse you like as long as it\u2019s the one nearest the door. That one bites. They all bite, but that one means it.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -12924,7 +12924,7 @@
       0.92871,
       0.70703
      ],
-     "text": "A stout cupboard with a new padlock, and beside it a dog basket with nobody in it. A label on the cupboard reads, in a drawing, ‘lawyers’.",
+     "text": "A stout cupboard with a new padlock, and beside it a dog basket with nobody in it. A label on the cupboard reads, in a drawing, \u2018lawyers\u2019.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -12935,7 +12935,7 @@
       0.2959,
       0.44297
      ],
-     "text": "The Watch! Marvellous. ‘Copper Tells All.’ You haven’t told me anything? Doesn’t matter, I’ve already written it. Did the woman really give birth to a cobra? She did now.",
+     "text": "The Watch! Marvellous. \u2018Copper Tells All.\u2019 You haven\u2019t told me anything? Doesn\u2019t matter, I\u2019ve already written it. Did the woman really give birth to a cobra? She did now.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -13020,7 +13020,7 @@
       0.70264,
       0.68099
      ],
-     "text": "Blades on a velvet wall, from gentleman’s smallsword to something a troll might use as a toothpick. Chairs are provided for those who need to sit down after the prices.",
+     "text": "Blades on a velvet wall, from gentleman\u2019s smallsword to something a troll might use as a toothpick. Chairs are provided for those who need to sit down after the prices.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13161,7 +13161,7 @@
   },
   {
    "id": "lm-bearhuggers-distillery",
-   "name": "Bearhugger’s Distillery",
+   "name": "Bearhugger\u2019s Distillery",
    "image": "res://assets/rooms/lm-bearhuggers-distillery.webp",
    "walk": "res://assets/rooms/lm-bearhuggers-distillery-walk.png",
    "front": "res://assets/rooms/lm-bearhuggers-distillery-front.webp",
@@ -13401,7 +13401,7 @@
       0.6748,
       0.55143
      ],
-     "text": "A porter’s desk nobody has sat at in a century. Names are scratched in the stone beside it, some of them in letters that are no longer used.",
+     "text": "A porter\u2019s desk nobody has sat at in a century. Names are scratched in the stone beside it, some of them in letters that are no longer used.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13493,7 +13493,7 @@
       0.84131,
       0.55547
      ],
-     "text": "It sings when it boils, on a note a shade under the gong’s. The keeper finds this disrespectful and keeps the lid off.",
+     "text": "It sings when it boils, on a note a shade under the gong\u2019s. The keeper finds this disrespectful and keeps the lid off.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13534,7 +13534,7 @@
   },
   {
    "id": "lm-leonards-old-workshop",
-   "name": "Leonard of Quirm’s Old Workshop",
+   "name": "Leonard of Quirm\u2019s Old Workshop",
    "image": "res://assets/rooms/lm-leonards-old-workshop.webp",
    "walk": "res://assets/rooms/lm-leonards-old-workshop-walk.png",
    "front": "res://assets/rooms/lm-leonards-old-workshop-front.webp",
@@ -13703,7 +13703,7 @@
       0.17871,
       0.57969
      ],
-     "text": "An occurrence book open at today, with one entry: “Nothing, again.” The pen is on a string. The string has been chewed.",
+     "text": "An occurrence book open at today, with one entry: \u201cNothing, again.\u201d The pen is on a string. The string has been chewed.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13714,7 +13714,7 @@
       0.31641,
       0.40234
      ],
-     "text": "Door open, blanket folded. A regular’s name is chalked over the bunk, with his preferred nights.",
+     "text": "Door open, blanket folded. A regular\u2019s name is chalked over the bunk, with his preferred nights.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -13747,7 +13747,7 @@
       0.30078,
       0.38438
      ],
-     "text": "Quiet? It’s Dolly Sisters. We had a lost dog Tuesday and we’re still writing it up. Sign the book, mind the stove, and don’t wake the cells.",
+     "text": "Quiet? It\u2019s Dolly Sisters. We had a lost dog Tuesday and we\u2019re still writing it up. Sign the book, mind the stove, and don\u2019t wake the cells.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -13839,7 +13839,7 @@
       0.40918,
       0.55469
      ],
-     "text": "You’ll wipe your feet. We’ve not got much in Cockbill Street but what we’ve got is clean, and it’s paid for, and nobody here has ever owed a penny or asked for one.",
+     "text": "You\u2019ll wipe your feet. We\u2019ve not got much in Cockbill Street but what we\u2019ve got is clean, and it\u2019s paid for, and nobody here has ever owed a penny or asked for one.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -13931,7 +13931,7 @@
       0.51432,
       0.43984
      ],
-     "text": "Tuppence the half hour, and you bring back both oars. You’d be surprised. Mostly it’s courting couples, and they’d not notice if the boat came back without them.",
+     "text": "Tuppence the half hour, and you bring back both oars. You\u2019d be surprised. Mostly it\u2019s courting couples, and they\u2019d not notice if the boat came back without them.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -14023,7 +14023,7 @@
       0.5415,
       0.56901
      ],
-     "text": "Don’t touch the levers. Don’t breathe on the levers. There’s a message halfway across the continent that’s got to go through this room and it’s not waiting for a copper.",
+     "text": "Don\u2019t touch the levers. Don\u2019t breathe on the levers. There\u2019s a message halfway across the continent that\u2019s got to go through this room and it\u2019s not waiting for a copper.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -14099,7 +14099,7 @@
     },
     {
      "id": "lm-music-shop-3",
-     "title": "The luthier’s bench",
+     "title": "The luthier\u2019s bench",
      "stand": [
       0.73096,
       0.64297
@@ -14621,7 +14621,7 @@
   },
   {
    "id": "lm-outfitter",
-   "name": "Gentlemen’s Outfitter",
+   "name": "Gentlemen\u2019s Outfitter",
    "image": "res://assets/rooms/lm-outfitter.webp",
    "walk": "res://assets/rooms/lm-outfitter-walk.png",
    "front": "res://assets/rooms/lm-outfitter-front.webp",
@@ -15004,8 +15004,104 @@
    }
   },
   {
+   "id": "lm-law-stationer",
+   "name": "Law Stationer",
+   "image": "res://assets/rooms/lm-law-stationer.webp",
+   "walk": "res://assets/rooms/lm-law-stationer-walk.png",
+   "front": "res://assets/rooms/lm-law-stationer-front.webp",
+   "front_depth": "res://assets/rooms/lm-law-stationer-depth.png",
+   "entry": [
+    0.26855,
+    0.75156
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-law-stationer-0",
+     "title": "The copying desk",
+     "stand": [
+      0.3877,
+      0.57344
+     ],
+     "text": "A clerk\u2019s desk with a fair copy half done, every letter the same height as its neighbour. The ink is the lasting sort. Lawyers like a thing to outlast the client.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-law-stationer-1",
+     "title": "The deed boxes",
+     "stand": [
+      0.46289,
+      0.49531
+     ],
+     "text": "Black tin deed boxes up to the ceiling, each lettered with a family name in white paint. Some of the families have died out. The boxes have not.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-law-stationer-2",
+     "title": "The counter",
+     "stand": [
+      0.60742,
+      0.70469
+     ],
+     "text": "Printed forms in neat stacks: wills, leases, bills of sale, and a form for objecting to other forms. Every one has a space marked \u201cSeal of the issuing office\u201d.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-law-stationer-3",
+     "title": "The tape and wax",
+     "stand": [
+      0.78223,
+      0.60469
+     ],
+     "text": "Reels of pink tape and sticks of red sealing wax. The tape ties the bundle, and the wax tells you nobody has untied it. That is the theory.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-law-stationer-talk",
+     "title": "Speak with the law stationer",
+     "stand": [
+      0.43604,
+      0.51641
+     ],
+     "text": "Affidavits, conveyances, writs of every colour. If it wants a seal, a signature and a great deal of waiting, we have the paper for it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "night": {
+    "image": "res://assets/rooms/lm-law-stationer-night.webp",
+    "front": "res://assets/rooms/lm-law-stationer-night-front.webp"
+   },
+   "npc": {
+    "actorId": "lm-guild-lawyers-clerk",
+    "name": "The law stationer",
+    "position": [
+     0.50708,
+     0.48789
+    ],
+    "image": "res://assets/cast/street/guild-lawyers-clerk.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-engraver-back",
-   "name": "The Engraver’s Back Room",
+   "name": "The Engraver\u2019s Back Room",
    "image": "res://assets/rooms/lm-engraver-back.webp",
    "walk": "res://assets/rooms/lm-engraver-back-walk.png",
    "front": "res://assets/rooms/lm-engraver-back-front.webp",
@@ -15034,7 +15130,7 @@
       0.48779,
       0.55078
      ],
-     "text": "Good black ink, the kind that does not smudge, rolled out thin on a slab. The same smell as the clerk’s pads.",
+     "text": "Good black ink, the kind that does not smudge, rolled out thin on a slab. The same smell as the clerk\u2019s pads.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -15045,7 +15141,7 @@
       0.51367,
       0.61406
      ],
-     "text": "A half-printed sheet of permits, still wet: the city’s own seal, a dozen to a sheet, ready for somebody to cut and sell.",
+     "text": "A half-printed sheet of permits, still wet: the city\u2019s own seal, a dozen to a sheet, ready for somebody to cut and sell.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -15067,7 +15163,7 @@
       0.44092,
       0.57109
      ],
-     "text": "He does not stop working when you come in. “Engraver said there was a copper asking.”",
+     "text": "He does not stop working when you come in. \u201cEngraver said there was a copper asking.\u201d",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -15163,7 +15259,7 @@
       0.38525,
       0.48359
      ],
-     "text": "Thin soles cost less today, officer. Good stitched ones won’t have you paying twice by next winter.",
+     "text": "Thin soles cost less today, officer. Good stitched ones won\u2019t have you paying twice by next winter.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -15451,7 +15547,7 @@
       0.49696,
       0.44688
      ],
-     "text": "Beer, strong beer, or the one we don’t name. Watch drinks at the end of the bar where I can see it. No offence. It is where I can see everybody.",
+     "text": "Beer, strong beer, or the one we don\u2019t name. Watch drinks at the end of the bar where I can see it. No offence. It is where I can see everybody.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -15521,7 +15617,7 @@
       0.54199,
       0.70156
      ],
-     "text": "Brass scales and a set of weights. The Guild checks them twice a year, and the baker checks the Guild’s weights right back.",
+     "text": "Brass scales and a set of weights. The Guild checks them twice a year, and the baker checks the Guild\u2019s weights right back.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -15643,12 +15739,12 @@
      "kind": "examine",
      "radius": 0.03,
      "after": "CW-ST-04",
+     "after_finding": "proved",
      "title_after": "Mark Ledgsay Senior",
      "look": [
       0.62012,
       0.31172
-     ],
-     "after_finding": "proved"
+     ]
     },
     {
      "id": "lm-shop-stationer-talk",
@@ -15849,7 +15945,7 @@
       0.60634,
       0.54688
      ],
-     "text": "Stand clear of the sparks and say it loud, I’ve the hearing of an anvil. Locks, hinges, shoes and gates. If it’s iron I make it, and if it’s broken iron I say who made it.",
+     "text": "Stand clear of the sparks and say it loud, I\u2019ve the hearing of an anvil. Locks, hinges, shoes and gates. If it\u2019s iron I make it, and if it\u2019s broken iron I say who made it.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -15930,7 +16026,7 @@
       0.78467,
       0.66484
      ],
-     "text": "Part-made work waiting for its other parts. Each piece has a paper tag with a drawing of the customer’s face.",
+     "text": "Part-made work waiting for its other parts. Each piece has a paper tag with a drawing of the customer\u2019s face.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -15941,7 +16037,7 @@
       0.32861,
       0.66563
      ],
-     "text": "Master’s out. I can take an order, take a message or take the blame, those being the three things a journeyman is for.",
+     "text": "Master\u2019s out. I can take an order, take a message or take the blame, those being the three things a journeyman is for.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -16217,7 +16313,7 @@
       0.34983,
       0.475
      ],
-     "text": "Sit anywhere. Not there. It’s the stew or the other. The other’s the stew from yesterday. Tea comes with it whether you want it or not.",
+     "text": "Sit anywhere. Not there. It\u2019s the stew or the other. The other\u2019s the stew from yesterday. Tea comes with it whether you want it or not.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -16298,7 +16394,7 @@
       0.59158,
       0.60234
      ],
-     "text": "Hung from the beams to dry, smelling of tar and tide. Rope lies beneath in coils thick as a man’s arm.",
+     "text": "Hung from the beams to dry, smelling of tar and tide. Rope lies beneath in coils thick as a man\u2019s arm.",
      "kind": "examine",
      "radius": 0.03
     },
@@ -16309,7 +16405,7 @@
       0.64583,
       0.58672
      ],
-     "text": "If it came off a ship it’s in here, and if it’s in here it’s in the book. Mostly. Mind your head on the nets.",
+     "text": "If it came off a ship it\u2019s in here, and if it\u2019s in here it\u2019s in the book. Mostly. Mind your head on the nets.",
      "kind": "talk",
      "radius": 0.035,
      "needs_npc": true
@@ -16363,7 +16459,7 @@
     },
     {
      "id": "lm-shop-office-1",
-     "title": "The clerk’s desk",
+     "title": "The clerk\u2019s desk",
      "stand": [
       0.28369,
       0.575
@@ -16431,7 +16527,7 @@
   },
   {
    "id": "lm-vimes-office",
-   "name": "Commander Vimes’s office",
+   "name": "Commander Vimes\u2019s office",
    "image": "res://assets/rooms/lm-vimes-office.webp",
    "walk": "res://assets/rooms/lm-vimes-office-walk.png",
    "front": "res://assets/rooms/lm-vimes-office-front.webp",

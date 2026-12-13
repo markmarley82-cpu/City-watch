@@ -505,6 +505,13 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 	return gap
 
 
+func _keeper_gap(at: Vector2) -> float:
+	for spot in hotspots:
+		if spot.get("kind") == "talk":
+			return _hotspot_gap(at, spot)
+	return 0.0
+
+
 func _clear_hover() -> void:
 	_hover_wait = 0.0
 	_hover_target = null
@@ -546,7 +553,9 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 		if gap < nearest:
 			target = spot
 			nearest = gap
-	if target == null or not _flavour_only(target) or _on_keeper(at):
+	# The keeper only hides the tip when he is nearer the pointer than the thing (Mark, 13 Dec: "Do tool tips work
+	# now? I've not seen any": in most shops the shelves stand right behind him and the tip never showed).
+	if target == null or not _flavour_only(target) or (_on_keeper(at) and _keeper_gap(at) < nearest):
 		_clear_hover()
 		return
 	if target != _hover_target:
