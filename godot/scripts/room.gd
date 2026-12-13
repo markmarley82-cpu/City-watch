@@ -400,7 +400,9 @@ func _add_hotspots(list: Array) -> void:
 	for h0 in list:
 		var h: Dictionary = h0
 		# A spot whose name the story gives later: Mark Ledgsay Senior's portrait is "a family portrait" till then (#394).
-		if h.has("title_after") and game != null and game.state.get("completed", {}).has(str(h.get("after", ""))):
+		# Only once the story has named him: the proved endings, not the one where you stopped it early (#411).
+		var done_case: Dictionary = game.state.get("completed", {}).get(str(h.get("after", "")), {}) if game != null else {}
+		if h.has("title_after") and not done_case.is_empty() and str(done_case.get("finding", "")).begins_with(str(h.get("after_finding", ""))):
 			h = h.duplicate()
 			h["title"] = h["title_after"]
 		hotspots.append(h)
@@ -492,7 +494,15 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
-	return minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+	var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+	# The thing itself, not just the floor in front of it (Mark's play test, 13 Dec: "I'm not seeing any
+	# tooltips"). Things stand behind and above where you stand to look at them.
+	var top := stand + Vector2(0, -human_height * 1.3)
+	var on_line: Vector2 = Geometry2D.get_closest_point_to_segment(at, stand, top)
+	gap = minf(gap, at.distance_to(on_line) + 8.0)
+	if spot.has("look"):
+		gap = minf(gap, at.distance_to(_px(spot["look"])) - 10.0)      # a spot with its own mark: the portrait's frame (#411)
+	return gap
 
 
 func _clear_hover() -> void:

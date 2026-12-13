@@ -584,7 +584,7 @@
    "title": "The Licensed Purse",
    "story": 1,
    "where": "the Market and Upper Broad Way",
-   "giverLine": "Sergeant Colon: “Purse-snatcher working the Market, and cheeky with it: waves a bit of paper at anyone who shouts. Bring him in. And get yourself a pencil, Recruit. The Watch don’t run to pencils. There’s a stationer on Upper Broad Way, Mr Ledgsay. Very obliging.”",
+   "giverLine": "Sergeant Colon: “Purse-snatcher working the Market, and cheeky with it: waves a bit of paper at anyone who shouts. Bring him in. And get yourself a pencil, Recruit. The Watch don’t run on pencils. There’s a stationer on Upper Broad Way, Mr Ledgsay. Very obliging.”",
    "brief": "Get a pencil from Mr Ledgsay’s on Upper Broad Way. Ask at the Market about the purse-snatcher, then bring him in.",
    "clues": {
     "pencil": "Mr Ledgsay, the stationer on Upper Broad Way, gave you a pencil and would not take a penny for it.",
@@ -601,7 +601,7 @@
      "title": "Mr Ledgsay’s counter",
      "speaker": "Mr Ledgsay",
      "kit": "pencil",
-     "text": "A woman is showing him a receipt. He holds it up to the window, turns it over and hands it back. “Genuine, madam. Good paper, honest ink. No charge for looking.” Then he sees your badge, and smiles. “A new face.” He takes a pencil from the jar, sharpens it with three neat strokes and holds it out. “A copper wants a sharp pencil. No charge.”",
+     "text": "He is holding a customer’s receipt up to the window when you come in. He turns it over, writes Genuine across the back in a very tidy hand, and pins it on the counter to be collected. “Good paper, honest ink. No charge for looking.” Then he sees your badge, and smiles. “A new face.” He takes a pencil from the jar, sharpens it with three neat strokes and holds it out. “A copper wants a sharp pencil. No charge.”",
      "gives": [
       "pencil"
      ]

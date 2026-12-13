@@ -1127,7 +1127,8 @@ func _process(delta: float) -> void:
 	_try_cross(delta, moved)
 	since_incident += delta
 	# Every so often, between cases, something happens on your beat.
-	if walked > 900.0 and since_incident > 45.0 and (not _busy()) and job.is_empty() and incident_stage == "":
+	var on_case: bool = _game() != null and _game().active() != null
+	if walked > (3600.0 if on_case else 900.0) and since_incident > (240.0 if on_case else 45.0) and (not _busy()) and job.is_empty() and incident_stage == "":
 		_maybe_incident()
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
@@ -1453,11 +1454,26 @@ func _shut_for_night(d: Dictionary) -> bool:
 	var h := fmod(_clock() / 60.0, 24.0)
 	if h >= 6.0 and h < 22.0:
 		return false
+	if _case_inside(str(d.get("id", ""))):
+		return false      # Watch business: they open up for a copper (Mark's play test, 13 Dec: the Market Hall)
 	var n := str(d["name"]).to_lower()
 	for keep in ["watch", "drum", "tavern", "inn", "lodging", "guild", "outpost", "curry", "temple", "tenement", "dwelling", " house"]:
 		if n.contains(keep):
 			return false
 	return true
+
+
+func _case_inside(door_id: String) -> bool:
+	## Is there a lead for your case behind this door right now?
+	var g = _game()
+	if g == null or g.active() == null or door_id == "":
+		return false
+	var places: Dictionary = g.cases_data.get("places", {})
+	for lead in g.open_leads(g.active_case(), g.active()):
+		var p = places.get(str(lead.get("place", "")))
+		if p is Dictionary and str(p.get("door", "")) == door_id:
+			return true
+	return false
 
 
 var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
@@ -1975,7 +1991,7 @@ func _update_trail(delta: float) -> void:
 		return
 	trail_timer = 0.35
 	var pts := PackedVector2Array()
-	if incident_stage == "far":
+	if incident_stage == "far" and incident_answered:
 		# The whistle has gone: the dashes lead to the trouble until you get there or it passes.
 		for p in pathfind(to_cell(player.position), _near_walkable(incident_spot)):
 			pts.append(p)
@@ -4565,6 +4581,11 @@ func _case_result(r: Dictionary, then_compare := "") -> void:
 		if then_compare != "":
 			open_compare(then_compare)
 			return
+		# "The lad bolts west": and he does, the moment the carter has said so (play test, 13 Dec).
+		var bs = bridge.state()
+		if bs != null and str(bs.get("status", "")) == "prologue" and str(bs.get("stage", "")) == "chase":
+			_case_act("chase")
+			return
 		var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
 		if here_acts.size() >= 2:
 			_bridge_choice(here_acts)
@@ -4625,11 +4646,30 @@ func _restore_lookout() -> void:
 	if not standing and saved is Array and saved.size() == 2:
 		cell = Vector2i(int(saved[0]), int(saved[1]))
 	cell = _near_walkable(cell)
+	# Never stood where a house hides him (play test, 13 Dec: behind the tea rooms, he looked gone).
+	cell = _in_view_near(cell)
 	_make_lookout(to_world(cell))
 	runner_route = []
 	bridge.chasing = false
 	bridge.lookout_at = cell
 	(runner.get_child(0) as AnimatedSprite2D).play("idle")
+
+
+func _in_view_near(cell: Vector2i, reach := 5) -> Vector2i:
+	## The nearest walkable square where a person can be seen: no house drawn over them.
+	if walkable.has(cell) and not _spot_covered(to_world(cell)) and not _spot_covered(to_world(cell + Vector2i(-1, -1))):
+		return cell
+	var best := cell
+	var best_d := 1e9
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			var c2: Vector2i = cell + Vector2i(dx, dy)
+			if walkable.has(c2) and not _spot_covered(to_world(c2)) and not _spot_covered(to_world(c2 + Vector2i(-1, -1))):
+				var d2: float = Vector2(dx, dy).length()
+				if d2 < best_d:
+					best_d = d2
+					best = c2
+	return best
 
 
 func _start_chase() -> void:
@@ -4790,7 +4830,8 @@ func _case_people(delta: float) -> void:
 		if want.has(id) and not case_figs.has(id):
 			var f: Array = CASE_FIGS[id]
 			var fig := _figure(f[0], Vector2i(128, 160), Vector2(64, 152), f[3], 57.0)
-			fig.position = to_world(_near_walkable(bridge.STOPS[f[1]] + f[2]))
+			# In plain view, not behind a house (play test, 13 Dec: the dispatch clerk was an empty ring).
+			fig.position = to_world(_in_view_near(_near_walkable(bridge.STOPS[f[1]] + f[2]), 3))
 			(fig.get_child(0) as AnimatedSprite2D).flip_h = true
 			case_figs[id] = fig
 		elif not want.has(id) and case_figs.has(id):
@@ -4800,9 +4841,10 @@ func _case_people(delta: float) -> void:
 	# The closure notice is pinned up on the bridge until it comes down, so there is something to look at
 	# where the gold arrow points (play test, 10 December: the red line led to an empty spot).
 	var bst = _game().state.get("bridge")
-	var notice_up: bool = bst != null and str(bst.get("status", "")) == "active" and not bst.get("reopened", false)
+	# Up from the start, not only after the chase, and notice-board size, not a billboard (play test, 13 Dec).
+	var notice_up: bool = bst != null and str(bst.get("status", "")) in ["prologue", "active"] and not bst.get("reopened", false)
 	if notice_up and not case_figs.has("prop-notice"):
-		var nb := _prop("evidence", 2, 0.34)
+		var nb := _prop("evidence", 2, 0.22)
 		nb.position = to_world(_near_walkable(bridge.STOPS["bridge"])) + Vector2(-6, 2)
 		case_figs["prop-notice"] = nb
 	elif not notice_up and case_figs.has("prop-notice"):
@@ -5781,6 +5823,67 @@ func show_incident() -> void:
 				sc.tween_interval(0.35)
 				f.set_meta("scuffle", sc)
 	incident_stage = "far"
+	# On a case, the whistle is your choice, and the red dashes stay on your case until you answer it.
+	incident_answered = _game() == null or _game().active() == null
+	_whistle_choice(str(t["alert"]))
+
+
+var incident_answered := true
+var whistle_box: Control = null
+
+
+func _whistle_choice(alert: String) -> void:
+	## Mark's play test, 13 December: a whistle took over his red dashes every time. Now it asks.
+	_end_whistle_choice()
+	var box := PanelContainer.new()
+	box.name = "whistle-box"
+	box.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").bubble_style())
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "A whistle up the street. " + alert
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.custom_minimum_size = Vector2(560, 0)
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color("6b5434"))
+	col.add_child(head)
+	var opts := [["answer", "Answer it"], ["walk", "Walk on" + (" (stay on your case)" if not incident_answered else "")]]
+	for i in opts.size():
+		var b := Button.new()
+		b.text = "%d   %s" % [i + 1, opts[i][1]]
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_size_override("font_size", 22)
+		for key in ["font_color", "font_focus_color"]:
+			b.add_theme_color_override(key, Color("3a2a16"))
+		b.add_theme_color_override("font_hover_color", Color("8a3a12"))
+		var id: String = opts[i][0]
+		b.pressed.connect(func(): _whistle_pick(id))
+		col.add_child(b)
+	ui.get_child(0).add_child(box)
+	box.reset_size()
+	var view := get_viewport_rect().size
+	box.position = Vector2((view.x - box.size.x) / 2.0, view.y - box.size.y - 150.0)
+	whistle_box = box
+
+
+func _whistle_pick(id: String) -> void:
+	_end_whistle_choice()
+	if id == "answer":
+		incident_answered = true
+		trail_timer = 0.0
+	else:
+		_incident_lapse()
+
+
+func _end_whistle_choice() -> void:
+	if whistle_box != null and is_instance_valid(whistle_box):
+		whistle_box.queue_free()
+	whistle_box = null
 
 
 var incident_way: Array = []
@@ -5939,6 +6042,7 @@ func _in_the_open(c: Vector2i) -> bool:
 
 func _incident_lapse() -> void:
 	## You walked on. It sorts itself out without you, and nobody thinks the better of the Watch.
+	_end_whistle_choice()
 	incident_stage = ""
 	incident_play = {}
 	_clear_tags()
@@ -5957,6 +6061,8 @@ func _incident_lapse() -> void:
 
 
 func _tick_incident() -> void:
+	if incident_stage != "far" and whistle_box != null:
+		_end_whistle_choice()
 	if incident_stage == "" or talking() or incidents == null:
 		return
 	var a = incidents.active()
@@ -5971,7 +6077,24 @@ func _tick_incident() -> void:
 	var t: Dictionary = incidents.TYPES[a["type"]]
 	var at := to_world(incident_spot)
 	var gap := at.distance_to(player.position)
+	if incident_stage == "far" and whistle_box != null:
+		for i in 2:
+			if Input.is_key_pressed(KEY_1 + i) and not _busy():
+				_whistle_pick("answer" if i == 0 else "walk")
+				return
+	if incident_stage == "far" and not incident_answered:
+		# Not answered: your case keeps the red dashes. Walk up to it anyway and you're there.
+		if job_pin != null:
+			job_pin.visible = false
+		if to_world(incident_spot).distance_to(player.position) < 150.0:
+			incident_answered = true
+			_end_whistle_choice()
+		elif to_world(incident_spot).distance_to(player.position) > 1500.0:
+			_incident_lapse()
+		return
 	if incident_stage == "far":
+		if gap < 400.0:
+			_end_whistle_choice()      # you're there: the question answers itself
 		_job_hud(str(t["alert"]) + "\nFollow the red dashes.", false)
 		# The pointer hangs over the spot. When the spot is out of sight it becomes a big red arrow at the
 		# edge of your view, pointing the way, kept clear of the plates along the top and the map below
@@ -6269,6 +6392,8 @@ func _incident_begin_play(type: String) -> void:
 			if way.is_empty() or (not tryway.is_empty() and to_world(tryway[tryway.size() - 1]).distance_to(player.position) > to_world(way[way.size() - 1]).distance_to(player.position)):
 				way = tryway
 		var end_at: Vector2 = to_world(way[way.size() - 1]) if not way.is_empty() else spot
+		# Where somebody is waiting, they're in plain view (play test, 13 Dec: his mum was an empty ring).
+		end_at = to_world(_in_view_near(to_cell(end_at), 4))
 		if type == "lost":
 			# His mam is a few streets off, looking the wrong way. Take him to her.
 			lost_mum = _figure("res://assets/people/worried-mother.webp", Vector2i(128, 160), Vector2(64, 152), 98.0, 56.0)
