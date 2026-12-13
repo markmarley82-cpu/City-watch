@@ -1062,6 +1062,10 @@ func _prof_add(name: String, t0: int) -> void:
 
 
 func _process(delta: float) -> void:
+	# A pointer nobody has asked for lately is a leftover from a job that's over: put it away (play test,
+	# 13 Dec: two gold arrows outside the Market Hall, one of them left from the lost lad).
+	if job_pin != null and job_pin.visible and Engine.get_process_frames() - int(job_pin.get_meta("frame", 0)) > 3 and not talking() and not _busy():
+		job_pin.visible = false
 	# If an overlay blocks the recruit during a pursuit, the runner and the clock wait too.
 	# Dialogue has its own tick/advance path and must still be allowed to finish.
 	if not talking() and _busy() and (_lad_running() or job.get("kind", "") == "chase"):
@@ -3415,6 +3419,7 @@ func _pin_at(where: Vector2, colour: Color) -> void:
 		job_pin.set_meta("hot", hot)
 		(job_pin.get_child(0) as Sprite2D).texture = load("res://scripts/ui.gd").pointer(hot)
 	job_pin.visible = true
+	job_pin.set_meta("frame", Engine.get_process_frames())
 	job_pin.position = where + Vector2(0, -44.0 + 5.0 * sin(Time.get_ticks_msec() / 180.0))
 	var tri0: Sprite2D = job_pin.get_child(0)
 	tri0.position = Vector2(0, -26)

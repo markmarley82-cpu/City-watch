@@ -79,8 +79,23 @@ func load_game() -> void:
 	if typeof(saved) == TYPE_DICTIONARY and int(saved.get("schema", 0)) == SCHEMA:
 		for key in saved:
 			state[key] = saved[key]
+		_mend_old_save()
 	else:
 		push_warning("Save file not recognised; starting fresh (the old file is left alone).")
+
+
+func _mend_old_save() -> void:
+	## Saves made before a change to a case, part-way through it, get what the change added.
+	var a = state.get("active")
+	if not (a is Dictionary):
+		return
+	# #403: The Last Night gained a sample of Mr Ledgsay's hand (12 Dec), given by the visit to his shop. A save
+	# that had already been to his shop would never get it, and could never prove the order.
+	if str(a.get("id", "")) == "CW-ST-04":
+		var done: Array = a.get("done", [])
+		var clues: Array = a.get("clues", [])
+		if (done.has("slip") or done.has("shut")) and not clues.has("hand"):
+			clues.append("hand")
 
 
 func save_game() -> bool:

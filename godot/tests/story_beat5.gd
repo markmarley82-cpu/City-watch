@@ -114,5 +114,10 @@ func _initialize() -> void:
 		_check(game.state["story"].get("palace", false), "the story is over")
 		room.exited.emit()
 		for i in 30: await process_frame
+	print("-- #403: a save from before the handwriting sample, already past Ledgsay's")
+	game.reset()
+	game.state["active"] = {"id": "CW-ST-04", "title": "x", "clues": ["spindle", "tonight"], "done": ["spindle", "shut"], "choices": {}}
+	game.save_game(); game.load_game()
+	_check(game.active()["clues"].has("hand"), "it gets the sample of his hand on loading, so the proof can still be made")
 	print("FAILS ", fails)
 	quit(1 if fails else 0)
