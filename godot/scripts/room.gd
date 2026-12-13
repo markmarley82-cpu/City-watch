@@ -103,6 +103,7 @@ func build(room: Dictionary) -> void:
 	bg.centered = false
 	add_child(bg)
 	_add_closed_door()
+	_add_room_door(room)
 	_add_loops()
 
 	actors = Node2D.new()
@@ -215,6 +216,23 @@ func _tick_loops(delta: float) -> void:
 			t -= float(ms[i])
 			i += 1
 		(l["sprite"] as Sprite2D).texture = l["frames"][i]
+
+
+func _add_room_door(room: Dictionary) -> void:
+	## A closed door painted over a black doorway (#473-#479): night version after dark, or the day one dimmed.
+	if not room.has("door"):
+		return
+	var d: Dictionary = room["door"]
+	var night := _night() > 0.5
+	var path := str(d.get("night", "")) if night and d.has("night") else str(d["image"])
+	if not ResourceLoader.exists(path):
+		return
+	var leaf := Sprite2D.new()
+	leaf.texture = load(path)
+	leaf.centered = false
+	if night and not d.has("night"):
+		leaf.modulate = Color(0.42, 0.42, 0.5)
+	add_child(leaf)
 
 
 func _add_closed_door() -> void:
@@ -1122,6 +1140,13 @@ const DOOR_LEAVES := {
 
 
 func _on_exit_door(at: Vector2) -> bool:
+	if data.has("door"):
+		# A painted closed door (#473-#479): its own leaf is the way out.
+		var leaf := PackedVector2Array()
+		for q in data["door"]["leaf"]:
+			leaf.append(Vector2(float(q[0]), float(q[1])))
+		if Geometry2D.is_point_in_polygon(at, leaf):
+			return true
 	# The two photographed thresholds have measured apertures on their paintings.
 	match str(data.get("id", "")):
 		"street-cobbler":

@@ -44,3 +44,5 @@ for r in data['rooms']:
     done += 1
 json.dump(data, open(P, 'w'), indent=1)     # the same style as tools/godot-landmark-rooms.py
 print(done, 'street rooms with day and night')
+import runpy
+runpy.run_path('tools/godot-closed-doors.py')     # doors last: the other tools rewrite rooms.json
