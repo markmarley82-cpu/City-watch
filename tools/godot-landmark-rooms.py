@@ -638,6 +638,7 @@ DAYNIGHT = {
     'apothecary': (None, DV + 'lm-apothecary-night'),
     'gimlets': (None, DV + 'lm-gimlets-night'),
     'bookbinder': (None, DV + 'lm-bookbinder-night'),
+    'pet-shop': (None, 'art-review/rooms-v9/pet-shop'),   # #300: the plum-brick pet shop, lamplit at night
     'law-stationer': (None, 'art-review/rooms-v11/law-stationer-night'),   # #452
     'engraver-back': ('art-review/rooms-v12/engraver-back-day', 'art-review/rooms-v12/engraver-back-night'),
 }

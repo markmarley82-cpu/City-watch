@@ -14262,8 +14262,8 @@
    "front": "res://assets/rooms/lm-pet-shop-front.webp",
    "front_depth": "res://assets/rooms/lm-pet-shop-depth.png",
    "entry": [
-    0.85742,
-    0.77812
+    0.33545,
+    0.75703
    ],
    "humanHeight": 228,
    "hotspots": [
@@ -14271,8 +14271,8 @@
      "id": "lm-pet-shop-0",
      "title": "The bird cages",
      "stand": [
-      0.13721,
-      0.43203
+      0.34229,
+      0.43516
      ],
      "text": "Stacked to the ceiling and all talking at once. A blue one near the top has learned to do the Watch bell, and does it whenever a watchman comes in.",
      "kind": "examine",
@@ -14282,8 +14282,8 @@
      "id": "lm-pet-shop-1",
      "title": "The tank",
      "stand": [
-      0.26514,
-      0.48438
+      0.42139,
+      0.44297
      ],
      "text": "Green water, weed, and a fish that is mostly jaw. The glass has a notice shape pasted on it and a set of tooth marks beside that.",
      "kind": "examine",
@@ -14293,8 +14293,8 @@
      "id": "lm-pet-shop-2",
      "title": "The baskets and the parrot",
      "stand": [
-      0.40137,
-      0.51953
+      0.51904,
+      0.48047
      ],
      "text": "Kittens asleep in a heap, sacks of seed, and a red parrot on a perch watching the kittens the way a landlord watches lodgers.",
      "kind": "examine",
@@ -14304,8 +14304,8 @@
      "id": "lm-pet-shop-3",
      "title": "The iron pen",
      "stand": [
-      0.57275,
-      0.60234
+      0.61279,
+      0.53047
      ],
      "text": "A small swamp dragon dozes behind bars, hiccuping. The wall above is scorched black in a pattern that says it does this often.",
      "kind": "examine",
@@ -14315,8 +14315,8 @@
      "id": "lm-pet-shop-talk",
      "title": "Speak with the pet seller",
      "stand": [
-      0.66846,
-      0.6
+      0.43896,
+      0.47656
      ],
      "text": "Everything in here is healthy, friendly and house-trained, officer, and I will thank you not to put your finger in that one. Or that one. Best keep your hands in your pockets, really.",
      "kind": "talk",
@@ -14324,12 +14324,16 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-pet-shop-night.webp",
+    "front": "res://assets/rooms/lm-pet-shop-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-dragon-keeper",
     "name": "The pet seller",
     "position": [
-     0.72534,
-     0.67383
+     0.36792,
+     0.44805
     ],
     "image": "res://assets/cast/street/dragon-keeper.webp",
     "visibleHeight": 328,
