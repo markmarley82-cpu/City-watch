@@ -71,9 +71,18 @@ def colour(c):
     return G[y - 1:y + 2, x - 3:x + 4].reshape(-1, 3).mean(0)
 wc = np.array([v for v in (colour(c) for c in walk) if v is not None])
 lo = np.percentile(wc, 1.5, axis=0) - 2; hi = np.percentile(wc, 98.5, axis=0) + 2
+LO_DARK = lo - np.array([24, 22, 18])     # shaded cobbles and dark flagstones (Mark, 13 Dec: the street by the Market Hall)
+def watery(v):
+    # the river and the docks: greenish, with little blue in it, never brighter in red than in green
+    return v[1] >= v[0] * 0.97 and v[2] < v[1] * 0.72
+DARK = False      # shaded ground is let in only at the end, so it doesn't change which houses come out
 def cobbled(c):
     v = colour(c)
-    return v is not None and (v >= lo).all() and (v <= hi).all()
+    if v is None or watery(v): return False
+    if (v >= lo).all() and (v <= hi).all():
+        return True
+    # Darker than the usual cobbles: only stone (grey-brown), never grass, a pond or a field.
+    return DARK and (v >= LO_DARK).all() and (v <= hi).all() and v[0] >= 1.05 * v[1] and v[2] <= 0.9 * v[1]
 
 # ---- what stands where
 def cell(x, y):
@@ -186,6 +195,10 @@ for rnd in range(14):
     foot = footprints(removed)
     walk2 = walk | open_ground(walk, foot)
     if took == 0: break
+# Last of all, the shaded cobbles and dark flagstones next to the streets (Mark, 13 Dec: the wide street by
+# the Market Hall was painted a shade too dark to count, so you couldn't walk on it). No more houses come out.
+DARK = True
+walk2 = walk | open_ground(walk, footprints(removed))
 added = walk2 - walk
 print('houses taken out:', len(removed), 'of', total_houses, 'ordinary houses;', 'squares opened:', len(added))
 
