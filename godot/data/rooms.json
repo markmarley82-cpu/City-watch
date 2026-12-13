@@ -15004,6 +15004,742 @@
    }
   },
   {
+   "id": "lm-undertaker",
+   "name": "Undertaker",
+   "image": "res://assets/rooms/lm-undertaker.webp",
+   "walk": "res://assets/rooms/lm-undertaker-walk.png",
+   "front": "res://assets/rooms/lm-undertaker-front.webp",
+   "front_depth": "res://assets/rooms/lm-undertaker-depth.png",
+   "entry": [
+    0.38818,
+    0.71953
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-undertaker-0",
+     "title": "The ledger",
+     "stand": [
+      0.48633,
+      0.55
+     ],
+     "text": "A long black ledger of names and dates in a beautiful hand. The last column is headed \u201cPaid\u201d. A good many entries are still waiting.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-undertaker-1",
+     "title": "The urn",
+     "stand": [
+      0.48828,
+      0.74141
+     ],
+     "text": "A stone urn in an arched niche, on show. It is a sample. The undertaker is keen that you understand it is a sample.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-undertaker-2",
+     "title": "The chairs",
+     "stand": [
+      0.52734,
+      0.48594
+     ],
+     "text": "Two good chairs and a vase of white flowers, for families. The cushions are firm. Nobody has ever wanted to sit comfortably in here.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-undertaker-3",
+     "title": "The coffin",
+     "stand": [
+      0.5376,
+      0.59453
+     ],
+     "text": "Best elm under a black cloth, brass handles, on trestles. Nailed down properly, the undertaker says, which in this city is the part people really pay for.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-undertaker-talk",
+     "title": "Speak with the undertaker",
+     "stand": [
+      0.47314,
+      0.58984
+     ],
+     "text": "Do come in. Mind the step. People are inclined to trip in here, and then of course they are very nearly in the right place.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-opening-clerk",
+    "name": "The undertaker",
+    "position": [
+     0.49097,
+     0.47617
+    ],
+    "image": "res://assets/cast/street/opening-clerk.webp",
+    "visibleHeight": 339,
+    "footX": 152,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-bank-agent",
+   "name": "Money-Changer",
+   "image": "res://assets/rooms/lm-bank-agent.webp",
+   "walk": "res://assets/rooms/lm-bank-agent-walk.png",
+   "front": "res://assets/rooms/lm-bank-agent-front.webp",
+   "front_depth": "res://assets/rooms/lm-bank-agent-depth.png",
+   "entry": [
+    0.38916,
+    0.52187
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-bank-agent-0",
+     "title": "The bench",
+     "stand": [
+      0.40723,
+      0.50313
+     ],
+     "text": "A long bench for people waiting to be told what their money is worth. It is worn smooth in the middle by a great deal of patience.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bank-agent-1",
+     "title": "The strongbox",
+     "stand": [
+      0.44824,
+      0.46094
+     ],
+     "text": "An iron strongbox behind the rail, three locks, with ledgers stacked on top. The ledgers, the agent says, are worth more than the box.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bank-agent-2",
+     "title": "The counter",
+     "stand": [
+      0.52637,
+      0.6375
+     ],
+     "text": "A brass grille over the counter with a gap just wide enough for coins and not quite wide enough for a hand. Scales, a loupe and a little bell.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bank-agent-3",
+     "title": "The cart",
+     "stand": [
+      0.56689,
+      0.6625
+     ],
+     "text": "A small iron-bound chest on wheels, for taking the day\u2019s money to the Royal Bank. It goes with two large men, and a third large man walking behind.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-bank-agent-talk",
+     "title": "Speak with the money-changer",
+     "stand": [
+      0.41602,
+      0.50313
+     ],
+     "text": "Dollars, pennies, Genuan crowns, Klatchian rhinu. Since Mister Lipwig\u2019s paper money we even change paper for paper, at a small charge, naturally.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-opening-trader",
+    "name": "The money-changer",
+    "position": [
+     0.4729,
+     0.4293
+    ],
+    "image": "res://assets/cast/street/opening-trader.webp",
+    "visibleHeight": 340,
+    "footX": 178,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-counting-house",
+   "name": "Counting House",
+   "image": "res://assets/rooms/lm-counting-house.webp",
+   "walk": "res://assets/rooms/lm-counting-house-walk.png",
+   "front": "res://assets/rooms/lm-counting-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-counting-house-depth.png",
+   "entry": [
+    0.39551,
+    0.70234
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-counting-house-0",
+     "title": "The ledger desk",
+     "stand": [
+      0.46191,
+      0.59922
+     ],
+     "text": "A desk with a ledger open at a long column of figures. The pen has stopped halfway down. Somebody is about to find a mistake.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-counting-house-1",
+     "title": "The abacus",
+     "stand": [
+      0.4873,
+      0.71875
+     ],
+     "text": "A big abacus on the counter, the beads worn bright. Faster than any clerk, the head clerk says, and it never asks for Hogswatch off.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-counting-house-2",
+     "title": "The stove",
+     "stand": [
+      0.51416,
+      0.45781
+     ],
+     "text": "An iron stove, lit, with one chair beside it. That is the head clerk\u2019s chair. Everybody else keeps warm by working.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-counting-house-3",
+     "title": "The high desks",
+     "stand": [
+      0.62451,
+      0.59766
+     ],
+     "text": "High desks and tall stools by the window, set so that a clerk can neither sit back nor see out.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-counting-house-talk",
+     "title": "Speak with the clerk",
+     "stand": [
+      0.51416,
+      0.44141
+     ],
+     "text": "Quietly, please, they are adding. Every time somebody speaks a clerk loses his place, and then it is all to do again from the top of the column.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-clerk-woman",
+    "name": "The clerk",
+    "position": [
+     0.46802,
+     0.53242
+    ],
+    "image": "res://assets/cast/street/clerk-woman.webp",
+    "visibleHeight": 315,
+    "footX": 145,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-coffee-house",
+   "name": "Coffee House",
+   "image": "res://assets/rooms/lm-coffee-house.webp",
+   "walk": "res://assets/rooms/lm-coffee-house-walk.png",
+   "front": "res://assets/rooms/lm-coffee-house-front.webp",
+   "front_depth": "res://assets/rooms/lm-coffee-house-depth.png",
+   "entry": [
+    0.39697,
+    0.73281
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-coffee-house-0",
+     "title": "The tables",
+     "stand": [
+      0.39453,
+      0.55
+     ],
+     "text": "Little round tables and bentwood chairs, close enough to overhear your neighbour. That, the regulars say, is the point of a coffee house.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-coffee-house-1",
+     "title": "The newspapers",
+     "stand": [
+      0.42529,
+      0.51016
+     ],
+     "text": "The Times and the Inquirer on wooden poles, so nobody walks off with them. The Inquirer is the more read. Nobody admits it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-coffee-house-2",
+     "title": "The urn",
+     "stand": [
+      0.45264,
+      0.63203
+     ],
+     "text": "A great copper urn and a grinder on the counter, hissing gently. The smell alone would wake a Watchman off nights.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-coffee-house-3",
+     "title": "The window seats",
+     "stand": [
+      0.47607,
+      0.725
+     ],
+     "text": "Seats in the window under the awning, for being seen in. The best one has a view of the square and a wizard asleep in the next chair.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-coffee-house-talk",
+     "title": "Speak with the waiter",
+     "stand": [
+      0.40137,
+      0.53516
+     ],
+     "text": "Klatchian coffee? Small cups. Very small. Trust me on this, officer, and don\u2019t have a second unless you want to see next Tuesday.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-tavern-worker",
+    "name": "The waiter",
+    "position": [
+     0.44751,
+     0.44414
+    ],
+    "image": "res://assets/cast/street/tavern-worker.webp",
+    "visibleHeight": 340,
+    "footX": 152,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-tea-rooms",
+   "name": "Tea Rooms",
+   "image": "res://assets/rooms/lm-tea-rooms.webp",
+   "walk": "res://assets/rooms/lm-tea-rooms-walk.png",
+   "front": "res://assets/rooms/lm-tea-rooms-front.webp",
+   "front_depth": "res://assets/rooms/lm-tea-rooms-depth.png",
+   "entry": [
+    0.38916,
+    0.71953
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-tea-rooms-0",
+     "title": "The lace table",
+     "stand": [
+      0.43652,
+      0.52656
+     ],
+     "text": "A small table with a lace cloth and a little vase of pinks. The cloth is darned in one corner, so neatly you have to look for it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tea-rooms-1",
+     "title": "The cake stand",
+     "stand": [
+      0.44824,
+      0.74453
+     ],
+     "text": "A cake stand in the bay window, three tiers high, set where the street can see it. It is the best-dressed thing on Quilldaisy Street.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tea-rooms-2",
+     "title": "The side table",
+     "stand": [
+      0.46729,
+      0.68359
+     ],
+     "text": "A side table laid ready: cups, saucers and a sugar bowl with tongs. In here, the tongs are used.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tea-rooms-3",
+     "title": "The bun counter",
+     "stand": [
+      0.47363,
+      0.55391
+     ],
+     "text": "Buns under glass, a teapot in a knitted cosy, and a plate of rock cakes that live up to the name.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-tea-rooms-talk",
+     "title": "Speak with the tea-room lady",
+     "stand": [
+      0.48193,
+      0.53828
+     ],
+     "text": "Table for one, dear? Sit by the window, you look peaky. Tea and a bun, and I shan\u2019t hear a word about paying until you have finished both.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-stab-barmaid",
+    "name": "The tea-room lady",
+    "position": [
+     0.43579,
+     0.44727
+    ],
+    "image": "res://assets/cast/street/stab-barmaid.webp",
+    "visibleHeight": 324,
+    "footX": 162,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-fortune-teller",
+   "name": "Fortune Teller",
+   "image": "res://assets/rooms/lm-fortune-teller.webp",
+   "walk": "res://assets/rooms/lm-fortune-teller-walk.png",
+   "front": "res://assets/rooms/lm-fortune-teller-front.webp",
+   "front_depth": "res://assets/rooms/lm-fortune-teller-depth.png",
+   "entry": [
+    0.3999,
+    0.68984
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-fortune-teller-0",
+     "title": "The shelves",
+     "stand": [
+      0.41406,
+      0.52812
+     ],
+     "text": "Books on dreams, palms and tea leaves, a brass orrery, and a jar with the lid tied on. The books have been read. The jar has not been opened.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-fortune-teller-1",
+     "title": "The table",
+     "stand": [
+      0.48291,
+      0.675
+     ],
+     "text": "A round table with a crystal ball and the cards laid out in a cross. The top card is the Tower. It is always the Tower. It gets people\u2019s attention.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-fortune-teller-2",
+     "title": "The window",
+     "stand": [
+      0.48975,
+      0.71562
+     ],
+     "text": "Candles and a second crystal ball in the window, for the street. That one is glass. The good one is glass too, but she does not say so.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-fortune-teller-3",
+     "title": "The booth",
+     "stand": [
+      0.56299,
+      0.66953
+     ],
+     "text": "A curtained booth with a fat cat asleep on the cushion. Asked about the future, the cat has never once been wrong. It predicts dinner.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-fortune-teller-talk",
+     "title": "Speak with the fortune teller",
+     "stand": [
+      0.52246,
+      0.48125
+     ],
+     "text": "I knew you were coming. No, really, I saw you through the window. Sit down, dear. Cross my palm and I shall tell you what you were going to do anyway.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-townswoman",
+    "name": "The fortune teller",
+    "position": [
+     0.59497,
+     0.46445
+    ],
+    "image": "res://assets/cast/street/townswoman.webp",
+    "visibleHeight": 340,
+    "footX": 144,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-locksmith",
+   "name": "Locksmith",
+   "image": "res://assets/rooms/lm-locksmith.webp",
+   "walk": "res://assets/rooms/lm-locksmith-walk.png",
+   "front": "res://assets/rooms/lm-locksmith-front.webp",
+   "front_depth": "res://assets/rooms/lm-locksmith-depth.png",
+   "entry": [
+    0.55176,
+    0.77812
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-locksmith-0",
+     "title": "The forge",
+     "stand": [
+      0.36035,
+      0.40391
+     ],
+     "text": "A small forge at the back under a hood, for the iron work. Keys are filed cold. Locks are made hot and then argued with.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-locksmith-1",
+     "title": "The bench",
+     "stand": [
+      0.43408,
+      0.5
+     ],
+     "text": "A bench with a vice, files in a rack and a lock in pieces, the wards laid out in order. Disturb the order and it is another hour.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-locksmith-2",
+     "title": "The key wall",
+     "stand": [
+      0.53857,
+      0.59297
+     ],
+     "text": "Keys hanging in rows, big as a hand down to small as a fingernail, each with a paper label. No names, only numbers, and the book with the numbers is locked.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-locksmith-3",
+     "title": "The strongboxes",
+     "stand": [
+      0.57275,
+      0.64766
+     ],
+     "text": "Padlocks and strongboxes on the shelves. One is labelled \u201cUnpickable\u201d. Underneath, in smaller writing: \u201cSo far\u201d.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-locksmith-talk",
+     "title": "Speak with the locksmith",
+     "stand": [
+      0.48535,
+      0.52422
+     ],
+     "text": "Locks, keys and the springs that go between. If you have lost a key I can make you one. If you have found one, I should like to know whose it is.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-smithy",
+    "name": "The locksmith",
+    "position": [
+     0.50317,
+     0.63789
+    ],
+    "image": "res://assets/cast/street/smithy.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-ironmonger",
+   "name": "Dwarf Ironmonger",
+   "image": "res://assets/rooms/lm-ironmonger.webp",
+   "walk": "res://assets/rooms/lm-ironmonger-walk.png",
+   "front": "res://assets/rooms/lm-ironmonger-front.webp",
+   "front_depth": "res://assets/rooms/lm-ironmonger-depth.png",
+   "entry": [
+    0.31885,
+    0.74297
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-ironmonger-0",
+     "title": "The counter",
+     "stand": [
+      0.35986,
+      0.58516
+     ],
+     "text": "A counter hung with chain and hooks, a box of hinges, and scales a dwarf has checked twice and trusted neither time.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ironmonger-1",
+     "title": "The nail bins",
+     "stand": [
+      0.45459,
+      0.51016
+     ],
+     "text": "Drawers of nails sorted by size, down to tacks. Every drawer has a rune on it. The runes, the dwarf says, say \u201cnails\u201d.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ironmonger-2",
+     "title": "The front display",
+     "stand": [
+      0.51709,
+      0.64766
+     ],
+     "text": "Pans, picks and shovels out in the front arcade where the street can see them. The shovels are human-sized. The picks are not.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ironmonger-3",
+     "title": "The anvil",
+     "stand": [
+      0.69873,
+      0.41328
+     ],
+     "text": "An old black anvil in the far nook, polished on top by use. It has a name. The dwarf will not tell you what it is.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-ironmonger-talk",
+     "title": "Speak with the ironmonger",
+     "stand": [
+      0.39404,
+      0.51328
+     ],
+     "text": "Iron by the pound, nails by the hundred, chain by the yard. Dwarf-made, all of it. If it bends, bring it back and I will show you how you bent it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-dwarf",
+    "name": "The ironmonger",
+    "position": [
+     0.323,
+     0.5418
+    ],
+    "image": "res://assets/cast/street/dwarf.webp",
+    "visibleHeight": 236,
+    "footX": 156,
+    "footY": 426,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-law-stationer",
    "name": "Law Stationer",
    "image": "res://assets/rooms/lm-law-stationer.webp",

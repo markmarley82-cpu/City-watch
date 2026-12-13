@@ -98,7 +98,10 @@ const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-off
 const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-shop-food": ["pie"], "lm-shop-eating-house": ["tea"],
 	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"], "lm-shop-cobbler": ["boots"], "lm-shop-clockmaker": ["whistle"],
 	"lm-shop-pawnbroker": ["whistle", "lantern"], "lm-shop-tavern": ["pint"], "lm-shop-bakery": ["pie"], "lm-shop-stationer": ["notebook"],
-	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon"]}
+	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon"],
+	# Shops moved into rooms of their own (13 Dec) keep what they sold.
+	"lm-coffee-house": ["tea"], "lm-tea-rooms": ["tea"], "lm-fortune-teller": ["charm"], "lm-ironmonger": ["truncheon"],
+	"lm-counting-house": ["notebook"], "lm-law-stationer": ["notebook"]}
 ## Words in a shop's name that say what it sells.
 const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", ["truncheon"]], ["ironmonger", ["truncheon", "helmet"]], ["pole", ["truncheon"]],
 	["lamp", ["lantern"]], ["candle", ["lantern"]], ["chandler", ["lantern", "polish"]], ["clock", ["whistle"]], ["instrument", ["whistle"]], ["music", ["whistle"]],
