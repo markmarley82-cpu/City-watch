@@ -35,6 +35,7 @@ var left: VBoxContainer
 var right: VBoxContainer
 var right_scroll: ScrollContainer
 var notes: TextEdit
+var open_filed := ""     # the filed case whose evidence is open on the Evidence page
 
 
 static func open(parent: Control, g, b, start := "Cases") -> Control:
@@ -388,6 +389,39 @@ func _evidence() -> void:
 			var c: Control = Compare.open(get_parent(), game, str(which))
 			c.closed.connect(func(): if is_inside_tree(): show_tab("Evidence")))
 		left.add_child(b)
+		any = true
+	# Filed cases keep what you found (#404): one line each, opened with a click, newest first.
+	var filed: Array = []
+	for id in game.state["completed"]:
+		var rec: Dictionary = game.state["completed"][id]
+		if not (rec.get("clues", []) as Array).is_empty() and game.case_by_id(str(id)) != null:
+			filed.append(str(id))
+	filed.sort_custom(func(x, y): return int(game.state["completed"][x].get("n", 0)) > int(game.state["completed"][y].get("n", 0)))
+	if not filed.is_empty():
+		_line(left, "Earlier cases", 23, SOFT)
+	for id in filed:
+		var rec2: Dictionary = game.state["completed"][id]
+		var open: bool = open_filed == id
+		var fb := Button.new()
+		fb.name = "filed-" + id
+		fb.text = ("▾  " if open else "▸  ") + str(rec2.get("title", id))
+		fb.flat = true
+		fb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		fb.focus_mode = Control.FOCUS_NONE
+		fb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		fb.add_theme_font_size_override("font_size", 24)
+		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			fb.add_theme_color_override(key, INK)
+		fb.pressed.connect(func():
+			open_filed = "" if open_filed == id else id
+			show_tab("Evidence"))
+		left.add_child(fb)
+		if open:
+			var fc = game.case_by_id(id)
+			for clue in rec2["clues"]:
+				var t2: String = game.clue_text(fc, clue)
+				if t2 != "":
+					_line(left, "     •  " + t2, 22, SOFT)
 		any = true
 	if not any:
 		_line(left, "No evidence yet. What you find and what people tell you is written down here.", 24, SOFT)

@@ -449,6 +449,7 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 		"title": c["title"], "finding": f["id"], "outcome": f["outcome"], "choice": choice_key,
 		"merit": paid_merit, "coins": paid_coins, "summary": f.get("summary", ""),
 		"at": Time.get_unix_time_from_system(), "witnesses": witness_statements(c, a),
+		"clues": (a.get("clues", []) as Array).duplicate(),     # kept with the case, to read again (#404)
 	}
 	var kit: Dictionary = state.get("kit", {})
 	for id in ["notebook", "flowers", "polish"]:
