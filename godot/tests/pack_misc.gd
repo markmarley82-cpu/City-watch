@@ -4,7 +4,7 @@ var main
 var game
 func _shot(name: String) -> void:
 	for i in 6: await process_frame
-	root.get_texture().get_image().save_png("/home/claude/qa/sweep/misc-" + name + ".png")
+	root.get_texture().get_image().save_png("/tmp/shots/misc-" + name + ".png")
 
 func _fight():
 	for x in main.get_children():
@@ -38,10 +38,18 @@ func _initialize() -> void:
 	d._walk()
 	await _shot("desk-walk")
 	game.state["merit"] = 110
-	print("promotion due ", d._promotion_due(), " rank ", game.rank_name())
+	# Asking whether a promotion is due sends you upstairs to Vimes, which closes this desk (13 Dec: calling the
+	# closed desk afterwards crashed Godot). Look at the numbers instead, and reopen the desk if it has gone.
+	print("promotion due ", int(game.state.get("rank_seen", 0)) < game.rank_level(), " rank ", game.rank_name())
+	if not is_instance_valid(d):
+		main._open_duty()
+		d = main.duty
 	d.show_promotion()
 	await _shot("desk-promotion")
 	var c0 = game.all_cases()[0]
+	if not is_instance_valid(d):
+		main._open_duty()
+		d = main.duty
 	d.show_briefing(c0)
 	await _shot("desk-briefing")
 	await _clear_layers()
