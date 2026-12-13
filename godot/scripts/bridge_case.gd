@@ -12,7 +12,7 @@ const TRADER := "Mr Hobb"
 const CARTER_STATEMENT := "“That lad by the rail! He was watching every cart, then he had my purse!” The lad bolts west into the yards. After him!"
 const LEADS := {
 	"lookout": "The lookout was paid a shilling by a man in a carrier’s coat to watch which carts crossed Brass Bridge and tell them the Watch had shut it.",
-	"notice": "You copied the closure notice into your notebook, line for line. It looks official enough at a glance. Nobody at the Watch House remembers sending it. The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp. Set it beside a genuine one and look again.",
+	"notice": "You copied the closure notice into your notebook, line for line. It looks official enough at a glance. The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp. Something about it nags at you. Set it beside a genuine Watch notice and look properly.",
 	"tally": "The dispatch clerk’s tally shows one trader’s carts arriving early on both mornings when others were diverted.",
 	"collector": "You saw the collector take money for directions. The payer’s identity was not visible.",
 	"order": "When the collector returned, they handed back a signed route order. Its trader’s mark matches the tally.",
@@ -36,7 +36,7 @@ const STOP_NAMES := {"watch": "Watch Square", "bridge": "Brass Bridge", "clerk":
 const ACTION_STOP := {"alarm": "", "carter": "bridge", "chase": "bridge", "collar": "alley", "paid": "",
 	"notice": "bridge", "tally": "clerk", "clear": "bridge", "observe": "bridge", "collector": "bridge", "order": "bridge",
 	"reopen": "bridge", "confront": "bridge", "arrest": "bridge", "repay": "bridge",
-	"file-relief": "*", "file-proved": "*", "stand-down": "watch"}
+	"file-relief": "watch", "file-proved": "watch", "stand-down": "watch"}   # report to Colon in person (play test 13 Dec)
 
 var game
 

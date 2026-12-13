@@ -4581,6 +4581,11 @@ func _case_result(r: Dictionary, then_compare := "") -> void:
 		if then_compare != "":
 			open_compare(then_compare)
 			return
+		# "The lad bolts west": and he does, the moment the carter has said so (play test, 13 Dec).
+		var bs = bridge.state()
+		if bs != null and str(bs.get("status", "")) == "prologue" and str(bs.get("stage", "")) == "chase":
+			_case_act("chase")
+			return
 		var here_acts: Array = bridge.actions_at(to_cell(player.position)).filter(func(x): return x[0] != "alarm")
 		if here_acts.size() >= 2:
 			_bridge_choice(here_acts)
@@ -4641,6 +4646,19 @@ func _restore_lookout() -> void:
 	if not standing and saved is Array and saved.size() == 2:
 		cell = Vector2i(int(saved[0]), int(saved[1]))
 	cell = _near_walkable(cell)
+	# Never stood where a house hides him (play test, 13 Dec: behind the tea rooms, he looked gone).
+	if _spot_covered(to_world(cell)):
+		var best := cell
+		var best_d := 1e9
+		for dy in range(-5, 6):
+			for dx in range(-5, 6):
+				var c2: Vector2i = cell + Vector2i(dx, dy)
+				if walkable.has(c2) and not _spot_covered(to_world(c2)) and not _spot_covered(to_world(c2 + Vector2i(-1, -1))):
+					var d2: float = Vector2(dx, dy).length()
+					if d2 < best_d:
+						best_d = d2
+						best = c2
+		cell = best
 	_make_lookout(to_world(cell))
 	runner_route = []
 	bridge.chasing = false
@@ -4816,9 +4834,10 @@ func _case_people(delta: float) -> void:
 	# The closure notice is pinned up on the bridge until it comes down, so there is something to look at
 	# where the gold arrow points (play test, 10 December: the red line led to an empty spot).
 	var bst = _game().state.get("bridge")
-	var notice_up: bool = bst != null and str(bst.get("status", "")) == "active" and not bst.get("reopened", false)
+	# Up from the start, not only after the chase, and notice-board size, not a billboard (play test, 13 Dec).
+	var notice_up: bool = bst != null and str(bst.get("status", "")) in ["prologue", "active"] and not bst.get("reopened", false)
 	if notice_up and not case_figs.has("prop-notice"):
-		var nb := _prop("evidence", 2, 0.34)
+		var nb := _prop("evidence", 2, 0.22)
 		nb.position = to_world(_near_walkable(bridge.STOPS["bridge"])) + Vector2(-6, 2)
 		case_figs["prop-notice"] = nb
 	elif not notice_up and case_figs.has("prop-notice"):

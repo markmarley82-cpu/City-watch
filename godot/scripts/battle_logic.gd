@@ -87,7 +87,7 @@ static func bridge_lookout(seed_value := -1) -> RefCounted:
 	b.scene = {
 		"backdrop": backdrop("yard", "shades"),
 		"intro": "Cornered in a dead-end yard, the lad in a flat cap squares up to you. Nobby looks for somewhere to stand that isn't near the fighting.",
-		"foes": [{"id": "lookout", "sheet": "res://assets/fighters/opening-lookout.webp", "x": 0.68, "y": 0.69}],
+		"foes": [{"id": "lookout", "sheet": "res://assets/fighters/opening-lookout.webp", "x": 0.68, "y": 0.69, "scale": 0.82}],
 		"results": {
 			"won": ["Arrested!", "Lad in a flat cap: “All right, all right! I was only watching the carts. A bloke in a carrier's coat paid me a shilling to whistle if the Watch turned up.”", "✎  Noted: someone paid the lookout to watch the carts on Brass Bridge.", "Nobby: “Told you we had him.”"],
 			"escaped": ["He got away", "The lad vanishes into the crowd on the far bank, but something fluttered out of his pocket.", "Nobby: “Never mind. His sort always turns up again. Usually somewhere expensive.”"],
