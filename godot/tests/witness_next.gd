@@ -33,6 +33,6 @@ func _initialize() -> void:
 	a["done"].append("watch")
 	for i in 90: await process_frame
 	f = c.witness_figs.get("short-street")
-	_check(f == null or str(f.get_meta("who", "")) != "A carter", "once he's done with, he doesn't stand in for Mr Ledgsay")
+	_check(f != null and is_instance_valid(f) and str(f.get_meta("who", "")) == "Mr Ledgsay", "then Mr Ledgsay (James, from his shop) stands there instead")
 	print("FAILS ", fails)
 	quit()
