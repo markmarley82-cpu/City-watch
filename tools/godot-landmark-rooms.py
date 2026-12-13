@@ -550,8 +550,10 @@ for _n in ['curry-gardens', 'hargas', 'burleigh-and-stronginthearm', 'barber', '
 
 # #350/#406: closed doors over the black arches (2048 x 1280 overlays at 0,0). No night plate: the day door, dimmed.
 FX = 'godot/assets/rooms/fx/'
+ENTRY_AT = {'shop-office': (903, 870)}   # #427: just inside the newly shut door, not on it
 DOORS = {'goldsmith': (FX + 'goldsmith-door-closed.webp', None),
-         'shop-bakery': (FX + 'bakery-door-closed-day.webp', FX + 'bakery-door-closed-night.webp')}
+         'shop-bakery': (FX + 'bakery-door-closed-day.webp', FX + 'bakery-door-closed-night.webp'),
+         'shop-office': (FX + 'shop-office-door-closed.webp', None)}   # #424/#427: the Scrivener's and the other offices' door
 def with_door(img, overlay, dim=None):
     o = Image.open(overlay).convert('RGBA')
     assert o.size == img.size, (overlay, o.size, img.size)
@@ -612,7 +614,7 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
             d = np.where((ix - clear_of[0]) ** 2 + (iy - clear_of[1]) ** 2 > gap ** 2, d, 1e18)
         i = int(np.argmin(d))
         return float(ix[i]), float(iy[i])
-    entry = settle(*dots(red)[0])
+    entry = settle(*ENTRY_AT.get(name, dots(red)[0]))
     greens = [settle(x, y) for x, y in dots(green)]
     assert len(greens) == len(spots), (name, len(greens), 'green dots for', len(spots), 'write-ups')
     hs = [{'id': 'lm-%s-%d' % (name, i), 'title': t, 'stand': [round(x / W, 5), round(y / H, 5)], 'text': text, 'kind': 'examine', 'radius': 0.03}

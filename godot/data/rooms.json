@@ -16441,8 +16441,8 @@
    "front": "res://assets/rooms/lm-shop-office-front.webp",
    "front_depth": "res://assets/rooms/lm-shop-office-depth.png",
    "entry": [
-    0.44043,
-    0.76719
+    0.44092,
+    0.67969
    ],
    "humanHeight": 228,
    "hotspots": [

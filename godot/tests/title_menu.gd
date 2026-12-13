@@ -41,7 +41,10 @@ func _check_menu(main: Node, first: String) -> void:
 	var title := _label(main.menu_layer, "City Watch")
 	var subtitle := _label(main.menu_layer, "The Lantern Files")
 	var button := _button(main.menu_layer, first)
-	_check(title != null and subtitle != null and button != null, first + ": title and menu present")
+	var logo := false      # the lantern badge (#428) carries both lines now
+	for n in main.menu_layer.find_children("*", "TextureRect", true, false):
+		if (n as TextureRect).texture != null and (n as TextureRect).texture.resource_path.ends_with("title-logo.webp"): logo = true
+	_check((logo or (title != null and subtitle != null)) and button != null, first + ": title and menu present")
 	if title == null or subtitle == null or button == null:
 		return
 	_check(root.gui_get_focus_owner() == button, first + ": initial keyboard focus is still on the button")

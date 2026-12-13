@@ -986,6 +986,7 @@ func _unhandled_input(event: InputEvent) -> void:
 const DOOR_LEAVES := {
 	"lm-goldsmith": [[393,716],[408,704],[433,702],[458,710],[478,722],[496,741],[507,756],[550,738],[550,991],[507,1005],[393,951]],
 	"lm-shop-bakery": [[1414,848],[1523,822],[1553,815],[1553,1067],[1523,1078],[1414,1086]],
+	"lm-shop-office": [[822,892],[962,900],[995,908],[995,1191],[963,1186],[822,1148]],
 }
 
 
@@ -998,7 +999,7 @@ func _on_exit_door(at: Vector2) -> bool:
 		"street-smithy":
 			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
 				Vector2(1146, 464), Vector2(1216, 428), Vector2(1216, 675), Vector2(1146, 717)]))
-		"lm-goldsmith", "lm-shop-bakery":
+		"lm-goldsmith", "lm-shop-bakery", "lm-shop-office":
 			# The painted shut doors (#406, #410): measured on the 2048x1280 paintings, door leaf and near jamb.
 			var poly: Array = DOOR_LEAVES[str(data["id"])]
 			var pts := PackedVector2Array()

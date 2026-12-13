@@ -135,8 +135,20 @@ func _screen(poster := false) -> VBoxContainer:
 		heading.add_theme_constant_override("separation", 4)
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root_ui.add_child(heading)
-		_title_label(heading, "City Watch", 104, Color("f3e6c4"))
-		_title_label(heading, "The Lantern Files", 50, Color("e2c98f"))
+		# ChatGPT's lantern badge (#420/#428), 690 wide at the heading's place; the words if it is missing.
+		var logo_tex = load("res://assets/ui/title-logo.webp") if ResourceLoader.exists("res://assets/ui/title-logo.webp") else null
+		if logo_tex != null:
+			var logo := TextureRect.new()
+			logo.texture = logo_tex
+			logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			logo.custom_minimum_size = Vector2(690, 241.5)
+			logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			heading.add_child(logo)
+		else:
+			_title_label(heading, "City Watch", 104, Color("f3e6c4"))
+			_title_label(heading, "The Lantern Files", 50, Color("e2c98f"))
 	elif poster:
 		var pic := TextureRect.new()
 		pic.texture = load("res://assets/ui/title-poster.webp")
