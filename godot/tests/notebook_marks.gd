@@ -87,7 +87,7 @@ func _initialize() -> void:
 	var ranks: Array = load("res://scripts/partners.gd").RANKS
 	_check(ranks.map(func(r): return r["name"]) == want.keys(), "the four ranks in the game are the four mapped: " + ", ".join(ranks.map(func(r): return r["name"])))
 	var by_merit := []
-	for m in [0, 8, 22, 40]:
+	for m in [0, 45, 110, 170]:
 		game.state["merit"] = m
 		game.save_game()
 		game.load_game()
@@ -104,7 +104,7 @@ func _initialize() -> void:
 	# With the art in: each rank's book, photographed, and the wear never in the way of a click or the writing.
 	var dir2: String = OS.get_environment("SHOTS_DIR")
 	var Compare = load("res://scripts/compare.gd")
-	for m in [0, 8, 22, 40]:
+	for m in [0, 45, 110, 170]:
 		game.state["merit"] = m
 		game.state["findings"] = {"permit-147": {"case": "CW-SC-03"}}
 		var nb: Control = NB.open(holder, game, null, "Evidence")
