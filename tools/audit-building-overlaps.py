@@ -3,6 +3,7 @@
 
 from dataclasses import dataclass
 from functools import lru_cache
+import hashlib
 import json
 from pathlib import Path
 
@@ -22,7 +23,8 @@ class Sprite:
     src: tuple
     dst: tuple  # Original values for locating the placement in the manifests.
     raster: tuple  # Integer world x, y, width, height.
-    order: int
+    old_depth: float
+    depth: float
     landmark: bool
     mask: np.ndarray
     bounds: tuple  # Half-open tight world bounds of mask.
@@ -32,7 +34,7 @@ class Sprite:
         return self.bounds[3] - 1
 
     def to_json(self):
-        return {"tex": self.tex, "dst": self.dst, "landmark": self.landmark}
+        return {"tex": self.tex, "dst": self.dst, "landmark": self.landmark, "old_depth": self.old_depth, "depth": self.depth}
 
 
 @dataclass
@@ -41,6 +43,7 @@ class Overlap:
     b: Sprite
     area: int
     square: tuple
+    order_flip: bool = False
 
     def to_json(self):
         return {
@@ -49,6 +52,8 @@ class Overlap:
             "landmark": self.a.landmark or self.b.landmark,
             "area": self.area,
             "square": self.square,
+            "order_reversal": self.order_flip,
+            "foot_gap": abs(self.a.foot - self.b.foot),
         }
 
 
@@ -81,6 +86,11 @@ def opaque_shape(godot, tex, src, size):
     return mask[y0:y1, x0:x1].copy(), (x0, y0, x1, y1)
 
 
+@lru_cache(maxsize=None)
+def image_digest(godot, tex):
+    return hashlib.sha256((godot / tex.removeprefix("res://")).read_bytes()).digest()
+
+
 def load_sprites(godot):
     districts = [
         p for p in sorted((godot / "data").glob("city-*.json"))
@@ -89,18 +99,23 @@ def load_sprites(godot):
     if not districts:
         raise SystemExit("No city district manifests found. Run from the repository root.")
 
+    anchor_path = godot / "data/building-depth.json"
+    anchors = json.loads(anchor_path.read_text()) if anchor_path.exists() else {}
     seen = set()
     sprites = {}
     for district in districts:
         with district.open(encoding="utf-8") as stream:
             data = json.load(stream)
         for entry in data["sprites"]:
-            if entry["flat"]:
+            if entry["flat"] or entry["dst"][2] >= 1000:
                 continue
             tex = entry["tex"]
             dst = tuple(entry["dst"])
             raster = tuple(map(round, dst))
-            key = tex, raster
+            src = tuple(map(round, entry["src"]))
+            # A district-local path is not a new physical placement.
+            # Distinct paintings in the same slot still need to be reported.
+            key = image_digest(godot, tex), src, raster
             if key in seen:
                 if entry.get("landmark") and key in sprites:
                     sprites[key].landmark = True
@@ -109,7 +124,6 @@ def load_sprites(godot):
             x, y, w, h = raster
             if w <= 0 or h <= 0:
                 continue  # No pixels on the world raster.
-            src = tuple(map(round, entry["src"]))
             try:
                 shape = opaque_shape(godot, tex, src, (w, h))
             except OSError as error:
@@ -117,8 +131,11 @@ def load_sprites(godot):
             if shape is None:
                 continue
             mask, (x0, y0, x1, y1) = shape
+            front, width = anchors.get(tex.removeprefix("res://assets/city/"), (1.0, 1.0))
+            old_depth = dst[1] + dst[3] - dst[2] / 4
+            depth = dst[1] + dst[3] * front - dst[2] * width / 4
             sprites[key] = Sprite(
-                tex, src, dst, raster, entry["order"], bool(entry.get("landmark")),
+                tex, src, dst, raster, old_depth, depth, bool(entry.get("landmark")),
                 mask, (x + x0, y + y0, x + x1, y + y1),
             )
     return len(districts), list(sprites.values())
@@ -153,17 +170,22 @@ def find_pairs(sprites):
     pairs = []
     start = 0
     for i, b in enumerate(ordered):
-        while b.foot - ordered[start].foot > MAX_FOOT_DISTANCE:
+        while b.foot - ordered[start].foot > 180:
             start += 1
         for j in range(start, i):
-            pair = overlap(ordered[j], b)
+            a = ordered[j]
+            flip = (a.old_depth - b.old_depth) * (a.depth - b.depth) < 0
+            if not flip and b.foot - a.foot > MAX_FOOT_DISTANCE:
+                continue
+            pair = overlap(a, b)
             if pair is not None:
+                pair.order_flip = flip
                 pairs.append(pair)
     return sorted(pairs, key=lambda pair: -pair.area)
 
 
 def draw_pair(godot, pair):
-    sprites = sorted((pair.a, pair.b), key=lambda s: (s.order, s.foot))
+    sprites = sorted((pair.a, pair.b), key=lambda s: (s.depth, s.foot))
     left = min(s.raster[0] for s in sprites)
     top = min(s.raster[1] for s in sprites)
     right = max(s.raster[0] + s.raster[2] for s in sprites)

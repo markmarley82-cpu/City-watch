@@ -1,6 +1,7 @@
 extends Node2D
 
 const Districts = preload("res://scripts/districts.gd")
+const HouseDepth = preload("res://scripts/street_house_depth.gd")
 ## Walk the city streets. The scenery is the browser game's own, recorded from
 ## its renderer (tools/godot-city-convert.py): ground tiles, buildings, lamps
 ## and bridges at the same world pixels, with the same walkable squares and doors.
@@ -386,17 +387,16 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 	s.scale = Vector2(dst[2] / maxf(1.0, src[2]), dst[3] / maxf(1.0, src[3]))
 	var node: Node = s
 	var entry = null
-	if sp["flat"] or _is_deck(dst):
+	if (sp["flat"] and not HouseDepth.is_raised_roof(sp["tex"])) or _is_deck(dst):
 		# Flat things, and anything you walk on top of (a bridge), lie under everybody's feet.
 		s.position = Vector2(dst[0], dst[1])
 		s.z_index = -50 if sp["flat"] else -45
 		add_child(s)
 	else:
-		# Sort by the middle of its ground footprint: in this 2:1 view a
-		# building's footprint diamond is as tall as a quarter of its width,
-		# so its centre sits a quarter of the width above the bottom edge.
+		# Sort the facade and its lights at the footprint, not the canvas edge.
+		# The same holder is used by player occlusion and the temporary fade.
 		var holder := Node2D.new()
-		var sort_y: float = dst[1] + dst[3] - dst[2] / 4.0
+		var sort_y: float = HouseDepth.sort_y(sp["tex"], dst)
 		holder.position = Vector2(dst[0], sort_y)
 		s.position = Vector2(0, dst[1] - sort_y)
 		holder.add_child(s)
