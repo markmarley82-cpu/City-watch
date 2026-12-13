@@ -67,7 +67,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
-	game.state["merit"] = 9
+	game.state["merit"] = 170
 	game.state["rank_seen"] = 1
 	game.state["clock"] = 700.0
 	var permit = game.case_by_id("CW-SC-03")
@@ -92,7 +92,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
-	game.state["merit"] = 45
+	game.state["merit"] = 170
 	game.state["rank_seen"] = 1
 	game.state["clock"] = 700.0
 	var st2 = game.case_by_id("CW-ST-02")

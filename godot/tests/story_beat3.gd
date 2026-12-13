@@ -44,7 +44,7 @@ func _initialize() -> void:
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	for id in ["CW-ST-01", "CW-SC-03"]:
 		game.state["completed"][id] = {"title": id, "finding": "paper" if id == "CW-SC-03" else "x", "outcome": "full", "merit": 6, "coins": 1}
-	game.state["merit"] = 23
+	game.state["merit"] = 110
 	game.state["rank_seen"] = 1
 	game.state["partner"] = "cheery"
 	game.state["clock"] = 700.0

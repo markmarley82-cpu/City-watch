@@ -10,7 +10,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "Lindsay"}
 	game.state["bridge"] = {"status": "filed", "confront": "arrested", "outcome": "organiser-proved", "filedAt": 1.0, "evidence": []}
-	game.state["merit"] = 41
+	game.state["merit"] = 170
 	game.state["rank_seen"] = 2
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)

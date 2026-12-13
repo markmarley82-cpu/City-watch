@@ -110,7 +110,21 @@ func coins() -> int:
 
 
 func rank_level() -> int:
-	return load("res://scripts/partners.gd").level(merit())
+	# Never below the rank you've been given: a save from before the thresholds went up keeps its stripes.
+	return maxi(load("res://scripts/partners.gd").level(merit()), int(state.get("rank_seen", 0)))
+
+
+func patrol_since(case_id: String) -> int:
+	## Ordinary cases filed since a story case was filed (completed keeps the order they were filed in).
+	var base = state["completed"].get(case_id, {}).get("n")
+	if base == null:
+		return 99 if state["completed"].has(case_id) else 0     # filed before cases were numbered: don't hold anyone up
+	var n := 0
+	for k in state["completed"]:
+		var rec: Dictionary = state["completed"][k]
+		if int(rec.get("n", -1)) > int(base) and not str(k).begins_with("CW-ST") and str(k) != "CW-SC-03":
+			n += 1
+	return n
 
 
 const MINE_SHARE := 0.2
@@ -166,6 +180,10 @@ func available_cases() -> Array:
 			if not state["completed"].has(str(before)):
 				ready = false
 		if int(c.get("rank", 0)) > rank_level():
+			ready = false
+		# Some patrol work between two story beats at the same rank (the Last Night after the Detour Toll).
+		var gap: Dictionary = c.get("patrolSince", {})
+		if not gap.is_empty() and patrol_since(str(gap.get("case", ""))) < int(gap.get("count", 0)):
 			ready = false
 		if ready:
 			out.append(c)
@@ -446,6 +464,7 @@ func submit(c: Dictionary, f: Dictionary) -> Dictionary:
 		home = int(round(paid_coins * MINE_SHARE))
 		paid_coins -= home
 		state["sent_home"] = int(state.get("sent_home", 0)) + home
+	state["completed"][c["id"]]["n"] = state["completed"].size()     # the order it was filed in (saves sort the keys)
 	state["completed"][c["id"]]["merit"] = paid_merit
 	state["completed"][c["id"]]["coins"] = paid_coins
 	state["completed"][c["id"]]["home"] = home

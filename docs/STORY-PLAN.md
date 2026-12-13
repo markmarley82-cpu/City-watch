@@ -62,6 +62,12 @@ Vetinari's job. His brothers are in on it.
 
 - Whether the Temple of Small Gods stays optional in the last stretch.
 
+## Pacing (Mark, 13 Dec)
+
+About five patrol cases between story beats: ranks at 45 / 110 / 170 merit (were 8 / 22 / 40), and
+The Last Night waits for three patrol cases after The Detour Toll. A new game reaches the Palace after about
+23 cases (tests/story_whole.gd). Saves keep the rank they were given.
+
 ## Built so far (11 December 2026, all five beats)
 
 - **Beat 1, The Licensed Purse** (CW-ST-01, `tools/godot-story-cases.py`): first in Colon's list. Mr Ledgsay's

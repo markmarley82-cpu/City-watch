@@ -16,7 +16,7 @@ func _initialize() -> void:
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	for id in ["CW-ST-01", "CW-SC-03", "CW-ST-02"]:
 		game.state["completed"][id] = {"title": id, "finding": "x", "outcome": "full", "merit": 6, "coins": 1}
-	game.state["merit"] = 41
+	game.state["merit"] = 170
 	game.state["rank_seen"] = 2
 	game.state["clock"] = 700.0
 	var main = load("res://scenes/main.tscn").instantiate()

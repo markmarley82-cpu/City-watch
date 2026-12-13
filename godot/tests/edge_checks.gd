@@ -72,7 +72,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
-	game.state["merit"] = 40
+	game.state["merit"] = 170
 	game.state["findings"] = {"permit-147": {"case": "CW-SC-03"}}
 	var duty = load("res://scripts/duty.gd").new() if ResourceLoader.exists("res://scripts/duty.gd") else null
 	var ok_duty := "not tried"

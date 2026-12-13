@@ -20,7 +20,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	game.state["completed"]["CW-ST-01"] = {"title": "The Licensed Purse", "finding": "nicked", "outcome": "full", "merit": 6, "coins": 1}
 	game.state["clock"] = 700.0
 	var main = load("res://scenes/main.tscn").instantiate()

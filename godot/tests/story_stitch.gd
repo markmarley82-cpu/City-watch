@@ -14,7 +14,7 @@ func _ids(c) -> Array:
 func _start(id: String, clues: Array, filed: Dictionary):
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
-	game.state["merit"] = 45
+	game.state["merit"] = 170
 	game.state["rank_seen"] = 3
 	for k in filed: game.state["completed"][k] = {"title": k, "finding": filed[k], "outcome": "full"}
 	var c = game.case_by_id(id)

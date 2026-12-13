@@ -37,7 +37,7 @@ func _initialize() -> void:
 		await _shot("desk-" + pair[0])
 	d._walk()
 	await _shot("desk-walk")
-	game.state["merit"] = 25
+	game.state["merit"] = 110
 	print("promotion due ", d._promotion_due(), " rank ", game.rank_name())
 	d.show_promotion()
 	await _shot("desk-promotion")

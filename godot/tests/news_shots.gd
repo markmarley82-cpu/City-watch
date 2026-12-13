@@ -20,7 +20,7 @@ func _initialize() -> void:
 			for i in 4: await process_frame
 			_save("news-recruit-%s-%d" % [which, k])
 	game.state["bridge"] = {"status": "filed", "confront": "arrested", "outcome": "organiser-proved", "filedAt": 2000.0, "evidence": []}
-	game.state["merit"] = 45
+	game.state["merit"] = 170
 	paper.show_paper("inquirer")
 	for i in 8: await process_frame
 	_save("news-corporal-inquirer-0")

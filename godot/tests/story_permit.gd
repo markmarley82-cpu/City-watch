@@ -15,7 +15,7 @@ func _initialize() -> void:
 	game.state["recruit"] = {"name": "L", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	game.state["completed"]["CW-ST-01"] = {"title": "The Licensed Purse", "finding": "nicked", "outcome": "full", "merit": 6, "coins": 1}
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	game.state["rank_seen"] = 1
 	game.state["partner"] = "cheery"
 	game.state["clock"] = 700.0

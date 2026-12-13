@@ -17,7 +17,7 @@ func _initialize() -> void:
 	await _save("title-new")
 	game.state["recruit"] = {"name": "Lindsay", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed"}
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	game.state["where"] = {"area": "centre", "cell": [118, 210]}
 	game.state["clock"] = 700.0
 	game.save_game()

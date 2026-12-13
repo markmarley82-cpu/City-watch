@@ -22,10 +22,10 @@ func _initialize() -> void:
 	_check(counts.get(0, 0) >= 7 and counts.get(1, 0) >= 7 and counts.get(2, 0) >= 5 and counts.get(3, 0) >= 4, "the cases spread across four ranks: %s" % str(counts))
 	var a: Array = _ids(game)
 	_check(a[0] == "CW-ST-01" and a.has("CW-SC-01") and not a.has("CW-NC-12") and not a.has("CW-MY-01"), "a recruit sees the street jobs, not the long cases")
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	a = _ids(game)
 	_check(a.has("CW-NC-12") and a.has("CW-SC-03") and not a.has("CW-NC-05"), "Lance-Constable: The Fine on the Nail and The Forged Permit open")
-	game.state["merit"] = 41
+	game.state["merit"] = 170
 	game.state["completed"]["CW-SC-03"] = {"title": "x"}
 	a = _ids(game)
 	_check(a.has("CW-MY-01") and a.has("CW-ST-02") and a.has("CW-IN-08"), "Corporal: everything, and The Back Room after The Forged Permit")

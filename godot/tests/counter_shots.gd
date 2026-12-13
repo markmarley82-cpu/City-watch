@@ -17,7 +17,7 @@ func _initialize() -> void:
 	game.save_path = "user://test-save.json"
 	game.reset()
 	game.state["recruit"] = {"name": "L", "look": "human"}
-	game.state["merit"] = 25
+	game.state["merit"] = 110
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame
@@ -48,7 +48,7 @@ func _initialize() -> void:
 		if x is CanvasLayer: x.queue_free()
 	for i in 6: await process_frame
 	game.state["partner"] = "detritus"
-	game.state["merit"] = 45
+	game.state["merit"] = 170
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	fight = load("res://scripts/battle.gd").new()

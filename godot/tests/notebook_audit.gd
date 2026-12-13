@@ -27,7 +27,7 @@ func _initialize() -> void:
 	for i in 5: await process_frame
 	game.state["recruit"] = {"name": "Lindsay", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed"}
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	game.state["where"] = {"area": "watch-square", "cell": [121, 136]}
 	game.state["clock"] = 700.0
 	game.save_game()

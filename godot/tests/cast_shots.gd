@@ -19,7 +19,7 @@ func _initialize() -> void:
 	game.state["recruit"] = {"name": "Lindsay", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 	game.state["clock"] = 720.0
-	game.state["merit"] = 9
+	game.state["merit"] = 45
 	main.duty.closed.emit()
 	for i in 6: await process_frame
 	main.city_area = "watch-square"

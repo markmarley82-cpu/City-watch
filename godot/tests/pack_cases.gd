@@ -10,7 +10,7 @@ func _initialize() -> void:
 	game.reset()
 	game.state["recruit"] = {"name": "Lindsay", "look": "human"}
 	game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "organiser-proved", "confront": "arrested"}
-	game.state["merit"] = 60
+	game.state["merit"] = 200
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame

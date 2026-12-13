@@ -26,7 +26,7 @@ func _initialize() -> void:
 		game.state["bridge"] = {"status": "filed", "stage": "filed", "outcome": "x"}
 		for id in ["CW-ST-01", "CW-SC-03", "CW-ST-02", "CW-ST-03"]:
 			game.state["completed"][id] = {"title": id, "finding": "x", "outcome": "full"}
-		game.state["merit"] = 60
+		game.state["merit"] = 200
 		game.state["rank_seen"] = 3
 		game.state["story"] = {"petition": run[0]}
 		game.state["clock"] = 700.0

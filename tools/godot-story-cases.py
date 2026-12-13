@@ -141,7 +141,7 @@ CASES = [{
 }, {
     # ---- Beat 5, the last night: with your own lance-constable, follow the long coat; wait and prove it, or stop
     # it early (traders safe, Ledgsay not proved). What Ledgsay lets slip depends on the petition. Then the Palace.
-    'id': 'CW-ST-04', 'title': 'The Last Night', 'story': 5, 'after': ['CW-ST-03'], 'rank': 3,
+    'id': 'CW-ST-04', 'title': 'The Last Night', 'story': 5, 'after': ['CW-ST-03'], 'rank': 3, 'patrolSince': {'case': 'CW-ST-03', 'count': 3},
     'where': 'Upper Broad Way and the Shades, after dark',
     'giverLine': 'Sergeant Colon: “Mister Vimes says the long coat goes out collecting again, and when he does, you follow him. All the way. And you’re taking Lance-Constable Spindle. He’s new. Bring him back.”',
     'brief': 'Find out when the long coat goes collecting, follow his lantern after dark, and choose your moment.',
