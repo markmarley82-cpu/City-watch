@@ -1127,7 +1127,8 @@ func _process(delta: float) -> void:
 	_try_cross(delta, moved)
 	since_incident += delta
 	# Every so often, between cases, something happens on your beat.
-	if walked > 900.0 and since_incident > 45.0 and (not _busy()) and job.is_empty() and incident_stage == "":
+	var on_case: bool = _game() != null and _game().active() != null
+	if walked > (3600.0 if on_case else 900.0) and since_incident > (240.0 if on_case else 45.0) and (not _busy()) and job.is_empty() and incident_stage == "":
 		_maybe_incident()
 	if moved.length() > 0.01:
 		if absf(moved.x) > 0.01:
@@ -1453,11 +1454,26 @@ func _shut_for_night(d: Dictionary) -> bool:
 	var h := fmod(_clock() / 60.0, 24.0)
 	if h >= 6.0 and h < 22.0:
 		return false
+	if _case_inside(str(d.get("id", ""))):
+		return false      # Watch business: they open up for a copper (Mark's play test, 13 Dec: the Market Hall)
 	var n := str(d["name"]).to_lower()
 	for keep in ["watch", "drum", "tavern", "inn", "lodging", "guild", "outpost", "curry", "temple", "tenement", "dwelling", " house"]:
 		if n.contains(keep):
 			return false
 	return true
+
+
+func _case_inside(door_id: String) -> bool:
+	## Is there a lead for your case behind this door right now?
+	var g = _game()
+	if g == null or g.active() == null or door_id == "":
+		return false
+	var places: Dictionary = g.cases_data.get("places", {})
+	for lead in g.open_leads(g.active_case(), g.active()):
+		var p = places.get(str(lead.get("place", "")))
+		if p is Dictionary and str(p.get("door", "")) == door_id:
+			return true
+	return false
 
 
 var hover := {}          # {"kind": "door"/"person", "ref": the door or person}
@@ -1975,7 +1991,7 @@ func _update_trail(delta: float) -> void:
 		return
 	trail_timer = 0.35
 	var pts := PackedVector2Array()
-	if incident_stage == "far":
+	if incident_stage == "far" and incident_answered:
 		# The whistle has gone: the dashes lead to the trouble until you get there or it passes.
 		for p in pathfind(to_cell(player.position), _near_walkable(incident_spot)):
 			pts.append(p)
@@ -5781,6 +5797,67 @@ func show_incident() -> void:
 				sc.tween_interval(0.35)
 				f.set_meta("scuffle", sc)
 	incident_stage = "far"
+	# On a case, the whistle is your choice, and the red dashes stay on your case until you answer it.
+	incident_answered = _game() == null or _game().active() == null
+	_whistle_choice(str(t["alert"]))
+
+
+var incident_answered := true
+var whistle_box: Control = null
+
+
+func _whistle_choice(alert: String) -> void:
+	## Mark's play test, 13 December: a whistle took over his red dashes every time. Now it asks.
+	_end_whistle_choice()
+	var box := PanelContainer.new()
+	box.name = "whistle-box"
+	box.add_theme_stylebox_override("panel", load("res://scripts/ui.gd").bubble_style())
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "A whistle up the street. " + alert
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.custom_minimum_size = Vector2(560, 0)
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color("6b5434"))
+	col.add_child(head)
+	var opts := [["answer", "Answer it"], ["walk", "Walk on" + (" (stay on your case)" if not incident_answered else "")]]
+	for i in opts.size():
+		var b := Button.new()
+		b.text = "%d   %s" % [i + 1, opts[i][1]]
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_size_override("font_size", 22)
+		for key in ["font_color", "font_focus_color"]:
+			b.add_theme_color_override(key, Color("3a2a16"))
+		b.add_theme_color_override("font_hover_color", Color("8a3a12"))
+		var id: String = opts[i][0]
+		b.pressed.connect(func(): _whistle_pick(id))
+		col.add_child(b)
+	ui.get_child(0).add_child(box)
+	box.reset_size()
+	var view := get_viewport_rect().size
+	box.position = Vector2((view.x - box.size.x) / 2.0, view.y - box.size.y - 150.0)
+	whistle_box = box
+
+
+func _whistle_pick(id: String) -> void:
+	_end_whistle_choice()
+	if id == "answer":
+		incident_answered = true
+		trail_timer = 0.0
+	else:
+		_incident_lapse()
+
+
+func _end_whistle_choice() -> void:
+	if whistle_box != null and is_instance_valid(whistle_box):
+		whistle_box.queue_free()
+	whistle_box = null
 
 
 var incident_way: Array = []
@@ -5939,6 +6016,7 @@ func _in_the_open(c: Vector2i) -> bool:
 
 func _incident_lapse() -> void:
 	## You walked on. It sorts itself out without you, and nobody thinks the better of the Watch.
+	_end_whistle_choice()
 	incident_stage = ""
 	incident_play = {}
 	_clear_tags()
@@ -5957,6 +6035,8 @@ func _incident_lapse() -> void:
 
 
 func _tick_incident() -> void:
+	if incident_stage != "far" and whistle_box != null:
+		_end_whistle_choice()
 	if incident_stage == "" or talking() or incidents == null:
 		return
 	var a = incidents.active()
@@ -5971,7 +6051,24 @@ func _tick_incident() -> void:
 	var t: Dictionary = incidents.TYPES[a["type"]]
 	var at := to_world(incident_spot)
 	var gap := at.distance_to(player.position)
+	if incident_stage == "far" and whistle_box != null:
+		for i in 2:
+			if Input.is_key_pressed(KEY_1 + i) and not _busy():
+				_whistle_pick("answer" if i == 0 else "walk")
+				return
+	if incident_stage == "far" and not incident_answered:
+		# Not answered: your case keeps the red dashes. Walk up to it anyway and you're there.
+		if job_pin != null:
+			job_pin.visible = false
+		if to_world(incident_spot).distance_to(player.position) < 150.0:
+			incident_answered = true
+			_end_whistle_choice()
+		elif to_world(incident_spot).distance_to(player.position) > 1500.0:
+			_incident_lapse()
+		return
 	if incident_stage == "far":
+		if gap < 400.0:
+			_end_whistle_choice()      # you're there: the question answers itself
 		_job_hud(str(t["alert"]) + "\nFollow the red dashes.", false)
 		# The pointer hangs over the spot. When the spot is out of sight it becomes a big red arrow at the
 		# edge of your view, pointing the way, kept clear of the plates along the top and the map below
