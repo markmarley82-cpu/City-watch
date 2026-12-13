@@ -1062,6 +1062,11 @@ func _prof_add(name: String, t0: int) -> void:
 
 
 func _process(delta: float) -> void:
+	# If an overlay blocks the recruit during a pursuit, the runner and the clock wait too.
+	# Dialogue has its own tick/advance path and must still be allowed to finish.
+	if not talking() and _busy() and (_lad_running() or job.get("kind", "") == "chase"):
+		_info_keys()   # still let the Notebook and map close with their usual keys
+		return
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	if camera != null and player != null:
