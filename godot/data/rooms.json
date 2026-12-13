@@ -15111,6 +15111,558 @@
    }
   },
   {
+   "id": "lm-scrivener",
+   "name": "Public Scrivener",
+   "image": "res://assets/rooms/lm-scrivener.webp",
+   "walk": "res://assets/rooms/lm-scrivener-walk.png",
+   "front": "res://assets/rooms/lm-scrivener-front.webp",
+   "front_depth": "res://assets/rooms/lm-scrivener-depth.png",
+   "entry": [
+    0.42285,
+    0.64609
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-scrivener-0",
+     "title": "The bench",
+     "stand": [
+      0.44482,
+      0.61641
+     ],
+     "text": "A bench for customers, worn smooth. People sit here with their caps in their hands and say \u201cDear Mum\u201d, and then nothing for a long time.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-scrivener-1",
+     "title": "The rack",
+     "stand": [
+      0.50195,
+      0.58359
+     ],
+     "text": "Pigeonholes of letters waiting to be called for, each tied with string and a name. Some have been waiting a long while.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-scrivener-2",
+     "title": "The desk",
+     "stand": [
+      0.55371,
+      0.59688
+     ],
+     "text": "A sloping desk, a sand-shaker and three good pens. The scrivener writes fast and never looks at the page.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-scrivener-3",
+     "title": "The window",
+     "stand": [
+      0.57422,
+      0.59219
+     ],
+     "text": "A window on Quilldaisy Street with the best light in the room. Every word written in here was written in it.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-scrivener-talk",
+     "title": "Speak with the scrivener",
+     "stand": [
+      0.49805,
+      0.62969
+     ],
+     "text": "Letters written, read and answered, a penny a page. Love letters are extra, on account of the spelling having to be better.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-guild-lawyers-clerk",
+    "name": "The scrivener",
+    "position": [
+     0.55493,
+     0.55586
+    ],
+    "image": "res://assets/cast/street/guild-lawyers-clerk.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-milliner",
+   "name": "Milliner",
+   "image": "res://assets/rooms/lm-milliner.webp",
+   "walk": "res://assets/rooms/lm-milliner-walk.png",
+   "front": "res://assets/rooms/lm-milliner-front.webp",
+   "front_depth": "res://assets/rooms/lm-milliner-depth.png",
+   "entry": [
+    0.64551,
+    0.56016
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-milliner-0",
+     "title": "The hats",
+     "stand": [
+      0.45117,
+      0.49922
+     ],
+     "text": "Hats on stands at head height, so the room seems full of very quiet ladies.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-milliner-1",
+     "title": "The ribbons",
+     "stand": [
+      0.48145,
+      0.51328
+     ],
+     "text": "Reels of ribbon in every colour, and a pair of scissors that has never cut anything else.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-milliner-2",
+     "title": "The feathers",
+     "stand": [
+      0.50537,
+      0.52969
+     ],
+     "text": "Feathers in a tall jar: ostrich, peacock, and something green that no bird in Ankh-Morpork will admit to.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-milliner-3",
+     "title": "The mirror",
+     "stand": [
+      0.55225,
+      0.51406
+     ],
+     "text": "A long mirror, tilted kindly. Nobody has ever looked bad in a hat in this mirror. Outside is another matter.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-milliner-talk",
+     "title": "Speak with the milliner",
+     "stand": [
+      0.44922,
+      0.49531
+     ],
+     "text": "Hats for every head, officer, except yours, which the city has already spoken for. A pity. You have the brow for a feather.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-seamstress",
+    "name": "The milliner",
+    "position": [
+     0.52222,
+     0.50508
+    ],
+    "image": "res://assets/cast/street/seamstress.webp",
+    "visibleHeight": 310,
+    "footX": 154,
+    "footY": 425,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-wigmaker",
+   "name": "Wigmaker",
+   "image": "res://assets/rooms/lm-wigmaker.webp",
+   "walk": "res://assets/rooms/lm-wigmaker-walk.png",
+   "front": "res://assets/rooms/lm-wigmaker-front.webp",
+   "front_depth": "res://assets/rooms/lm-wigmaker-depth.png",
+   "entry": [
+    0.6958,
+    0.63516
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-wigmaker-0",
+     "title": "The stove",
+     "stand": [
+      0.27295,
+      0.56797
+     ],
+     "text": "A little stove with curling tongs warming on top. The room smells of hot hair and lavender.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wigmaker-1",
+     "title": "The booth",
+     "stand": [
+      0.34277,
+      0.55469
+     ],
+     "text": "A powdering booth with a curtain, for putting white powder on a wig without putting it on the customer. Mostly.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wigmaker-2",
+     "title": "The hanks",
+     "stand": [
+      0.3833,
+      0.54844
+     ],
+     "text": "Hanks of hair hung up to dry, sorted by colour. You decide not to ask where it comes from. The wigmaker decides not to say.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wigmaker-3",
+     "title": "The wigs",
+     "stand": [
+      0.45312,
+      0.54844
+     ],
+     "text": "Wigs on wooden heads in a row: a judge, a barrister, and one very large one for a soprano who is no longer allowed in the Opera.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-wigmaker-talk",
+     "title": "Speak with the wigmaker",
+     "stand": [
+      0.479,
+      0.67344
+     ],
+     "text": "Wigs for the bench, the bar, the stage and the bald. Discretion included. I have never seen your head, and you have never seen mine.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-p3_human_01",
+    "name": "The wigmaker",
+    "position": [
+     0.49683,
+     0.55977
+    ],
+    "image": "res://assets/cast/street/p3_human_01.webp",
+    "visibleHeight": 340,
+    "footX": 160,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-chandler",
+   "name": "Ship\u2019s Chandler",
+   "image": "res://assets/rooms/lm-chandler.webp",
+   "walk": "res://assets/rooms/lm-chandler-walk.png",
+   "front": "res://assets/rooms/lm-chandler-front.webp",
+   "front_depth": "res://assets/rooms/lm-chandler-depth.png",
+   "entry": [
+    0.396,
+    0.68828
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-chandler-0",
+     "title": "The ropes",
+     "stand": [
+      0.396,
+      0.52812
+     ],
+     "text": "Coils of rope by the fathom, hemp and manila, and a smell of tar that stays in your clothes for a week.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-chandler-1",
+     "title": "The lanterns",
+     "stand": [
+      0.41113,
+      0.61875
+     ],
+     "text": "Ship\u2019s lanterns, brass and tin, with thick glass for weather. A Watchman could do worse on a wet night.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-chandler-2",
+     "title": "The compass",
+     "stand": [
+      0.54639,
+      0.68828
+     ],
+     "text": "A compass in a brass bowl, the needle steady. It points north, which on the Ankh is mostly a matter of opinion.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-chandler-3",
+     "title": "The oilskins",
+     "stand": [
+      0.69189,
+      0.64297
+     ],
+     "text": "Oilskins and sou\u2019westers on pegs, stiff with wax. They keep out the rain and, the chandler says, most of the river.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-chandler-talk",
+     "title": "Speak with the chandler",
+     "stand": [
+      0.39111,
+      0.54922
+     ],
+     "text": "Rope, tar, lamps and ship\u2019s biscuit. If it floats, or ought to, I sell something for it.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-ship-chandler",
+    "name": "The chandler",
+    "position": [
+     0.448,
+     0.47539
+    ],
+    "image": "res://assets/cast/street/ship-chandler.webp",
+    "visibleHeight": 340,
+    "footX": 154,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-costumier",
+   "name": "Theatrical Costumier",
+   "image": "res://assets/rooms/lm-costumier.webp",
+   "walk": "res://assets/rooms/lm-costumier-walk.png",
+   "front": "res://assets/rooms/lm-costumier-front.webp",
+   "front_depth": "res://assets/rooms/lm-costumier-depth.png",
+   "entry": [
+    0.32715,
+    0.65391
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-costumier-0",
+     "title": "The rack",
+     "stand": [
+      0.37061,
+      0.57891
+     ],
+     "text": "A rack of costumes: a cardinal, a pirate and three shepherdesses. The shepherdesses have seen hard use.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-costumier-1",
+     "title": "The cutting table",
+     "stand": [
+      0.48242,
+      0.56953
+     ],
+     "text": "Chalk, pins and half a doublet. The other half is on an actor somewhere, being a very short prince.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-costumier-2",
+     "title": "The dragon",
+     "stand": [
+      0.59619,
+      0.57656
+     ],
+     "text": "A dragon costume for two, green and gold, its head on a stand. The back half has a small window and a note: \u201cMind the steps\u201d.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-costumier-3",
+     "title": "The crown",
+     "stand": [
+      0.65186,
+      0.61797
+     ],
+     "text": "A crown of painted tin and glass jewels beside a long mirror. Every actor who tries it on stands a little straighter. So do Watchmen.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-costumier-talk",
+     "title": "Speak with the costumier",
+     "stand": [
+      0.47363,
+      0.56016
+     ],
+     "text": "Kings, beggars and swamp dragons, officer, all hired by the night. The Opera is very hard on its kings.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-guild-musicians-clerk",
+    "name": "The costumier",
+    "position": [
+     0.54468,
+     0.58867
+    ],
+    "image": "res://assets/cast/street/guild-musicians-clerk.webp",
+    "visibleHeight": 340,
+    "footX": 156,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
+   "id": "lm-candle-maker",
+   "name": "Candle Maker",
+   "image": "res://assets/rooms/lm-candle-maker.webp",
+   "walk": "res://assets/rooms/lm-candle-maker-walk.png",
+   "front": "res://assets/rooms/lm-candle-maker-front.webp",
+   "front_depth": "res://assets/rooms/lm-candle-maker-depth.png",
+   "entry": [
+    0.3252,
+    0.67188
+   ],
+   "humanHeight": 228,
+   "hotspots": [
+    {
+     "id": "lm-candle-maker-0",
+     "title": "The wick",
+     "stand": [
+      0.36621,
+      0.58437
+     ],
+     "text": "Spools of wick and a twisting frame. The candle-maker can tell a bad wick by the smell when it burns, and so, eventually, can everybody.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-candle-maker-1",
+     "title": "The dipping frame",
+     "stand": [
+      0.48975,
+      0.53359
+     ],
+     "text": "A frame hung with candles half made, dipped and dipped again, one thin layer at a time.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-candle-maker-2",
+     "title": "The vat",
+     "stand": [
+      0.49609,
+      0.61172
+     ],
+     "text": "A vat of warm tallow with a skin on top. It smells of sheep, which is where it came from.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-candle-maker-3",
+     "title": "The candles",
+     "stand": [
+      0.63721,
+      0.71484
+     ],
+     "text": "Candles by the bundle, plain and coloured, and a few black ones on a high shelf, sold only to people who can say what they are for.",
+     "kind": "examine",
+     "radius": 0.03
+    },
+    {
+     "id": "lm-candle-maker-talk",
+     "title": "Speak with the candle-maker",
+     "stand": [
+      0.50781,
+      0.53125
+     ],
+     "text": "Tallow for kitchens, beeswax for temples, and for the Street of Small Gods, candles in every colour a god has ever asked for. Some of them are very particular.",
+     "kind": "talk",
+     "radius": 0.035,
+     "needs_npc": true
+    }
+   ],
+   "npc": {
+    "actorId": "lm-cooper",
+    "name": "The candle-maker",
+    "position": [
+     0.43677,
+     0.55977
+    ],
+    "image": "res://assets/cast/street/cooper.webp",
+    "visibleHeight": 340,
+    "footX": 148,
+    "footY": 428,
+    "relativeHeight": 1,
+    "nativeFacing": "right",
+    "region": [
+     0,
+     0,
+     320,
+     448
+    ],
+    "optional": true
+   }
+  },
+  {
    "id": "lm-undertaker",
    "name": "Undertaker",
    "image": "res://assets/rooms/lm-undertaker.webp",

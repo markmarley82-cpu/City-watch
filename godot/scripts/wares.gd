@@ -101,7 +101,8 @@ const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-s
 	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon"],
 	# Shops moved into rooms of their own (13 Dec) keep what they sold.
 	"lm-coffee-house": ["tea"], "lm-tea-rooms": ["tea"], "lm-fortune-teller": ["charm"], "lm-ironmonger": ["truncheon"],
-	"lm-counting-house": ["notebook"], "lm-law-stationer": ["notebook"]}
+	"lm-counting-house": ["notebook"], "lm-law-stationer": ["notebook"],
+	"lm-scrivener": ["notebook"], "lm-chandler": ["lantern"], "lm-candle-maker": ["lantern"], "lm-costumier": ["jerkin"]}
 ## Words in a shop's name that say what it sells.
 const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", ["truncheon"]], ["ironmonger", ["truncheon", "helmet"]], ["pole", ["truncheon"]],
 	["lamp", ["lantern"]], ["candle", ["lantern"]], ["chandler", ["lantern", "polish"]], ["clock", ["whistle"]], ["instrument", ["whistle"]], ["music", ["whistle"]],

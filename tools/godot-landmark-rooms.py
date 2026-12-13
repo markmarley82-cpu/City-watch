@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-NEWEST = {'undertaker', 'bank-agent', 'counting-house', 'coffee-house', 'tea-rooms', 'fortune-teller', 'locksmith', 'ironmonger', 'goldsmith', 'shop-stationer', 'outfitter', 'engraver', 'apothecary', 'bookbinder', 'gimlets'}   # #315 batch 1 (#320-#324): rooms of their own, 12 Dec 2026
+NEWEST = {'scrivener', 'milliner', 'wigmaker', 'chandler', 'costumier', 'candle-maker', 'undertaker', 'bank-agent', 'counting-house', 'coffee-house', 'tea-rooms', 'fortune-teller', 'locksmith', 'ironmonger', 'goldsmith', 'shop-stationer', 'outfitter', 'engraver', 'apothecary', 'bookbinder', 'gimlets'}   # #315 batch 1 (#320-#324): rooms of their own, 12 Dec 2026
 # Earlier: # shop-stationer: Mr Ledgsay's shop, repainted (#318)   # #348, 11 Dec 2026: the compact daylight Goldsmith in rooms-v10
 ART_DIRS = ['art-review/rooms-v4/', 'art-review/rooms-v5/', 'art-review/rooms-v6/', 'art-review/rooms-v7/', 'art-review/rooms-v8/', 'art-review/rooms-v9/', 'art-review/rooms-v10/', 'art-review/rooms-v11/', 'art-review/rooms-v12/']
 OUT = 'godot/assets/rooms/'
@@ -317,6 +317,43 @@ ROOMS = [
    ('The case', 'A glass case of finished work in red and plum leather, gilt on the spines. The best one is a book of sermons. Nobody has opened it.'),
    ('The sewing frame', 'Sections of paper hanging on cords, stitched one at a time. It is slow, and the binder is proud that it is slow.'),
    ('The glue pot', 'A pot on a little stove, keeping warm. It smells of hoof and patience.')]),
+ # #393 batch 2 (#463-#468): six more shops get rooms of their own. Green dots left to right.
+ ('scrivener', 'Public Scrivener', 'guild-lawyers-clerk', 'the scrivener',
+  'Letters written, read and answered, a penny a page. Love letters are extra, on account of the spelling having to be better.',
+  [('The bench', 'A bench for customers, worn smooth. People sit here with their caps in their hands and say “Dear Mum”, and then nothing for a long time.'),
+   ('The rack', 'Pigeonholes of letters waiting to be called for, each tied with string and a name. Some have been waiting a long while.'),
+   ('The desk', 'A sloping desk, a sand-shaker and three good pens. The scrivener writes fast and never looks at the page.'),
+   ('The window', 'A window on Quilldaisy Street with the best light in the room. Every word written in here was written in it.')]),
+ ('milliner', 'Milliner', 'seamstress', 'the milliner',
+  'Hats for every head, officer, except yours, which the city has already spoken for. A pity. You have the brow for a feather.',
+  [('The hats', 'Hats on stands at head height, so the room seems full of very quiet ladies.'),
+   ('The ribbons', 'Reels of ribbon in every colour, and a pair of scissors that has never cut anything else.'),
+   ('The feathers', 'Feathers in a tall jar: ostrich, peacock, and something green that no bird in Ankh-Morpork will admit to.'),
+   ('The mirror', 'A long mirror, tilted kindly. Nobody has ever looked bad in a hat in this mirror. Outside is another matter.')]),
+ ('wigmaker', 'Wigmaker', 'p3_human_01', 'the wigmaker',
+  'Wigs for the bench, the bar, the stage and the bald. Discretion included. I have never seen your head, and you have never seen mine.',
+  [('The stove', 'A little stove with curling tongs warming on top. The room smells of hot hair and lavender.'),
+   ('The booth', 'A powdering booth with a curtain, for putting white powder on a wig without putting it on the customer. Mostly.'),
+   ('The hanks', 'Hanks of hair hung up to dry, sorted by colour. You decide not to ask where it comes from. The wigmaker decides not to say.'),
+   ('The wigs', 'Wigs on wooden heads in a row: a judge, a barrister, and one very large one for a soprano who is no longer allowed in the Opera.')]),
+ ('chandler', 'Ship’s Chandler', 'ship-chandler', 'the chandler',
+  'Rope, tar, lamps and ship’s biscuit. If it floats, or ought to, I sell something for it.',
+  [('The ropes', 'Coils of rope by the fathom, hemp and manila, and a smell of tar that stays in your clothes for a week.'),
+   ('The lanterns', 'Ship’s lanterns, brass and tin, with thick glass for weather. A Watchman could do worse on a wet night.'),
+   ('The compass', 'A compass in a brass bowl, the needle steady. It points north, which on the Ankh is mostly a matter of opinion.'),
+   ('The oilskins', 'Oilskins and sou’westers on pegs, stiff with wax. They keep out the rain and, the chandler says, most of the river.')]),
+ ('costumier', 'Theatrical Costumier', 'guild-musicians-clerk', 'the costumier',
+  'Kings, beggars and swamp dragons, officer, all hired by the night. The Opera is very hard on its kings.',
+  [('The rack', 'A rack of costumes: a cardinal, a pirate and three shepherdesses. The shepherdesses have seen hard use.'),
+   ('The cutting table', 'Chalk, pins and half a doublet. The other half is on an actor somewhere, being a very short prince.'),
+   ('The dragon', 'A dragon costume for two, green and gold, its head on a stand. The back half has a small window and a note: “Mind the steps”.'),
+   ('The crown', 'A crown of painted tin and glass jewels beside a long mirror. Every actor who tries it on stands a little straighter. So do Watchmen.')]),
+ ('candle-maker', 'Candle Maker', 'cooper', 'the candle-maker',
+  'Tallow for kitchens, beeswax for temples, and for the Street of Small Gods, candles in every colour a god has ever asked for. Some of them are very particular.',
+  [('The wick', 'Spools of wick and a twisting frame. The candle-maker can tell a bad wick by the smell when it burns, and so, eventually, can everybody.'),
+   ('The dipping frame', 'A frame hung with candles half made, dipped and dipped again, one thin layer at a time.'),
+   ('The vat', 'A vat of warm tallow with a skin on top. It smells of sheep, which is where it came from.'),
+   ('The candles', 'Candles by the bundle, plain and coloured, and a few black ones on a high shelf, sold only to people who can say what they are for.')]),
  # #435 (#439-#443, #446, #448, #449): eight shops get rooms of their own. Green dots left to right.
  ('undertaker', 'Undertaker', 'opening-clerk', 'the undertaker',
   'Do come in. Mind the step. People are inclined to trip in here, and then of course they are very nearly in the right place.',
