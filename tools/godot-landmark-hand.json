@@ -1,0 +1,22 @@
+{
+ "sprite": {
+  "tex": "res://assets/city/landmarks/upper-broad-way-stationer.webp",
+  "src": [
+   0,
+   0,
+   347,
+   404
+  ],
+  "dst": [
+   -3475.5,
+   5877.0,
+   231.5,
+   269.5
+  ],
+  "flat": false,
+  "order": 900074,
+  "landmark": "upper-broad-way-stationer",
+  "glow": "res://assets/city/landmarks/upper-broad-way-stationer-lights.webp"
+ },
+ "lift": 183.0
+}

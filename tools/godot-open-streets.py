@@ -82,7 +82,9 @@ def cobbled(c):
     if (v >= lo).all() and (v <= hi).all():
         return True
     # Darker than the usual cobbles: only stone (grey-brown), never grass, a pond or a field.
-    return DARK and (v >= LO_DARK).all() and (v <= hi).all() and v[0] >= 1.05 * v[1] and v[2] <= 0.9 * v[1]
+    # ...and never the Ankh: river mud is far less blue than stone (blue about 0.55 of green against 0.8 for
+    # cobbles). Without this the whole river at the bend became street (Mark, 13 Dec: people walking on water).
+    return DARK and (v >= LO_DARK).all() and (v <= hi).all() and v[0] >= 1.05 * v[1] and 0.68 * v[1] <= v[2] <= 0.9 * v[1]
 
 # ---- what stands where
 def cell(x, y):

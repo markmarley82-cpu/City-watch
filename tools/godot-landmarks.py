@@ -280,6 +280,9 @@ def same_plot(sp, lm_mask, lm_dst):
     foot_h = hy + np.where(m.any(1))[0].max(); foot_l = ly + np.where(lm_mask.any(1))[0].max()
     return both > 0.30 * m.sum() and abs(foot_h - foot_l) * 4 < 70
 
+# Pictures placed by hand, not on the standard canvas (Ledgsay's signed shop, #426): the tool leaves the game copy,
+# its place on the street and its height alone (tools/godot-landmark-hand.json). Without this, every run shrank it.
+HAND = {'upper-broad-way-stationer': json.load(open('tools/godot-landmark-hand.json'))} if os.path.exists('tools/godot-landmark-hand.json') else {}
 for s in sites:
     name, F, n = s['name'], tuple(s['front']), s['size']
     day = Image.open(next(d for d in ART_DIRS if os.path.exists(d + name + '.webp')) + name + '.webp').convert('RGBA')
@@ -289,12 +292,16 @@ for s in sites:
     box = day.getbbox()
     crop = day.crop(box)
     small = crop.resize((round(crop.width * .75), round(crop.height * .75)), Image.LANCZOS)
-    small.save(OUT + name + '.webp', 'WEBP', quality=90, method=6)
+    if name not in HAND:
+        small.save(OUT + name + '.webp', 'WEBP', quality=90, method=6)
     px, py = CW * (F[0] - F[1]), CH * (F[0] + F[1]) + CH          # the front corner on the ground
     dst = [px - ax * .5 + box[0] * .5, py - ay * .5 + box[1] * .5, crop.width * .5, crop.height * .5]
     cells = {(x, y) for x in range(F[0] - n + 1, F[0] + 1) for y in range(F[1] - n + 1, F[1] + 1)}
     sprite = {'tex': 'res://assets/city/landmarks/' + name + '.webp', 'src': [0, 0, small.width, small.height],
               'dst': [round(v, 2) for v in dst], 'flat': False, 'order': order, 'landmark': name}
+    if name in HAND:
+        sprite.update({k: HAND[name]['sprite'][k] for k in ('src', 'dst')})
+        dst = list(HAND[name]['sprite']['dst'])      # so its height on the street (lift) comes out as before
     order += 1
     lit_src = next((d + name + '-lights.webp' for d in ART_DIRS if os.path.exists(d + name + '-lights.webp')), None)
     if lit_src:
