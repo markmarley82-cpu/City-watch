@@ -1016,7 +1016,12 @@ func _click_spot(at: Vector2):
 			nearest = gap
 			picked = h
 	if picked != null and _case_at(picked) != null:
-		return picked
+		# The clue's marker wins where they overlap, but its tall hover column (13 Dec) mustn't swallow the
+		# keeper's head and shoulders above it (bug sweep: the keeper could no longer be clicked).
+		var stand := _px(picked["stand"])
+		var near_marker := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
+		if not (_on_keeper(at) and near_marker > 50.0):
+			return picked
 	if _on_keeper(at):
 		for h in hotspots:
 			if h.get("kind") == "talk":
