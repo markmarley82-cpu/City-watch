@@ -3744,7 +3744,7 @@ var talk_shown := 0.0
 const WITNESS_SHEETS := [["post office", "post-office-hall"], ["warehouse clerk", "bonded-warehouse"], ["dock clerk", "dock-warehouse"],
 	["net-mender", "netmenders-shack"], ["baker", "corner-bakery"], ["clockmaker", "upper-room-stationer"], ["night porter", "lodging"],
 	["porter", "produce-vendor"], ["driver", "drayman"], ["apprentice", "young-citizen"], ["dealer", "pawnbroker"],
-	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["river", "rope-maker"],
+	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["carter", "opening-carter"], ["river", "rope-maker"],
 	["boat", "ship-chandler"], ["regular", "tavern-worker"], ["pigment", "apothecary"], ["bell", "small-gods-temple"],
 	["collector", "opening-collector"], ["doorman", "opera-house-foyer"], ["desk officer", "watch-outpost"], ["carrot", "partner-carrot"], ["colon", "sergeant-colon"]]
 
@@ -3897,6 +3897,11 @@ var witness_timer := 0.0
 var witness_case := ""
 
 
+const WITNESS_RAW := {      # older sheets not in the cast list: cell, foot, visible height
+	"opening-carter": [Vector2i(128, 160), Vector2(64, 152), 103.0],
+}
+
+
 func _witness_sheet(who: String) -> String:
 	var w := who.to_lower()
 	for pair in WITNESS_SHEETS:
@@ -3953,6 +3958,12 @@ func _case_witnesses(delta: float) -> void:
 		return
 	_case_finale(c)
 	var who := {}
+	# Whoever you are to see next stands there, not just the first person the case ever puts at that spot
+	# (bug sweep, 13 Dec: on Short Street the carter stood in for Mr Ledgsay).
+	for lead in g.open_leads(c, g.active()):
+		var sp := str(lead.get("scene", {}).get("speaker", ""))
+		if sp != "" and not lead.has("file") and not who.has(lead["place"]):
+			who[lead["place"]] = sp
 	for sc in c["scenes"]:
 		if str(sc.get("speaker", "")) != "" and not who.has(sc["place"]):
 			who[sc["place"]] = str(sc["speaker"])
@@ -3960,7 +3971,11 @@ func _case_witnesses(delta: float) -> void:
 		who[c["file"]["place"]] = str(c["file"]["officer"])
 	for place in who:
 		if witness_figs.has(place):
-			continue
+			if is_instance_valid(witness_figs[place]) and str(witness_figs[place].get_meta("who", "")) == who[place]:
+				continue
+			if is_instance_valid(witness_figs[place]):
+				witness_figs[place].queue_free()
+			witness_figs.erase(place)
 		var cell = _case_cell(place)
 		var sheet := _witness_sheet(who[place])
 		if cell == null or sheet == "" or g.cases_data["places"].get(place, {}).has("door"):
@@ -3968,9 +3983,14 @@ func _case_witnesses(delta: float) -> void:
 		if sheet == "partner-carrot" and g.partner() == "carrot":
 			continue   # he is already walking beside you
 		var Cast = load("res://scripts/cast.gd")
-		if Cast.for_path(sheet + ".webp") == null:
+		var fig: Node2D
+		if WITNESS_RAW.has(sheet):
+			var raw: Array = WITNESS_RAW[sheet]
+			fig = _figure("res://assets/people/%s.webp" % sheet, raw[0], raw[1], raw[2], 57.0)
+		elif Cast.for_path(sheet + ".webp") == null:
 			continue
-		var fig := _figure("res://assets/people/%s.webp" % sheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
+		else:
+			fig = _figure("res://assets/people/%s.webp" % sheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 58.0)
 		var spot: Vector2i = cell
 		for off in [Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1)]:
 			if walkable.has(cell + off):
