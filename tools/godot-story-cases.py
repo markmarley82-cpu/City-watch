@@ -209,7 +209,7 @@ FINALES = {
         'caught': 'He waves a folded paper under your nose. “I’m licensed! Thieves’ Guild! It says so!” It does say so: Member H. Spratt, Licence No. 2214. You keep it. He keeps quiet.',
         'lost': 'Gone, under a cart and through the crowd. But he dropped the paper he was waving: a Thieves’ Guild licence, Member H. Spratt, No. 2214. You pick it up.',
         'height': 50,
-        'fight': {'kind': 'thief', 'name': 'The lad in the red cap', 'sheet': 'cutpurse',
+        'fight': {'kind': 'thief', 'name': 'The lad in the red cap', 'sheet': 'lad-red-cap', 'scale': 0.82,
             'intro': 'The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.',
             'won': ['Collared!', 'He sits down hard on the cobbles. The purse is still in his fist; he lets you have it.'],
             'lost': ['Slipped away', 'He ducks under your arm and is gone into the crowd.']}},

@@ -806,7 +806,8 @@
     "fight": {
      "kind": "thief",
      "name": "The lad in the red cap",
-     "sheet": "cutpurse",
+     "sheet": "lad-red-cap",
+     "scale": 0.82,
      "intro": "The lad backs against a wall, looks at the badge, looks at the street, and puts his fists up.",
      "won": [
       "Collared!",

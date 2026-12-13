@@ -917,6 +917,8 @@ func _city_fight(kind: String) -> void:
 		if cf.has("sheet"):
 			for foe in fight.logic.scene["foes"]:
 				foe["sheet"] = "res://assets/cast/combat/%s.webp" % str(cf["sheet"])
+				if cf.has("scale"):
+					foe["scale"] = float(cf["scale"])     # a lad is smaller than a grown man (play test, 13 Dec)
 		var res: Dictionary = fight.logic.scene["results"]
 		res["won"] = cf.get("won", res["won"])
 		for k in ["escaped", "fled", "lost"]:
