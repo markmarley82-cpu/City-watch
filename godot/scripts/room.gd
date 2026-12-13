@@ -494,8 +494,11 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
-	if not _on_keeper(at) and not _hover_piece(at, str(spot.get("id", ""))).is_empty():
-		return 0.0      # on the painted thing itself (#454/#455 outlines)
+	var piece := _hover_piece(at, str(spot.get("id", ""))) if not _on_keeper(at) else PackedVector2Array()
+	if not piece.is_empty():
+		# On the painted thing itself (#454/#455 outlines). Where two overlap, the smaller one is the one in
+		# front (the abacus on the counter, the dome on the deli case), so it wins by a hair.
+		return sqrt(_poly_area(piece)) * 0.0001
 	var gap := minf(at.distance_to(stand + Vector2(0, -human_height * 0.2)), at.distance_to(stand) + 12.0)
 	# The thing itself, not just the floor in front of it (Mark's play test, 13 Dec: "I'm not seeing any
 	# tooltips"). Things stand behind and above where you stand to look at them.
@@ -557,6 +560,13 @@ func _hover_piece(at: Vector2, id: String) -> PackedVector2Array:
 		if Geometry2D.is_point_in_polygon(at, poly):
 			return poly
 	return PackedVector2Array()
+
+
+func _poly_area(p: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in p.size():
+		a += p[i].x * p[(i + 1) % p.size()].y - p[(i + 1) % p.size()].x * p[i].y
+	return absf(a) * 0.5
 
 
 func _hover_case_marker(at: Vector2) -> bool:
