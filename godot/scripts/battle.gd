@@ -15,6 +15,7 @@ const ROWS := ["idle", "walk", "attack", "guard", "hit", "shove", "restrain", "s
 const FPS := {"idle": 5.0, "walk": 10.0, "attack": 12.0, "guard": 11.0, "hit": 13.0, "shove": 11.0, "restrain": 10.0, "surrender": 9.0, "down": 8.0}
 const RECRUIT_FOLDERS := {"idle": "idle", "walk": "walk", "attack": "truncheon", "guard": "guard", "hit": "hit", "down": "down", "restrain": "restrain"}
 
+var spent_any := false   # kit used in a real fight, to be saved when it ends (#402)
 var practice := false   # Extras > Practice fight: items work, but nothing leaves the real save
 
 var logic                       # set before adding to the tree; defaults to the lookout
@@ -39,6 +40,10 @@ var submenu := ""
 
 
 func _ready() -> void:
+	finished.connect(func(_r):
+		var g = get_tree().root.get_node_or_null("Game") if is_inside_tree() else null
+		if spent_any and g != null:
+			g.save_game())
 	theme = UI.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view = get_viewport_rect().size
@@ -475,8 +480,10 @@ func _on_item(id: String) -> void:
 		# It is gone from your pockets for good. (Not in a practice fight: that only tries your kit, #399.)
 		var g = get_tree().root.get_node_or_null("Game")
 		if g != null:
+			# Spent now, but written to the save only when the fight is over (#402): quit half way and the
+			# fight starts again with your pie still in your pocket. A fight that ends saves as before.
 			load("res://scripts/wares.gd").use_up(g, id)
-			g.save_game()
+			spent_any = true
 
 
 func _on_talk() -> void:

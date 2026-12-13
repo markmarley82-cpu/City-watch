@@ -57,7 +57,12 @@ func _initialize() -> void:
 	for i in 3: await process_frame
 	real._on_item("pie")
 	game.load_game()
-	_check(int(game.state.get("kit", {}).get("pie", 0)) == 0, "a real fight still spends it")
+	_check(int(game.state.get("kit", {}).get("pie", 0)) == 1, "#402: quit half way through a real fight: the pie is still in the save")
+	real.spent_any = false
+	real._on_item("pie")
+	real.finished.emit("won")
+	game.load_game()
+	_check(int(game.state.get("kit", {}).get("pie", 0)) == 0, "finish the fight: it is spent")
 	real.queue_free()
 	for i in 3: await process_frame
 	main._show_title()
@@ -117,5 +122,16 @@ func _initialize() -> void:
 		_check(game.active() == null and int(game.state["rank_seen"]) == 2, "no case active; rank seen")
 	game.state["completed"]["CW-SC-03"] = {"title": "x", "finding": "paper", "outcome": "full"}
 	_check(game.available_cases().has(st2), "file the permit, and The Back Room comes up on the board")
+	print("-- #401 a save that can't be written")
+	var keep: String = game.save_path
+	game.save_path = "user://blocked-save"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://blocked-save"))
+	var told := [false]
+	game.save_failed.connect(func(): told[0] = true)
+	_check(not game.save_game() and told[0], "the game says it couldn't save, instead of pretending")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://blocked-save.tmp"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://blocked-save"))
+	game.save_path = keep
+	_check(game.save_game(), "and an ordinary save still works")
 	print("FAILS ", fails)
 	quit(1 if fails else 0)

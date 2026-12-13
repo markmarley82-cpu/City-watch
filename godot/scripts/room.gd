@@ -974,6 +974,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_walk_to(_px(data["entry"]), {"kind": "exit", "title": "Leave", "radius": EXIT_RADIUS})
 
 
+const DOOR_LEAVES := {
+	"lm-goldsmith": [[393,716],[408,704],[433,702],[458,710],[478,722],[496,741],[507,756],[550,738],[550,991],[507,1005],[393,951]],
+	"lm-shop-bakery": [[1414,848],[1523,822],[1553,815],[1553,1067],[1523,1078],[1414,1086]],
+}
+
+
 func _on_exit_door(at: Vector2) -> bool:
 	# The two photographed thresholds have measured apertures on their paintings.
 	match str(data.get("id", "")):
@@ -983,6 +989,14 @@ func _on_exit_door(at: Vector2) -> bool:
 		"street-smithy":
 			return Geometry2D.is_point_in_polygon(at, PackedVector2Array([
 				Vector2(1146, 464), Vector2(1216, 428), Vector2(1216, 675), Vector2(1146, 717)]))
+		"lm-goldsmith", "lm-shop-bakery":
+			# The painted shut doors (#406, #410): measured on the 2048x1280 paintings, door leaf and near jamb.
+			var poly: Array = DOOR_LEAVES[str(data["id"])]
+			var pts := PackedVector2Array()
+			for q in poly:
+				pts.append(Vector2(float(q[0]) / 2048.0 * W, float(q[1]) / 1280.0 * H))
+			if Geometry2D.is_point_in_polygon(at, pts):
+				return true
 	# For other rooms, the authored entry is the threshold foot point.
 	var sill := _px(data["entry"])
 	var hit_box := Rect2(sill - Vector2(human_height * 0.24, human_height * 1.05),

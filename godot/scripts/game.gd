@@ -5,6 +5,7 @@ extends Node
 ## so a case written once plays in both versions.
 
 signal changed
+signal save_failed     # the game could not be written: the last good save is kept (#401)
 
 var save_path := "user://save.json"  # tests use their own file
 var slot := 1
@@ -106,7 +107,19 @@ func save_game() -> bool:
 		return false
 	f.store_string(JSON.stringify(state, "\t"))
 	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
+	# Only say it saved once the new file is really in place (#401). If the swap fails, the old save is left
+	# alone and the new one stays beside it as .tmp, so nothing is lost and the next save tries again.
+	var from := ProjectSettings.globalize_path(tmp)
+	var to := ProjectSettings.globalize_path(save_path)
+	var err := DirAccess.rename_absolute(from, to)
+	if err != OK:
+		err = DirAccess.copy_absolute(from, to)
+		if err == OK:
+			DirAccess.remove_absolute(from)
+	if err != OK:
+		push_error("Could not save the game (error %d); the last good save is kept" % err)
+		save_failed.emit()
+		return false
 	changed.emit()
 	return true
 

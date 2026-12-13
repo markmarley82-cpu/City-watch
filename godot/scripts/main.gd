@@ -83,6 +83,7 @@ func _room_for(door_id: String):
 
 func _ready() -> void:
 	_setup_input()
+	Game.save_failed.connect(_save_failed)
 	load("res://scripts/city.gd").fancy_light = Audio.lamp_light
 	RoomScene.fancy_light = Audio.lamp_light
 	var text := FileAccess.get_file_as_string("res://data/rooms.json")
@@ -968,3 +969,21 @@ func _on_city_door(id: String, door_name: String) -> void:
 
 func _city_ui() -> Control:
 	return city.ui.get_child(0)
+
+
+func _save_failed() -> void:
+	## #401: say so, on top of everything, and keep playing; the next save tries again.
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var l := Label.new()
+	l.text = "Couldn't save just now. Your last save is safe; the game will try again shortly."
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_color", Color("ffe0a0"))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 6)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	l.offset_top = 110
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(l)
+	get_tree().create_timer(5.0).timeout.connect(layer.queue_free)
