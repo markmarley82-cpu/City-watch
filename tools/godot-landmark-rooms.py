@@ -672,6 +672,8 @@ for name, sign, keeper, keeper_name, line, spots in ROOMS:
     paint = Image.open(ART + name + day + '.webp').convert('RGB')
     W, H = paint.size
     pair = DAYNIGHT.get(name)
+    if pair is None and os.path.exists(DV + 'lm-' + name + '-night.webp') and os.path.exists(DV + 'lm-' + name + '-night-front.webp'):
+        pair = (None, DV + 'lm-' + name + '-night')     # night paintings found by name (#485-#488)
     if pair and (pair[0] is None or os.path.exists(pair[0] + '.webp')) and os.path.exists(pair[1] + '.webp'):
         if pair[0] is not None:
             paint = Image.open(pair[0] + '.webp').convert('RGB')

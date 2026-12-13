@@ -26,8 +26,8 @@ for r in data['rooms']:
         day_src, night_src = SRC + PAIRS[name] + '-day.webp', SRC + PAIRS[name] + '-night.webp'
     elif name in NIGHT_ONLY:
         day_src, night_src = None, SRC + NIGHT_ONLY[name] + '.webp'
-    elif r['id'] in NIGHT_BY_ID:
-        day_src, night_src = None, SRC + NIGHT_BY_ID[r['id']] + '.webp'
+    elif r['id'] in NIGHT_BY_ID or (r['id'].startswith('street-') and os.path.exists(SRC + r['id'] + '-night.webp')):
+        day_src, night_src = None, SRC + NIGHT_BY_ID.get(r['id'], r['id'] + '-night') + '.webp'
     else:
         continue
     if not os.path.exists(night_src) or (day_src and not os.path.exists(day_src)):
