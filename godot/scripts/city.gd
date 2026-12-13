@@ -1281,7 +1281,7 @@ func _process(delta: float) -> void:
 			prompt.text = str(near_door["name"]) + ("  ·  shut for the night" if _shut_for_night(near_door) else "  ·  shut")
 		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
-		prompt.text = "[E]  Talk to the " + str(near_person["info"]["name"]).to_lower()
+		prompt.text = "[E]  " + _talk_to(near_person["info"])
 		enter_button.text = "Talk"
 	else:
 		prompt.text = "%s %s %s %s or right-click to walk   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("leave")]
@@ -1605,7 +1605,7 @@ func _update_hover() -> void:
 	else:
 		hovered_sprite = hover["ref"]["sprite"]
 		hovered_sprite.modulate = Color(1.35, 1.3, 1.1)
-		text = "Talk to the " + str(hover["ref"]["info"]["name"]).to_lower()
+		text = _talk_to(hover["ref"]["info"])
 	hover_label.text = text
 	hover_label.visible = true
 	hover_label.position = get_viewport().get_mouse_position() + Vector2(22, 18)
@@ -7071,3 +7071,14 @@ func _build_ui() -> void:
 	prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	prompt.add_theme_constant_override("outline_size", 8)
 	root.add_child(prompt)
+
+
+const PROPER_NAMES := ["Dibbler", "Foul Ole Ron", "Coffin Henry", "The Duck Man", "The Postmaster"]
+
+
+static func _talk_to(info: Dictionary) -> String:
+	## "Talk to Foul Ole Ron", "Talk to the Duck Man", "Talk to the drover" (bug sweep, 13 Dec).
+	var n := str(info.get("name", "them"))
+	if n in PROPER_NAMES:
+		return "Talk to " + (("the " + n.substr(4)) if n.begins_with("The ") else n)
+	return "Talk to the " + n.to_lower()
