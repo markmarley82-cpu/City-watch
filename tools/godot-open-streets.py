@@ -177,6 +177,18 @@ def blocked_pairs(w, foot):
             for k in hit: score[k] += 1.0 / len(hit)
     return score, pairs
 removed = set()
+# A street prop (a stall, a bench, a notice board) standing inside another building's footprint, with that
+# building drawn in front of it: you only ever see it when the building fades, as a stall inside a house
+# (Mark's play test, 10 and 13 Dec: the stall by Colon). Never the city wall, never a lamp.
+_foot0 = footprints()
+for k, t in things.items():
+    w = k[1][2]
+    if '/u-' not in k[0] or not (80 <= w <= 170): continue
+    for o in _foot0.get(t['F'], ()):
+        if o != k and o[1][2] >= 180 and things[o]['size'] >= 4 and k[1][1] + k[1][3] < o[1][1] + o[1][3]:
+            removed.add(k)
+            break
+print('props buried inside buildings taken out:', len(removed))
 total_houses = sum(1 for t in things.values() if t['house'])
 LIMIT = int(total_houses * float(os.environ.get('OPEN_SHARE', '0.07')))
 for rnd in range(14):
