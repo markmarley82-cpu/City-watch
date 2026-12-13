@@ -6294,7 +6294,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/watch-outpost-night.webp"
+   }
   },
   {
    "id": "guild-assassins",
@@ -6434,7 +6437,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 170,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/assassins-night.webp"
+   }
   },
   {
    "id": "guild-thieves",
@@ -6634,7 +6640,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 240,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/thieves-v2-night.webp"
+   }
   },
   {
    "id": "guild-fools",
@@ -6756,7 +6765,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 200,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/fools-v2-night.webp"
+   }
   },
   {
    "id": "guild-beggars",
@@ -6948,7 +6960,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 230,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/beggars-v2-night.webp"
+   }
   },
   {
    "id": "guild-musicians",
@@ -7140,7 +7155,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 250,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/musicians-v2-night.webp"
+   }
   },
   {
    "id": "guild-alchemists",
@@ -7306,7 +7324,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 240,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/alchemists-v2-night.webp"
+   }
   },
   {
    "id": "guild-butchers",
@@ -7496,7 +7517,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 230,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/butchers-v2-night.webp"
+   }
   },
   {
    "id": "guild-bakers",
@@ -7689,7 +7713,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 240,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/bakers-v2-night.webp"
+   }
   },
   {
    "id": "guild-lawyers",
@@ -7911,7 +7938,10 @@
     "nativeFacing": "left"
    },
    "humanHeight": 230,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/lawyers-v2-night.webp"
+   }
   },
   {
    "id": "landmark-drum",
@@ -8531,7 +8561,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/netmenders-shack-night.webp"
+   }
   },
   {
    "id": "landmark-post-office",
@@ -8666,7 +8699,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/post-office-hall-night.webp"
+   }
   },
   {
    "id": "landmark-market",
@@ -8801,7 +8837,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/market-hall-night.webp"
+   }
   },
   {
    "id": "landmark-warehouse",
@@ -8936,7 +8975,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/dock-warehouse-night.webp"
+   }
   },
   {
    "id": "landmark-opera",
@@ -9071,7 +9113,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/opera-house-foyer-night.webp"
+   }
   },
   {
    "id": "landmark-palace",
@@ -9206,7 +9251,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/palace-waiting-room-night.webp"
+   }
   },
   {
    "id": "landmark-bank",
@@ -9341,7 +9389,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/royal-bank-hall-night.webp"
+   }
   },
   {
    "id": "landmark-mint",
@@ -9476,7 +9527,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/royal-mint-floor-night.webp"
+   }
   },
   {
    "id": "landmark-temple",
@@ -9611,7 +9665,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/small-gods-temple-night.webp"
+   }
   },
   {
    "id": "landmark-archives",
@@ -9746,7 +9803,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/guild-archives-night.webp"
+   }
   },
   {
    "id": "landmark-crypt",
@@ -9881,7 +9941,10 @@
     ]
    },
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/old-crypt-night.webp"
+   }
   },
   {
    "id": "street-cloth",
@@ -10969,6 +11032,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-dwarf-bread-museum-night.webp",
+    "front": "res://assets/rooms/lm-dwarf-bread-museum-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-museum-keeper",
     "name": "The keeper",
@@ -11253,6 +11320,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-treacle-mine-watch-house-night.webp",
+    "front": "res://assets/rooms/lm-treacle-mine-watch-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-watchman-beat",
     "name": "The duty constable",
@@ -11345,6 +11416,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-seamstresses-guild-night.webp",
+    "front": "res://assets/rooms/lm-seamstresses-guild-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-seamstress",
     "name": "The lady at the desk",
@@ -11437,6 +11512,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-mrs-cakes-night.webp",
+    "front": "res://assets/rooms/lm-mrs-cakes-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-mrs-cake",
     "name": "Mrs Cake",
@@ -12105,6 +12184,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-royal-art-museum-night.webp",
+    "front": "res://assets/rooms/lm-royal-art-museum-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-museum-guard",
     "name": "The attendant",
@@ -12197,6 +12280,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-dragon-sanctuary-night.webp",
+    "front": "res://assets/rooms/lm-dragon-sanctuary-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-dragon-keeper",
     "name": "The keeper",
@@ -12385,6 +12472,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-university-great-hall-night.webp",
+    "front": "res://assets/rooms/lm-university-great-hall-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-university-bledlow",
     "name": "The bledlow",
@@ -12477,6 +12568,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-ramkin-house-night.webp",
+    "front": "res://assets/rooms/lm-ramkin-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-ramkin-butler",
     "name": "Willikins",
@@ -12569,6 +12664,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-lady-sybil-hospital-night.webp",
+    "front": "res://assets/rooms/lm-lady-sybil-hospital-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-hospital-doctor",
     "name": "The doctor",
@@ -12661,6 +12760,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-the-tanty-night.webp",
+    "front": "res://assets/rooms/lm-the-tanty-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-tanty-warder",
     "name": "The warder",
@@ -13753,6 +13856,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-dolly-sisters-watch-house-night.webp",
+    "front": "res://assets/rooms/lm-dolly-sisters-watch-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-watchman-beat",
     "name": "The desk constable",

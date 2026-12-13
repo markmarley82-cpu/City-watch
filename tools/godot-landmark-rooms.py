@@ -564,6 +564,17 @@ COUNTERS = {'bucket': ('art-review/graphics-audit/bucket-bar/lm-bucket-bar-front
 # Each pair is a base painting and its foreground (path + '.webp', path + '-front.webp'), same size and outline.
 R7, DV = 'art-review/rooms-v7/', 'art-review/rooms-daylight-v1/'
 DAYNIGHT = {
+    'dolly-sisters-watch-house': (None, DV + 'lm-dolly-sisters-watch-house-night'),   # #430/#433 (#438, #450)
+    'the-tanty': (None, DV + 'lm-the-tanty-night'),   # #430/#433 (#438, #450)
+    'treacle-mine-watch-house': (None, DV + 'lm-treacle-mine-watch-house-night'),   # #430/#433 (#438, #450)
+    'dragon-sanctuary': (None, DV + 'lm-dragon-sanctuary-night'),   # #430/#433 (#438, #450)
+    'dwarf-bread-museum': (None, DV + 'lm-dwarf-bread-museum-night'),   # #430/#433 (#438, #450)
+    'lady-sybil-hospital': (None, DV + 'lm-lady-sybil-hospital-night'),   # #430/#433 (#438, #450)
+    'mrs-cakes': (None, DV + 'lm-mrs-cakes-night'),   # #430/#433 (#438, #450)
+    'ramkin-house': (None, DV + 'lm-ramkin-house-night'),   # #430/#433 (#438, #450)
+    'royal-art-museum': (None, DV + 'lm-royal-art-museum-night'),   # #430/#433 (#438, #450)
+    'seamstresses-guild': (None, DV + 'lm-seamstresses-guild-night'),   # #430/#433 (#438, #450)
+    'university-great-hall': (None, DV + 'lm-university-great-hall-night'),   # #430/#433 (#438, #450)
     'shop-bakery': (R7 + 'shop-bakery-daylight', R7 + 'shop-bakery-night'),
     'shop-clockmaker': (R7 + 'shop-clockmaker-daylight', R7 + 'shop-clockmaker-night'),
     'shop-pawnbroker': (R7 + 'shop-pawnbroker-daylight', R7 + 'shop-pawnbroker-night'),

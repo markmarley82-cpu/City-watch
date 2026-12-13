@@ -13,6 +13,11 @@ PAIRS = {n: 'street/' + n for n in ['apothecary', 'butcher', 'cobbler', 'corner-
          'timber-repair-workshop', 'cloth-workers-counter', 'corner-bakery', 'curry-house',
          'lantern-and-quill-bookshop', 'mended-drum-big', 'seamstress-workroom']}
 NIGHT_ONLY = {'smithy': 'street-smithy-night'}
+# The older guild and landmark rooms, by room id: night paintings only (#430-#432: #438, #444, #447).
+NIGHT_BY_ID = {n: n + '-night' for n in ['guild-alchemists', 'guild-assassins', 'guild-bakers', 'guild-beggars',
+    'guild-butchers', 'guild-fools', 'guild-lawyers', 'guild-musicians', 'guild-thieves', 'landmark-archives',
+    'landmark-bank', 'landmark-crypt', 'landmark-market', 'landmark-mint', 'landmark-netshack', 'landmark-opera',
+    'landmark-palace', 'landmark-post-office', 'landmark-temple', 'landmark-warehouse', 'street-watch-outpost']}
 data = json.load(open(P))
 done = 0
 for r in data['rooms']:
@@ -21,6 +26,8 @@ for r in data['rooms']:
         day_src, night_src = SRC + PAIRS[name] + '-day.webp', SRC + PAIRS[name] + '-night.webp'
     elif name in NIGHT_ONLY:
         day_src, night_src = None, SRC + NIGHT_ONLY[name] + '.webp'
+    elif r['id'] in NIGHT_BY_ID:
+        day_src, night_src = None, SRC + NIGHT_BY_ID[r['id']] + '.webp'
     else:
         continue
     if not os.path.exists(night_src) or (day_src and not os.path.exists(day_src)):
