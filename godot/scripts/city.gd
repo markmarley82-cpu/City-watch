@@ -3744,7 +3744,7 @@ var talk_shown := 0.0
 const WITNESS_SHEETS := [["post office", "post-office-hall"], ["warehouse clerk", "bonded-warehouse"], ["dock clerk", "dock-warehouse"],
 	["net-mender", "netmenders-shack"], ["baker", "corner-bakery"], ["clockmaker", "upper-room-stationer"], ["night porter", "lodging"],
 	["porter", "produce-vendor"], ["driver", "drayman"], ["apprentice", "young-citizen"], ["dealer", "pawnbroker"],
-	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["carter", "opening-carter"], ["river", "rope-maker"],
+	["resident", "townswoman"], ["neighbour", "p3_human_02"], ["stallholder", "street-stallholder"], ["carter", "opening-carter"], ["mr ledgsay", "street-ledgsay"], ["river", "rope-maker"],
 	["boat", "ship-chandler"], ["regular", "tavern-worker"], ["pigment", "apothecary"], ["bell", "small-gods-temple"],
 	["collector", "opening-collector"], ["doorman", "opera-house-foyer"], ["desk officer", "watch-outpost"], ["carrot", "partner-carrot"], ["colon", "sergeant-colon"]]
 
