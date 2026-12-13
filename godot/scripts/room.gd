@@ -643,8 +643,8 @@ func _case_told(r: Dictionary, scene: Dictionary) -> void:
 		dialogue_face.visible = true
 	elif str(scene.get("spot", "")) == "talk" and data.get("npc") != null:
 		# Said by the keeper: their face beside the words, when there is a portrait (the Ledgsays, #378).
-		var face := "res://assets/portraits/" + str(data["npc"]["actorId"]) + ".webp"
-		if ResourceLoader.exists(face):
+		var face := _keeper_face()
+		if face != "":
 			dialogue_face.texture = load(face)
 			dialogue_face.visible = true
 	_open_dialogue(str(r["title"]), body)
@@ -1071,13 +1071,27 @@ func _use(spot: Dictionary) -> void:
 	if spot["kind"] == "talk":
 		player_sprite.flip_h = npc_x > player.position.x
 		# The shopkeeper's face, when there's a portrait for them.
-		var id := str(data["npc"]["actorId"]).replace("shop-smithy", "shop-smith")
-		var path := "res://assets/portraits/" + id + ".webp"
-		if ResourceLoader.exists(path):
+		var path := _keeper_face()
+		if path != "":
 			dialogue_face.texture = load(path)
 	dialogue_face.visible = dialogue_face.texture != null
 	_open_dialogue(str(spot["title"]), str(spot["text"]))
 	_fill_shop(spot["kind"] == "talk")
+
+
+const FACE_ALIAS := {"lord-vetinari": "vetinari", "commander-vimes": "vimes", "shop-smithy": "shop-smith"}
+
+
+func _keeper_face() -> String:
+	## The keeper's portrait. Rooms built from landmarks name their keeper "lm-<who>"; the portrait is "<who>"
+	## (bug sweep, 13 Dec: 60 shopkeepers had a portrait that never showed).
+	var id := str(data["npc"]["actorId"])
+	for want in [id, id.trim_prefix("lm-")]:
+		want = str(FACE_ALIAS.get(want, want))
+		var path: String = "res://assets/portraits/" + str(want) + ".webp"
+		if ResourceLoader.exists(path):
+			return path
+	return ""
 
 
 func _update_foregrounds() -> void:
