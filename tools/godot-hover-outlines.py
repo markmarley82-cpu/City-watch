@@ -69,12 +69,13 @@ def polygons(stroke):
 
 
 def bake(stroke, path):
-    # Keep the artist's own contour in place. The visible effect is generated
-    # separately from the geometry used for hit testing.
-    line = ndimage.binary_dilation(stroke, iterations=1)
-    glow = ndimage.gaussian_filter(line.astype(np.float32), 5) * 2.2
-    alpha = np.maximum(line, np.minimum(glow, 1.0) * 0.55)
-    rgb = np.where(line[..., None], np.array([255, 236, 170]), np.array([255, 196, 90]))
+    # Mark: a slight contour, only while hovered (13 Dec). The artist's own line, thin, soft cream at about
+    # 70%, with a whisper of glow so it still reads on dark paint. (The bold gold pass was too heavy.)
+    line = stroke.astype(np.float32)
+    soft = ndimage.gaussian_filter(line, 0.8)
+    glow = ndimage.gaussian_filter(line, 2.5) * 1.6
+    alpha = np.clip(np.maximum(soft * 0.72, np.minimum(glow, 1.0) * 0.16), 0, 1)
+    rgb = np.broadcast_to(np.array([255, 238, 196]), stroke.shape + (3,))
     lit = np.dstack([rgb, (alpha * 255)]).astype(np.uint8)
     Image.fromarray(lit, 'RGBA').save(path, 'WEBP', lossless=True, method=6)
 
@@ -84,7 +85,13 @@ def main():
     resolved = sources(rooms)
     OUT.mkdir(parents=True, exist_ok=True)
     shapes = {}
+    over_front = {}
+    off = json.loads(Path('tools/hover-outlines-off.json').read_text()) if Path('tools/hover-outlines-off.json').exists() else {}
+    for old in OUT.glob('*.webp'):
+        old.unlink()      # outlines switched off must not linger in the game folder
     for key, (src, room) in resolved.items():
+        if key in off:
+            continue
         with Image.open(src) as im, Image.open(room['image'].replace('res://', 'godot/', 1)) as day:
             if im.size != day.size:
                 raise ValueError(f'{src}: outline size {im.size} does not match room {day.size}')
@@ -94,7 +101,17 @@ def main():
             raise ValueError(f'{src}: no usable outline polygons')
         bake(stroke, OUT / f'{key}.webp')
         shapes[key] = shape
+        # Whose front layer is it? If the room's front sheet covers most of the line, the thing itself was copied
+        # into the front sheet (the Tanty platform), so its outline belongs above it (ChatGPT #483). A little
+        # cover is real geometry standing in front, and stays in front.
+        if room.get('front'):
+            with Image.open(room['front'].replace('res://', 'godot/', 1)) as fr:
+                fa = np.asarray(fr.convert('RGBA'))[..., 3] > 128
+            if fa.shape == stroke.shape and stroke.sum() and (fa & stroke).sum() / stroke.sum() >= 0.5:
+                over_front[key] = True
     DATA.write_text(json.dumps(shapes, indent=0) + '\n')
+    Path('godot/data/hover-over-front.json').write_text(json.dumps(over_front, indent=0) + '\n')
+    print(len(over_front), 'drawn over their room\'s front layer;', len(off), 'switched off')
     print(len(shapes), 'hover outlines')
 
 

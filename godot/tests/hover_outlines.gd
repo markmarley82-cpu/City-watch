@@ -3,7 +3,7 @@ extends SceneTree
 ## in painting coordinates so the same checks are deterministic under --headless.
 const BASELINE := ["lm-shop-stationer", "lm-shop-cobbler", "lm-shop-smithy",
 	"lm-shop-bakery", "lm-goldsmith", "lm-law-stationer"]
-const DUPLICATE_ROOMS := {"guild-thieves": ["counter"], "guild-beggars": ["counter", "records"],
+const DUPLICATE_ROOMS := {"guild-thieves": ["counter"], "guild-beggars": ["counter"],   # records: switched off until redrawn (#483)
 	"guild-butchers": ["records"], "guild-lawyers": ["records"]}
 var failures := 0
 var all_hits := 0

@@ -543,6 +543,19 @@ var _outline_tweens := {}   # Sprite2D -> active fade
 var _lit_outline: Sprite2D = null
 
 
+static var _over_front_cache = null
+
+
+static func _over_front() -> Dictionary:
+	if _over_front_cache == null:
+		_over_front_cache = {}
+		if FileAccess.file_exists("res://data/hover-over-front.json"):
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/hover-over-front.json"))
+			if d is Dictionary:
+				_over_front_cache = d
+	return _over_front_cache
+
+
 func _hover_key(id: String) -> String:
 	if _shapes.is_empty():
 		if FileAccess.file_exists("res://data/hover-shapes.json"):
@@ -625,7 +638,7 @@ func _show_outline(spot) -> void:
 				sprite = Sprite2D.new()
 				sprite.texture = load(path)
 				sprite.centered = false
-				sprite.z_index = 20             # over the front walls, under the HUD
+				sprite.z_index = 61 if _over_front().has(key) else 20   # its own prop is in the front sheet: above it (#483)
 				sprite.modulate.a = 0.0
 				sprite.visible = false
 				add_child(sprite)
