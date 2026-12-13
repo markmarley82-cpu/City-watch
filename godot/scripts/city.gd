@@ -1062,6 +1062,11 @@ func _prof_add(name: String, t0: int) -> void:
 
 
 func _process(delta: float) -> void:
+	# If an overlay blocks the recruit during a pursuit, the runner and the clock wait too.
+	# Dialogue has its own tick/advance path and must still be allowed to finish.
+	if not talking() and _busy() and (_lad_running() or job.get("kind", "") == "chase"):
+		_info_keys()   # still let the Notebook and map close with their usual keys
+		return
 	if delta > 0.1 and camera != null:
 		camera.reset_smoothing()   # after a hitch, don't let the view swing past you
 	if camera != null and player != null:
@@ -4468,6 +4473,10 @@ func _tick_spot_choice(delta: float) -> void:
 
 func _case_act(id: String) -> void:
 	_end_spot_choice()
+	if id == "collar":
+		# Save both the street position and the fight entry state in the same write below.
+		var cell := to_cell(player.position)
+		_game().state["where"] = {"area": area, "cell": [cell.x, cell.y]}
 	var r: Dictionary = bridge.act(id)
 	var a = get_tree().root.get_node_or_null("Audio")
 	if r.has("fight"):
@@ -4609,7 +4618,7 @@ func _restore_lookout() -> void:
 	var st = _game().state.get("bridge", {})
 	var stage := str(st.get("stage", ""))
 	var standing := stage in ["robbery", "chase"]
-	if not (standing or stage == "cornered" or (stage == "fought" and st.get("lookout") != "escaped")):
+	if not (standing or stage in ["cornered", "collar"] or (stage == "fought" and st.get("lookout") != "escaped")):
 		return
 	var cell: Vector2i = bridge.STOPS["bridge"] + Vector2i(-2, -1) if standing else bridge.STOPS["alley"]
 	var saved = st.get("lookout_at")

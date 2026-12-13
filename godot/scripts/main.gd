@@ -569,7 +569,7 @@ func _input(event: InputEvent) -> void:
 		var action := rebinding
 		rebinding = ""
 		get_viewport().set_input_as_handled()
-		if event.physical_keycode != KEY_ESCAPE or action == "leave":
+		if event.physical_keycode != KEY_ESCAPE:
 			Audio.rebind(action, event.physical_keycode)
 		_show_controls()
 
@@ -668,6 +668,10 @@ func _show_controls(waiting := "") -> void:
 	_menu_button(box, "Put the keys back as they were", func():
 		Audio.reset_keys()
 		_show_controls())
+	if waiting == "leave":
+		_menu_button(box, "Use Esc for Menu/Back", func():
+			Audio.rebind("leave", KEY_ESCAPE)
+			_show_controls())
 	var back := _menu_button(box, "Back", func():
 		rebinding = ""
 		_show_settings())
