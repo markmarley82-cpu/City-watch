@@ -1066,6 +1066,10 @@ func _process(delta: float) -> void:
 	# 13 Dec: two gold arrows outside the Market Hall, one of them left from the lost lad).
 	if job_pin != null and job_pin.visible and Engine.get_process_frames() - int(job_pin.get_meta("frame", 0)) > 3 and not talking() and not _busy():
 		job_pin.visible = false
+	# The instruction steps aside while the notebook, the map or a panel is open (it covered the notebook's tabs).
+	# Here, before anything returns early: with the notebook open, nothing below ran and it stayed on top.
+	if task_label != null:
+		task_label.get_parent().modulate.a = 0.0 if (book != null and is_instance_valid(book)) or atlas_sheet != null or info_open or (panel != null and panel.visible) else 1.0
 	# If an overlay blocks the recruit during a pursuit, the runner and the clock wait too.
 	# Dialogue has its own tick/advance path and must still be allowed to finish.
 	if not talking() and _busy() and (_lad_running() or job.get("kind", "") == "chase"):
@@ -2673,8 +2677,6 @@ func _show_city_map() -> void:
 func _update_assignment() -> void:
 	if not dest.is_empty() and _dest_assignment():
 		return
-	# The instruction steps aside while the notebook, the map or a panel is open (it covered the notebook's tabs).
-	task_label.get_parent().modulate.a = 0.0 if (book != null and is_instance_valid(book)) or atlas_sheet != null or info_open or (panel != null and panel.visible) else 1.0
 	var st: String = bridge.next_stop() if bridge != null else ""
 	if (bridge == null or not bridge.in_progress()) and _case_assignment():
 		return
