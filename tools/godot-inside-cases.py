@@ -215,6 +215,22 @@ data['cases'] = [c for c in data['cases'] if not c['id'].startswith('CW-IN-')] +
 # How each case ends once you are back out on the street with enough in your notebook: someone bolts
 # and you run them down ('chase', the default), or someone comes to find you ('meet').
 FINALES = {
+ # The three cases with nobody to blame get a meeting, not a chase (Mark, 13 Dec: "make it so").
+ 'CW-IN-01': {'kind': 'meet', 'needs': ['rail', 'twice', 'owed'], 'place': 'in-harga', 'who': 'harga', 'far': 8, 'name': 'Harga',
+   'task': 'Harga has come looking for you: tell him how it stands.',
+   'see': 'Harga of Harga’s House of Ribs is standing in the road in his apron, wiping his hands on it, which only moves the grease about. Word has reached him that the Watch has been asking about his pork.',
+   'caught': '“Sold twice? The same pig?” Harga thinks about it, and a slow smile spreads across all of his chins. “And it’s not even born yet. Well, they can give me my money or they can give me my side, and I’ll have the side, thanks. Come round Tuesday. There’s a rib in it for you.”',
+   'stamp': 'SQUARED', 'height': 58},
+ 'CW-IN-02': {'kind': 'meet', 'needs': ['source', 'bite', 'horse'], 'place': 'in-hobson', 'who': 'stable-hand', 'far': 8, 'name': 'The stable lad',
+   'task': 'The stable lad from Hobson’s is waiting: hear him out.',
+   'see': 'The stable lad from Hobson’s Livery is in the street with a head collar over his shoulder and straw in his hair, looking for a copper in a tin hat. That will be you.',
+   'caught': '“Mister Hobson says sorry about the lady, and he’s paying the doctor.” He lowers his voice. “It’s the big bay. You get the one nearest the door, see, and he’s always nearest the door. He don’t mean nothing by it. Mostly. I’d keep your helmet on if you come by.”',
+   'stamp': 'CLEARED', 'height': 56},
+ 'CW-IN-09': {'kind': 'meet', 'needs': ['count', 'melt', 'clinker'], 'place': 'in-ramkin', 'who': 'ramkin-butler', 'far': 8, 'name': 'Willikins',
+   'task': 'Willikins is waiting for you: tell him about the spoons.',
+   'see': 'Willikins is standing on the corner as if he has always stood there, holding a small cloth bag that clinks. He inclines his head perhaps a quarter of an inch, which from Willikins is a warm greeting.',
+   'caught': '“Cook has been informed. Her ladyship laughed for some time.” He opens the bag: ten spoons, black as the grate, with a faint smell of brimstone. “They will polish. Most things do, with application.” He folds the bag away. “The dragons will be fed with a ladle from now on.”',
+   'stamp': 'ACCOUNTED FOR', 'height': 58},
  'CW-IN-03': {'kind': 'meet', 'needs': ['ring', 'ticket'], 'place': 'in-pawn', 'who': 'tanty-warder', 'far': 8, 'name': 'The warder',
    'task': 'The warder has followed you: give him his key.',
    'see': 'The warder is standing across the street, turning his cap round and round in his hands. He has plainly been there some time, working up to it.',

@@ -893,6 +893,69 @@
    }
   }
  },
+ "CW-IN-01": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "rail",
+     "twice",
+     "owed"
+    ],
+    "place": "in-harga",
+    "who": "harga",
+    "far": 8,
+    "name": "Harga",
+    "task": "Harga has come looking for you: tell him how it stands.",
+    "see": "Harga of Harga’s House of Ribs is standing in the road in his apron, wiping his hands on it, which only moves the grease about. Word has reached him that the Watch has been asking about his pork.",
+    "caught": "“Sold twice? The same pig?” Harga thinks about it, and a slow smile spreads across all of his chins. “And it’s not even born yet. Well, they can give me my money or they can give me my side, and I’ll have the side, thanks. Come round Tuesday. There’s a rib in it for you.”",
+    "stamp": "SQUARED",
+    "height": 58
+   }
+  }
+ },
+ "CW-IN-02": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "source",
+     "bite",
+     "horse"
+    ],
+    "place": "in-hobson",
+    "who": "stable-hand",
+    "far": 8,
+    "name": "The stable lad",
+    "task": "The stable lad from Hobson’s is waiting: hear him out.",
+    "see": "The stable lad from Hobson’s Livery is in the street with a head collar over his shoulder and straw in his hair, looking for a copper in a tin hat. That will be you.",
+    "caught": "“Mister Hobson says sorry about the lady, and he’s paying the doctor.” He lowers his voice. “It’s the big bay. You get the one nearest the door, see, and he’s always nearest the door. He don’t mean nothing by it. Mostly. I’d keep your helmet on if you come by.”",
+    "stamp": "CLEARED",
+    "height": 56
+   }
+  }
+ },
+ "CW-IN-09": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "count",
+     "melt",
+     "clinker"
+    ],
+    "place": "in-ramkin",
+    "who": "ramkin-butler",
+    "far": 8,
+    "name": "Willikins",
+    "task": "Willikins is waiting for you: tell him about the spoons.",
+    "see": "Willikins is standing on the corner as if he has always stood there, holding a small cloth bag that clinks. He inclines his head perhaps a quarter of an inch, which from Willikins is a warm greeting.",
+    "caught": "“Cook has been informed. Her ladyship laughed for some time.” He opens the bag: ten spoons, black as the grate, with a faint smell of brimstone. “They will polish. Most things do, with application.” He folds the bag away. “The dragons will be fed with a ladle from now on.”",
+    "stamp": "ACCOUNTED FOR",
+    "height": 58
+   }
+  }
+ },
  "CW-IN-03": {
   "_case": {
    "finale": {
