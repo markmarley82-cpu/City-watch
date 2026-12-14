@@ -43,6 +43,15 @@ for r in data['rooms']:
     if os.path.exists(night):
       if Image.open(night).size == size:
         door['night'] = 'res://' + night[len('godot/'):]
+    if 'night' not in door and isinstance(r.get('night'), dict):
+        # No night door painted: darken the day door by how much the room itself darkens round the doorway at night.
+        xs = [q[0] for q in leaf]; ys = [q[1] for q in leaf]
+        box = (max(0, min(xs) - 60), max(0, min(ys) - 60), min(size[0], max(xs) + 60), min(size[1], max(ys) + 60))
+        dmean = np.asarray(Image.open(r['image'].replace('res://', 'godot/')).convert('RGB').crop(box), np.float32).reshape(-1, 3).mean(0)
+        nmean = np.asarray(Image.open(r['night']['image'].replace('res://', 'godot/')).convert('RGB').crop(box), np.float32).reshape(-1, 3).mean(0)
+        lum = lambda m: 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]
+        k = min(1.0, max(0.15, lum(nmean) / max(lum(dmean), 1.0)))      # overall darkening, with only a slight cool cast
+        door["tint"] = [round(float(min(1.0, k * f)), 3) for f in (0.94, 0.98, 1.08)]
     r['closed_door'] = door
     n += 1
 # Rooms painted small in the middle of a big canvas (13 Dec: the Scrivener's office looked tiny on screen): record
@@ -57,5 +66,7 @@ for r in data['rooms']:
         r['frame'] = [x0, y0, x1, y1]
         framed += 1
 print(framed, 'small rooms framed to their painting')
-json.dump(data, open(P, 'w'), indent=1)
+text = json.dumps(data, indent=1)      # build it all first, then swap in, so a crash never leaves rooms.json half-written
+open(P + '.tmp', 'w').write(text)
+os.replace(P + '.tmp', P)
 print(n, 'rooms with a painted closed door')

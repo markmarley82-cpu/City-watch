@@ -1,9 +1,9 @@
 extends SceneTree
+# The Dock Warehouse crates were redrawn clear of the keeper (#492), so there is no overlap left to test there.
 const FOCUS := {
  "lm-curry-gardens-1": Vector2(580,510),
  "lm-coffee-house-1": Vector2(950,380),
  "lm-shop-smithy-3": Vector2(1525,748),
- "landmark-warehouse-0": Vector2(900,440),
 }
 var failures := 0
 var checks := 0

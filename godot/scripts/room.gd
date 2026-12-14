@@ -231,7 +231,8 @@ func _add_room_door(room: Dictionary) -> void:
 	leaf.texture = load(path)
 	leaf.centered = false
 	if night and not d.has("night"):
-		leaf.modulate = Color(0.78, 0.66, 0.58)   # lamp-lit room: warm, not black
+		var t = d.get("tint")   # how much the room darkens at night round the doorway (tools/godot-closed-doors.py)
+		leaf.modulate = Color(t[0], t[1], t[2]) if t is Array else Color(0.78, 0.66, 0.58)
 	add_child(leaf)
 
 

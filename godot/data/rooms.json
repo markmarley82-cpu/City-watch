@@ -1409,6 +1409,64 @@
    ],
    "night": {
     "image": "res://assets/rooms/curry-house-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-curry-house-door-closed.webp",
+    "leaf": [
+     [
+      1198,
+      455
+     ],
+     [
+      1201,
+      458
+     ],
+     [
+      1201,
+      694
+     ],
+     [
+      1200,
+      706
+     ],
+     [
+      1198,
+      708
+     ],
+     [
+      1178,
+      719
+     ],
+     [
+      1149,
+      734
+     ],
+     [
+      1137,
+      740
+     ],
+     [
+      1130,
+      743
+     ],
+     [
+      1129,
+      730
+     ],
+     [
+      1128,
+      713
+     ],
+     [
+      1126,
+      492
+     ],
+     [
+      1158,
+      475
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-curry-house-door-closed-night.webp"
    }
   },
   {
@@ -3070,7 +3128,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/cheap-lodging-common-room-night.webp"
+   }
   },
   {
    "id": "street-quay-lodging",
@@ -3515,7 +3576,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/quay-lodging-night.webp"
+   }
   },
   {
    "id": "street-cobbler",
@@ -4793,7 +4857,10 @@
       ]
      ]
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/bonded-warehouse-night.webp"
+   }
   },
   {
    "id": "street-rope-maker",
@@ -5753,6 +5820,60 @@
    ],
    "night": {
     "image": "res://assets/rooms/cooper-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-cooper-door-closed.webp",
+    "leaf": [
+     [
+      1231,
+      458
+     ],
+     [
+      1231,
+      699
+     ],
+     [
+      1227,
+      704
+     ],
+     [
+      1148,
+      743
+     ],
+     [
+      1137,
+      747
+     ],
+     [
+      1136,
+      746
+     ],
+     [
+      1135,
+      739
+     ],
+     [
+      1135,
+      482
+     ],
+     [
+      1138,
+      479
+     ],
+     [
+      1158,
+      469
+     ],
+     [
+      1228,
+      435
+     ],
+     [
+      1230,
+      438
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-cooper-door-closed-night.webp"
    }
   },
   {
@@ -5889,6 +6010,92 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/corner-provision-shop-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-provision-shop-door-closed.webp",
+    "leaf": [
+     [
+      1245,
+      635
+     ],
+     [
+      1244,
+      640
+     ],
+     [
+      1239,
+      639
+     ],
+     [
+      1236,
+      638
+     ],
+     [
+      1208,
+      628
+     ],
+     [
+      1192,
+      622
+     ],
+     [
+      1163,
+      611
+     ],
+     [
+      1161,
+      610
+     ],
+     [
+      1159,
+      608
+     ],
+     [
+      1158,
+      605
+     ],
+     [
+      1158,
+      460
+     ],
+     [
+      1160,
+      456
+     ],
+     [
+      1171,
+      450
+     ],
+     [
+      1190,
+      441
+     ],
+     [
+      1216,
+      429
+     ],
+     [
+      1243,
+      417
+     ],
+     [
+      1244,
+      419
+     ],
+     [
+      1245,
+      431
+     ],
+     [
+      1246,
+      447
+     ],
+     [
+      1246,
+      450
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-provision-shop-door-closed-night.webp"
    }
   },
   {
@@ -6025,6 +6232,60 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/timber-repair-workshop-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-timber-workshop-door-closed.webp",
+    "leaf": [
+     [
+      1249,
+      429
+     ],
+     [
+      1249,
+      628
+     ],
+     [
+      1246,
+      634
+     ],
+     [
+      1216,
+      623
+     ],
+     [
+      1168,
+      605
+     ],
+     [
+      1167,
+      601
+     ],
+     [
+      1167,
+      465
+     ],
+     [
+      1169,
+      463
+     ],
+     [
+      1178,
+      458
+     ],
+     [
+      1203,
+      446
+     ],
+     [
+      1246,
+      426
+     ],
+     [
+      1248,
+      427
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-timber-workshop-door-closed-night.webp"
    }
   },
   {
@@ -6161,6 +6422,72 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/upper-room-stationer-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-stationer-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      588
+     ],
+     [
+      1144,
+      476
+     ],
+     [
+      1145,
+      473
+     ],
+     [
+      1148,
+      471
+     ],
+     [
+      1189,
+      450
+     ],
+     [
+      1223,
+      433
+     ],
+     [
+      1225,
+      434
+     ],
+     [
+      1226,
+      452
+     ],
+     [
+      1226,
+      612
+     ],
+     [
+      1225,
+      620
+     ],
+     [
+      1224,
+      621
+     ],
+     [
+      1217,
+      619
+     ],
+     [
+      1209,
+      616
+     ],
+     [
+      1151,
+      594
+     ],
+     [
+      1146,
+      590
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-stationer-door-closed-night.webp"
    }
   },
   {
@@ -6297,6 +6624,56 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/watch-outpost-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-watch-outpost-door-closed.webp",
+    "leaf": [
+     [
+      1217,
+      435
+     ],
+     [
+      1217,
+      622
+     ],
+     [
+      1213,
+      621
+     ],
+     [
+      1200,
+      617
+     ],
+     [
+      1146,
+      596
+     ],
+     [
+      1143,
+      593
+     ],
+     [
+      1143,
+      469
+     ],
+     [
+      1145,
+      467
+     ],
+     [
+      1152,
+      463
+     ],
+     [
+      1192,
+      443
+     ],
+     [
+      1215,
+      432
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-watch-outpost-door-closed-night.webp"
    }
   },
   {
@@ -8288,6 +8665,60 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/corner-bakery-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-bakery-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      583
+     ],
+     [
+      1144,
+      466
+     ],
+     [
+      1178,
+      449
+     ],
+     [
+      1215,
+      431
+     ],
+     [
+      1217,
+      432
+     ],
+     [
+      1217,
+      612
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1212,
+      614
+     ],
+     [
+      1178,
+      599
+     ],
+     [
+      1160,
+      591
+     ],
+     [
+      1149,
+      586
+     ],
+     [
+      1145,
+      584
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-bakery-door-closed-night.webp"
    }
   },
   {
@@ -8426,6 +8857,64 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/lantern-and-quill-bookshop-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-bookshop-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      502
+     ],
+     [
+      1145,
+      465
+     ],
+     [
+      1207,
+      434
+     ],
+     [
+      1214,
+      431
+     ],
+     [
+      1215,
+      432
+     ],
+     [
+      1216,
+      434
+     ],
+     [
+      1217,
+      438
+     ],
+     [
+      1217,
+      600
+     ],
+     [
+      1216,
+      614
+     ],
+     [
+      1206,
+      611
+     ],
+     [
+      1152,
+      587
+     ],
+     [
+      1144,
+      583
+     ],
+     [
+      1143,
+      575
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-bookshop-door-closed-night.webp"
    }
   },
   {
@@ -8564,6 +9053,72 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/netmenders-shack-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-netshack-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      582
+     ],
+     [
+      1144,
+      468
+     ],
+     [
+      1145,
+      466
+     ],
+     [
+      1148,
+      464
+     ],
+     [
+      1206,
+      435
+     ],
+     [
+      1215,
+      431
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1217,
+      438
+     ],
+     [
+      1217,
+      610
+     ],
+     [
+      1216,
+      615
+     ],
+     [
+      1210,
+      613
+     ],
+     [
+      1184,
+      602
+     ],
+     [
+      1154,
+      588
+     ],
+     [
+      1148,
+      585
+     ],
+     [
+      1145,
+      583
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-netshack-door-closed-night.webp"
    }
   },
   {
@@ -8702,6 +9257,60 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/post-office-hall-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-post-office-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      585
+     ],
+     [
+      1143,
+      468
+     ],
+     [
+      1144,
+      466
+     ],
+     [
+      1156,
+      460
+     ],
+     [
+      1211,
+      433
+     ],
+     [
+      1214,
+      432
+     ],
+     [
+      1215,
+      434
+     ],
+     [
+      1216,
+      447
+     ],
+     [
+      1216,
+      615
+     ],
+     [
+      1213,
+      615
+     ],
+     [
+      1208,
+      613
+     ],
+     [
+      1182,
+      602
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-post-office-door-closed-night.webp"
    }
   },
   {
@@ -8840,6 +9449,72 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/market-hall-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-market-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      583
+     ],
+     [
+      1143,
+      513
+     ],
+     [
+      1144,
+      471
+     ],
+     [
+      1145,
+      466
+     ],
+     [
+      1148,
+      464
+     ],
+     [
+      1208,
+      434
+     ],
+     [
+      1215,
+      431
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1217,
+      434
+     ],
+     [
+      1217,
+      609
+     ],
+     [
+      1216,
+      614
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1207,
+      612
+     ],
+     [
+      1184,
+      602
+     ],
+     [
+      1144,
+      584
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-market-door-closed-night.webp"
    }
   },
   {
@@ -8978,6 +9653,64 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/dock-warehouse-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-warehouse-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      583
+     ],
+     [
+      1144,
+      476
+     ],
+     [
+      1145,
+      466
+     ],
+     [
+      1148,
+      464
+     ],
+     [
+      1206,
+      435
+     ],
+     [
+      1215,
+      431
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1217,
+      438
+     ],
+     [
+      1217,
+      613
+     ],
+     [
+      1216,
+      614
+     ],
+     [
+      1211,
+      613
+     ],
+     [
+      1206,
+      611
+     ],
+     [
+      1145,
+      584
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-warehouse-door-closed-night.webp"
    }
   },
   {
@@ -9116,6 +9849,56 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/opera-house-foyer-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-opera-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      586
+     ],
+     [
+      1144,
+      466
+     ],
+     [
+      1172,
+      452
+     ],
+     [
+      1205,
+      436
+     ],
+     [
+      1214,
+      432
+     ],
+     [
+      1217,
+      432
+     ],
+     [
+      1217,
+      613
+     ],
+     [
+      1216,
+      617
+     ],
+     [
+      1215,
+      619
+     ],
+     [
+      1148,
+      590
+     ],
+     [
+      1146,
+      589
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-opera-door-closed-night.webp"
    }
   },
   {
@@ -9254,6 +10037,52 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/palace-waiting-room-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-palace-door-closed.webp",
+    "leaf": [
+     [
+      1214,
+      621
+     ],
+     [
+      1143,
+      607
+     ],
+     [
+      1142,
+      603
+     ],
+     [
+      1142,
+      470
+     ],
+     [
+      1143,
+      467
+     ],
+     [
+      1183,
+      447
+     ],
+     [
+      1214,
+      432
+     ],
+     [
+      1216,
+      435
+     ],
+     [
+      1216,
+      618
+     ],
+     [
+      1215,
+      620
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-palace-door-closed-night.webp"
    }
   },
   {
@@ -9392,6 +10221,52 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/royal-bank-hall-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-bank-door-closed.webp",
+    "leaf": [
+     [
+      1142,
+      595
+     ],
+     [
+      1142,
+      467
+     ],
+     [
+      1147,
+      464
+     ],
+     [
+      1213,
+      432
+     ],
+     [
+      1215,
+      433
+     ],
+     [
+      1216,
+      450
+     ],
+     [
+      1216,
+      619
+     ],
+     [
+      1214,
+      621
+     ],
+     [
+      1199,
+      617
+     ],
+     [
+      1145,
+      599
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-bank-door-closed-night.webp"
    }
   },
   {
@@ -9530,6 +10405,68 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/royal-mint-floor-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-mint-door-closed.webp",
+    "leaf": [
+     [
+      1216,
+      433
+     ],
+     [
+      1217,
+      490
+     ],
+     [
+      1217,
+      597
+     ],
+     [
+      1216,
+      610
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1209,
+      613
+     ],
+     [
+      1176,
+      599
+     ],
+     [
+      1148,
+      587
+     ],
+     [
+      1144,
+      585
+     ],
+     [
+      1143,
+      584
+     ],
+     [
+      1143,
+      467
+     ],
+     [
+      1157,
+      460
+     ],
+     [
+      1204,
+      437
+     ],
+     [
+      1213,
+      433
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-mint-door-closed-night.webp"
    }
   },
   {
@@ -9668,6 +10605,64 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/small-gods-temple-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-temple-door-closed.webp",
+    "leaf": [
+     [
+      1213,
+      432
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1216,
+      613
+     ],
+     [
+      1214,
+      615
+     ],
+     [
+      1201,
+      610
+     ],
+     [
+      1182,
+      602
+     ],
+     [
+      1148,
+      587
+     ],
+     [
+      1144,
+      585
+     ],
+     [
+      1143,
+      584
+     ],
+     [
+      1142,
+      477
+     ],
+     [
+      1142,
+      467
+     ],
+     [
+      1147,
+      464
+     ],
+     [
+      1182,
+      447
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-temple-door-closed-night.webp"
    }
   },
   {
@@ -9806,6 +10801,68 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/guild-archives-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-archives-door-closed.webp",
+    "leaf": [
+     [
+      1145,
+      584
+     ],
+     [
+      1145,
+      466
+     ],
+     [
+      1164,
+      456
+     ],
+     [
+      1180,
+      448
+     ],
+     [
+      1201,
+      438
+     ],
+     [
+      1214,
+      432
+     ],
+     [
+      1217,
+      432
+     ],
+     [
+      1217,
+      609
+     ],
+     [
+      1216,
+      614
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1207,
+      612
+     ],
+     [
+      1181,
+      601
+     ],
+     [
+      1158,
+      591
+     ],
+     [
+      1147,
+      586
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-archives-door-closed-night.webp"
    }
   },
   {
@@ -9944,6 +11001,56 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/old-crypt-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/landmark-crypt-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      601
+     ],
+     [
+      1143,
+      471
+     ],
+     [
+      1144,
+      469
+     ],
+     [
+      1145,
+      468
+     ],
+     [
+      1213,
+      434
+     ],
+     [
+      1216,
+      434
+     ],
+     [
+      1217,
+      529
+     ],
+     [
+      1217,
+      533
+     ],
+     [
+      1216,
+      616
+     ],
+     [
+      1213,
+      616
+     ],
+     [
+      1145,
+      602
+     ]
+    ],
+    "night": "res://assets/rooms/fx/landmark-crypt-door-closed-night.webp"
    }
   },
   {
@@ -10050,6 +11157,48 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/cloth-workers-counter-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-cloth-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      587
+     ],
+     [
+      1143,
+      467
+     ],
+     [
+      1147,
+      464
+     ],
+     [
+      1183,
+      446
+     ],
+     [
+      1213,
+      432
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1216,
+      615
+     ],
+     [
+      1213,
+      615
+     ],
+     [
+      1145,
+      589
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-cloth-door-closed-night.webp"
    }
   },
   {
@@ -10156,6 +11305,52 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/dye-workshop-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-dyer-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      585
+     ],
+     [
+      1143,
+      467
+     ],
+     [
+      1148,
+      464
+     ],
+     [
+      1190,
+      443
+     ],
+     [
+      1213,
+      432
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1217,
+      443
+     ],
+     [
+      1217,
+      613
+     ],
+     [
+      1214,
+      615
+     ],
+     [
+      1145,
+      586
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-dyer-door-closed-night.webp"
    }
   },
   {
@@ -10259,7 +11454,80 @@
    ],
    "npc": null,
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/lodging-house-parlour-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-parlour-door-closed.webp",
+    "leaf": [
+     [
+      1217,
+      441
+     ],
+     [
+      1217,
+      594
+     ],
+     [
+      1216,
+      612
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1212,
+      614
+     ],
+     [
+      1207,
+      612
+     ],
+     [
+      1183,
+      602
+     ],
+     [
+      1144,
+      585
+     ],
+     [
+      1143,
+      582
+     ],
+     [
+      1143,
+      468
+     ],
+     [
+      1144,
+      466
+     ],
+     [
+      1178,
+      449
+     ],
+     [
+      1201,
+      438
+     ],
+     [
+      1214,
+      432
+     ],
+     [
+      1215,
+      433
+     ]
+    ],
+    "tint": [
+     0.44,
+     0.459,
+     0.506
+    ]
+   }
   },
   {
    "id": "street-seamstress",
@@ -10365,6 +11633,56 @@
    "foreground": [],
    "night": {
     "image": "res://assets/rooms/seamstress-workroom-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-seamstress-door-closed.webp",
+    "leaf": [
+     [
+      1143,
+      583
+     ],
+     [
+      1143,
+      469
+     ],
+     [
+      1144,
+      467
+     ],
+     [
+      1207,
+      435
+     ],
+     [
+      1212,
+      433
+     ],
+     [
+      1215,
+      433
+     ],
+     [
+      1216,
+      435
+     ],
+     [
+      1216,
+      614
+     ],
+     [
+      1215,
+      615
+     ],
+     [
+      1201,
+      610
+     ],
+     [
+      1145,
+      586
+     ]
+    ],
+    "night": "res://assets/rooms/fx/street-seamstress-door-closed-night.webp"
    }
   },
   {
@@ -10468,7 +11786,64 @@
    ],
    "npc": null,
    "humanHeight": 218,
-   "foreground": []
+   "foreground": [],
+   "night": {
+    "image": "res://assets/rooms/shades-tenement-room-night.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/street-tenement-door-closed.webp",
+    "leaf": [
+     [
+      1144,
+      593
+     ],
+     [
+      1144,
+      466
+     ],
+     [
+      1171,
+      452
+     ],
+     [
+      1200,
+      438
+     ],
+     [
+      1213,
+      432
+     ],
+     [
+      1216,
+      432
+     ],
+     [
+      1216,
+      616
+     ],
+     [
+      1215,
+      620
+     ],
+     [
+      1200,
+      615
+     ],
+     [
+      1166,
+      602
+     ],
+     [
+      1146,
+      594
+     ]
+    ],
+    "tint": [
+     0.442,
+     0.461,
+     0.508
+    ]
+   }
   },
   {
    "id": "lm-bucket",
@@ -10576,6 +11951,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-bucket-door-closed.webp",
+    "leaf": [
+     [
+      1941,
+      1292
+     ],
+     [
+      1946,
+      1089
+     ],
+     [
+      1948,
+      1087
+     ],
+     [
+      2047,
+      1055
+     ],
+     [
+      2051,
+      1057
+     ],
+     [
+      2052,
+      1058
+     ],
+     [
+      2052,
+      1087
+     ],
+     [
+      2050,
+      1289
+     ],
+     [
+      2016,
+      1303
+     ],
+     [
+      1994,
+      1312
+     ],
+     [
+      1958,
+      1326
+     ],
+     [
+      1945,
+      1331
+     ],
+     [
+      1941,
+      1329
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-bucket-door-closed-night.webp"
    }
   },
   {
@@ -10768,6 +12201,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-gimlets-door-closed.webp",
+    "leaf": [
+     [
+      437,
+      797
+     ],
+     [
+      345,
+      797
+     ],
+     [
+      332,
+      796
+     ],
+     [
+      328,
+      792
+     ],
+     [
+      316,
+      701
+     ],
+     [
+      316,
+      699
+     ],
+     [
+      352,
+      684
+     ],
+     [
+      392,
+      668
+     ],
+     [
+      430,
+      654
+     ],
+     [
+      451,
+      648
+     ],
+     [
+      453,
+      651
+     ],
+     [
+      453,
+      669
+     ],
+     [
+      442,
+      788
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-gimlets-door-closed-night.webp"
    }
   },
   {
@@ -10960,6 +12451,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-trolls-head-door-closed.webp",
+    "leaf": [
+     [
+      1945,
+      436
+     ],
+     [
+      1945,
+      660
+     ],
+     [
+      1943,
+      664
+     ],
+     [
+      1934,
+      670
+     ],
+     [
+      1899,
+      691
+     ],
+     [
+      1890,
+      696
+     ],
+     [
+      1871,
+      706
+     ],
+     [
+      1863,
+      710
+     ],
+     [
+      1862,
+      675
+     ],
+     [
+      1862,
+      479
+     ],
+     [
+      1863,
+      467
+     ],
+     [
+      1919,
+      441
+     ],
+     [
+      1942,
+      431
+     ],
+     [
+      1943,
+      432
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-trolls-head-door-closed-night.webp"
    }
   },
   {
@@ -11056,6 +12609,60 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-dwarf-bread-museum-door-closed.webp",
+    "leaf": [
+     [
+      2456,
+      659
+     ],
+     [
+      2456,
+      887
+     ],
+     [
+      2453,
+      891
+     ],
+     [
+      2418,
+      907
+     ],
+     [
+      2370,
+      928
+     ],
+     [
+      2365,
+      930
+     ],
+     [
+      2362,
+      927
+     ],
+     [
+      2360,
+      924
+     ],
+     [
+      2360,
+      709
+     ],
+     [
+      2362,
+      698
+     ],
+     [
+      2404,
+      678
+     ],
+     [
+      2453,
+      656
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-dwarf-bread-museum-door-closed-night.webp"
    }
   },
   {
@@ -11152,6 +12759,60 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-artificers-workshop-door-closed.webp",
+    "leaf": [
+     [
+      1942,
+      865
+     ],
+     [
+      1939,
+      1095
+     ],
+     [
+      1936,
+      1097
+     ],
+     [
+      1849,
+      1141
+     ],
+     [
+      1833,
+      1148
+     ],
+     [
+      1833,
+      1117
+     ],
+     [
+      1838,
+      867
+     ],
+     [
+      1846,
+      862
+     ],
+     [
+      1879,
+      847
+     ],
+     [
+      1897,
+      839
+     ],
+     [
+      1938,
+      821
+     ],
+     [
+      1941,
+      822
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-artificers-workshop-door-closed-night.webp"
    }
   },
   {
@@ -11344,6 +13005,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-treacle-mine-watch-house-door-closed.webp",
+    "leaf": [
+     [
+      2030,
+      851
+     ],
+     [
+      2034,
+      852
+     ],
+     [
+      2034,
+      855
+     ],
+     [
+      2033,
+      1072
+     ],
+     [
+      2030,
+      1075
+     ],
+     [
+      2024,
+      1079
+     ],
+     [
+      2002,
+      1092
+     ],
+     [
+      1951,
+      1119
+     ],
+     [
+      1949,
+      1120
+     ],
+     [
+      1945,
+      1119
+     ],
+     [
+      1944,
+      1116
+     ],
+     [
+      1944,
+      894
+     ],
+     [
+      1981,
+      875
+     ],
+     [
+      2007,
+      862
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-treacle-mine-watch-house-door-closed-night.webp"
    }
   },
   {
@@ -11440,6 +13163,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-seamstresses-guild-door-closed.webp",
+    "leaf": [
+     [
+      1944,
+      1262
+     ],
+     [
+      1944,
+      1216
+     ],
+     [
+      1947,
+      1002
+     ],
+     [
+      1954,
+      998
+     ],
+     [
+      1970,
+      989
+     ],
+     [
+      2066,
+      942
+     ],
+     [
+      2069,
+      947
+     ],
+     [
+      2069,
+      1181
+     ],
+     [
+      2065,
+      1201
+     ],
+     [
+      2061,
+      1204
+     ],
+     [
+      2021,
+      1225
+     ],
+     [
+      1976,
+      1248
+     ],
+     [
+      1952,
+      1260
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-seamstresses-guild-door-closed-night.webp"
    }
   },
   {
@@ -11536,6 +13317,80 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-mrs-cakes-door-closed.webp",
+    "leaf": [
+     [
+      1821,
+      1319
+     ],
+     [
+      1821,
+      1090
+     ],
+     [
+      1823,
+      1087
+     ],
+     [
+      1828,
+      1084
+     ],
+     [
+      1847,
+      1073
+     ],
+     [
+      1891,
+      1049
+     ],
+     [
+      1917,
+      1035
+     ],
+     [
+      1920,
+      1036
+     ],
+     [
+      1920,
+      1239
+     ],
+     [
+      1919,
+      1299
+     ],
+     [
+      1918,
+      1302
+     ],
+     [
+      1913,
+      1305
+     ],
+     [
+      1894,
+      1316
+     ],
+     [
+      1857,
+      1336
+     ],
+     [
+      1836,
+      1347
+     ],
+     [
+      1826,
+      1352
+     ],
+     [
+      1824,
+      1351
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-mrs-cakes-door-closed-night.webp"
    }
   },
   {
@@ -11632,6 +13487,72 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-hargas-door-closed.webp",
+    "leaf": [
+     [
+      1464,
+      1217
+     ],
+     [
+      1462,
+      1215
+     ],
+     [
+      1461,
+      1022
+     ],
+     [
+      1461,
+      1020
+     ],
+     [
+      1470,
+      1018
+     ],
+     [
+      1485,
+      1015
+     ],
+     [
+      1543,
+      1004
+     ],
+     [
+      1566,
+      1000
+     ],
+     [
+      1570,
+      1002
+     ],
+     [
+      1572,
+      1005
+     ],
+     [
+      1573,
+      1050
+     ],
+     [
+      1573,
+      1054
+     ],
+     [
+      1572,
+      1145
+     ],
+     [
+      1571,
+      1195
+     ],
+     [
+      1560,
+      1198
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-hargas-door-closed-night.webp"
    }
   },
   {
@@ -11920,6 +13841,48 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-curry-gardens-door-closed.webp",
+    "leaf": [
+     [
+      1063,
+      1147
+     ],
+     [
+      988,
+      1148
+     ],
+     [
+      963,
+      1147
+     ],
+     [
+      957,
+      1000
+     ],
+     [
+      957,
+      988
+     ],
+     [
+      1062,
+      988
+     ],
+     [
+      1065,
+      991
+     ],
+     [
+      1065,
+      993
+     ],
+     [
+      1064,
+      1144
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-curry-gardens-door-closed-night.webp"
    }
   },
   {
@@ -12112,6 +14075,56 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-boffo-joke-shop-door-closed.webp",
+    "leaf": [
+     [
+      1798,
+      1125
+     ],
+     [
+      1798,
+      1106
+     ],
+     [
+      1800,
+      997
+     ],
+     [
+      1806,
+      995
+     ],
+     [
+      1828,
+      989
+     ],
+     [
+      1876,
+      977
+     ],
+     [
+      1878,
+      979
+     ],
+     [
+      1878,
+      1104
+     ],
+     [
+      1873,
+      1106
+     ],
+     [
+      1859,
+      1110
+     ],
+     [
+      1804,
+      1125
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-boffo-joke-shop-door-closed-night.webp"
    }
   },
   {
@@ -12496,6 +14509,76 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-university-great-hall-door-closed.webp",
+    "leaf": [
+     [
+      2091,
+      1158
+     ],
+     [
+      2091,
+      1083
+     ],
+     [
+      2125,
+      1047
+     ],
+     [
+      2143,
+      1033
+     ],
+     [
+      2147,
+      1032
+     ],
+     [
+      2156,
+      1030
+     ],
+     [
+      2191,
+      1023
+     ],
+     [
+      2223,
+      1017
+     ],
+     [
+      2226,
+      1018
+     ],
+     [
+      2244,
+      1025
+     ],
+     [
+      2271,
+      1038
+     ],
+     [
+      2271,
+      1158
+     ],
+     [
+      2269,
+      1264
+     ],
+     [
+      2173,
+      1289
+     ],
+     [
+      2093,
+      1309
+     ],
+     [
+      2092,
+      1270
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-university-great-hall-door-closed-night.webp"
    }
   },
   {
@@ -12592,6 +14675,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-ramkin-house-door-closed.webp",
+    "leaf": [
+     [
+      267,
+      1234
+     ],
+     [
+      266,
+      1483
+     ],
+     [
+      263,
+      1485
+     ],
+     [
+      256,
+      1481
+     ],
+     [
+      159,
+      1418
+     ],
+     [
+      156,
+      1415
+     ],
+     [
+      153,
+      1410
+     ],
+     [
+      152,
+      1246
+     ],
+     [
+      152,
+      1154
+     ],
+     [
+      160,
+      1158
+     ],
+     [
+      204,
+      1184
+     ],
+     [
+      249,
+      1212
+     ],
+     [
+      263,
+      1221
+     ],
+     [
+      266,
+      1229
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-ramkin-house-door-closed-night.webp"
    }
   },
   {
@@ -12688,6 +14833,72 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-lady-sybil-hospital-door-closed.webp",
+    "leaf": [
+     [
+      2055,
+      1036
+     ],
+     [
+      2054,
+      1283
+     ],
+     [
+      2049,
+      1289
+     ],
+     [
+      2047,
+      1290
+     ],
+     [
+      2023,
+      1300
+     ],
+     [
+      1980,
+      1317
+     ],
+     [
+      1953,
+      1327
+     ],
+     [
+      1944,
+      1330
+     ],
+     [
+      1941,
+      1324
+     ],
+     [
+      1940,
+      1163
+     ],
+     [
+      1940,
+      1069
+     ],
+     [
+      1941,
+      1065
+     ],
+     [
+      1964,
+      1058
+     ],
+     [
+      1988,
+      1051
+     ],
+     [
+      2050,
+      1034
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-lady-sybil-hospital-door-closed-night.webp"
    }
   },
   {
@@ -12856,6 +15067,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-temple-of-blind-io-night.webp",
+    "front": "res://assets/rooms/lm-temple-of-blind-io-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-priest-of-io",
     "name": "The priest",
@@ -12876,6 +15091,120 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-temple-of-blind-io-door-closed.webp",
+    "leaf": [
+     [
+      2262,
+      1183
+     ],
+     [
+      2262,
+      1385
+     ],
+     [
+      2258,
+      1389
+     ],
+     [
+      2233,
+      1397
+     ],
+     [
+      2177,
+      1414
+     ],
+     [
+      2167,
+      1417
+     ],
+     [
+      2166,
+      1406
+     ],
+     [
+      2166,
+      1220
+     ],
+     [
+      2169,
+      1201
+     ],
+     [
+      2170,
+      1197
+     ],
+     [
+      2174,
+      1183
+     ],
+     [
+      2177,
+      1176
+     ],
+     [
+      2181,
+      1169
+     ],
+     [
+      2187,
+      1162
+     ],
+     [
+      2191,
+      1158
+     ],
+     [
+      2202,
+      1148
+     ],
+     [
+      2205,
+      1146
+     ],
+     [
+      2212,
+      1142
+     ],
+     [
+      2220,
+      1139
+     ],
+     [
+      2230,
+      1137
+     ],
+     [
+      2238,
+      1137
+     ],
+     [
+      2242,
+      1138
+     ],
+     [
+      2244,
+      1139
+     ],
+     [
+      2251,
+      1143
+     ],
+     [
+      2256,
+      1150
+     ],
+     [
+      2261,
+      1165
+     ]
+    ],
+    "tint": [
+     0.526,
+     0.548,
+     0.604
+    ]
    }
   },
   {
@@ -13068,6 +15397,76 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-inquirer-office-door-closed.webp",
+    "leaf": [
+     [
+      1822,
+      873
+     ],
+     [
+      1823,
+      1104
+     ],
+     [
+      1823,
+      1113
+     ],
+     [
+      1822,
+      1118
+     ],
+     [
+      1820,
+      1120
+     ],
+     [
+      1806,
+      1128
+     ],
+     [
+      1800,
+      1131
+     ],
+     [
+      1791,
+      1135
+     ],
+     [
+      1728,
+      1161
+     ],
+     [
+      1724,
+      1154
+     ],
+     [
+      1723,
+      1139
+     ],
+     [
+      1722,
+      992
+     ],
+     [
+      1722,
+      896
+     ],
+     [
+      1748,
+      888
+     ],
+     [
+      1771,
+      881
+     ],
+     [
+      1819,
+      868
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-inquirer-office-door-closed-night.webp"
    }
   },
   {
@@ -13164,6 +15563,72 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-burleigh-and-stronginthearm-door-closed.webp",
+    "leaf": [
+     [
+      1767,
+      1032
+     ],
+     [
+      1766,
+      1281
+     ],
+     [
+      1762,
+      1285
+     ],
+     [
+      1667,
+      1321
+     ],
+     [
+      1658,
+      1324
+     ],
+     [
+      1654,
+      1318
+     ],
+     [
+      1653,
+      1316
+     ],
+     [
+      1652,
+      1140
+     ],
+     [
+      1654,
+      1063
+     ],
+     [
+      1655,
+      1060
+     ],
+     [
+      1665,
+      1056
+     ],
+     [
+      1677,
+      1052
+     ],
+     [
+      1738,
+      1034
+     ],
+     [
+      1763,
+      1027
+     ],
+     [
+      1764,
+      1028
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-burleigh-and-stronginthearm-door-closed-night.webp"
    }
   },
   {
@@ -13260,6 +15725,52 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-teemer-and-spools-door-closed.webp",
+    "leaf": [
+     [
+      829,
+      1105
+     ],
+     [
+      835,
+      1108
+     ],
+     [
+      825,
+      1352
+     ],
+     [
+      823,
+      1364
+     ],
+     [
+      813,
+      1365
+     ],
+     [
+      775,
+      1366
+     ],
+     [
+      644,
+      1366
+     ],
+     [
+      641,
+      1363
+     ],
+     [
+      633,
+      1105
+     ],
+     [
+      682,
+      1104
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-teemer-and-spools-door-closed-night.webp"
    }
   },
   {
@@ -13356,6 +15867,56 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-bearhuggers-distillery-door-closed.webp",
+    "leaf": [
+     [
+      1938,
+      1330
+     ],
+     [
+      1938,
+      1079
+     ],
+     [
+      1939,
+      1068
+     ],
+     [
+      1959,
+      1060
+     ],
+     [
+      2047,
+      1032
+     ],
+     [
+      2051,
+      1036
+     ],
+     [
+      2051,
+      1048
+     ],
+     [
+      2050,
+      1288
+     ],
+     [
+      2021,
+      1302
+     ],
+     [
+      1959,
+      1327
+     ],
+     [
+      1940,
+      1333
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-bearhuggers-distillery-door-closed-night.webp"
    }
   },
   {
@@ -13428,6 +15989,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-pork-futures-warehouse-night.webp",
+    "front": "res://assets/rooms/lm-pork-futures-warehouse-night-front.webp"
+   },
    "breath": 0.68359,
    "npc": {
     "actorId": "lm-pork-clerk",
@@ -13521,6 +16086,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-tower-of-art-night.webp",
+    "front": "res://assets/rooms/lm-tower-of-art-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-student-wizard",
     "name": "A student",
@@ -13541,6 +16110,84 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-tower-of-art-door-closed.webp",
+    "leaf": [
+     [
+      1541,
+      913
+     ],
+     [
+      1541,
+      914
+     ],
+     [
+      1540,
+      1157
+     ],
+     [
+      1538,
+      1161
+     ],
+     [
+      1529,
+      1164
+     ],
+     [
+      1509,
+      1169
+     ],
+     [
+      1417,
+      1189
+     ],
+     [
+      1416,
+      1188
+     ],
+     [
+      1414,
+      1184
+     ],
+     [
+      1413,
+      1113
+     ],
+     [
+      1413,
+      942
+     ],
+     [
+      1418,
+      924
+     ],
+     [
+      1420,
+      923
+     ],
+     [
+      1430,
+      921
+     ],
+     [
+      1455,
+      917
+     ],
+     [
+      1535,
+      905
+     ],
+     [
+      1537,
+      907
+     ]
+    ],
+    "tint": [
+     0.445,
+     0.464,
+     0.511
+    ]
    }
   },
   {
@@ -13613,6 +16260,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-gong-tower-night.webp",
+    "front": "res://assets/rooms/lm-gong-tower-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-scholar",
     "name": "The gong-keeper",
@@ -13633,6 +16284,88 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-gong-tower-door-closed.webp",
+    "leaf": [
+     [
+      1548,
+      992
+     ],
+     [
+      1547,
+      1051
+     ],
+     [
+      1544,
+      1052
+     ],
+     [
+      1527,
+      1057
+     ],
+     [
+      1462,
+      1076
+     ],
+     [
+      1437,
+      1082
+     ],
+     [
+      1420,
+      1086
+     ],
+     [
+      1415,
+      1084
+     ],
+     [
+      1412,
+      1054
+     ],
+     [
+      1411,
+      889
+     ],
+     [
+      1411,
+      839
+     ],
+     [
+      1412,
+      836
+     ],
+     [
+      1431,
+      828
+     ],
+     [
+      1484,
+      808
+     ],
+     [
+      1517,
+      799
+     ],
+     [
+      1543,
+      792
+     ],
+     [
+      1546,
+      793
+     ],
+     [
+      1547,
+      876
+     ]
+    ],
+    "tint": [
+     0.468,
+     0.488,
+     0.537
+    ]
    }
   },
   {
@@ -13692,7 +16425,89 @@
      "kind": "examine",
      "radius": 0.03
     }
-   ]
+   ],
+   "night": {
+    "image": "res://assets/rooms/lm-leonards-old-workshop-night.webp",
+    "front": "res://assets/rooms/lm-leonards-old-workshop-night-front.webp"
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-leonards-old-workshop-door-closed.webp",
+    "leaf": [
+     [
+      1934,
+      801
+     ],
+     [
+      1934,
+      1034
+     ],
+     [
+      1921,
+      1041
+     ],
+     [
+      1906,
+      1047
+     ],
+     [
+      1859,
+      1065
+     ],
+     [
+      1851,
+      1068
+     ],
+     [
+      1840,
+      1072
+     ],
+     [
+      1831,
+      1075
+     ],
+     [
+      1830,
+      1071
+     ],
+     [
+      1828,
+      1036
+     ],
+     [
+      1828,
+      811
+     ],
+     [
+      1833,
+      809
+     ],
+     [
+      1851,
+      803
+     ],
+     [
+      1899,
+      789
+     ],
+     [
+      1929,
+      781
+     ],
+     [
+      1932,
+      784
+     ],
+     [
+      1933,
+      790
+     ]
+    ],
+    "tint": [
+     0.441,
+     0.46,
+     0.507
+    ]
+   }
   },
   {
    "id": "lm-temple-of-offler",
@@ -13764,6 +16579,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-temple-of-offler-night.webp",
+    "front": "res://assets/rooms/lm-temple-of-offler-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-priest-of-io",
     "name": "The priest",
@@ -13784,6 +16603,92 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-temple-of-offler-door-closed.webp",
+    "leaf": [
+     [
+      2052,
+      1046
+     ],
+     [
+      2053,
+      1145
+     ],
+     [
+      2052,
+      1209
+     ],
+     [
+      2051,
+      1240
+     ],
+     [
+      2046,
+      1293
+     ],
+     [
+      2036,
+      1298
+     ],
+     [
+      2018,
+      1305
+     ],
+     [
+      1988,
+      1316
+     ],
+     [
+      1924,
+      1338
+     ],
+     [
+      1896,
+      1347
+     ],
+     [
+      1892,
+      1346
+     ],
+     [
+      1892,
+      1243
+     ],
+     [
+      1893,
+      1090
+     ],
+     [
+      1896,
+      1081
+     ],
+     [
+      1917,
+      1074
+     ],
+     [
+      1941,
+      1067
+     ],
+     [
+      1974,
+      1058
+     ],
+     [
+      2045,
+      1039
+     ],
+     [
+      2047,
+      1040
+     ]
+    ],
+    "tint": [
+     0.444,
+     0.463,
+     0.511
+    ]
    }
   },
   {
@@ -13880,6 +16785,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-dolly-sisters-watch-house-door-closed.webp",
+    "leaf": [
+     [
+      1538,
+      1112
+     ],
+     [
+      1530,
+      1111
+     ],
+     [
+      1529,
+      1057
+     ],
+     [
+      1529,
+      852
+     ],
+     [
+      1531,
+      850
+     ],
+     [
+      1664,
+      830
+     ],
+     [
+      1666,
+      831
+     ],
+     [
+      1667,
+      840
+     ],
+     [
+      1667,
+      901
+     ],
+     [
+      1666,
+      1089
+     ],
+     [
+      1652,
+      1092
+     ],
+     [
+      1608,
+      1100
+     ],
+     [
+      1557,
+      1109
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-dolly-sisters-watch-house-door-closed-night.webp"
    }
   },
   {
@@ -13952,6 +16915,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-cockbill-street-house-night.webp",
+    "front": "res://assets/rooms/lm-cockbill-street-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-townswoman",
     "name": "The householder",
@@ -13972,6 +16939,80 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-cockbill-street-house-door-closed.webp",
+    "leaf": [
+     [
+      1634,
+      1160
+     ],
+     [
+      1634,
+      915
+     ],
+     [
+      1636,
+      905
+     ],
+     [
+      1641,
+      901
+     ],
+     [
+      1644,
+      900
+     ],
+     [
+      1651,
+      898
+     ],
+     [
+      1781,
+      861
+     ],
+     [
+      1785,
+      862
+     ],
+     [
+      1785,
+      868
+     ],
+     [
+      1784,
+      1114
+     ],
+     [
+      1783,
+      1119
+     ],
+     [
+      1777,
+      1123
+     ],
+     [
+      1765,
+      1128
+     ],
+     [
+      1762,
+      1129
+     ],
+     [
+      1738,
+      1136
+     ],
+     [
+      1638,
+      1165
+     ]
+    ],
+    "tint": [
+     0.442,
+     0.461,
+     0.508
+    ]
    }
   },
   {
@@ -14044,6 +17085,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-hide-park-boathouse-night.webp",
+    "front": "res://assets/rooms/lm-hide-park-boathouse-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-docker",
     "name": "The boatman",
@@ -14064,6 +17109,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-hide-park-boathouse-door-closed.webp",
+    "leaf": [
+     [
+      287,
+      999
+     ],
+     [
+      287,
+      1123
+     ],
+     [
+      286,
+      1133
+     ],
+     [
+      265,
+      1129
+     ],
+     [
+      205,
+      1116
+     ],
+     [
+      195,
+      1113
+     ],
+     [
+      192,
+      1112
+     ],
+     [
+      185,
+      1109
+     ],
+     [
+      183,
+      991
+     ],
+     [
+      183,
+      850
+     ],
+     [
+      197,
+      852
+     ],
+     [
+      285,
+      870
+     ],
+     [
+      286,
+      877
+     ]
+    ],
+    "tint": [
+     0.441,
+     0.46,
+     0.507
+    ]
    }
   },
   {
@@ -14136,6 +17243,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-clacks-tower-night.webp",
+    "front": "res://assets/rooms/lm-clacks-tower-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-young-citizen",
     "name": "The operator",
@@ -14156,6 +17267,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-clacks-tower-door-closed.webp",
+    "leaf": [
+     [
+      1727,
+      1029
+     ],
+     [
+      1731,
+      1041
+     ],
+     [
+      1731,
+      1278
+     ],
+     [
+      1730,
+      1286
+     ],
+     [
+      1710,
+      1293
+     ],
+     [
+      1655,
+      1312
+     ],
+     [
+      1613,
+      1325
+     ],
+     [
+      1609,
+      1322
+     ],
+     [
+      1608,
+      1320
+     ],
+     [
+      1608,
+      1064
+     ],
+     [
+      1616,
+      1061
+     ],
+     [
+      1633,
+      1056
+     ],
+     [
+      1716,
+      1032
+     ]
+    ],
+    "tint": [
+     0.439,
+     0.458,
+     0.504
+    ]
    }
   },
   {
@@ -14252,6 +17425,80 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-music-shop-door-closed.webp",
+    "leaf": [
+     [
+      413,
+      900
+     ],
+     [
+      399,
+      655
+     ],
+     [
+      407,
+      647
+     ],
+     [
+      474,
+      662
+     ],
+     [
+      496,
+      668
+     ],
+     [
+      515,
+      684
+     ],
+     [
+      519,
+      693
+     ],
+     [
+      522,
+      741
+     ],
+     [
+      525,
+      805
+     ],
+     [
+      524,
+      842
+     ],
+     [
+      521,
+      933
+     ],
+     [
+      520,
+      936
+     ],
+     [
+      502,
+      932
+     ],
+     [
+      457,
+      921
+     ],
+     [
+      429,
+      914
+     ],
+     [
+      426,
+      913
+     ],
+     [
+      421,
+      911
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-music-shop-door-closed-night.webp"
    }
   },
   {
@@ -14420,6 +17667,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-florist-night.webp",
+    "front": "res://assets/rooms/lm-florist-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-townswoman",
     "name": "The florist",
@@ -14440,6 +17691,76 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-florist-door-closed.webp",
+    "leaf": [
+     [
+      1684,
+      902
+     ],
+     [
+      1684,
+      1154
+     ],
+     [
+      1681,
+      1160
+     ],
+     [
+      1674,
+      1163
+     ],
+     [
+      1577,
+      1201
+     ],
+     [
+      1575,
+      1200
+     ],
+     [
+      1573,
+      1192
+     ],
+     [
+      1572,
+      1185
+     ],
+     [
+      1571,
+      1064
+     ],
+     [
+      1571,
+      1019
+     ],
+     [
+      1572,
+      941
+     ],
+     [
+      1598,
+      930
+     ],
+     [
+      1643,
+      911
+     ],
+     [
+      1681,
+      896
+     ],
+     [
+      1683,
+      897
+     ]
+    ],
+    "tint": [
+     0.465,
+     0.484,
+     0.534
+    ]
    }
   },
   {
@@ -14536,6 +17857,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-barber-door-closed.webp",
+    "leaf": [
+     [
+      1546,
+      989
+     ],
+     [
+      1546,
+      742
+     ],
+     [
+      1548,
+      735
+     ],
+     [
+      1666,
+      705
+     ],
+     [
+      1667,
+      706
+     ],
+     [
+      1668,
+      708
+     ],
+     [
+      1670,
+      728
+     ],
+     [
+      1670,
+      957
+     ],
+     [
+      1669,
+      966
+     ],
+     [
+      1667,
+      970
+     ],
+     [
+      1662,
+      972
+     ],
+     [
+      1636,
+      978
+     ],
+     [
+      1598,
+      986
+     ],
+     [
+      1553,
+      995
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-barber-door-closed-night.webp"
    }
   },
   {
@@ -14632,6 +18015,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-wine-merchant-door-closed.webp",
+    "leaf": [
+     [
+      2060,
+      819
+     ],
+     [
+      2059,
+      597
+     ],
+     [
+      2087,
+      585
+     ],
+     [
+      2092,
+      583
+     ],
+     [
+      2168,
+      553
+     ],
+     [
+      2170,
+      554
+     ],
+     [
+      2171,
+      565
+     ],
+     [
+      2171,
+      845
+     ],
+     [
+      2168,
+      847
+     ],
+     [
+      2140,
+      842
+     ],
+     [
+      2099,
+      834
+     ],
+     [
+      2080,
+      830
+     ],
+     [
+      2067,
+      827
+     ],
+     [
+      2063,
+      825
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-wine-merchant-door-closed-night.webp"
    }
   },
   {
@@ -14804,6 +18249,11 @@
       500,
       745
      ]
+    ],
+    "tint": [
+     0.586,
+     0.611,
+     0.674
     ]
    }
   },
@@ -15261,6 +18711,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-scrivener-night.webp",
+    "front": "res://assets/rooms/lm-scrivener-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-guild-lawyers-clerk",
     "name": "The scrivener",
@@ -15359,6 +18813,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-milliner-night.webp",
+    "front": "res://assets/rooms/lm-milliner-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-seamstress",
     "name": "The milliner",
@@ -15457,6 +18915,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-wigmaker-night.webp",
+    "front": "res://assets/rooms/lm-wigmaker-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-p3_human_01",
     "name": "The wigmaker",
@@ -15555,6 +19017,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-chandler-night.webp",
+    "front": "res://assets/rooms/lm-chandler-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-ship-chandler",
     "name": "The chandler",
@@ -15647,6 +19113,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-costumier-night.webp",
+    "front": "res://assets/rooms/lm-costumier-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-guild-musicians-clerk",
     "name": "The costumier",
@@ -15739,6 +19209,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-candle-maker-night.webp",
+    "front": "res://assets/rooms/lm-candle-maker-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-cooper",
     "name": "The candle-maker",
@@ -15831,6 +19305,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-undertaker-night.webp",
+    "front": "res://assets/rooms/lm-undertaker-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-opening-clerk",
     "name": "The undertaker",
@@ -15923,6 +19401,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-bank-agent-night.webp",
+    "front": "res://assets/rooms/lm-bank-agent-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-opening-trader",
     "name": "The money-changer",
@@ -16015,6 +19497,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-counting-house-night.webp",
+    "front": "res://assets/rooms/lm-counting-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-clerk-woman",
     "name": "The clerk",
@@ -16113,6 +19599,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-coffee-house-night.webp",
+    "front": "res://assets/rooms/lm-coffee-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-tavern-worker",
     "name": "The waiter",
@@ -16205,6 +19695,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-tea-rooms-night.webp",
+    "front": "res://assets/rooms/lm-tea-rooms-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-stab-barmaid",
     "name": "The tea-room lady",
@@ -16303,6 +19797,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-fortune-teller-night.webp",
+    "front": "res://assets/rooms/lm-fortune-teller-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-townswoman",
     "name": "The fortune teller",
@@ -16401,6 +19899,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-locksmith-night.webp",
+    "front": "res://assets/rooms/lm-locksmith-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-smithy",
     "name": "The locksmith",
@@ -16493,6 +19995,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-ironmonger-night.webp",
+    "front": "res://assets/rooms/lm-ironmonger-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-dwarf",
     "name": "The ironmonger",
@@ -16807,6 +20313,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-cobbler-door-closed.webp",
+    "leaf": [
+     [
+      1340,
+      742
+     ],
+     [
+      1345,
+      740
+     ],
+     [
+      1350,
+      739
+     ],
+     [
+      1411,
+      727
+     ],
+     [
+      1438,
+      722
+     ],
+     [
+      1449,
+      720
+     ],
+     [
+      1449,
+      723
+     ],
+     [
+      1444,
+      957
+     ],
+     [
+      1415,
+      966
+     ],
+     [
+      1362,
+      982
+     ],
+     [
+      1342,
+      988
+     ],
+     [
+      1341,
+      987
+     ],
+     [
+      1340,
+      981
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-shop-cobbler-door-closed-night.webp"
    }
   },
   {
@@ -16903,6 +20467,72 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-clockmaker-door-closed.webp",
+    "leaf": [
+     [
+      1430,
+      1071
+     ],
+     [
+      1431,
+      862
+     ],
+     [
+      1460,
+      855
+     ],
+     [
+      1485,
+      849
+     ],
+     [
+      1524,
+      840
+     ],
+     [
+      1528,
+      841
+     ],
+     [
+      1528,
+      850
+     ],
+     [
+      1527,
+      1058
+     ],
+     [
+      1523,
+      1061
+     ],
+     [
+      1515,
+      1064
+     ],
+     [
+      1473,
+      1077
+     ],
+     [
+      1456,
+      1082
+     ],
+     [
+      1435,
+      1088
+     ],
+     [
+      1431,
+      1087
+     ],
+     [
+      1430,
+      1081
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-shop-clockmaker-door-closed-night.webp"
    }
   },
   {
@@ -16999,6 +20629,64 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-pawnbroker-door-closed.webp",
+    "leaf": [
+     [
+      1469,
+      1062
+     ],
+     [
+      1469,
+      836
+     ],
+     [
+      1474,
+      833
+     ],
+     [
+      1481,
+      831
+     ],
+     [
+      1542,
+      817
+     ],
+     [
+      1573,
+      810
+     ],
+     [
+      1577,
+      811
+     ],
+     [
+      1577,
+      818
+     ],
+     [
+      1571,
+      1034
+     ],
+     [
+      1568,
+      1044
+     ],
+     [
+      1545,
+      1051
+     ],
+     [
+      1500,
+      1064
+     ],
+     [
+      1471,
+      1072
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-shop-pawnbroker-door-closed-night.webp"
    }
   },
   {
@@ -17071,6 +20759,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-tavern-night.webp",
+    "front": "res://assets/rooms/lm-shop-tavern-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-tavern-worker",
     "name": "The tapster",
@@ -17091,6 +20783,80 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-tavern-door-closed.webp",
+    "leaf": [
+     [
+      1774,
+      1014
+     ],
+     [
+      1774,
+      931
+     ],
+     [
+      1776,
+      861
+     ],
+     [
+      1778,
+      858
+     ],
+     [
+      1781,
+      857
+     ],
+     [
+      1792,
+      854
+     ],
+     [
+      1873,
+      833
+     ],
+     [
+      1876,
+      835
+     ],
+     [
+      1877,
+      840
+     ],
+     [
+      1877,
+      844
+     ],
+     [
+      1876,
+      1065
+     ],
+     [
+      1836,
+      1082
+     ],
+     [
+      1817,
+      1089
+     ],
+     [
+      1792,
+      1097
+     ],
+     [
+      1776,
+      1101
+     ],
+     [
+      1775,
+      1099
+     ]
+    ],
+    "tint": [
+     0.466,
+     0.486,
+     0.536
+    ]
    }
   },
   {
@@ -17454,6 +21220,80 @@
     ],
     "optional": true
    },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-fortune-door-closed.webp",
+    "leaf": [
+     [
+      1378,
+      944
+     ],
+     [
+      1378,
+      708
+     ],
+     [
+      1382,
+      704
+     ],
+     [
+      1409,
+      698
+     ],
+     [
+      1459,
+      687
+     ],
+     [
+      1464,
+      686
+     ],
+     [
+      1470,
+      685
+     ],
+     [
+      1473,
+      687
+     ],
+     [
+      1474,
+      689
+     ],
+     [
+      1475,
+      693
+     ],
+     [
+      1476,
+      702
+     ],
+     [
+      1476,
+      708
+     ],
+     [
+      1474,
+      918
+     ],
+     [
+      1464,
+      921
+     ],
+     [
+      1440,
+      928
+     ],
+     [
+      1395,
+      940
+     ],
+     [
+      1391,
+      941
+     ]
+    ],
+    "night": "res://assets/rooms/fx/lm-shop-fortune-door-closed-night.webp"
+   },
    "frame": [
     458,
     276,
@@ -17531,6 +21371,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-smithy-night.webp",
+    "front": "res://assets/rooms/lm-shop-smithy-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-smithy",
     "name": "The smith",
@@ -17623,6 +21467,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-craft-night.webp",
+    "front": "res://assets/rooms/lm-shop-craft-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-young-citizen",
     "name": "The journeyman",
@@ -17643,6 +21491,76 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-craft-door-closed.webp",
+    "leaf": [
+     [
+      1685,
+      868
+     ],
+     [
+      1678,
+      1125
+     ],
+     [
+      1580,
+      1156
+     ],
+     [
+      1574,
+      1155
+     ],
+     [
+      1573,
+      1154
+     ],
+     [
+      1573,
+      897
+     ],
+     [
+      1574,
+      893
+     ],
+     [
+      1579,
+      891
+     ],
+     [
+      1585,
+      889
+     ],
+     [
+      1595,
+      886
+     ],
+     [
+      1599,
+      885
+     ],
+     [
+      1636,
+      876
+     ],
+     [
+      1675,
+      867
+     ],
+     [
+      1680,
+      866
+     ],
+     [
+      1684,
+      867
+     ]
+    ],
+    "tint": [
+     0.442,
+     0.461,
+     0.508
+    ]
    }
   },
   {
@@ -17715,6 +21633,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-fine-night.webp",
+    "front": "res://assets/rooms/lm-shop-fine-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-townswoman",
     "name": "The proprietress",
@@ -17735,6 +21657,68 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-fine-door-closed.webp",
+    "leaf": [
+     [
+      1695,
+      1143
+     ],
+     [
+      1695,
+      891
+     ],
+     [
+      1696,
+      886
+     ],
+     [
+      1698,
+      881
+     ],
+     [
+      1707,
+      878
+     ],
+     [
+      1791,
+      855
+     ],
+     [
+      1793,
+      857
+     ],
+     [
+      1795,
+      865
+     ],
+     [
+      1795,
+      903
+     ],
+     [
+      1794,
+      1113
+     ],
+     [
+      1738,
+      1132
+     ],
+     [
+      1711,
+      1141
+     ],
+     [
+      1698,
+      1145
+     ]
+    ],
+    "tint": [
+     0.535,
+     0.557,
+     0.614
+    ]
    }
   },
   {
@@ -17807,6 +21791,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-food-night.webp",
+    "front": "res://assets/rooms/lm-shop-food-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-produce-vendor",
     "name": "The shopkeeper",
@@ -17899,6 +21887,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-eating-house-night.webp",
+    "front": "res://assets/rooms/lm-shop-eating-house-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-tavern-worker",
     "name": "The waiter",
@@ -17919,6 +21911,72 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-eating-house-door-closed.webp",
+    "leaf": [
+     [
+      1857,
+      1142
+     ],
+     [
+      1852,
+      1140
+     ],
+     [
+      1851,
+      884
+     ],
+     [
+      1851,
+      882
+     ],
+     [
+      1910,
+      864
+     ],
+     [
+      1933,
+      857
+     ],
+     [
+      1980,
+      843
+     ],
+     [
+      1982,
+      846
+     ],
+     [
+      1983,
+      851
+     ],
+     [
+      1983,
+      852
+     ],
+     [
+      1982,
+      1100
+     ],
+     [
+      1973,
+      1106
+     ],
+     [
+      1955,
+      1112
+     ],
+     [
+      1884,
+      1134
+     ]
+    ],
+    "tint": [
+     0.497,
+     0.518,
+     0.571
+    ]
    }
   },
   {
@@ -17991,6 +22049,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-dockside-night.webp",
+    "front": "res://assets/rooms/lm-shop-dockside-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-docker",
     "name": "The storeman",
@@ -18011,6 +22073,76 @@
      448
     ],
     "optional": true
+   },
+   "closed_door": {
+    "image": "res://assets/rooms/fx/lm-shop-dockside-door-closed.webp",
+    "leaf": [
+     [
+      1742,
+      1113
+     ],
+     [
+      1743,
+      883
+     ],
+     [
+      1746,
+      880
+     ],
+     [
+      1756,
+      877
+     ],
+     [
+      1771,
+      873
+     ],
+     [
+      1779,
+      871
+     ],
+     [
+      1835,
+      859
+     ],
+     [
+      1859,
+      854
+     ],
+     [
+      1866,
+      855
+     ],
+     [
+      1866,
+      904
+     ],
+     [
+      1865,
+      1109
+     ],
+     [
+      1847,
+      1115
+     ],
+     [
+      1772,
+      1137
+     ],
+     [
+      1747,
+      1144
+     ],
+     [
+      1742,
+      1141
+     ]
+    ],
+    "tint": [
+     0.481,
+     0.502,
+     0.553
+    ]
    }
   },
   {
@@ -18083,6 +22215,10 @@
      "needs_npc": true
     }
    ],
+   "night": {
+    "image": "res://assets/rooms/lm-shop-office-night.webp",
+    "front": "res://assets/rooms/lm-shop-office-night-front.webp"
+   },
    "npc": {
     "actorId": "lm-clerk-woman",
     "name": "The clerk",
@@ -18159,6 +22295,11 @@
       957,
       899
      ]
+    ],
+    "tint": [
+     0.424,
+     0.442,
+     0.487
     ]
    }
   },
