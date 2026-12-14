@@ -15,13 +15,23 @@ FX, P = 'godot/assets/rooms/fx/', 'godot/data/rooms.json'
 data = json.load(open(P))
 n = 0
 for r in data['rooms']:
-    day = FX + r['id'] + '-door-closed.webp'
-    if not os.path.exists(day):
+    # ChatGPT names the pictures by the short name (smithy-door-closed), the rooms are lm-shop-smithy: try both.
+    rid = r['id']
+    names = [rid] + [rid[len(pre):] for pre in ('lm-shop-', 'lm-', 'shop-') if rid.startswith(pre)]
+    day = night = None
+    for nm in names:
+        for d in (FX + nm + '-door-closed.webp', FX + nm + '-door-closed-day.webp'):
+            if os.path.exists(d): day = d; night = FX + nm + '-door-closed-night.webp'; break
+        if day: break
+    if not day or r['id'].endswith('-back'):
         r.pop('closed_door', None)
         continue
     im = Image.open(day).convert('RGBA')
     size = Image.open(r['image'].replace('res://', 'godot/')).size
-    assert im.size == size, (r['id'], 'door', im.size, 'painting', size)
+    if im.size != size:      # painted for an older picture of the room: it would sit in the wrong place
+        print('  skipped', r['id'], '- door is', im.size, 'but the painting is', size)
+        r.pop('closed_door', None)
+        continue
     a = np.asarray(im)[..., 3] > 60
     lab, k = ndimage.label(a)
     assert k, (r['id'], 'empty door picture')
@@ -30,9 +40,8 @@ for r in data['rooms']:
     pts = np.stack([xs, ys], 1)[:: max(1, len(xs) // 3000)]
     leaf = [[int(pts[i][0]), int(pts[i][1])] for i in ConvexHull(pts).vertices]
     door = {'image': 'res://' + day[len('godot/'):], 'leaf': leaf}
-    night = FX + r['id'] + '-door-closed-night.webp'
     if os.path.exists(night):
-        assert Image.open(night).size == size, (r['id'], 'night door')
+      if Image.open(night).size == size:
         door['night'] = 'res://' + night[len('godot/'):]
     r['closed_door'] = door
     n += 1

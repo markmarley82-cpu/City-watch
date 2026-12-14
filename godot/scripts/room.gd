@@ -231,7 +231,7 @@ func _add_room_door(room: Dictionary) -> void:
 	leaf.texture = load(path)
 	leaf.centered = false
 	if night and not d.has("night"):
-		leaf.modulate = Color(0.42, 0.42, 0.5)
+		leaf.modulate = Color(0.78, 0.66, 0.58)   # lamp-lit room: warm, not black
 	add_child(leaf)
 
 

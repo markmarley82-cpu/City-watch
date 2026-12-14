@@ -209,6 +209,43 @@ for rnd in range(14):
     foot = footprints(removed)
     walk2 = walk | open_ground(walk, foot)
     if took == 0: break
+# The house blocks at the edges of the map (Mark, 14 Dec, #480: "remove them and make streets"): ordinary houses
+# in the outer band, between the last streets and the edge of the painted city. Never a landmark, a house with a
+# door, the wall or a gate; only where the ground under it is painted, so no black gaps. The cobbles under them
+# become street, joined to the streets beside them.
+DARK = True     # the darker paving counts as street from here on (river and fields still never do)
+def _outside(c):
+    return colour(c) is None
+_all = set(walk2)
+for _t in things.values(): _all |= _t['cells']
+_X0, _X1 = min(c[0] for c in _all) - 4, max(c[0] for c in _all) + 4
+_Y0, _Y1 = min(c[1] for c in _all) - 4, max(c[1] for c in _all) + 4
+EDGE_BAND = 10
+_dist = {}; _q = deque()
+for _x in range(_X0, _X1 + 1):
+    for _y in range(_Y0, _Y1 + 1):
+        if _outside((_x, _y)): _dist[(_x, _y)] = 0; _q.append((_x, _y))
+while _q:
+    _c = _q.popleft(); _d = _dist[_c]
+    if _d >= EDGE_BAND + 2: continue
+    for _dx, _dy in NB:
+        _n = (_c[0] + _dx, _c[1] + _dy)
+        if _X0 <= _n[0] <= _X1 and _Y0 <= _n[1] <= _Y1 and _n not in _dist: _dist[_n] = _d + 1; _q.append(_n)
+_edge = 0
+for k, t in things.items():
+    if not t['house'] or k in removed or k in protected: continue
+    if min(_dist.get(c, 99) for c in t['cells']) > EDGE_BAND: continue
+    # On the city's cobbles only: never the farms and barns in the fields outside the wall (their brown yards
+    # pass for paving, so look at what is round them: fields are green).
+    def _stone(c):
+        v = colour(c)
+        return v is not None and cobbled(c) and v[2] >= 0.66 * v[1]   # fields and river are far less blue than stone
+    if sum(1 for c in t['cells'] if _stone(c)) < 0.6 * len(t['cells']): continue
+    _ring = {(c[0] + dx, c[1] + dy) for c in t['cells'] for dx in range(-3, 4) for dy in range(-3, 4)} - t['cells']
+    _field = sum(1 for c in _ring if colour(c) is not None and colour(c)[2] < 0.66 * colour(c)[1])
+    if _field > 0.3 * len(_ring): continue
+    removed.add(k); _edge += 1
+print('edge house blocks taken out:', _edge)
 # Last of all, the shaded cobbles and dark flagstones next to the streets (Mark, 13 Dec: the wide street by
 # the Market Hall was painted a shade too dark to count, so you couldn't walk on it). No more houses come out.
 DARK = True
@@ -305,3 +342,7 @@ print('squares written:', len(claimed), 'of', len(added))
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
 json.dump(index, open('godot/data/city-index.json', 'w'))
 json.dump(rec, open(REC, 'w'))
+
+# Pave the plots the houses stood on, so they read as street (Mark, 14 Dec).
+import runpy
+runpy.run_path("tools/godot-pave-plots.py")
