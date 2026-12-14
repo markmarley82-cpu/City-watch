@@ -312,6 +312,9 @@ func _add_patrons(list: Array) -> void:
 		actors.add_child(holder)
 
 
+var _keeper_sprite: Sprite2D
+
+
 func _add_npc(npc: Dictionary) -> void:
 	var s := Sprite2D.new()
 	s.texture = load(npc["image"])
@@ -330,6 +333,7 @@ func _add_npc(npc: Dictionary) -> void:
 	holder.add_child(_shadow())
 	holder.add_child(s)
 	actors.add_child(holder)
+	_keeper_sprite = s
 
 
 var _player_armoured := false
@@ -462,6 +466,13 @@ func _on_keeper(at: Vector2) -> bool:
 	return absf(at.x - feet.x) < tall * 0.34 and at.y > feet.y - tall * 1.2 and at.y < feet.y + tall * 0.12
 
 
+func _hover_on_keeper(at: Vector2) -> bool:
+	# The forgiving talk-click box also includes clear space around the sprite.
+	# Only drawn keeper pixels should take hover away from a painted prop.
+	return is_instance_valid(_keeper_sprite) and _keeper_sprite.is_visible_in_tree() \
+		and _keeper_sprite.is_pixel_opaque(_keeper_sprite.to_local(to_global(at)))
+
+
 # ---------------------------------------------------------------- the case in hand, indoors
 # A case place can be inside a building (its entry in city-cases.json names the door, and which
 # thing in the room the lead belongs to). While that lead is open, that marker turns red and
@@ -516,11 +527,14 @@ func _flavour_only(spot: Dictionary) -> bool:
 	return spot.get("kind") == "examine" and _case_at(spot) == null
 
 
-func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
+func _hotspot_gap(at: Vector2, spot: Dictionary, over_keeper = null) -> float:
+	# over_keeper: true/false from the caller, or left out to use the keeper's talk box (#491).
+	if over_keeper == null:
+		over_keeper = _on_keeper(at)
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
-	var piece := _hover_piece(at, str(spot.get("id", ""))) if not _on_keeper(at) else PackedVector2Array()
+	var piece := _hover_piece(at, str(spot.get("id", ""))) if not over_keeper else PackedVector2Array()
 	if not piece.is_empty():
 		# On the painted thing itself (#454/#455 outlines). Where two overlap, the smaller one is the one in
 		# front (the abacus on the counter, the dome on the deli case), so it wins by a hair.
@@ -539,7 +553,7 @@ func _hotspot_gap(at: Vector2, spot: Dictionary) -> float:
 func _keeper_gap(at: Vector2) -> float:
 	for spot in hotspots:
 		if spot.get("kind") == "talk":
-			return _hotspot_gap(at, spot)
+			return _hotspot_gap(at, spot, true)
 	return 0.0
 
 
@@ -700,14 +714,15 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 		return
 	var target = null
 	var nearest := 50.0
+	var over_keeper := _hover_on_keeper(at)
 	for spot in hotspots:
-		var gap := _hotspot_gap(at, spot)
+		var gap := _hotspot_gap(at, spot, over_keeper)
 		if gap < nearest:
 			target = spot
 			nearest = gap
-	var keeper_first: bool = target != null and _on_keeper(at) and _keeper_gap(at) < nearest
+	var keeper_first: bool = target != null and over_keeper and _keeper_gap(at) < nearest
 	var piece := PackedVector2Array()
-	if target != null and _flavour_only(target) and not _on_keeper(at) and not _hover_case_marker(at):
+	if target != null and _flavour_only(target) and not over_keeper and not _hover_case_marker(at):
 		piece = _hover_piece(at, str(target.get("id", "")))
 	_show_outline(null if piece.is_empty() else target)
 	# The keeper only hides the tip when he is nearer the pointer than the thing (Mark, 13 Dec: "Do tool tips work
@@ -1198,7 +1213,7 @@ func _click_spot(at: Vector2):
 	for h in hotspots:
 		if _flavour_only(h):
 			continue
-		var gap := _hotspot_gap(at, h)
+		var gap := _hotspot_gap(at, h, _on_keeper(at))
 		if gap < nearest:
 			nearest = gap
 			picked = h
