@@ -46,3 +46,4 @@ json.dump(data, open(P, 'w'), indent=1)     # the same style as tools/godot-land
 print(done, 'street rooms with day and night')
 import runpy
 runpy.run_path('tools/godot-closed-doors.py')     # doors last: the other tools rewrite rooms.json
+runpy.run_path('tools/godot-tips.py')            # rewritten tooltips last of all (tip-rewrites.json)
