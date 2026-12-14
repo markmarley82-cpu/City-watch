@@ -686,20 +686,8 @@ func _clear_hover() -> void:
 
 
 func _hover_summary(body: String) -> String:
-	# One sentence, bounded so a flavour tip cannot become a dialogue panel.
-	var line := body.strip_edges().replace("\n", " ")
-	for mark in [". ", "! ", "? "]:
-		var stop := line.find(mark)
-		if stop >= 0:
-			line = line.left(stop + 1)
-	if line.length() <= 46:
-		return line
-	for mark in [",", ";", ":"]:
-		var stop := line.find(mark)
-		if stop >= 16 and stop <= 45:
-			return line.left(stop).strip_edges() + "."
-	var split := line.rfind(" ", 43)
-	return line.left(split if split > 25 else 43).strip_edges() + "…"
+	# The whole tip, joke and all (Mark, 14 Dec: the first sentence alone hid every punchline).
+	return body.strip_edges().replace("\n", " ")
 
 
 func _hover_more_available() -> bool:
@@ -742,7 +730,7 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	if not _hover_tip.visible:
 		_hover_title.text = str(target["title"])
 		_hover_body.text = _hover_summary(str(target["text"]))
-		var width := minf(280.0, view.x - 16.0)
+		var width := minf(330.0, view.x - 16.0)
 		var title_size := _hover_title.get_theme_font_size("font_size")
 		var body_size := _hover_body.get_theme_font_size("font_size")
 		var title_height := _hover_title.get_theme_font("font").get_multiline_string_size(
@@ -753,10 +741,15 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 		_hover_title.size = Vector2(width - 16.0, title_height)
 		_hover_body.position = Vector2(8, 7 + title_height)
 		_hover_body.size = Vector2(width - 16.0, body_height)
+		# The label wraps a little differently from the font's own measure, so count its real lines too:
+		# otherwise the last line of a long tip was cut off (14 Dec).
+		var lines := _hover_body.get_line_count()
+		body_height = maxf(body_height, lines * (_hover_body.get_line_height() + _hover_body.get_theme_constant("line_spacing")))
+		_hover_body.size.y = body_height
 		_hover_text_end = _hover_body.position.y + body_height
 		_hover_tip.size = Vector2(width, 14 + title_height + body_height)
 		_hover_tip.show()
-	var more := _hover_more_available()
+	var more := false   # the whole tip shows on hover now, so no "E for more" (Mark, 14 Dec)
 	_hover_more_label.visible = more
 	var more_at := _hover_text_end + 2.0
 	_hover_more_label.position = Vector2(8, more_at)
@@ -1506,7 +1499,7 @@ func _build_hover_tip() -> void:
 	_hover_body = Label.new()
 	for label in [_hover_title, _hover_body]:
 		label.add_theme_color_override("font_color", Color("342613"))
-		label.add_theme_font_size_override("font_size", 21 if label == _hover_title else 20)
+		label.add_theme_font_size_override("font_size", 20 if label == _hover_title else 17)   # smaller body: the whole tip shows now (Mark, 14 Dec)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hover_tip.add_child(label)

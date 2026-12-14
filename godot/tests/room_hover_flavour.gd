@@ -35,13 +35,13 @@ func _initialize() -> void:
 	await process_frame
 	rm._tick_hover(0.01, at, root.get_visible_rect().size - Vector2.ONE)
 	check(root.get_visible_rect().encloses(rm._hover_tip.get_global_rect()), "tip clamps to viewport")
-	check(rm._hover_body.text.length() <= 46 and rm._hover_tip.size.x <= 280.0 and rm._hover_tip.size.y < 115.0,
-		"tip stays a compact label plus a short sentence")
+	check(rm._hover_body.text == str(spot["text"]).strip_edges() and rm._hover_tip.size.x <= 340.0 and rm._hover_tip.size.y < 200.0,
+		"tip shows the whole text, punchline and all, in a box that still fits (Mark, 14 Dec)")
 	check(rm._hover_tip.mouse_filter == Control.MOUSE_FILTER_IGNORE, "tooltip never takes clicks")
 	check(not rm._hover_more_label.visible, "no more hint while another action wins")
 	rm.player.position = rm._px(spot["stand"])
 	rm._tick_hover(0.02, at, rm.get_global_transform_with_canvas() * at)
-	check(rm._hover_more_label.visible and rm._hover_more_available(), "nearby hovered detail offers more")
+	check(not rm._hover_more_label.visible, "no 'for more' hint now the whole tip is shown")
 	var aim: Vector2 = rm.get_global_transform_with_canvas() * at
 	root.warp_mouse(aim)
 	await process_frame
