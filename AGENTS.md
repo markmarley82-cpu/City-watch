@@ -26,6 +26,25 @@ Mark's instruction, 7 December 2026. This comes before every other rule in this 
 - Our own cases and dialogue are new stories told in that world. Pictures still come only from the art jobs.
 - The humour is warm and human. Nothing cruel, nothing that sneers at the people of the city.
 
+## Rule two, for everybody: no "done" without proof
+
+Mark's instruction, 14 December 2026. Both AIs on this project have told him work was finished when it had
+only been shipped, or only partly checked. That stops now.
+
+- **Done means it works in the game, for every case the job covers.** "The files are in the build", "the PR is
+  open" or "the first one worked" is not done.
+- **Before saying done, check the real goal, not an easier one.** Ask: what did Mark actually ask for? Did I
+  test *that*, everywhere it applies?
+- **Every report gives its proof:** the test and its result, or screenshots, and how many were checked
+  ("10 of 10 rooms, day and night"). No proof, no "done".
+- **Say plainly what was not checked.** "Checked 6 of 10; the other 4 aren't done yet" is fine.
+  Hiding the 4 is not.
+- **Hold on to the whole job.** If Mark authorised a whole job, do all of it without asking for "go" at every
+  batch. Do not let the latest step replace the original goal.
+- **Never answer yes to please him.** If you are not sure, say "not sure yet" and go and find out.
+- **ChatGPT hands in; Claude checks.** ChatGPT's report ends at "PR open, here are the files". Only Claude tells
+  Mark something works in the game, and only after checking it.
+
 ## If you are ChatGPT, Codex or any other art contributor
 
 - **Code jobs (Mark, 8 December 2026):** ChatGPT may also do a code job, but only one Claude has raised as an
