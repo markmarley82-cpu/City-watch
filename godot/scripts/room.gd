@@ -266,6 +266,14 @@ func _fit_camera() -> void:
 	var z := minf(view.x / W, view.y / H)
 	camera.zoom = Vector2(z, z)
 	camera.position = Vector2(W / 2.0, H / 2.0)
+	if data.get("frame") is Array:
+		# Painted small on a big canvas: frame the painting, with a margin, at most half as big again so the
+		# paint stays sharp (13 Dec, the Scrivener's office).
+		var f: Array = data["frame"]
+		var box := Rect2(Vector2(f[0], f[1]), Vector2(f[2] - f[0], f[3] - f[1])).grow(60.0)
+		var zf := minf(minf(view.x / box.size.x, view.y / box.size.y), z * 1.5)
+		camera.zoom = Vector2(zf, zf)
+		camera.position = box.get_center()
 
 
 func _follow_camera() -> void:

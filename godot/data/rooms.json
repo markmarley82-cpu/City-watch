@@ -15204,7 +15204,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    640,
+    334,
+    1404,
+    937
+   ]
   },
   {
    "id": "lm-milliner",
@@ -15296,7 +15302,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    624,
+    288,
+    1422,
+    987
+   ]
   },
   {
    "id": "lm-wigmaker",
@@ -15388,7 +15400,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    425,
+    250,
+    1622,
+    1050
+   ]
   },
   {
    "id": "lm-chandler",
@@ -15940,7 +15958,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    453,
+    194,
+    1597,
+    1087
+   ]
   },
   {
    "id": "lm-coffee-house",
@@ -16124,7 +16148,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    462,
+    196,
+    1587,
+    1086
+   ]
   },
   {
    "id": "lm-fortune-teller",
@@ -16216,7 +16246,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    517,
+    219,
+    1532,
+    1062
+   ]
   },
   {
    "id": "lm-locksmith",
@@ -16592,7 +16628,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    544,
+    232,
+    1511,
+    975
+   ]
   },
   {
    "id": "lm-shop-cobbler",
@@ -17182,7 +17224,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    417,
+    223,
+    1635,
+    988
+   ]
   },
   {
    "id": "lm-shop-fortune",
@@ -17278,7 +17326,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    458,
+    276,
+    1589,
+    1002
+   ]
   },
   {
    "id": "lm-shop-smithy",
@@ -18018,7 +18072,13 @@
      448
     ],
     "optional": true
-   }
+   },
+   "frame": [
+    410,
+    287,
+    1631,
+    989
+   ]
   },
   {
    "id": "lm-oblong-office",
