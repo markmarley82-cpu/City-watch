@@ -52,6 +52,9 @@ const PEOPLE := [
 		"lines": ["“Sausage in a bun, officer? Hot. Well, warm. Well, it’s been near something warm.”", "“Special price for the Watch. Same as everyone else’s, but I say it nicer.”", "“You want onions? Onions are extra. Everything is extra. It’s how I stay so reasonable.”"]},
 	{"id": "gaspode", "name": "Small scruffy dog", "cell": Vector2i(320, 448), "foot": Vector2(171, 428), "visible": 112.0, "height": 19.0, "one": true,
 		"lines": ["The dog looks up at you. “Woof,” it says, quite distinctly, in the manner of someone reading it off a card.", "It scratches, yawns, and gives you the look of a dog who knows where you buried things.", "“Don’t mind me,” says a voice from about knee height. When you look down, there is only the dog."]},
+	# Mark's cameo (#510): Wee Dee, a Nac Mac Feegle, rides his dog Teddy like a horse.
+	{"id": "teddy-wee-dee", "name": "Wee Dee", "cell": Vector2i(320, 448), "foot": Vector2(160, 428), "visible": 131.0, "height": 22.0, "one": true,
+		"lines": ["He’s small, but I would not mess with him."]},
 	{"id": "foul-ole-ron", "name": "Foul Ole Ron", "papers": "times", "cell": Vector2i(320, 448), "foot": Vector2(154, 428), "visible": 340.0, "height": 56.0, "one": true, "not": ["grand"],
 		"lines": ["He mutters something long and private at a lamp-post, then nods to you as one professional to another.", "The smell arrives a moment before he does, and stays a moment after.", "He presses a damp newspaper on you, changes his mind, and takes it back."]},
 	{"id": "coffin-henry", "name": "Coffin Henry", "cell": Vector2i(320, 448), "foot": Vector2(160, 428), "visible": 340.0, "height": 56.0, "one": true, "papers": "times", "not": ["grand"],

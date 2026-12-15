@@ -1464,6 +1464,15 @@
    "walks": true,
    "wide": 168
   },
+  "teddy-wee-dee": {
+   "foot": [
+    160,
+    428
+   ],
+   "visible": 131,
+   "walks": true,
+   "wide": 228
+  },
   "teemer-printer": {
    "foot": [
     142,
