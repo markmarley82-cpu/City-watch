@@ -1,109 +1,198 @@
 {
  "_about": "Rewritten room tooltips (Mark, 14 Dec 2026: 'in the spirit of Sir Terry'). Applied last by tools/godot-tips.py, so the room tools can't overwrite them. room id -> hotspot id -> new text (and title, if changed).",
  "guild-alchemists": {
-  "workbench": {"text": "Retorts, alembics and a balance fine enough to weigh a rumour. Everything is labelled in a careful hand, except the biggest flask, which says DO NOT in a hurried one."},
-  "furnace": {"text": "The brickwork is a patchwork of a dozen colours, one for each rebuilding. The Guild has moved its accounts office twice. The second time, it moved it upwind."}
+  "workbench": {
+   "text": "Retorts, alembics and a balance fine enough to weigh a rumour. Everything is labelled in a careful hand, except the biggest flask, which says DO NOT in a hurried one."
+  },
+  "furnace": {
+   "text": "The brickwork is a patchwork of a dozen colours, one for each rebuilding. The Guild has moved its accounts office twice. The second time, it moved it upwind."
+  }
  },
  "guild-assassins": {
-  "hearth": {"text": "A good fire behind a polished fender. On the mantel: a clock, two silver candlesticks and an invoice, folded, waiting for its envelope. The Guild never kills without being paid, and never forgets the bill."},
-  "study-books": {"text": "Anatomy, etiquette and poisons, shelved side by side, because to an Assassin they are one subject. The etiquette is the most thumbed."}
+  "hearth": {
+   "text": "A good fire behind a polished fender. On the mantel: a clock, two silver candlesticks and an invoice, folded, waiting for its envelope. The Guild never kills without being paid, and never forgets the bill."
+  },
+  "study-books": {
+   "text": "Anatomy, etiquette and poisons, shelved side by side, because to an Assassin they are one subject. The etiquette is the most thumbed."
+  }
  },
  "guild-bakers": {
-  "teaching": {"text": "Dough laid out in stages from 'mixed' to 'ready', like a family portrait. An apprentice's loaf sits at the end with a note pinned to it: 'Again.'"},
-  "accounts": {"text": "The hall accounts, kept well clear of the flour. Every loaf sold in the city is in these columns somewhere, and the Guild notices which ones come up light."},
-  "oven": {"text": "Brick, broad and older than the hall built round it. The Guild says it has never once gone out. The apprentices who sleep beside it in winter make very sure of that."}
+  "teaching": {
+   "text": "Dough laid out in stages from 'mixed' to 'ready', like a family portrait. An apprentice's loaf sits at the end with a note pinned to it: 'Again.'"
+  },
+  "accounts": {
+   "text": "The hall accounts, kept well clear of the flour. Every loaf sold in the city is in these columns somewhere, and the Guild notices which ones come up light."
+  },
+  "oven": {
+   "text": "Brick, broad and older than the hall built round it. The Guild says it has never once gone out. The apprentices who sleep beside it in winter make very sure of that."
+  }
  },
  "guild-beggars": {
-  "counter": {"text": "The oldest guild in the city keeps the shabbiest counter in it, and is proud of both. A dish at the end holds coins for members who have had a bad day, which in this trade is the point."},
-  "records": {"text": "Ledgers of members, sorted by calling: mutterers, droolers, walking-along-shouters. Each heading is ruled in red. Begging, the Guild says, is a profession, and professions keep books."}
+  "counter": {
+   "text": "The oldest guild in the city keeps the shabbiest counter in it, and is proud of both. A dish at the end holds coins for members who have had a bad day, which in this trade is the point."
+  },
+  "records": {
+   "text": "Ledgers of members, sorted by calling: mutterers, droolers, walking-along-shouters. Each heading is ruled in red. Begging, the Guild says, is a profession, and professions keep books."
+  }
  },
  "guild-butchers": {
-  "records": {"text": "A hatch for paperwork, with a sign above it saying so. Below it, a second sign: NO, WE DO NOT KEEP CHOPS BACK HERE. Below that, smaller: Not even for you."},
-  "meeting": {"text": "A long table, scored in places where points were made with whatever came to hand. At a butchers' meeting, what comes to hand is usually a cleaver."}
+  "records": {
+   "text": "A hatch for paperwork, with a sign above it saying so. Below it, a second sign: NO, WE DO NOT KEEP CHOPS BACK HERE. Below that, smaller: Not even for you."
+  },
+  "meeting": {
+   "text": "A long table, scored in places where points were made with whatever came to hand. At a butchers' meeting, what comes to hand is usually a cleaver."
+  }
  },
  "guild-fools": {
-  "faces": {"text": "Row on row of eggs, each painted with a clown's face, so no two clowns ever wear the same one. Stealing another clown's face is the worst thing a clown can do. Nobody here is laughing."},
-  "ledger": {"text": "The register of faces, ruled, numbered and checked twice. Comedy is taken very seriously in this building, which may be why so little of it happens."}
+  "faces": {
+   "text": "Row on row of eggs, each painted with a clown's face, so no two clowns ever wear the same one. Stealing another clown's face is the worst thing a clown can do. Nobody here is laughing."
+  },
+  "ledger": {
+   "text": "The register of faces, ruled, numbered and checked twice. Comedy is taken very seriously in this building, which may be why so little of it happens."
+  }
  },
  "guild-lawyers": {
-  "records": {"text": "Deeds behind iron mesh, tied in pink tape and sealed. Some of these cases have run so long that both sides are now represented by grandchildren. The lawyers have not changed."},
-  "consultation": {"text": "A small table and two chairs, one of them comfortable. Advice is charged by the half-hour, and the clock on the wall has been set in the Guild's favour."}
+  "records": {
+   "text": "Deeds behind iron mesh, tied in pink tape and sealed. Some of these cases have run so long that both sides are now represented by grandchildren. The lawyers have not changed."
+  },
+  "consultation": {
+   "text": "A small table and two chairs, one of them comfortable. Advice is charged by the half-hour, and the clock on the wall has been set in the Guild's favour."
+  }
  },
  "guild-musicians": {
-  "cases": {"text": "Instrument cases packed under the bench, each with a Guild tag on the handle. An untagged lute in this city is a lute about to have a very difficult conversation."},
-  "registrations": {"text": "Licence forms in triplicate. Playing music in the city needs one. Humming, the clerk says, is a grey area, and he is keeping an eye on it."}
+  "cases": {
+   "text": "Instrument cases packed under the bench, each with a Guild tag on the handle. An untagged lute in this city is a lute about to have a very difficult conversation."
+  },
+  "registrations": {
+   "text": "Licence forms in triplicate. Playing music in the city needs one. Humming, the clerk says, is a grey area, and he is keeping an eye on it."
+  }
  },
  "guild-thieves": {
-  "counter": {"text": "Receipt books in neat rows, one stub for every licensed theft. Pay the Guild its premium and you can show the receipt and be left alone. It is the most honest counter in the city, which upsets people."},
-  "practice-locks": {"text": "A board of locks for apprentices, every keyhole worn bright. A notice asks members to return the board when they have finished with it. Twice, they have not."}
+  "counter": {
+   "text": "Receipt books in neat rows, one stub for every licensed theft. Pay the Guild its premium and you can show the receipt and be left alone. It is the most honest counter in the city, which upsets people."
+  },
+  "practice-locks": {
+   "text": "A board of locks for apprentices, every keyhole worn bright. A notice asks members to return the board when they have finished with it. Twice, they have not."
+  }
  },
  "lm-dolly-sisters-watch-house": {
-  "lm-dolly-sisters-watch-house-0": {"text": "An occurrence book open at today, with one entry: “Nothing, again.” Underneath, in a different hand: “Still nothing.” Underneath that: “See above.”"}
+  "lm-dolly-sisters-watch-house-0": {
+   "text": "An occurrence book open at today, with one entry: “Nothing, again.” Underneath, in a different hand: “Still nothing.” Underneath that: “See above.”"
+  }
  },
  "lm-bucket": {
-  "lm-bucket-3": {"text": "A small fire, two settles and a dartboard. The darts are kept behind the bar and handed out one at a time, which tells you all you need to know about the last argument."}
+  "lm-bucket-3": {
+   "text": "A small fire, two settles and a dartboard. The darts are kept behind the bar and handed out one at a time, which tells you all you need to know about the last argument."
+  }
  },
  "lm-shop-dockside": {
-  "lm-shop-dockside-1": {"text": "Crates stencilled in three languages, none of them saying the same thing. One is ticking. The storeman says it is a clock. Probably."}
+  "lm-shop-dockside-1": {
+   "text": "Crates stencilled in three languages, none of them saying the same thing. One is ticking. The storeman says it is a clock. Probably."
+  }
  },
  "lm-engraver": {
-  "lm-engraver-3": {"text": "A small hand press with a sheet still on the bed: a wedding card, all doves and curlicues. The doves are beautiful. The spelling of the bride's name is the customer's own."}
+  "lm-engraver-3": {
+   "text": "A small hand press with a sheet still on the bed: a wedding card, all doves and curlicues. The doves are beautiful. The spelling of the bride's name is the customer's own."
+  }
  },
  "landmark-archives": {
-  "landmark-archives-2": {"text": "A green lamp, a ledger of who has read what, and a chair worn to the shape of a very patient person. Nobody hurries in the Archives. The Archives would not notice if they did."}
+  "landmark-archives-2": {
+   "text": "A green lamp, a ledger of who has read what, and a chair worn to the shape of a very patient person. Nobody hurries in the Archives. The Archives would not notice if they did."
+  }
  },
  "landmark-bookshop": {
-  "landmark-bookshop-0": {"text": "Histories, almanacs and a long shelf of novels whose heroines all seem to be running away from a castle in their nightdress. The castle is always on fire. It sells very well."}
+  "landmark-bookshop-0": {
+   "text": "Histories, almanacs and a long shelf of novels whose heroines all seem to be running away from a castle in their nightdress. The castle is always on fire. It sells very well."
+  }
  },
  "lm-boffo-joke-shop": {
-  "lm-boffo-joke-shop-2": {"text": "A wizard, a pirate, a dragon and a watchman. The watchman costume is rather better kept than your uniform."}
+  "lm-boffo-joke-shop-2": {
+   "text": "A wizard, a pirate, a dragon and a watchman. The watchman costume is rather better kept than your uniform."
+  }
  },
  "lm-shop-eating-house": {
-  "lm-shop-eating-house-0": {"text": "It keeps the room warm and the windows running wet. On top sits a stockpot the cook describes as “mostly Tuesday”."}
+  "lm-shop-eating-house-0": {
+   "text": "It keeps the room warm and the windows running wet. On top sits a stockpot the cook describes as “mostly Tuesday”."
+  }
  },
  "lm-shop-craft": {
-  "lm-shop-craft-1": {"text": "A vice, a row of hand tools hung in order of size, and a job half done under a cloth. The cloth keeps off the dust, and the customers' questions."}
+  "lm-shop-craft-1": {
+   "text": "A vice, a row of hand tools hung in order of size, and a job half done under a cloth. The cloth keeps off the dust, and the customers' questions."
+  }
  },
  "street-smithy": {
-  "smithy-0": {"text": "Coals glow under the hood. The smith works with the door open, so the street can watch the sparks and come in to tell him how it ought to be done."}
+  "smithy-0": {
+   "text": "Coals glow under the hood. The smith works with the door open, so the street can watch the sparks and come in to tell him how it ought to be done."
+  }
  },
  "street-curry-house": {
-  "curry-house-0": {"text": "Flatbreads puff and blister against the hot brick. There are five strengths of curry on the slate. The fifth comes with a form to sign."}
+  "curry-house-0": {
+   "text": "Flatbreads puff and blister against the hot brick. There are five strengths of curry on the slate. The fifth comes with a form to sign."
+  }
  },
  "street-butcher": {
-  "butcher-1": {"text": "Joints hang along the rail, each tagged with a name. The best cut is going to Scoone Avenue. The scrag end is tagged 'Watch House'."}
+  "butcher-1": {
+   "text": "Joints hang along the rail, each tagged with a name. The best cut is going to Scoone Avenue. The scrag end is tagged 'Watch House'."
+  }
  },
  "street-cooper-workshop": {
-  "cooper-workshop-0": {"text": "Staves stacked to dry and half-hooped casks. A finished one waits for its lid, and for the dockers who will roll it, drop it and blame it."}
+  "cooper-workshop-0": {
+   "text": "Staves stacked to dry and half-hooped casks. A finished one waits for its lid, and for the dockers who will roll it, drop it and blame it."
+  }
  },
  "street-pawnbroker": {
-  "pawnbroker-0": {"text": "A long counter with a brass rail and a ledger open at today. Every price here is said twice: once for what a thing is worth, and once for what you will get."}
+  "pawnbroker-0": {
+   "text": "A long counter with a brass rail and a ledger open at today. Every price here is said twice: once for what a thing is worth, and once for what you will get."
+  }
  },
  "street-quay-lodging": {
-  "quay-lodging-1": {"text": "Oilskins steam on pegs round the stove, and the room smells of wet sailor. Some of the oilskins still have sailors in them."}
+  "quay-lodging-1": {
+   "text": "Oilskins steam on pegs round the stove, and the room smells of wet sailor. Some of the oilskins still have sailors in them."
+  }
  },
  "street-cobbler": {
-  "cobbler-0": {"text": "Lasts, awls and a pot of wax. A pair of cheap boots waits on the bench with a chit tied to the laces: 'Soles. Again. Watchman.'"}
+  "cobbler-0": {
+   "text": "Lasts, awls and a pot of wax. A pair of cheap boots waits on the bench with a chit tied to the laces: 'Soles. Again. Watchman.'"
+  }
  },
  "street-ship-chandler": {
-  "ship-chandler-0": {"text": "Lanterns, blocks and tins of ship's biscuit, locked behind iron mesh. The mesh keeps thieves away from the lanterns. Nobody has ever tried to steal the biscuit."}
+  "ship-chandler-0": {
+   "text": "Lanterns, blocks and tins of ship's biscuit, locked behind iron mesh. The mesh keeps thieves away from the lanterns. Nobody has ever tried to steal the biscuit."
+  }
  },
  "street-bonded-warehouse": {
-  "bonded-warehouse-0": {"text": "Crates and bales, each chalked with a bond number. Nothing here has paid its duty yet, so all of it is counted, very carefully, by two men who do not trust each other."}
+  "bonded-warehouse-0": {
+   "text": "Crates and bales, each chalked with a bond number. Nothing here has paid its duty yet, so all of it is counted, very carefully, by two men who do not trust each other."
+  }
  },
  "street-rope-maker": {
-  "rope-maker-0": {"text": "A long bare floor for laying rope. The rope-maker walks backwards down it all day paying out yarn, and is the only man in the city who can do that in a straight line."}
+  "rope-maker-0": {
+   "text": "A long bare floor for laying rope. The rope-maker walks backwards down it all day paying out yarn, and is the only man in the city who can do that in a straight line."
+  }
  },
  "street-cooper": {
-  "cooper-0": {"text": "Staves bound in a hoop, waiting for the fire to bend them. A barrel, the cooper says, is only planks that have agreed to stay together. So is most of the city."}
+  "cooper-0": {
+   "text": "Staves bound in a hoop, waiting for the fire to bend them. A barrel, the cooper says, is only planks that have agreed to stay together. So is most of the city."
+  }
  },
  "street-timber-workshop": {
-  "street-timber-workshop-0": {"text": "Oak and elm planks stacked to season, each end chalked with a date. The oldest have been seasoning so long they have started to have opinions."}
+  "street-timber-workshop-0": {
+   "text": "Oak and elm planks stacked to season, each end chalked with a date. The oldest have been seasoning so long they have started to have opinions."
+  }
  },
  "street-stationer": {
-  "street-stationer-1": {"text": "A sloped desk with a sheet half ruled and a row of quills cut to every width, from love letter to final demand."}
+  "street-stationer-1": {
+   "text": "A sloped desk with a sheet half ruled and a row of quills cut to every width, from love letter to final demand."
+  }
  },
  "street-tenement": {
-  "street-tenement-0": {"text": "Warm, just. Somebody has chalked the price of coal on the wall above it, crossed it out, and chalked a higher one."}
+  "street-tenement-0": {
+   "text": "Warm, just. Somebody has chalked the price of coal on the wall above it, crossed it out, and chalked a higher one."
+  }
+ },
+ "lm-clacks-tower": {
+  "lm-clacks-tower-3": {
+   "text": "Open on its slope, columns of signals in a tight hand. Some pages are thumbed black; those mean trouble. At the top of the overhead, in older ink that nobody ever crosses out: GNU Terry Pratchett."
+  }
  }
 }

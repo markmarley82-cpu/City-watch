@@ -5838,7 +5838,7 @@
    "giverLine": "An old tower-man: “There’s a name in the overhead, Corporal. Always has been. Goes up and down the line, never stops, nobody pays for it. Now there’s a new manager says it’s wasted shutter-time and it’s to come off. He took it off last night. You can’t do that. You can’t.”",
    "brief": "Find out who took the name out of the clacks overhead, and get it put back.",
    "clues": {
-    "codebook": "In the tower’s code book, the overhead line “GNU John Dearheart” has a pencil line through it and a manager’s initials beside it.",
+    "codebook": "In the tower’s code book, the overhead line “GNU John Dearheart” has a pencil line through it and a manager’s initials beside it. Below it, untouched: “GNU Terry Pratchett”.",
     "operator": "The operator says the GNU code means: send the message on, don’t log it, turn it round at the end of the line. A man is not dead while his name is still spoken.",
     "back": "The manager agreed, after a conversation with you and twelve tower-men, to put the name back in the overhead."
    },
@@ -5850,7 +5850,7 @@
      "label": "Look at the overhead codes",
      "title": "The code book",
      "speaker": "",
-     "text": "Rows of codes, the overhead, the messages that keep the line itself running. Halfway down: GNU John Dearheart. A neat pencil line through it, and beside it, initials, and “wasted shutter-time”, underlined.",
+     "text": "Rows of codes, the overhead, the messages that keep the line itself running. You work your way down them, shutter by shutter. Halfway down: GNU John Dearheart. A neat pencil line through it, and beside it, initials, and “wasted shutter-time”, underlined. One line further on, in older ink that nobody has dared to touch: GNU Terry Pratchett.",
      "gives": [
       "codebook"
      ],
@@ -5866,7 +5866,7 @@
      "requires": [
       "codebook"
      ],
-     "text": "“G, send it on. N, don’t log it. U, turn it round at the end of the line.” He doesn’t look up from the levers. “John Dearheart built half this line and died on it. So his name goes up and down for ever. A man’s not dead while his name is still spoken.” He pulls a lever. “That manager’s never climbed a tower in his life.”",
+     "text": "“G, send it on. N, don’t log it. U, turn it round at the end of the line.” He doesn’t look up from the levers. “John Dearheart built half this line and died on it. So his name goes up and down for ever. A man’s not dead while his name is still spoken.” He pulls a lever. “The other one? Been in the overhead longer than any of us. Nobody knows who put it there. Somebody who made a lot of people very happy, the old hands say, and that’s enough.” Another lever. “That manager’s never climbed a tower in his life.”",
      "gives": [
       "operator"
      ]
