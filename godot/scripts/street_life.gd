@@ -286,7 +286,7 @@ func _process(delta: float) -> void:
 	var lamps: Array = city.data.get("lights", [])
 	for i in range(0, lamps.size(), 3):
 		var at := Vector2(lamps[i][0], lamps[i][1])
-		var near := at.distance_to(here) < 900.0 and night > 0.55 and rain < 0.3
+		var near: bool = at.distance_to(here) < 900.0 and night > 0.55 and rain < 0.3 and not city.lamp_hidden(i)
 		if near and not moths.has(i):
 			var m := _thing("lamp-moths", 9.0, true, 0.3)
 			if m != null:

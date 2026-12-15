@@ -467,6 +467,9 @@ func _remove_part(id: String) -> void:
 
 func _parts_changed(at_once := true) -> void:
 	## The streets on the ground have changed: redo what is worked out from them.
+	_lamp_cover.clear()      # the buildings in front of the lamps may have changed
+	_lamp_ground.clear()
+	_lamp_light.clear()
 	var b: Array = []
 	for id in loaded:
 		var x: Array = _district_data(id)["bounds"]
@@ -1183,6 +1186,7 @@ func _process(delta: float) -> void:
 	var _p5 := Time.get_ticks_usec()
 	_move_carts(delta)
 	_tick_ravens(delta)
+	_tick_lamp_cover(delta)
 	_tick_unloaders(delta)
 	if _prof: _prof_add("_move_carts(delta)", _p5)
 	var _p6 := Time.get_ticks_usec()
@@ -2970,7 +2974,10 @@ func _tick_fancy_light(delta: float) -> void:
 	var i := 0
 	for p in data.get("lights", []):
 		i += 1
-		var sp: Vector2 = to_screen * Vector2(p[0], p[1] + 58)
+		var lit_at = lamp_light_at(i - 1)
+		if lit_at == null:
+			continue      # the ground it lights is behind a building: no light on that roof
+		var sp: Vector2 = to_screen * (lit_at as Vector2)
 		if sp.x < -reach or sp.y < -reach or sp.x > view.x + reach or sp.y > view.y + reach:
 			continue
 		var flick := 1.0 + 0.05 * sin(light_time * (5.0 + (i % 5)) + i * 1.7) + 0.03 * sin(light_time * 13.0 + i)
@@ -3058,10 +3065,134 @@ func _add_lamp(p) -> void:
 	lamp.position = Vector2(p[0], p[1])
 	lamp.scale = Vector2(0.22, 0.22) if fancy_light else Vector2(0.16, 0.16)
 	glow_layer.add_child(lamp)
+	lamp_nodes.append([pool, lamp])
 	if built:
 		pool.modulate.a = night_amount()
 		lamp.modulate.a = night_amount()
 		pool.visible = not fancy_light
+
+
+# ---------------------------------------------------------------- lamps behind buildings (#513)
+## A lamp on the far side of a house: its bulb, its glow and its moths stayed on top of the roof in front
+## of it, a light with nothing to make it. Now a lamp whose bulb is behind a building's paint is out of
+## sight, unless that building has faded because you are walking behind it.
+
+var lamp_nodes: Array = []        # [pool, bulb] for each lamp, in the order of data["lights"]
+var _lamp_cover := {}             # lamp index -> the building in front of its bulb, or false
+var _lamp_ground := {}            # lamp index -> the building in front of the ground it lights, or false
+var _lamp_check := 0.0
+const LAMP_FRONT := 30.0          # how far in front a building must stand (its own wall lamps are not behind it)
+
+
+func lamp_hidden(i: int) -> bool:
+	## Is the lantern itself out of sight behind a building in front of it?
+	return _lamp_behind(i, _lamp_cover, 0.0)
+
+
+func lamp_ground_hidden(i: int) -> bool:
+	## Is the ground it lights out of sight? Then its light would only land on the roof in front.
+	return _lamp_behind(i, _lamp_ground, 58.0)
+
+
+var _lamp_light := {}             # lamp index -> where its light lands (Vector2), or false for nowhere you can see
+
+
+func lamp_light_at(i: int):
+	## Where this lamp's light falls: under it, or if that ground is behind a building, the nearest open
+	## street close by (a lamp round the corner still lights the corner). Null if there is none.
+	var lights: Array = data.get("lights", [])
+	var under := Vector2(float(lights[i][0]), float(lights[i][1]) + 58.0)
+	if not lamp_ground_hidden(i):
+		return under
+	if not _lamp_light.has(i):
+		var best = false
+		var bd := 95.0
+		var c0 := to_cell(under)
+		for dy in range(-4, 5):
+			for dx in range(-4, 5):
+				var c := c0 + Vector2i(dx, dy)
+				if not walkable.has(c):
+					continue
+				var w := to_world(c)
+				var d := w.distance_to(under)
+				if d < bd and _lamp_occluder(w, w.y - LAMP_FRONT) is bool and _lamp_occluder(w + Vector2(0, -20), w.y - LAMP_FRONT) is bool:
+					bd = d
+					best = w
+		_lamp_light[i] = best
+	var at = _lamp_light[i]
+	return null if at is bool else at
+
+
+func _lamp_behind(i: int, cache: Dictionary, down: float) -> bool:
+	var lights: Array = data.get("lights", [])
+	if i < 0 or i >= lights.size():
+		return false
+	if not cache.has(i):
+		var at := Vector2(float(lights[i][0]), float(lights[i][1]) + down)
+		var foot := float(lights[i][1]) + 58.0
+		if down == 0.0:
+			cache[i] = _lamp_occluder(at, foot)
+		else:
+			# The pool of light: hidden only if most of it is under buildings, not one corner under a stall.
+			var hit = false
+			var n := 0
+			for off in [Vector2.ZERO, Vector2(-48, 0), Vector2(48, 0), Vector2(0, -24), Vector2(0, 24)]:
+				var h = _lamp_occluder(at + off, foot)
+				if not h is bool:
+					n += 1
+					hit = h
+			cache[i] = hit if n >= 4 else false
+	var h = cache[i]
+	if h is bool or not is_instance_valid(h[1]):
+		return false
+	# Unless you are behind that building yourself and it has opened a window round you: then you see it.
+	var spr: Sprite2D = h[0]
+	if peek != null and spr.material == peek and player != null:
+		var at := Vector2(float(lights[i][0]), float(lights[i][1]) + down)
+		if at.distance_to(player.position + Vector2(0, -HUMAN * 0.5)) < PEEK:
+			return false
+	return true
+
+
+func _lamp_occluder(point: Vector2, lamp_foot: float):
+	## The building whose paint is over this point and which stands well in front of the lamp, if any.
+	for t in tall:
+		var holder: Node2D = t[1]
+		if not is_instance_valid(holder) or holder.position.y <= lamp_foot + LAMP_FRONT:
+			continue
+		var rect: Rect2 = t[2]
+		if not rect.has_point(point) or rect.size.x < 110.0 or rect.size.y < 110.0:
+			continue      # (a stall or a cart is not a building)
+		var tex: Texture2D = t[3]
+		var img: Image = _pixels.get(tex)
+		if img == null:
+			img = tex.get_image()
+			if img == null:
+				continue
+			if img.is_compressed():
+				img.decompress()
+			_pixels[tex] = img
+		var src: Rect2 = t[4]
+		var px := src.position + (point - rect.position) / rect.size * src.size
+		if px.x >= 0 and px.y >= 0 and px.x < img.get_width() and px.y < img.get_height() and img.get_pixel(int(px.x), int(px.y)).a > 0.5:
+			return t
+	return false
+
+
+func _tick_lamp_cover(delta: float) -> void:
+	_lamp_check -= delta
+	if _lamp_check > 0.0:
+		return
+	_lamp_check = 0.25
+	var n := night_amount()
+	for i in lamp_nodes.size():
+		var hide := lamp_hidden(i)
+		var bulb: Sprite2D = lamp_nodes[i][1]
+		if is_instance_valid(bulb):
+			bulb.visible = not hide
+		var pool: Sprite2D = lamp_nodes[i][0]
+		if is_instance_valid(pool) and not fancy_light:
+			pool.visible = not lamp_ground_hidden(i) and n > 0.02
 
 
 func _apply_light() -> void:
