@@ -7,6 +7,12 @@ Run after tools/godot-landmarks.py (which puts back whatever this did before it 
 What it changed is kept in godot/data/open-streets.json so it can be undone and done again.
 Named buildings (landmarks) and houses with a door are never moved or removed.
 """
+# The same city every run: Python orders sets differently each time unless this is fixed, and near-ties between
+# houses were being settled differently from run to run (15 Dec).
+import os as _os, sys as _sys
+if _os.environ.get('PYTHONHASHSEED') != '0':
+    _os.environ['PYTHONHASHSEED'] = '0'
+    _os.execv(_sys.executable, [_sys.executable] + _sys.argv)
 import json, os, glob, sys
 from collections import deque, Counter
 import numpy as np
@@ -76,9 +82,21 @@ def watery(v):
     # the river and the docks: greenish, with little blue in it, never brighter in red than in green
     return v[1] >= v[0] * 0.97 and v[2] < v[1] * 0.72
 DARK = False      # shaded ground is let in only at the end, so it doesn't change which houses come out
+PLOTS = set()   # where removed houses stood: their slab counts as street once they are gone (15 Dec)
 def cobbled(c):
     v = colour(c)
+    if c in PLOTS:
+        # a removed house's plot is street, but never at the water's edge (15 Dec: plots by the river let you
+        # walk into it): nothing watery within two squares
+        if v is None or watery(v): return False
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                w = colour((c[0] + dx, c[1] + dy))
+                if w is not None and (watery(w) or (w[2] < 0.66 * w[1] and w[0] < 118 and w[1] < 100 and w[0] > w[1])):
+                    return False   # water, or the brown river mud
+        return (v >= LO_DARK).all() and (v <= hi).all()
     if v is None or watery(v): return False
+    if v[2] < 0.66 * v[1]: return False   # river mud, never street (15 Dec: the Ankh fell inside the cobble range)
     if (v >= lo).all() and (v <= hi).all():
         return True
     # Darker than the usual cobbles: only stone (grey-brown), never grass, a pond or a field.
@@ -209,6 +227,62 @@ for rnd in range(14):
     foot = footprints(removed)
     walk2 = walk | open_ground(walk, foot)
     if took == 0: break
+# Filler houses standing in front of a landmark's door and hiding it (Mark's 13 Dec play test, #286: a cream house
+# jammed against Ramkin House, a slate one between its gates and the Bandstand). A named building's front door should
+# be seen from the street. Only ordinary houses with no door of their own, drawn in front of the door (their foot
+# lower on screen) with the door point inside their picture.
+_own_door = {c for c, d in doors.items() if not str(d.get('id', '')).startswith('landmark:')}
+_lm_doors = {tuple(d.get('door', d['cell'])) for d in doors.values() if str(d.get('id', '')).startswith('landmark:')}
+_hiding = 0
+_lm_removed = set()
+for k, t in things.items():
+    if not t['house'] or k in removed: continue
+    near = {(c[0] + dx, c[1] + dy) for c in t['cells'] for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    if near & _own_door: continue
+    x, y, w, h = k[1]
+    fy = CH * (t['F'][0] + t['F'][1])
+    for D in _lm_doors:
+        px, py = CW * (D[0] - D[1]), CH * (D[0] + D[1])
+        if x + 0.12 * w < px < x + 0.88 * w and y + 0.1 * h < py < y + h and fy > py:
+            removed.add(k); _hiding += 1; _lm_removed.add(k)
+            if os.environ.get('SHOW_HIDING'): print('  hides', D, k[0].split('/')[-1], 'at', t['F'])
+            break
+print('filler houses hiding a landmark door taken out:', _hiding)
+# ...and filler houses built into a landmark: standing against its footprint with a third or more of their picture
+# over the landmark's (the cream house against Ramkin House's left wing; a house almost wholly over Hobson's).
+_lm = {(sp['tex'], tuple(round(v) for v in sp['dst'])) for m in maps.values() for sp in m['sprites'] if 'landmark' in sp}
+_lm = [k for k in _lm if k in things]
+_inside = 0
+for k, t in things.items():
+    if not t['house'] or k in removed: continue
+    near = {(c[0] + dx, c[1] + dy) for c in t['cells'] for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    if near & _own_door: continue
+    hx, hy, hw, hh = k[1]
+    for L in _lm:
+        if not (near & things[L]['cells']): continue
+        lx, ly, lw, lh = L[1]
+        ox = max(0, min(hx + hw, lx + lw) - max(hx, lx)); oy = max(0, min(hy + hh, ly + lh) - max(hy, ly))
+        if ox * oy > 0.3 * hw * hh:
+            removed.add(k); _inside += 1; _lm_removed.add(k)
+            break
+print('filler houses built into a landmark taken out:', _inside)
+# Steps and porches left behind by houses taken out (15 Dec: a stoop standing alone in Ramkin's square): a small
+# picture lying mostly in the foot of a removed house's picture goes with it.
+_gone = [k for k in removed if things.get(k, {}).get('house')]
+_stoops = 0
+for k, t in things.items():
+    if k in removed or t['house'] or not ('/u-' in k[0] or '/canvas-' in k[0]): continue
+    x, y, w, h = k[1]
+    if not (40 <= w <= 200 and h <= 200): continue
+    # a painted piece (canvas-) only goes with a house cleared for a landmark: never a wall piece by an edge house
+    for g in (_gone if '/u-' in k[0] else [g for g in _gone if g in _lm_removed]):
+        gx, gy, gw, gh = g[1]
+        fy0 = gy + 0.45 * gh
+        ox = max(0, min(x + w, gx + gw) - max(x, gx)); oy = max(0, min(y + h, gy + gh) - max(y, fy0))
+        if ox * oy > 0.6 * w * h:
+            removed.add(k); _stoops += 1
+            break
+print('steps and porches of removed houses taken out:', _stoops)
 # The house blocks at the edges of the map (Mark, 14 Dec, #480: "remove them and make streets"): ordinary houses
 # in the outer band, between the last streets and the edge of the painted city. Never a landmark, a house with a
 # door, the wall or a gate; only where the ground under it is painted, so no black gaps. The cobbles under them
@@ -248,6 +322,29 @@ for k, t in things.items():
 print('edge house blocks taken out:', _edge)
 # Last of all, the shaded cobbles and dark flagstones next to the streets (Mark, 13 Dec: the wide street by
 # the Market Hall was painted a shade too dark to count, so you couldn't walk on it). No more houses come out.
+# Whatever an earlier build Mark played took out stays out (tools/open-streets-keep.json), so close calls settled
+# differently on a rerun never bring a house back.
+_keep = {tuple(k) for k in json.load(open('tools/open-streets-keep.json'))['keep']}
+_kept = 0
+for k in things:
+    if k not in removed and (k[0].split('/')[-1], *k[1]) in _keep:
+        removed.add(k); _kept += 1
+print('kept out from the last played build:', _kept)
+# The plot each removed house stood on, slab and all (the lower part of its picture, where its ground is painted),
+# less anything still standing there. tools/godot-pave-plots.py paints the same squares as street.
+_stand = footprints(removed)
+for k in removed:
+    if not things.get(k, {}).get('house'): continue
+    x, y, w, h = k[1]
+    for c in things[k]['cells']: PLOTS.add(c)
+    # cells whose centre lies in the lower half of the picture's middle
+    cx0, cx1, cy0, cy1 = x + 0.1 * w, x + 0.9 * w, y + 0.55 * h, y + h
+    for a in range(int(min(cx0 / CW + cy0 / CH, cx1 / CW + cy1 / CH) / 2) - 2, int((cx1 / CW + cy1 / CH) / 2) + 3):
+        for b in range(int((cy0 / CH - cx1 / CW) / 2) - 2, int((cy1 / CH - cx0 / CW) / 2) + 3):
+            px, py = CW * (a - b), CH * (a + b)
+            if cx0 <= px <= cx1 and cy0 <= py <= cy1 and (a, b) not in _stand:
+                PLOTS.add((a, b))
+print('plot squares of removed houses:', len(PLOTS))
 DARK = True
 walk2 = walk | open_ground(walk, footprints(removed))
 added = walk2 - walk
@@ -325,7 +422,7 @@ def solid_any(m, cells):
             px, py = int(x - tx) // S8, int(y - ty) // S8
             if 2 <= px < a.shape[1] - 2 and 2 <= py < a.shape[0] - 2 and a[py - 2:py + 3, px - 2:px + 3].all(): out.add(c); break
     return out
-rec = {'files': {}}
+rec = {'files': {}, 'plots': sorted([list(c) for c in PLOTS])}
 claimed = set()
 for f, m in maps.items():
     gx0, gy0, gx1, gy1 = m['bounds']
@@ -345,4 +442,5 @@ json.dump(rec, open(REC, 'w'))
 
 # Pave the plots the houses stood on, so they read as street (Mark, 14 Dec).
 import runpy
-runpy.run_path("tools/godot-pave-plots.py")
+if not os.environ.get("NO_PAVE"):
+    runpy.run_path("tools/godot-pave-plots.py")

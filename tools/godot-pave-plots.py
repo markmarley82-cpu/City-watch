@@ -42,6 +42,7 @@ NB8 = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 plots, standing = set(), set()
 for f, u in rec['files'].items():
     for sp in u['sprites']: plots |= footprint(sp)
+plots |= {tuple(c) for c in rec.get('plots', [])}     # whole plots, slab and all, from godot-open-streets.py
 for m in maps.values():
     for sp in m['sprites']:
         if not sp.get('flat'): standing |= footprint(sp)
@@ -75,6 +76,18 @@ for f, m in maps.items():
     def centre(c): return int(CW * (c[0] - c[1]) - x0), int(CH * (c[0] + c[1]) - y0)
     def inside(px, py): return PW <= px < W - PW and PH <= py < H - PH
     def painted(px, py): return orig[py - PH:py + PH + 1, px - PW:px + PW + 1, 3].min() > 200
+    _gcache = {}
+    def _coarse(px, py):
+        # How big the stones are: how much of the patch's light and shade survives a 9-pixel blur.
+        if (px, py) not in _gcache:
+            lum = orig[py - PH:py + PH + 1, px - PW:px + PW + 1, :3].astype(np.float32).mean(2)
+            k = 9
+            pad = np.pad(lum, k // 2, mode='edge')
+            cs = pad.cumsum(0).cumsum(1)
+            cs = np.pad(cs, ((1, 0), (1, 0)))
+            blur = (cs[k:, k:] - cs[:-k, k:] - cs[k:, :-k] + cs[:-k, :-k]) / (k * k)
+            _gcache[(px, py)] = float(blur.std())
+        return _gcache[(px, py)]
     mine = [c for c in sorted(target) if inside(*centre(c)) and orig[centre(c)[1], centre(c)[0], 3] > 0]
     if not mine: continue
     for c in mine:
@@ -87,8 +100,13 @@ for f, m in maps.items():
             if inside(sx, sy) and painted(sx, sy):
                 if pick is None: pick = []
                 pick.append((sx, sy))
-                if len(pick) >= 6: break
+                if len(pick) >= 12: break
         if not pick: continue
+        # Copy the paving most common round here, not just the nearest: by the Lady Sybil the nearest street is
+        # the plaza's big setts, and copied onto ordinary cobbles they looked like spilled boulders (15 Dec).
+        grain = sorted(pick, key=lambda q: _coarse(q[0], q[1]))
+        mid = _coarse(*grain[len(grain) // 2])
+        pick = [q for q in pick if abs(_coarse(*q) - mid) <= 0.25 * mid + 1.0] or grain[len(grain) // 2:len(grain) // 2 + 1]
         sx, sy = pick[int(hashlib.md5(repr(c).encode()).hexdigest(), 16) % len(pick)]
         patch = orig[sy - PH:sy + PH + 1, sx - PW:sx + PW + 1, :3].astype(np.float32)
         a = ALPHA * (orig[ty - PH:ty + PH + 1, tx - PW:tx + PW + 1, 3:4] > 0)
