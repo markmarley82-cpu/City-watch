@@ -15,7 +15,7 @@ const TYPES := {
 		"options": [["grab", "Grab him (fight)"], ["shout", "Shout “Stop! City Watch!”"]]},
 	"brawl": {"title": "Brawl in the street", "speaker": "",
 		"alert": "Shouting up ahead. Somebody has thrown the first punch.",
-		"intro": "A docker and a dwarf are arguing about who owes whom for the last round. Fists are involved.",
+		"intro": "Two regulars are settling who owes whom for the last round. Fists are involved, and both are losing.",   # who they are is picked in the fight (battle_logic._other_brawlers)
 		"options": [["talk", "Talk them down"], ["break", "Break it up (fight)"]]},
 	"cart": {"title": "Cart in the road", "speaker": "",
 		"alert": "A cart has lost a wheel and the whole street is backing up behind it.",

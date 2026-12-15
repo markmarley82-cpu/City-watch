@@ -1070,6 +1070,7 @@ func _process(delta: float) -> void:
 	# Here, before anything returns early: with the notebook open, nothing below ran and it stayed on top.
 	if task_label != null:
 		task_label.get_parent().modulate.a = 0.0 if (book != null and is_instance_valid(book)) or atlas_sheet != null or info_open or (panel != null and panel.visible) else 1.0
+		_fit_task_plate()
 	# If an overlay blocks the recruit during a pursuit, the runner and the clock wait too.
 	# Dialogue has its own tick/advance path and must still be allowed to finish.
 	if not talking() and _busy() and (_lad_running() or job.get("kind", "") == "chase"):
@@ -7093,3 +7094,26 @@ func _keys_dir() -> Vector2:
 	# Walking with the keys was taken out (Mark, 15 Dec 2026): you walk by clicking. Kept as one
 	# place so the key-walking code paths stay quiet rather than half-removed.
 	return Vector2.ZERO
+
+
+var _task_fit_for := ""
+func _fit_task_plate() -> void:
+	# A long instruction ran into the place name at top left (15 Dec play-through). Smaller type first; if it still
+	# doesn't clear, it drops below the place name.
+	var key := "%s|%d" % [task_label.text, int(get_viewport().get_visible_rect().size.x)]
+	if key == _task_fit_for or place_label == null:
+		return
+	_task_fit_for = key
+	var plate: Control = task_label.get_parent()
+	var view_w: float = get_viewport().get_visible_rect().size.x
+	var clear_left: float = place_label.get_parent().position.x + place_label.get_parent().size.x + 16.0
+	var right_room: float = 150.0   # the Menu button and map tab
+	var font := task_label.get_theme_font("font")
+	var fitted := false
+	for size in [32, 28, 24, 22]:
+		task_label.add_theme_font_size_override("font_size", size)
+		var w: float = font.get_string_size(task_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 40.0
+		if (view_w - w) / 2.0 >= clear_left and (view_w + w) / 2.0 <= view_w - right_room:
+			fitted = true
+			break
+	plate.offset_top = 22.0 if fitted else place_label.get_parent().position.y + place_label.get_parent().size.y + 12.0

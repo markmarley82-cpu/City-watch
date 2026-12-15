@@ -116,6 +116,12 @@ static func show(parent: Control, text: String, game = null, top := false) -> vo
 		l.add_theme_font_size_override("font_size", 20)
 	panel.size.x = w
 	var h := panel.get_combined_minimum_size().y
+	# The label hasn't wrapped yet when we measure, so a two-line note came out one line tall and slid in with its
+	# second line below the screen (15 Dec play-through). Measure the wrapped text itself.
+	var fsize: int = l.get_theme_font_size("font_size")
+	var wrapped: float = UI.serif().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, l.custom_minimum_size.x, fsize).y
+	h = maxf(h, wrapped + 14.0 * 2.0 + 4.0)
+	panel.size.y = h
 	var hidden_y := -h - 4.0 if top else view.y + 4
 	var shown_y := 96.0 if top else view.y - h - 18
 	var x := view.x * 0.285 if top else (view.x - w) / 2.0
