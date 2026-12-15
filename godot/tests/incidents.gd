@@ -15,7 +15,9 @@ func _initialize() -> void:
 	var picks := {"pickpocket": ["shout", "fight-won", "fight-lost"], "brawl": ["talk", "fight-won"], "cart": ["push", "ticket"], "lost": ["shawl", "house"]}
 	var expected_merit := 0
 	var seen := {}
-	for round in 4:
+	var prev := ""
+	var leads := 0
+	for round in 6:
 		var night := round % 2 == 1
 		for n in Inc.ORDER.size():
 			var r: Dictionary = inc.walk(night)
@@ -23,8 +25,11 @@ func _initialize() -> void:
 				r = inc.walk(night)
 			var type: String = inc.active()["type"]
 			seen[type] = true
-			if round == 0 and n < 4 and type != Inc.ORDER[n]:
-				_fail("expected %s, got %s" % [Inc.ORDER[n], type])
+			if type == prev:
+				_fail("the same kind twice running: " + type)
+			prev = type
+			if Inc.TYPES[type].get("lead", false):
+				leads += 1
 			if (night and Inc.DAY_ONLY.has(type)) or (not night and Inc.NIGHT_ONLY.has(type)):
 				_fail(type + " at the wrong time of day")
 			var list: Array = picks.get(type, Inc.TYPES[type]["options"].map(func(o): return o[0]))
@@ -33,7 +38,7 @@ func _initialize() -> void:
 				var res: Dictionary = inc.choose("grab" if type == "pickpocket" else "break")
 				if not res.has("fight"): _fail(type + " fight not started")
 				res = inc.fight_over("won" if choice == "fight-won" else "lost")
-				expected_merit += 2 if choice == "fight-won" else 0
+				expected_merit += 3 if choice == "fight-won" else 0
 			else:
 				var res2: Dictionary = inc.choose(choice)
 				if res2.get("text", "") == "": _fail("no result text for " + choice)
@@ -46,8 +51,11 @@ func _initialize() -> void:
 				if not on_page: _fail("not in the %s after %s/%s" % [paper, type, choice])
 	for type in Inc.ORDER:
 		if not seen.has(type): _fail("never met " + type)
+	for type in Inc.TYPES:
 		for o in Inc.TYPES[type]["options"]:
 			if not Inc.OUTCOMES.has(o[0]) and not o[0] in ["grab", "break"]: _fail("no outcome for " + o[0])
+	if leads == 0: _fail("no second step ever came up")
+	print("second steps met: ", leads, "  kinds met: ", seen.size(), " of ", Inc.TYPES.size())
 	if game.merit() != expected_merit:
 		_fail("merit %d, expected %d" % [game.merit(), expected_merit])
 	print("merit ", game.merit(), "  brief: ", news.edition("inquirer")["brief"].map(func(x): return x["brief"]))

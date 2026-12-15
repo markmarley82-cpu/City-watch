@@ -24,10 +24,14 @@ const ITEMS := {
 	"sulphur": {"name": "Mug of molten sulphur", "price": 2, "max": 2, "does": "For a fight."},
 	"rockcake": {"name": "Granite rock cake", "price": 2, "max": 2, "does": "For a fight."},
 	"polish": {"name": "Tin of brass polish", "price": 2, "max": 1, "does": "A breastplate you can see your face in: +1 merit on the next report you file."},
+	# Side quests (15 Dec): things a quest asks for, sold where you would expect to find them.
+	"biscuit": {"name": "Beef dog biscuit", "price": 1, "max": 2, "does": "An old dog’s favourite. Any dog will get up for one."},
+	"charcoal": {"name": "Bag of charcoal", "price": 1, "max": 1, "does": "Plain charcoal, the safe sort. Swamp dragons love it."},
+	"lilac": {"name": "Sprig of lilac", "price": 2, "max": 1, "does": "Out of season, at a price that is also out of season."},
 }
 const SHOPS := {
 	"street-provision-shop": ["pie"], "street-butcher": ["pie"], "landmark-bakery": ["pie"], "landmark-drum": ["pint"], "street-curry-house": ["curry"],
-	"street-apothecary": ["cordial"], "street-smithy": ["truncheon"], "street-cobbler": ["boots"],
+	"street-apothecary": ["cordial"], "street-smithy": ["truncheon", "charcoal"], "street-cobbler": ["boots"],
 	"street-ship-chandler": ["lantern"], "street-stationer": ["notebook"], "street-watch-outpost": ["whistle"],
 }
 ## Food does you good according to who you are: health before your next fight for a human, a dwarf, a troll.
@@ -98,9 +102,9 @@ const BY_DOOR := {"landmark:the-bucket": ["pint", "whisky"], "landmark:times-off
 const BY_TRADE := {"lm-shop-craft": ["boots"], "lm-shop-fine": ["jerkin"], "lm-shop-food": ["pie"], "lm-shop-eating-house": ["tea"],
 	"lm-shop-dockside": ["lantern"], "lm-shop-office": ["notebook"], "lm-shop-cobbler": ["boots"], "lm-shop-clockmaker": ["whistle"],
 	"lm-shop-pawnbroker": ["whistle", "lantern"], "lm-shop-tavern": ["pint"], "lm-shop-bakery": ["pie"], "lm-shop-stationer": ["notebook"],
-	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon"],
+	"lm-shop-fortune": ["charm"], "lm-shop-smithy": ["truncheon", "charcoal"],
 	# Shops moved into rooms of their own (13 Dec) keep what they sold.
-	"lm-coffee-house": ["tea"], "lm-tea-rooms": ["tea"], "lm-fortune-teller": ["charm"], "lm-ironmonger": ["truncheon"],
+	"lm-coffee-house": ["tea"], "lm-tea-rooms": ["tea"], "lm-fortune-teller": ["charm"], "lm-ironmonger": ["truncheon", "charcoal"],
 	"lm-counting-house": ["notebook"], "lm-law-stationer": ["notebook"],
 	"lm-scrivener": ["notebook"], "lm-chandler": ["lantern"], "lm-candle-maker": ["lantern"], "lm-costumier": ["jerkin"]}
 ## Words in a shop's name that say what it sells.
@@ -109,8 +113,8 @@ const BY_NAME := [["cobbler", ["boots"]], ["farrier", ["boots"]], ["locksmith", 
 	["bookbinder", ["notebook"]], ["engraver", ["notebook"]], ["stationer", ["notebook"]], ["scriven", ["notebook"]],
 	["cooper", ["pint"]], ["brewer", ["pint"]], ["wine", ["whisky", "pint"]], ["gin", ["pint"]], ["inn", ["pint", "pie"]], ["lodging", ["tea"]],
 	["coffee", ["tea"]], ["tea", ["tea"]], ["eating", ["pie", "tea"]], ["bakery", ["pie", "dwarfbread"]], ["pie", ["pie"]], ["fish", ["fish"]], ["smoke", ["fish"]],
-	["goldsmith", ["charm"]], ["relic", ["charm"]], ["astrolog", ["charm"]], ["fortune", ["charm"]], ["magic", ["charm"]], ["pet", ["charm"]], ["pawn", ["whistle", "lantern"]],
-	["florist", ["flowers"]], ["barber", ["polish"]], ["apothecary", ["cordial"]], ["undertaker", ["flowers"]],
+	["goldsmith", ["charm"]], ["relic", ["charm"]], ["astrolog", ["charm"]], ["fortune", ["charm"]], ["magic", ["charm"]], ["pet", ["biscuit", "charm"]], ["pawn", ["whistle", "lantern"]],
+	["florist", ["flowers", "lilac"]], ["barber", ["polish"]], ["apothecary", ["cordial"]], ["undertaker", ["flowers"]],
 	["wig", ["helmet"]], ["millin", ["helmet"]], ["outfitter", ["jerkin"]], ["costum", ["jerkin"]], ["tailor", ["jerkin"]], ["laundry", ["polish"]],
 	["rope", ["lantern"]], ["sail", ["jerkin"]], ["boat", ["lantern"]], ["net", ["fish"]], ["glass", ["cordial"]], ["rag", ["boots"]], ["customs", ["notebook"]],
 	["yard", ["boots"]], ["counting", ["notebook"]], ["bank", ["notebook"]], ["honey", ["polish"]]]
@@ -121,8 +125,21 @@ const PICTURES := ["pie", "curry", "cordial", "truncheon", "boots", "lantern", "
 	"tea", "fish", "dwarfbread", "whisky", "jerkin", "helmet", "charm", "flowers", "polish", "purse"]
 
 
+## The side quests' things (art #520, batch E1): one sheet, eight across, 128 x 128 each.
+const QUEST_PICTURES := ["biscuit", "sausage", "charcoal", "loaf", "crumpet", "book", "lilac", "coffee"]
+
+
 static func picture(id: String) -> Texture2D:
 	var i := PICTURES.find(id)
+	if QUEST_PICTURES.has(id):
+		var qpath := "res://assets/ui/quest-items.webp"
+		if not ResourceLoader.exists(qpath):
+			return null
+		var q := AtlasTexture.new()
+		q.atlas = load(qpath)
+		var qi := QUEST_PICTURES.find(id)
+		q.region = Rect2((qi % 8) * 128, (qi / 8) * 128, 128, 128)
+		return q
 	if id == "sulphur" or id == "rockcake":
 		# the troll fare has a small sheet of its own: sulphur, then rock cake
 		var extra := "res://assets/ui/shop-items-troll.webp"

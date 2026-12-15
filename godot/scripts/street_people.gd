@@ -66,6 +66,39 @@ const PEOPLE := [
 		"lines": ["“Pies! Hot pies! Meat in every one, mostly!”", "“You look like a man who's missed his breakfast. Everyone in the Watch does.”"]},
 	{"id": "opening-clerk", "name": "Fussy clerk", "cell": Vector2i(320, 448), "foot": Vector2(152, 428), "visible": 339.0, "height": 57.0,
 		"lines": ["“I count the carts, officer. Somebody has to. Seventeen this hour, and one of them was a wheelbarrow, which I counted under protest.”"]},
+	# The lived-in city (Mark, 15 Dec 2026; art #520). Each waits for its sheet before it walks the streets.
+	{"id": "troll-hauler", "new": true, "name": "Old troll hauler", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 425.0, "height": 80.0,
+		"lines": ["“Sack of flour. Is light. Everything is light, when you is old as me.”", "“I carry dis for forty years. Before dat, I was a bit of a cliff.”"]},
+	{"id": "troll-young", "new": true, "name": "Young troll", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 400.0, "height": 72.0,
+		"lines": ["“My mum say I gotta wear the waistcoat. My mum is a mountain. I wear the waistcoat.”", "*crunch* “Coke. Want some?” He holds out a lump of it, kindly."]},
+	{"id": "troll-woman", "new": true, "name": "Troll matron", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 410.0, "height": 76.0,
+		"lines": ["“You seen my boy? Small. Waistcoat. Eating somethin’ he shouldn’t.”", "“Is nice to see a copper. Is nicer when he not looking for my boy.”"]},
+	{"id": "dwarf-woman", "new": true, "name": "Dwarf merchant", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 240.0, "height": 43.0,
+		"lines": ["“Three for a dollar is robbery. Four for a dollar is business. Five and we’re friends.”", "“He says he’s a dwarf of the old ways. I say the old ways didn’t pay rent.”"]},
+	{"id": "dwarf-elder", "new": true, "name": "Old dwarf", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 235.0, "height": 42.0,
+		"lines": ["“Hear that? Hollow under there. Somebody’s been digging. Somebody always has, in this city.”", "“I remember when this street was a hole. It was a better hole than it is a street.”"]},
+	{"id": "dwarf-apprentice", "new": true, "name": "Dwarf apprentice", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 232.0, "height": 41.0,
+		"lines": ["“Twenty per cent goes home to the mine. Mum says I’m doing very well. Mum says that to everyone.”", "“I’m to fetch a left-handed hammer. I’m starting to think there isn’t one.”"]},
+	{"id": "lamplighter", "new": true, "name": "Lamplighter", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 340.0, "height": 58.0,
+		"lines": ["“Up at dusk, down at dawn. I see more of this city than you lot do. I see it from higher up, too.”", "“Somebody’s been pinching the wicks again. Nobody steals the light. They steal what makes it.”"]},
+	{"id": "street-sweeper", "new": true, "name": "Doorstep sweeper", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 335.0, "height": 56.0,
+		"lines": ["“Sweep it in the morning, it’s back by noon. Sweep it at noon, it’s back by tea. I’m on a winning streak.”", "“Mind where you tread, officer. I mean that kindly and also as a warning.”"]},
+	{"id": "washerwoman", "new": true, "name": "Washerwoman", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 335.0, "height": 55.0,
+		"lines": ["“Wash it in the Ankh? Gods, no. I wash it in rainwater and pray.”", "“If you see a pair of drawers on a lamp-post, they’re mine and the wind’s a thief.”"]},
+	{"id": "street-preacher", "new": true, "name": "Street preacher", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 340.0, "height": 57.0,
+		"lines": ["“Have you heard the word of my god? No? Nor has he, yet. I’m working up to it.”", "“There are a great many gods in this city, officer. Mine is the small one at the back.”"]},
+	{"id": "clacks-runner", "new": true, "name": "Clacks runner", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 300.0, "height": 48.0,
+		"lines": ["“Message for a Mr… Mr… I can read it, I just can’t read his handwriting, and it came by clacks.”", "“From the tower to your door in an hour, or my feet hurt.”"]},
+	{"id": "gentlewoman", "new": true, "name": "Lady of quality", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 340.0, "height": 56.0, "not": ["rough"],
+		"lines": ["“The Watch? Here? How reassuring. How very… visible.”", "“I am waiting for my carriage, officer. I have been waiting since Tuesday.”"]},
+	{"id": "goblin-porter", "new": true, "name": "Goblin porter", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 205.0, "height": 39.0,
+		"lines": ["“Carry anything, anywhere. Fair price. Fair price means the same price as anybody else.”", "“They used to shut the door on us. Now they shut it after us. That is progress, officer.”"]},
+	{"id": "golem", "new": true, "name": "Golem labourer", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 370.0, "height": 66.0,
+		"lines": ["He writes on his slate and holds it up: I AM ON MY BREAK. I BOUGHT IT MYSELF.", "He writes slowly, with care: GOOD AFTERNOON, OFFICER. THE WORK IS GOOD TODAY."]},
+	{"id": "child-ball", "new": true, "name": "Lad with a rag ball", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 222.0, "height": 39.0,
+		"lines": ["“Dolly Sisters for ever! Don’t tell me mam, she’s Dimwell.”", "“It’s not a window if it’s already broken, is it, officer?”"]},
+	{"id": "child-hopscotch", "new": true, "name": "Girl at hopscotch", "cell": Vector2i(320, 448), "foot": Vector2(150, 428), "visible": 218.0, "height": 38.0,
+		"lines": ["“You’re standing on seven. You can’t stand on seven, it’s mine.”", "“Are you a real copper? Have you got a real truncheon? Have you ever hit a troll?”"]},
 ]
 
 
@@ -74,6 +107,8 @@ static func frames_for(p: Dictionary) -> SpriteFrames:
 	var Cast = load("res://scripts/cast.gd")
 	if Cast.has("street", str(p["id"])):
 		path = Cast.sheet("street", str(p["id"]))["path"]
+	elif ResourceLoader.exists("res://assets/cast/street/%s.webp" % p["id"]):
+		path = "res://assets/cast/street/%s.webp" % p["id"]
 	var tex: Texture2D = load(path)
 	var frames := SpriteFrames.new()
 	var cell: Vector2i = p["cell"]
@@ -86,4 +121,39 @@ static func frames_for(p: Dictionary) -> SpriteFrames:
 			a.atlas = tex
 			a.region = Rect2(c * cell.x, anim[1] * cell.y, cell.x, cell.y)
 			frames.add_frame(anim[0], a)
+	_add_busy(frames, tex, path, cell)
 	return frames
+
+
+static func _add_busy(frames: SpriteFrames, tex: Texture2D, path: String, cell: Vector2i) -> void:
+	## Something of their own to do (Mark, 15 Dec: folk "wandering the same three steps"): a third row on
+	## the sheet, or a separate <id>-busy.webp strip of six frames that lines up with the sheet.
+	var busy_tex: Texture2D = null
+	var row := 0
+	if tex == null:
+		return
+	if tex.get_height() >= cell.y * 3:
+		busy_tex = tex
+		row = 2
+	else:
+		var strip := path.get_basename() + "-busy.webp"
+		if ResourceLoader.exists(strip):
+			busy_tex = load(strip)
+	if busy_tex == null:
+		return
+	frames.add_animation("busy")
+	frames.set_animation_speed("busy", 6.0)
+	frames.set_animation_loop("busy", true)
+	for c in 6:
+		var a := AtlasTexture.new()
+		a.atlas = busy_tex
+		a.region = Rect2(c * cell.x, row * cell.y, cell.x, cell.y)
+		frames.add_frame("busy", a)
+
+
+static func available() -> Array:
+	## Everyone whose picture is in the game. Folk listed ahead of their art (the lived-in city job, #520)
+	## stay off the streets until ChatGPT's sheet arrives.
+	var Cast = load("res://scripts/cast.gd")
+	return PEOPLE.filter(func(p): return not p.get("new", false) or Cast.has("street", str(p["id"])) \
+		or ResourceLoader.exists("res://assets/cast/street/%s.webp" % p["id"]))

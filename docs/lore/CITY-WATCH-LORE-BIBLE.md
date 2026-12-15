@@ -394,6 +394,27 @@ Dwarf evidence and original visual brief (project research) · Quill civic life 
 | CW-IN-08 | The Painting That Dried Twice | Royal Art Museum. Explain the wet finish and find the original. A picture should support the scene actually revealing its clue. |
 | CW-IN-09 | The Family Silver | Ramkin House leads to the goldsmith. Keep estate, workshop and clue distinct; Filigree Street is the goldsmith's current registry address. Do not let an evidence image imply a pawnshop if the lead is to the goldsmith. |
 
+**PC side quests (15 Dec 2026, `tools/godot-side-quests.py`, plan `docs/LIVED-IN-PLAN.md`):** sixteen short quests, four per rank, started by somebody on the street and reported back to them (Colon never hands them out). Book characters appear in their own jobs only.
+
+| ID | Quest | Setting and book cue |
+|---|---|---|
+| CW-SQ-01 | The Dear Boots | Short Street cobbler, Cockbill Street. Vimes's Boots theory (*Men at Arms*). |
+| CW-SQ-02 | Robbed Twice | Thieves' Guild registry, Mr Boggis. A Guild receipt protects the holder for the year. |
+| CW-SQ-03 | Gaspode's Price | Market, Crooked Alley House. Gaspode trades what he knows for food; only the player hears him talk. |
+| CW-SQ-04 | Before You Ask | Mrs Cake's, the Bucket. Mrs Cake answers questions before they are asked (*Reaper Man*). |
+| CW-SQ-05 | The Excitable Dragon | Sunshine Sanctuary, Morphic Street. Swamp dragon diet and explosions (*Guards! Guards!*). Not the hatchling of CW-IN-07. |
+| CW-SQ-06 | A Heavy Loaf | The Tanty, Corner Bakery. A file baked in a loaf; the prisoner is in for debt. |
+| CW-SQ-07 | Paid For | Hobson's Livery Stable, the quay. A golem who bought himself (*Feet of Clay*); he writes on his slate. |
+| CW-SQ-08 | The Missing Exhibit | Dwarf Bread Museum, Mended Drum. A battle crumpet used as a weapon. |
+| CW-SQ-09 | An Old Grudge | Troll's Head, Treacle Mine Road ironmonger. Koom Valley grudges stirred by a human bookmaker (*Thud!*). |
+| CW-SQ-10 | Overdue | Unseen University, Lantern & Quill. The Librarian and the M-word. |
+| CW-SQ-11 | No Such Contract | Assassins' Guild, Lord Downey. The Guild keeps every contract and never sends notes; the note's paper is "better than the job deserves". |
+| CW-SQ-12 | Black Ribbon | Biers (Igor), Pseudopolis Yard coffee house. A League of Temperance vampire kept on the wagon by coffee. |
+| CW-SQ-13 | Ralph's Nose | Polestaff Lane pet shop, J. Ledgsay. After *The Detour Toll*: unused toll tickets under Ralph's blanket. |
+| CW-SQ-14 | The Wrong Pitch | Beggars' Guild, Queen Molly, Foul Ole Ron and Gaspode. Pitches kept by street. |
+| CW-SQ-15 | Lilac | Temple of Small Gods graves, Salis Street florist. The lilac on the old graves (*Night Watch*), kept quiet and respectful. |
+| CW-SQ-16 | In the Overhead | Clacks Tower. "GNU John Dearheart" in the overhead (*Going Postal*). |
+
 **NPCs and evidence:** Treat a generic keeper or actor tag as a role until dialogue and cast IDs prove a named person. Each clue should have a source, reveal scene and reason to matter. The same visual (a key, a ticket, a spoon, a badge) can belong to different cases; bind it to the actual case and scene. Locked or staged illustrations must not become earlier leads. Newspaper case names, suspect names, portrait paths, and item tags are independently fallible; test each separately.
 
 **Named officers' ranks, BOOK:** Commander Vimes, Captain Carrot, Captain Angua, Sergeant Colon, Sergeant Detritus, Sergeant Littlebottom, Corporal Nobbs, as of *Snuff*. The PC partner list uses these.

@@ -114,6 +114,11 @@ func _initialize() -> void:
 			what = "given by Mr Ledgsay in a scene"
 			ok = ok and FileAccess.get_file_as_string("res://data/city-cases.json").contains("pencil")
 			sold[id] = -1
+		elif id in ["biscuit", "charcoal", "lilac"]:
+			# Side quests (15 Dec): a scene needs it and spends it.
+			var cases_src: String = FileAccess.get_file_as_string("res://data/city-cases.json")
+			what = "needed and used up in a side quest scene"
+			ok = ok and cases_src.contains("\"needs\": \"%s\"" % id)
 		else:
 			what = "NOTHING"
 			ok = false

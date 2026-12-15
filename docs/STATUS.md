@@ -1,6 +1,18 @@
 # City Watch: where things stand
 
-One page, kept up to date by Claude. Last updated: 10 December 2026, 21:30.
+One page, kept up to date by Claude. Last updated: 15 December 2026.
+
+## 15 December: a lived-in city (plan: docs/LIVED-IN-PLAN.md, art: issue #520)
+
+**In the code and checked:**
+- Street jobs: 19 kinds, dealt from a shuffled deck so the same kind never comes twice running. They pay 2–3 merit, a fight pays 3, and a lead pays 5–6. Three have a second step that turns up on the next stretch of street (pickpocket → fence, talk → debt, ask/knock → candles). `tests/incidents.gd`: 19 of 19 kinds met, second steps met, FAILS 0.
+- 16 side quests, 4 at each rank from Recruit to Corporal. Whoever has the trouble waits on the street and calls you over; they're not on Colon's list or the duty board. Three of them end in a fight or a chase. `side_quest_street`: 16 of 16 start from the street (screenshots). `side_quest_play`: 16 of 16 played through in the real rooms and streets and filed in full. Both FAILS 0.
+- New things to buy for them: a dog biscuit, charcoal and lilac. Before you take a side quest on, the tooltip on the thing it needs says who has been asking about it.
+- Street life: folk walk further, stop in pairs to chat (with a "…" bubble), and queue at sellers. `street_moments`: Watch Square 14 of 23 chatted, all 23 walked more than 8 squares; Centre 8 of 23 chatted.
+- Bug sweep: every test in `godot/tests` was run. One failure was mine (the items test didn't know the new things you can buy) and it's fixed. The others fail the same way on clean main: tool scripts that need environment variables (edge_view, room_depth, shades_mouth, checks, walk_overlay), stale pack scripts (pack_bridge, case_show, pack_flow), and sound_check's rain level.
+
+**Waiting on art (#520), not checked:** 16 new folk (more trolls, dwarfs, kids and trades), the "busy" animations, Ralph walking over to eat the biscuit (only narrated for now), and the quest item icons. The new folk stay hidden until their art arrives.
+**Not checked:** side quest fights and chases (the test counts them as won); the rest of the room tooltips weren't rewritten. Promotions may come faster now that the street jobs pay more and the side quests add merit; the merit thresholds are unchanged, as Mark asked.
 
 **The game right now:** the consolidated build, everything finished on 9 December in one download.
 Download: https://github.com/markmarley82-cpu/City-watch/releases/download/godot-pc-latest/CityWatch-windows.zip

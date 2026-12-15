@@ -227,6 +227,7 @@ func _add_loops() -> void:
 var _floor_loops: Array = []    # loop sprites that stand on the floor and sort with the people
 var _loop_blocks: Array = []    # [centre, radii] as fractions of the painting: floor the loops take up
 var _loop_spots: Array = []     # hotspots that belong to a loop (hover the dog himself)
+var _side_hints := {}           # hotspot key -> a line saying a side quest wants this thing (before you take it on)
 
 
 func _add_floor_loops() -> void:
@@ -548,6 +549,24 @@ func _case_refresh() -> void:
 				found = hotspots[0]
 			if found != null and not case_spots.has(str(found.get("id", found["title"]))):
 				case_spots[str(found.get("id", found["title"]))] = lead
+	_side_hints = {}
+	if game != null and game.active() == null:
+		# A side quest waiting out in the street for its thing in here: the tip says so (Mark, 15 Dec: "some of the
+		# tooltips should be useful"). Nothing on the thing itself changes until you take the quest on.
+		var looks2: Array = hotspots.filter(func(h): return h["kind"] == "examine")
+		for c in game.available_cases():
+			if not c.get("side", false):
+				continue
+			for sc in c["scenes"]:
+				var pl = game.cases_data["places"].get(sc["place"])
+				if pl == null or str(pl.get("door", "")) != str(data.get("door", "")):
+					continue
+				var want2 = sc.get("spot", pl.get("spot", "talk"))
+				if str(want2) == "talk" or int(want2) >= looks2.size():
+					continue
+				var h2: Dictionary = looks2[int(want2)]
+				var where: String = game.place_name(str(c["starter"]["place"]))
+				_side_hints[str(h2.get("id", h2["title"]))] = "Somebody has been asking for the Watch about this. Try %s." % where
 	for h in hotspots:
 		var key := str(h.get("id", h["title"]))
 		(markers[key] as Sprite2D).visible = not _flavour_only(h)
@@ -779,6 +798,9 @@ func _tick_hover(delta: float, at: Vector2, screen: Vector2) -> void:
 	if not _hover_tip.visible:
 		_hover_title.text = str(target["title"])
 		_hover_body.text = _hover_summary(str(target["text"]))
+		var hint := str(_side_hints.get(str(target.get("id", target["title"])), ""))
+		if hint != "":
+			_hover_body.text += "\n\n" + hint
 		var width := minf(330.0, view.x - 16.0)
 		var title_size := _hover_title.get_theme_font_size("font_size")
 		var body_size := _hover_body.get_theme_font_size("font_size")
@@ -832,7 +854,7 @@ func _case_scene(lead: Dictionary) -> void:
 			_open_dialogue(str(lead["scene"]["title"]), str(lead["scene"].get("without", "You have not got what this needs.")) + "\n\nYou need: " + str(Wares.ITEMS[need]["name"]) + ".")
 			_fill_shop(false)
 			return
-		if need == "pint" or Wares.FIGHT_FOOD.has(need) or Wares.PARTNER_DRINK.has(need):
+		if need == "pint" or Wares.FIGHT_FOOD.has(need) or Wares.PARTNER_DRINK.has(need) or lead["scene"].get("spend", false):
 			Wares.use_up(game, need)
 	if lead["scene"].has("choice"):
 		_case_choice(lead["scene"])

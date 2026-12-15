@@ -1247,10 +1247,10 @@ func _process(delta: float) -> void:
 				near_person = null
 	var off := _offer() if here_actions.is_empty() else {}
 	if not off.is_empty() and (not _busy()):
-		var oc = _case_cell(off["place"])
+		var oc = off.get("cell", _case_cell(off["place"]))
 		if oc != null and Vector2(here - oc).length() <= 4.2:
-			prompt.text = _e() + "Hear %s out" % off["who"]
-			enter_button.text = "Hear %s out" % off["who"]
+			prompt.text = _e() + "Hear %s out" % off.get("ask", off["who"])
+			enter_button.text = "Hear %s out" % off.get("ask", off["who"])
 			enter_button.visible = true
 			if Input.is_action_just_pressed("interact"):
 				take_offer()
@@ -1343,7 +1343,11 @@ func _offer() -> Dictionary:
 	var g = _game()
 	if g == null or g.active() != null or (bridge != null and bridge.in_progress()) or not g.has_recruit():
 		return {}
-	var avail: Array = g.available_cases()
+	# Side quests (15 Dec) are not Colon's to give: whoever has the trouble waits on the street and calls you over.
+	var side := _side_offer(g)
+	if not side.is_empty():
+		return side
+	var avail: Array = g.available_cases().filter(func(x): return not x.get("side", false))
 	if avail.is_empty():
 		return {}
 	var c: Dictionary = avail[0]
@@ -1353,13 +1357,76 @@ func _offer() -> Dictionary:
 	return {"case": c, "who": who, "text": line.substr(cut + 2) if cut > 0 else line, "place": "carrot" if who.contains("Carrot") else "colon"}
 
 
+func _side_offer(g) -> Dictionary:
+	## The nearest side quest whose starter is standing close by, in this district, if any.
+	var here := to_cell(player.position)
+	var best := {}
+	var bd := 4.3
+	for c in g.available_cases():
+		if not c.get("side", false):
+			continue
+		var st: Dictionary = c["starter"]
+		var cell = _side_cell(str(st["place"]))
+		if cell == null:
+			continue
+		var d := Vector2(here - cell).length()
+		if d < bd:
+			bd = d
+			var line := str(c.get("giverLine", ""))
+			var cut := line.find(": ")
+			var ask := str(st["speaker"]).split(",")[0]
+			if ask.split(" ")[0] in ["The", "A", "An"]:
+				ask = ask[0].to_lower() + ask.substr(1)
+			best = {"case": c, "who": str(st["speaker"]), "ask": ask, "text": line.substr(cut + 2) if cut > 0 else line,
+				"place": str(st["place"]), "side": true, "cell": cell}
+	return best
+
+
+func _side_starters() -> Array:
+	## Side quests waiting in this district: [case, cell].
+	var g = _game()
+	var out: Array = []
+	if g == null or g.active() != null or not g.has_recruit():
+		return out
+	for c in g.available_cases():
+		if c.get("side", false):
+			var cell = _side_cell(str(c["starter"]["place"]))
+			if cell != null:
+				out.append([c, cell])
+	return out
+
+
+var side_called := {}      # side quests whose starter has called out to you on this visit
+var _side_cells := {}      # starter place -> its cell in this district (or null), worked out once
+
+
+func _side_cell(place: String):
+	## Where the starter stands: near their spot, but out in the open where you can see them, never behind a roof.
+	if not _side_cells.has(place):
+		var base = _case_cell_raw(place)
+		var best = base
+		if base != null and (_spot_covered(to_world(base)) or not _in_the_open(base)):
+			var bd := 1e9
+			for dy in range(-6, 7):
+				for dx in range(-6, 7):
+					var c: Vector2i = base + Vector2i(dx, dy)
+					if not walkable.has(c) or _spot_covered(to_world(c)) or _spot_covered(to_world(c + Vector2i(-1, -1))):
+						continue
+					var d := Vector2(dx, dy).length() + (0.0 if _in_the_open(c) else 3.0)
+					if d < bd and _same_piece(base, c):
+						bd = d
+						best = c
+		_side_cells[place] = best
+	return _side_cells[place]
+
+
 func take_offer() -> void:
 	var off := _offer()
 	if off.is_empty():
 		return
 	var g = _game()
 	var c: Dictionary = off["case"]
-	var fig = witness_figs.get("__giver")
+	var fig = witness_figs.get("__side:" + str(c["id"]) if off.get("side", false) else "__giver")
 	if fig != null and not is_instance_valid(fig):
 		fig = null
 	var a = get_tree().root.get_node_or_null("Audio")
@@ -1377,7 +1444,7 @@ func partner_node():
 func _enter() -> void:
 	var off0 := _offer()
 	if not off0.is_empty():
-		var oc0 = _case_cell(off0["place"])
+		var oc0 = off0.get("cell", _case_cell(off0["place"]))
 		if oc0 != null and Vector2(to_cell(player.position) - oc0).length() <= 2.6:
 			take_offer()
 			return
@@ -2682,6 +2749,8 @@ func _update_assignment() -> void:
 	if (bridge == null or not bridge.in_progress()) and _case_assignment():
 		return
 	var off := _offer()
+	if off.get("side", false):
+		off = {}       # somebody close by with a side quest: no plate, no arrow, they are right there
 	if not off.is_empty():
 		# Nothing in hand: an officer in the square has something for you.
 		var oc = _case_cell(off["place"])
@@ -3084,6 +3153,12 @@ func _game():
 
 func _case_cell(place: String) -> Variant:
 	## Where a case place is in this district (null if elsewhere).
+	if place.begins_with("sq-"):
+		return _side_cell(place)      # a side quest's street spot: somewhere in the open
+	return _case_cell_raw(place)
+
+
+func _case_cell_raw(place: String) -> Variant:
 	var g = _game()
 	var p = g.cases_data["places"].get(place)
 	if p == null:
@@ -3231,6 +3306,15 @@ func _begin_scene(s: Dictionary, place: String) -> void:
 		panel.visible = false
 	var extra := _case_extra(s)
 	var g = _game()
+	var need := str(s.get("needs", ""))
+	if need != "":
+		# Something from the shops (a pie for a dog that talks, charcoal for a dragon, lilac for the graves).
+		var Wares = load("res://scripts/wares.gd")
+		if Wares.count(g, need) <= 0:
+			talk(str(s.get("speaker", "")), str(s.get("without", "You have not got what this needs.")) + " (You need: " + str(Wares.ITEMS[need]["name"]) + ".)", null)
+			return
+		if s.get("spend", false) or Wares.FIGHT_FOOD.has(need):
+			Wares.use_up(g, need)
 	if s.has("choice"):
 		if extra.has("auto"):
 			for o in s["choice"]["options"]:
@@ -3905,6 +3989,36 @@ const WITNESS_RAW := {      # older sheets not in the cast list: cell, foot, vis
 }
 
 
+func _place_side_starters() -> void:
+	## Whoever has a side quest for you waits at their spot, and calls out once when you come near.
+	var waiting := {}
+	for pair in _side_starters():
+		var c: Dictionary = pair[0]
+		var key := "__side:" + str(c["id"])
+		waiting[key] = true
+		var cell: Vector2i = pair[1]
+		if not witness_figs.has(key) or not is_instance_valid(witness_figs[key]):
+			var sheet := str(c["starter"].get("sheet", "townswoman"))
+			if load("res://scripts/cast.gd").for_path(sheet + ".webp") == null:
+				continue
+			var fig := _figure("res://assets/people/%s.webp" % sheet, Vector2i(320, 448), Vector2(160, 428), 340.0, 56.0)
+			fig.position = to_world(cell)
+			fig.set_meta("who", str(c["starter"]["speaker"]))
+			witness_figs[key] = fig
+		var d := Vector2(to_cell(player.position) - cell).length()
+		if d < 11.0 and not side_called.has(key) and not talking():
+			side_called[key] = true
+			var a = get_tree().root.get_node_or_null("Audio")
+			if a != null:
+				a.play("clue", 0.4)
+			load("res://scripts/footnotes.gd").show(ui.get_child(0), str(c["starter"]["speaker"]).split(",")[0] + ": " + str(c["starter"].get("call", "")), null)
+	for key in witness_figs.keys():
+		if str(key).begins_with("__side:") and not waiting.has(key):
+			if is_instance_valid(witness_figs[key]):
+				witness_figs[key].queue_free()
+			witness_figs.erase(key)
+
+
 func _witness_sheet(who: String) -> String:
 	var w := who.to_lower()
 	for pair in WITNESS_SHEETS:
@@ -3935,7 +4049,18 @@ func _case_witnesses(delta: float) -> void:
 		witness_case = id
 	_case_props(c)
 	if c == null:
+		_place_side_starters()
 		var off := _offer()
+		if off.get("side", false):
+			off = {}
+			var g2 = _game()
+			var main: Array = g2.available_cases().filter(func(x): return not x.get("side", false))
+			if not main.is_empty():
+				var mc: Dictionary = main[0]
+				var ml := str(mc.get("giverLine", ""))
+				var mcut := ml.find(": ")
+				var mwho := ml.substr(0, mcut) if mcut > 0 else "Sergeant Colon"
+				off = {"case": mc, "who": mwho, "place": "carrot" if mwho.contains("Carrot") else "colon"}
 		var gplace := ""
 		var gwho := ""
 		if not off.is_empty():
@@ -3981,6 +4106,11 @@ func _case_witnesses(delta: float) -> void:
 			witness_figs.erase(place)
 		var cell = _case_cell(place)
 		var sheet := _witness_sheet(who[place])
+		for sc2 in c["scenes"]:
+			if str(sc2.get("place", "")) == place and sc2.has("sheet") and str(sc2.get("speaker", "")) == who[place]:
+				sheet = str(sc2["sheet"])
+		if c.has("starter") and place == str(c["starter"]["place"]) and who[place] == str(c["starter"]["speaker"]):
+			sheet = str(c["starter"].get("sheet", sheet))
 		if cell == null or sheet == "" or g.cases_data["places"].get(place, {}).has("door"):
 			continue      # (somebody you go indoors to see is indoors, not waiting on the step)
 		if sheet == "partner-carrot" and g.partner() == "carrot":
@@ -4937,7 +5067,7 @@ func _time_of_day() -> String:
 func _errand_for(p: Dictionary):
 	## Somewhere this person has a reason to go just now, or null to just wander.
 	var tod := _time_of_day()
-	if randf() > (0.5 if tod == "night" else 0.3):
+	if randf() > (0.5 if tod == "night" else 0.45):
 		return null
 	var here := to_cell((p["node"] as Node2D).position)
 	var picks: Array = []
@@ -5770,6 +5900,9 @@ func show_incident() -> void:
 				for info in P.PEOPLE:
 					if info["id"] == id:
 						fig = _figure("res://assets/people/%s.webp" % id, info["cell"], info["foot"], info["visible"], info["height"])
+			if fig == null and load("res://scripts/cast.gd").has("street", id):
+				# Anyone else with a painted street sheet (the pawnbroker, a beggar): ordinary human height.
+				fig = _figure("res://assets/people/%s.webp" % id, Vector2i(320, 448), Vector2(150, 428), 340.0, 56.0)
 			if fig == null:
 				continue
 			var spot: Vector2i = incident_spot + spots[k % spots.size()]
@@ -6743,16 +6876,16 @@ func _add_people() -> void:
 	var P = load("res://scripts/street_people.gd")
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var pool: Array = P.PEOPLE.duplicate()
+	var pool: Array = P.available().duplicate()
 	pool.shuffle()
 	# Who you meet depends on the district: rougher folk in the Shades, clerks and scholars up town.
-	var more: Array = {"rough": ["urchin", "tavern-worker", "goblin", "troll", "fish-vendor"],
-		"grand": ["scholar", "opening-clerk", "townswoman", "igor", "p3_human_02"]}.get(mood(), [])
+	var more: Array = {"rough": ["urchin", "tavern-worker", "goblin", "troll", "fish-vendor", "goblin-porter", "troll-hauler", "child-ball"],
+		"grand": ["scholar", "opening-clerk", "townswoman", "igor", "p3_human_02", "gentlewoman", "clacks-runner"]}.get(mood(), [])
 	var fewer: Array = {"rough": ["scholar", "opening-clerk"], "grand": ["urchin", "goblin", "troll"]}.get(mood(), [])
 	pool = pool.filter(func(x): return not fewer.has(x["id"]))
 	# Named folk keep to their own patches, and there is only ever one of each.
 	pool = pool.filter(func(x): return (not x.has("only") or (x["only"] as Array).has(area)) and not (x.has("not") and (x["not"] as Array).has(mood())))
-	for x in P.PEOPLE:
+	for x in P.available():
 		if more.has(x["id"]):
 			pool.push_front(x)
 	# One seller of each paper is always on the street, and near enough to find.
@@ -6839,6 +6972,17 @@ func _move_people(delta: float) -> void:
 				p["inside"] = randf_range(8.0, 18.0)
 				p["abed"] = p.get("home_for_night", false)
 				continue
+			if p.get("chat", 0.0) > 0.0:
+				# Stopped for a word with somebody (or a place in a queue): stay put until it's said.
+				p["chat"] -= delta
+				_busy_or_idle(p, true)
+				if p["chat"] <= 0.0:
+					_end_chat(p)
+				continue
+			if p["wait"] > 1.5:
+				_busy_or_idle(p, false)
+			if p["wait"] <= 0.0 and _street_moment(p):
+				continue
 			if p["wait"] <= 0.0:
 				var errand = _errand_for(p)
 				if errand != null:
@@ -6848,16 +6992,20 @@ func _move_people(delta: float) -> void:
 					if not (p["route"] as Array).is_empty():
 						continue
 					p.erase("errand")
-				# Otherwise wander to somewhere within a dozen squares of home.
+				# Otherwise somewhere worth walking to: usually a good way up the street (folk going about
+				# their day), now and then just a few steps (Mark, 15 Dec: not "the same three steps").
 				var home: Vector2i = p["home"]
 				var goal: Vector2i = home
-				for tries in 12:
-					var c: Vector2i = home + Vector2i(randi_range(-12, 12), randi_range(-12, 12))
-					if walkable.has(c):
+				var reach := 22 if randf() < 0.7 else 8
+				for tries in 16:
+					var c: Vector2i = home + Vector2i(randi_range(-reach, reach), randi_range(-reach, reach))
+					if walkable.has(c) and Vector2(c - to_cell(node.position)).length() > 5.0:
 						goal = c
 						break
+				if randf() < 0.25:
+					p["home"] = goal      # moving on along the street, not tethered to one corner
 				p["route"] = pathfind(to_cell(node.position), goal)
-				p["wait"] = randf_range(2.0, 7.0)
+				p["wait"] = randf_range(3.0, 9.0)
 			continue
 		var target: Vector2 = p["route"][0]
 		var to_go := target - node.position
@@ -6865,6 +7013,8 @@ func _move_people(delta: float) -> void:
 		if to_go.length() <= step:
 			node.position = target
 			(p["route"] as Array).pop_front()
+			if (p["route"] as Array).is_empty() and p.has("chat_after"):
+				_chat_arrive(p)
 		else:
 			node.position += to_go.normalized() * step
 			if absf(to_go.x) > 0.5:
@@ -6873,6 +7023,110 @@ func _move_people(delta: float) -> void:
 				spr.flip_h = (to_go.x > 0) != bool(p["info"].get("walk_right", false))
 		if spr.animation != "walk":
 			spr.play("walk")
+
+
+func _busy_or_idle(p: Dictionary, chatting: bool) -> void:
+	## Standing still: their own thing to do (sweeping, haggling, lighting a lamp) when they have one.
+	var spr: AnimatedSprite2D = p["sprite"]
+	var want := "busy" if spr.sprite_frames.has_animation("busy") and (chatting or p.get("busy_ok", false)) else "idle"
+	if spr.animation != want:
+		spr.play(want)
+
+
+func _street_moment(p: Dictionary) -> bool:
+	## Something people do together: stop for a word with a neighbour, or queue at a seller's tray.
+	## True when one has started (they walk over, then stand and chat or wait their turn).
+	p["busy_ok"] = randf() < 0.6
+	var node: Node2D = p["node"]
+	var here := to_cell(node.position)
+	var roll := randf()
+	if roll < 0.18:
+		for q in people:
+			if q["node"] == node or not (q["node"] as Node2D).visible or q.get("chat", 0.0) > 0.0 or q.get("talking", 0.0) > 0.0:
+				continue
+			if not (q["route"] as Array).is_empty() or q.has("errand") or q["info"].get("papers", "") != "":
+				continue
+			var there := to_cell((q["node"] as Node2D).position)
+			var d := Vector2(there - here).length()
+			if d < 2.0 or d > 9.0:
+				continue
+			var side := there + (Vector2i(-1, 0) if here.x < there.x else Vector2i(1, 0))
+			if not walkable.has(side):
+				continue
+			p["route"] = pathfind(here, side)
+			if (p["route"] as Array).is_empty():
+				continue
+			var how_long := randf_range(7.0, 14.0)
+			p["chat_with"] = q["node"]
+			p["chat_after"] = how_long      # starts once they get there
+			q["chat"] = how_long + float((p["route"] as Array).size()) * 0.8
+			q["route"] = []
+			return true
+	elif roll < 0.26:
+		for q in people:
+			if q["info"].get("papers", "") == "" and str(q["info"]["id"]) not in ["dibbler", "opening-trader", "fish-vendor"]:
+				continue
+			if not (q["node"] as Node2D).visible:
+				continue
+			var stall := to_cell((q["node"] as Node2D).position)
+			if Vector2(stall - here).length() > 26.0:
+				continue
+			# Join the back of the queue: one square further out for everyone already waiting.
+			var stall_node: Node2D = q["node"]
+			var waiting := people.filter(func(x): return x.get("queue_at", null) == stall_node).size()
+			if waiting >= 3:
+				continue
+			var spot := stall + Vector2i(1 + waiting, 1)
+			if not walkable.has(spot):
+				spot = stall + Vector2i(-1 - waiting, 1)
+			if not walkable.has(spot):
+				continue
+			p["route"] = pathfind(here, spot)
+			if (p["route"] as Array).is_empty():
+				continue
+			p["queue_at"] = q["node"]
+			p["chat_after"] = randf_range(9.0, 18.0)
+			return true
+	return false
+
+
+func _end_chat(p: Dictionary) -> void:
+	p["chat"] = 0.0
+	p.erase("chat_with")
+	p.erase("queue_at")
+	p["wait"] = randf_range(0.5, 2.0)
+	if p.has("bubble") and is_instance_valid(p["bubble"]):
+		(p["bubble"] as Node).queue_free()
+	p.erase("bubble")
+
+
+func _chat_arrive(p: Dictionary) -> void:
+	## Got there: face whoever they came to talk to (or the stall), and stand a while.
+	p["chat"] = float(p["chat_after"])
+	p.erase("chat_after")
+	var them = p.get("chat_with", p.get("queue_at", null))
+	if them == null or not is_instance_valid(them):
+		return
+	var me: Node2D = p["node"]
+	var right: bool = (them as Node2D).position.x > me.position.x
+	(p["sprite"] as AnimatedSprite2D).flip_h = right != bool(p["info"].get("walk_right", false))
+	if p.has("chat_with"):
+		for other in people:
+			if other["node"] == them:
+				(other["sprite"] as AnimatedSprite2D).flip_h = (not right) != bool(other["info"].get("walk_right", false))
+		# A little "…" over one of them, so it reads as a conversation from across the street.
+		var b := Label.new()
+		b.text = "…"
+		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+		b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+		b.add_theme_constant_override("outline_size", 6)
+		b.position = Vector2(-8, -float(p["info"]["height"]) - 30.0)
+		me.add_child(b)
+		p["bubble"] = b
+		var tw := b.create_tween().set_loops()
+		tw.tween_property(b, "modulate:a", 0.25, 0.9)
+		tw.tween_property(b, "modulate:a", 1.0, 0.9)
 
 
 func _talk(p: Dictionary) -> void:
@@ -6884,6 +7138,7 @@ func _talk(p: Dictionary) -> void:
 	p["line"] = int(p["line"]) + 1
 	p["talking"] = 6.0
 	p["route"] = []
+	p.erase("chat_after")      # whatever they were off to do, they stopped to talk to you instead
 	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
 	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
 	load("res://scripts/footnotes.gd").show(ui.get_child(0), str(p["info"]["name"]) + ": " + line, null)

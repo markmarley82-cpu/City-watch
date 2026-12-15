@@ -1108,5 +1108,114 @@
     }
    }
   }
+ },
+ "CW-SQ-09": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "stirrer"
+    ],
+    "place": "sq-trolls-head",
+    "who": "p3_human_01",
+    "far": 5,
+    "name": "The man in the checked waistcoat",
+    "gives_caught": [
+     "collared"
+    ],
+    "stamp": "NICKED",
+    "height": 56,
+    "task": "A man in a checked waistcoat is outside the Troll’s Head, taking bets. Have a word.",
+    "see": "He sees the uniform, and the look on your face, and the sketch of the rune in your hand. He has a narrow knife in his waistcoat pocket and he goes for it.",
+    "caught": "The knife has wood shavings on the blade. Fresh ones. “It was a joke,” he says. “A bit of fun. Odds of eleven to two on a riot by Friday.” Nobody is laughing, least of all the troll who has come out to listen.",
+    "lost": "He is off into the Shades, faster than a man that shape should manage. But he dropped his betting book, and every page is trolls against dwarfs.",
+    "fight": {
+     "kind": "thief",
+     "name": "The bookmaker",
+     "sheet": "drunk-brawler",
+     "intro": "He comes at you with the little knife, the one with the wood shavings on it.",
+     "won": [
+      "Collared",
+      "He sits down hard in the gutter. The knife goes in your pocket, shavings and all."
+     ],
+     "lost": [
+      "He ran for it",
+      "He is away into the Shades with his book of odds."
+     ]
+    }
+   }
+  }
+ },
+ "CW-SQ-11": {
+  "_case": {
+   "finale": {
+    "kind": "meet",
+    "needs": [
+     "ledger"
+    ],
+    "place": "sq-assassins",
+    "who": "tight-coat-man",
+    "far": 5,
+    "name": "The bearer",
+    "gives_caught": [
+     "collared"
+    ],
+    "stamp": "NICKED",
+    "height": 56,
+    "task": "Somebody has come to Mr Thimble’s door for fifty dollars. Be there.",
+    "see": "A man in a borrowed black coat knocks on Mr Thimble’s door and holds out his hand. He turns, and sees you, and the coat was clearly not made for running.",
+    "caught": "“It’s a living,” he says. “Nobody checks with the Guild. Nobody dares.” You did.",
+    "lost": "He is off up the street in a black coat that is far too long for him, and trips over it twice. He gets away, but not with the fifty dollars.",
+    "fight": {
+     "kind": "thief",
+     "name": "The bearer",
+     "sheet": "opening-collector",
+     "intro": "He decides he is an assassin after all, briefly.",
+     "won": [
+      "Collared",
+      "The black coat comes off in your hand, and he comes with it."
+     ],
+     "lost": [
+      "Gone",
+      "He is off up the street with his coat flapping."
+     ]
+    }
+   }
+  }
+ },
+ "CW-SQ-14": {
+  "_case": {
+   "finale": {
+    "needs": [
+     "fake"
+    ],
+    "place": "sq-beggars",
+    "who": "street-beggar",
+    "length": 18,
+    "height": 56,
+    "name": "The man in new boots",
+    "gives_caught": [
+     "collared"
+    ],
+    "stamp": "NICKED",
+    "see": "Coming back from Scoone Avenue with a heavy cup: clean rags, new boots. He sees the stripes and he is off, and the new boots are very good for running.",
+    "caught": "His cup is heavier than a month of Ron’s. His name, it turns out, is not Ron. It is Mr Pettigrew, and he has a house.",
+    "lost": "The new boots carry him clear. But he dropped the cup, and a card with his real address on it.",
+    "fight": {
+     "kind": "thief",
+     "name": "The man in new boots",
+     "sheet": "cutpurse",
+     "intro": "Cornered, he puts up his fists, which are very clean.",
+     "won": [
+      "Collared",
+      "He sits down on the cobbles in his clean rags, which are clean no longer."
+     ],
+     "lost": [
+      "Away",
+      "He is off in his very good boots."
+     ]
+    }
+   }
+  }
  }
 }

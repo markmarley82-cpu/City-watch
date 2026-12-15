@@ -280,6 +280,34 @@ const INCIDENT := {
 		"coat": {"times": ["GOOSE DETAINED", "A goose at large in a public street was detained by a Watch officer using his cloak."], "inquirer": ["COPPER v GOOSE", "Three rounds under a cloak. Goose considering an appeal."]},
 		"herd": {"times": ["GOOSE ESCORTED TO MARKET", "A Watch officer walked a goose to market. It took some time."], "inquirer": ["GOOSE GETS WATCH ESCORT", "Slowest procession in city history. Goose “gracious”, witnesses say."]},
 	},
+	"unlicensed": {
+		"book": {"times": ["UNLICENSED THIEF DETAINED", "A young man who took goods from a shop without the formality of a Guild licence was detained by the Watch."], "inquirer": ["NO RECEIPT, NO MERCY", "Cheeky lad nicks without a licence. Watch nabs him. Guild “very interested”."]},
+		"guild": {"times": ["THIEF RETURNED TO GUILD", "A thief without a licence was escorted to the Thieves’ Guild by a Watch officer, who was thanked."], "inquirer": ["WATCH HANDS LAD TO THE GUILD", "Is this policing? We ask. The lad is not available for comment. Or for anything."]},
+	},
+	"grudge": {
+		"witness": {"times": ["STREET DISPUTE RESOLVED", "A disagreement between a troll and a dwarf was settled by the Watch, who found it arose from a misheard sales pitch."], "inquirer": ["KOOM VALLEY? NO, CUSTOMER!", "Troll and dwarf nearly come to blows over boots. Troll buys boots."]},
+		"between": {"times": ["CROWD DISPERSED", "A gathering crowd dispersed after a Watch officer stood between a troll and a dwarf until both lost interest."], "inquirer": ["COPPER IN THE MIDDLE", "Brave or daft? Our readers are divided."]},
+	},
+	"preacher": {
+		"pavement": {"times": ["ROAD CLEARED", "A street preacher was moved from the roadway to the pavement. The end remains nigh."], "inquirer": ["THE END IS NIGH(ISH)", "Doom moved two yards to the left by Watch."]},
+		"listen": {"times": ["SERMON ATTENDED", "A Watch officer listened to a street sermon in full, after which the preacher left of his own accord."], "inquirer": ["COPPER FINDS RELIGION?", "Watch officer sits through entire sermon. So does a goat. Neither converted."]},
+	},
+	"pitch": {
+		"molly": {"times": ["PITCH DISPUTE SETTLED", "A dispute between two beggars over a pitch was settled by the Beggars’ Guild after referral by the Watch."], "inquirer": ["BEGGARS’ BRAWL", "Queen Molly rules! Wrong beggar on wrong street sent packing."]},
+		"split": {"times": ["PITCH SHARED", "Two beggars have agreed to share a pitch, mornings and afternoons, following the intervention of the Watch."], "inquirer": ["TIME-SHARE MISERY", "Watch invents shift work for beggars. What next, holidays?"]},
+	},
+	"fence": {
+		"raid": {"times": ["STOLEN GOODS RECOVERED", "A large quantity of stolen purses and watches was recovered from a back room by the Watch. Owners may claim at the Watch House."], "inquirer": ["FENCE NICKED!", "Forty-one purses in one back room! “I found them,” says man. All of them?"]},
+		"watchit": {"times": ["WATCH OBSERVES", "The Watch is understood to be taking an interest in a certain back door."], "inquirer": ["COPPER IN A DOORWAY", "Watch officer stares at door for an hour. Door says nothing."]},
+	},
+	"debt": {
+		"slate": {"times": ["PUB DEBTS SETTLED", "A dispute over a tavern slate was settled peacefully with the help of a Watch officer and some arithmetic."], "inquirer": ["COPPER DOES SUMS", "Pub slate balanced at last. Barman faints."]},
+		"lender": {"times": ["DEBT COLLECTOR DETAINED", "A man buying up tavern debts and sending friends to collect them was detained by the Watch."], "inquirer": ["SLATE SHARK HOOKED", "Bloke buys bar tabs, sends round heavies. Not any more."]},
+	},
+	"candles": {
+		"doors": {"times": ["STOLEN SILVER RETURNED", "Candlesticks, a clock and a christening mug found at the foot of a ladder have been returned to their owners."], "inquirer": ["CAKE FOR COPPER", "Officer returns granny’s christening mug. Granny returns a great deal of cake."]},
+		"claim": {"times": ["PROPERTY FOR CLAIMING", "Items recovered by the Watch may be claimed at the Watch House on proof of ownership."], "inquirer": ["WATCH’S CUPBOARD OF CLINKY THINGS", "Missing your silver? Ask the coppers. They might have it."]},
+	},
 }
 
 

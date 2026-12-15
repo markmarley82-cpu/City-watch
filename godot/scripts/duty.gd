@@ -252,7 +252,7 @@ func show_home() -> void:
 	if c == null:
 		_heading("No case on")
 		_say("Sergeant Colon and Captain Carrot both have work going. Take a case from City cases.")
-		_info("%d cases waiting, %d filed." % [Game.available_cases().size(), Game.state["completed"].size()])
+		_info("%d cases waiting, %d filed." % [Game.available_cases().filter(func(x): return not x.get("side", false)).size(), Game.state["completed"].size()])
 		_gap()
 		_button("Walk your beat", show_beat)
 		_button("City cases", show_board)
@@ -418,11 +418,11 @@ func show_board() -> void:
 		_button("Back to " + str(a["title"]), show_home)
 		_button("Hand the case back (you lose the clues)", _abandon)
 		return
-	var list: Array = Game.available_cases()
+	var list: Array = Game.available_cases().filter(func(x): return not x.get("side", false))
 	var later := 0      # cases held for a higher rank (docs/STORY-PLAN.md)
 	var story_wait := ""     # the next story beat, held for patrol work (bug sweep, 13 Dec: it said "a rank")
 	for c in Game.all_cases():
-		if not Game.is_completed(c) and not list.has(c):
+		if not Game.is_completed(c) and not list.has(c) and not c.get("side", false):
 			var gap: Dictionary = c.get("patrolSince", {})
 			var after_done := true
 			for b in c.get("after", []):
