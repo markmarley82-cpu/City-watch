@@ -912,8 +912,16 @@ func _ralph_fetch(then: Callable) -> bool:
 			src = l2
 	if src.get("fetch_to") is Array:
 		goal = Vector2(float(src["fetch_to"][0]), float(src["fetch_to"][1]))     # where the biscuit lands: by the counter
+	# The biscuit, on the floor where you dropped it, until his nose gets there.
+	var biscuit := Sprite2D.new()
+	biscuit.texture = load("res://scripts/wares.gd").picture("biscuit")
+	biscuit.scale = Vector2.ONE * 0.24
+	biscuit.offset = Vector2(0, -40)
+	biscuit.position = goal + Vector2(-26.0, 2.0)
+	biscuit.modulate = spr.modulate
+	spr.get_parent().add_child(biscuit)
 	_ralph = {"entry": entry, "sprite": spr, "bed": bed, "rows": rows, "home": home, "goal": goal,
-		"phase": "up", "t": 0.0, "then": then}
+		"phase": "up", "t": 0.0, "then": then, "biscuit": biscuit}
 	var a = get_tree().root.get_node_or_null("Audio")
 	if a != null:
 		a.play("ui", 0.5)
@@ -945,6 +953,8 @@ func _tick_ralph(delta: float) -> void:
 				spr.position = to
 				if str(_ralph["phase"]) == "trot":
 					_ralph["phase"] = "eat"; _ralph["t"] = 0.0
+					if is_instance_valid(_ralph["biscuit"]):
+						(_ralph["biscuit"] as Node).queue_free()     # his eating frames have it from here
 				else:
 					_ralph_home()
 			else:
