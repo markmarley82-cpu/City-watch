@@ -81,13 +81,14 @@ BATCH D: RALPH FETCHES A TREAT (Ledgsay's shop, same art as godot/assets/rooms/f
 BATCH E: QUEST ITEMS AND EVIDENCE
 E1. Item icons: godot/assets/ui/quest-items.webp, 1024 x 256, 8 columns x 2 rows, cells 128 x 128, painted like
     godot/assets/ui/shop-items.webp. In this order, row 0: dog biscuit; sausage-in-a-bun; bag of charcoal;
-    heavy loaf; loaf of dwarf bread; overdue library book (old, chained-library style); sprig of lilac; three-tined
-    pickle fork. Row 1: pair of good boots; pair of cheap cracked boots; bundle of toll tickets tied with string;
+    heavy loaf; loaf of dwarf bread; overdue library book (old, chained-library style); sprig of lilac; small sack of
+    coffee beans marked UBERWALD. Row 1: pair of good boots; pair of cheap cracked boots; bundle of toll tickets tied with string;
     Thieves' Guild receipt; golem's slate; clacks slip; tin begging cup; a small blank card (spare).
 E2. Evidence close-ups, each 1000 x 720, like godot/assets/evidence/takings-book.webp, saved to
     godot/assets/evidence/<id>.webp. Painted, readable handwriting or print, era-right paper and ink:
-    thieves-register: a page of the Thieves' Guild register, names in alphabetical order, receipts pinned; the
-          name "Weasel" is NOT on it (the lad's name). Columns: name, licence no., paid.
+    thieves-register: a page of the Thieves' Guild register for one night: columns date, street, member, licence no.,
+          receipt issued. One line reads "Mr Ferret" on a street where an older line, months back, already shows a
+          receipt issued to the same house.
     golem-receipt: a golem's paper of ownership. Text: "Received of the golem TUMBLESTONE the sum of four hundred
           dollars, being his own price in full. He belongs to himself." Signed, dated, wax seal.
     no-contract-note: a threatening note on cream paper, too fine for the job: "Your name has been put down.

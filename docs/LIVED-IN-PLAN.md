@@ -38,8 +38,8 @@ there, and when you do it, something happens on screen.
 | # | Rank | Quest | Where | The useful tip, and what happens | Book cue |
 |---|---|---|---|---|---|
 | 1 | Recruit | **The Dear Boots** | Cobbler, Cockbill Street | The cobbler's dear boots: "Ten years' wear, if you can find the money." A poor man's cheap boots let water in; the dear pair goes missing. Wet footprints with good soles lead to Cockbill Street. Arrest, or pay a share of the boots yourself. | *Men at Arms*: the Boots theory of economic unfairness |
-| 2 | Recruit | **Unlicensed** | Thieves' Guild registry | The register: "Every licensed thief in the city, alphabetical, with receipts." Look the lad up: he is not in it. Book him, or hand him to the Guild (who will not be gentle, and say so). | Thieves' Guild licences and receipts |
-| 3 | Recruit | **Gaspode's Price** | Street, Dibbler's tray | Gaspode's tip: "Woof, he says. Distinctly. He looks at your pockets." Give him a sausage and he tells you where the stolen goods went. Nobody else hears him talk. | Gaspode, the talking dog who sells news for food |
+| 2 | Recruit | **Robbed Twice** | Thieves' Guild registry | The register: every licensed job, by night and street. A gentleman with a Guild receipt (good for the year) is robbed again; the register shows a licensed man forgot to check. The Guild puts it right, as its rules say. | Thieves' Guild receipts |
+| 3 | Recruit | **Gaspode's Price** | Market, Crooked Alley House | Gaspode looks at your pockets. Give him a pie and he tells you, quite distinctly, where the stallholder's cash box went. Nobody else hears him talk. | Gaspode, the talking dog who sells news for food |
 | 4 | Recruit | **Before You Ask** | Mrs Cake's Lodging House | Mrs Cake answers your questions before you ask them, which is useful if you can work out which question she is answering. A lodger has vanished; she has already told you he is in the Bucket. | Mrs Cake, the medium who is "pre-emptive" |
 | 5 | Lance-Constable | **The Excitable Dragon** | Sunshine Sanctuary for Sick Dragons | The fuel shelf: "Coal, charcoal and coke, labelled in Lady Sybil's hand." An escaped swamp dragon is overexcited on bad fuel. Coax it home with the right charcoal before it goes off bang. | *Guards! Guards!*: swamp dragons, diet and explosions |
 | 6 | Lance-Constable | **A Heavy Loaf** | Corner Bakery, then the Tanty | The loaf on the counter: "Heavier than bread has any right to be." A prisoner's family is baking him something. Break it open: a file. | The Tanty, the city's prison |
@@ -48,7 +48,7 @@ there, and when you do it, something happens on screen.
 | 9 | Constable | **An Old Grudge** | The Troll's Head and the Dwarf Ironmonger | The bar top: "Somebody has carved a rune into it. It is not a friendly rune." A troll and a dwarf blame each other; a human stirring it up for profit carved it. Settle it with witnesses, not by species. | *Thud!*: Koom Valley, old grudges, stirrers |
 | 10 | Constable | **Overdue** | Unseen University library, Lantern & Quill | The Librarian: "Ook." A rare book is missing from the Library; you find it on sale at the bookshop. Return it. Say "monkey" in the choices and you are thrown out of a window (no harm, no merit). | The Librarian, and the M-word |
 | 11 | Constable | **No Such Contract** | Assassins' Guild study | The client ledger: "Every contract, every fee, every name. The Guild is very particular." A merchant got a note saying he has been inhumed-to-order; the ledger says no such contract. It is extortion on paper far too good for the job. | The Assassins' Guild's rules; the paper thread |
-| 12 | Constable | **Black Ribbon** | Biers | Everyone wears a black ribbon and nobody drinks anything red. A vampire of the League of Temperance is accused of biting; the marks are three tines, not two. Find the fork. | The Uberwald League of Temperance |
+| 12 | Constable | **Black Ribbon** | Biers, the coffee house on Pseudopolis Yard | A Black Ribboner (eleven years off blood) has had his Uberwald coffee stolen and is getting ideas. The urn at the coffee house: strongest coffee in the city, bought cheap this morning. | The League of Temperance; Maladicta's coffee (*Monstrous Regiment*) |
 | 13 | Corporal | **Ralph's Nose** | Pet Shop, then J. Ledgsay, Stationer | Ralph: "His nose never misses a treat." Buy a dog biscuit at the Pet Shop, drop it in Ledgsay's shop: Ralph gets up, trots over, eats it, and in his bed is a bundle of unused toll tickets. An extra clue for The Last Night. | Mark's idea; the Ledgsay story |
 | 14 | Corporal | **The Wrong Pitch** | Beggars' Guild reception | Queen Molly's pitch book: "Every pitch in the city, by street, in a hand you could cut cheese with." Foul Ole Ron is blamed for begging on a rich street; the man there is a fake beggar in new boots, taking from the Guild. | Beggars' Guild, Foul Ole Ron |
 | 15 | Corporal | **Lilac** | Florist, then the Temple of Small Gods | The florist's lilac: "Out of season, at a price that is also out of season." Sprigs keep vanishing from the old graves behind the Temple of Small Gods. Keep watch: a flower girl is taking them to sell. Arrest her, or buy her stock and put it back. | *Night Watch*: the graves at Small Gods |
@@ -79,3 +79,9 @@ The Recruit quests are spread across the Watch's own patch; each later rank open
    pairs talking, queues, carts passing.
 3. Side quests, wired with placeholders that are only used until ChatGPT's art lands (never shipped as finished).
 4. Wire each batch of ChatGPT art as it arrives, check it in the game, and report with proof.
+
+## Changes while building (15 Dec)
+
+- Quest 2 became **Robbed Twice** (a licensed robbery made twice), because the street jobs now have a thief with no licence.
+- Quest 12 became the stolen coffee, because the case list already has *Watchman Bites Woman* (who bit whom).
+- The pickle fork icon in the art job is now a sack of coffee.
