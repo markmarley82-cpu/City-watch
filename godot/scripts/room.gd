@@ -661,10 +661,20 @@ func _show_outline(spot) -> void:
 				sprite = Sprite2D.new()
 				sprite.texture = load(path)
 				sprite.centered = false
-				sprite.z_index = 61 if _over_front().has(key) else 20   # its own prop is in the front sheet: above it (#483)
 				sprite.modulate.a = 0.0
 				sprite.visible = false
-				add_child(sprite)
+				if _over_front().has(key):
+					sprite.z_index = 61   # its own prop is in the front sheet: above it (#483)
+					if front_mat != null:
+						# ...and, like the front sheet, it lets whoever stands in front of the thing show
+						# through (15 Dec: the Smithy counter's line crossed the recruit).
+						sprite.material = front_mat
+					add_child(sprite)
+				else:
+					# Drawn with the painting, just under the people (15 Dec): people are always drawn over the
+					# painted furniture, so whoever stands at a thing covers its outline as they cover the thing.
+					add_child(sprite)
+					move_child(sprite, actors.get_index())
 			_outlines[key] = sprite
 		want = _outlines[key]
 	if want == _lit_outline:
