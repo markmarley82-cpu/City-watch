@@ -115,6 +115,7 @@ func build(room: Dictionary) -> void:
 	if room.get("npc") != null:
 		_add_npc(room["npc"])
 	_add_patrons(room.get("patrons", []))
+	_add_floor_loops()
 	_add_player(_px(room["entry"]))
 	var foreground: Array = room.get("foreground", [])
 	if not _closed_door_data.is_empty() and not foreground.is_empty():
@@ -146,7 +147,7 @@ func build(room: Dictionary) -> void:
 			if room.has("npc") and room["npc"].has("position") and (not room["npc"].get("optional", false) or ResourceLoader.exists(str(room["npc"]["image"]))):
 				_front_body(1, _px(room["npc"]["position"]), float(room["npc"].get("relativeHeight", 1.0)))
 		add_child(front)
-	_add_hotspots(_cobbler_writeups(room["hotspots"]))
+	_add_hotspots(_cobbler_writeups(room["hotspots"]) + _loop_spots)
 	_build_grid()
 
 	camera = Camera2D.new()
@@ -173,15 +174,20 @@ func _add_loops() -> void:
 	for l in list:
 		if str(l.get("when", "always")) == "night" and not lit:
 			continue
-		if not ResourceLoader.exists(str(l["sheet"])):
+		# A loop painted twice (Ralph, #508/#509): its night sheet goes with the room's night painting.
+		var sheet := str(l["sheet"])
+		if painted_night and ResourceLoader.exists(str(l.get("night_sheet", ""))):
+			sheet = str(l["night_sheet"])
+		if not ResourceLoader.exists(sheet):
 			continue
-		var tex: Texture2D = load(str(l["sheet"]))
+		var tex: Texture2D = load(sheet)
 		var cell := Vector2(float(l["cell"][0]), float(l["cell"][1]))
+		var row := float(l.get("row", 0))       # a sheet with more than one loop on it: which row plays
 		var frames: Array = []
 		for i in int(l["frames"]):
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(Vector2(i * cell.x, 0), cell)
+			at.region = Rect2(Vector2(i * cell.x, row * cell.y), cell)
 			frames.append(at)
 		var ms: Array = []
 		if l.has("ms"):
@@ -194,12 +200,41 @@ func _add_loops() -> void:
 		spr.centered = false
 		spr.texture = frames[0]
 		spr.position = Vector2(float(l["at"][0]), float(l["at"][1]))
-		add_child(spr)
+		if l.has("foot"):
+			# Something on the floor (a dog in his bed): it sorts with the people, by where it meets the floor,
+			# so you walk in front of it or behind it. Added to the people once they exist (_add_floor_loops).
+			var foot := Vector2(float(l["foot"][0]), float(l["foot"][1]))
+			spr.position += foot
+			spr.offset = -foot
+			_floor_loops.append(spr)
+			if l.has("block"):
+				# ...and you walk round it, not through it: an oval on the floor (painting pixels).
+				_loop_blocks.append([Vector2(spr.position.x / W, spr.position.y / H),
+					Vector2(float(l["block"][0]) / W, float(l["block"][1]) / H)])
+			if l.get("spot") is Dictionary:
+				var spot: Dictionary = (l["spot"] as Dictionary).duplicate()
+				spot["_sprite"] = spr
+				_loop_spots.append(spot)
+		else:
+			add_child(spr)
 		var clock := str(l.get("clock", "loop%d" % k))
 		if not loop_clocks.has(clock):
 			loop_clocks[clock] = {"t": randf() * 0.5}
 		loops.append({"sprite": spr, "frames": frames, "ms": ms, "clock": clock})
 		k += 1
+
+
+var _floor_loops: Array = []    # loop sprites that stand on the floor and sort with the people
+var _loop_blocks: Array = []    # [centre, radii] as fractions of the painting: floor the loops take up
+var _loop_spots: Array = []     # hotspots that belong to a loop (hover the dog himself)
+
+
+func _add_floor_loops() -> void:
+	for spr in _floor_loops:
+		if painted_night:
+			# The people are dimmed for a lamplit room; this sheet is already painted for the night.
+			spr.modulate = Color(1.0 / 0.74, 1.0 / 0.72, 1.0 / 0.7)
+		actors.add_child(spr)
 
 
 func _tick_loops(delta: float) -> void:
@@ -535,6 +570,10 @@ func _hotspot_gap(at: Vector2, spot: Dictionary, over_keeper = null) -> float:
 	var stand := _px(spot["stand"])
 	if spot.get("kind") == "talk" and data.get("npc") != null:
 		return minf(at.distance_to(_keeper_top() + Vector2(0, -human_height * 0.1)), at.distance_to(stand) + 12.0)
+	if spot.get("_sprite") is Sprite2D and not over_keeper:
+		var spr: Sprite2D = spot["_sprite"]
+		if is_instance_valid(spr) and spr.is_visible_in_tree() and spr.is_pixel_opaque(spr.to_local(to_global(at))):
+			return 0.0      # on the drawn thing itself (Ralph): he lies in front of the shelves, so he wins
 	var piece := _hover_piece(at, str(spot.get("id", ""))) if not over_keeper else PackedVector2Array()
 	if not piece.is_empty():
 		# On the painted thing itself (#454/#455 outlines). Where two overlap, the smaller one is the one in
@@ -889,6 +928,10 @@ func _front_body(slot: int, feet: Vector2, tall := 1.0) -> void:
 func _inside(q: Vector2) -> bool:
 	if not _closed_door_data.is_empty() and _on_exit_door(Vector2(q.x * W, q.y * H)):
 		return false
+	for b in _loop_blocks:
+		var r: Vector2 = (q - (b[0] as Vector2)) / (b[1] as Vector2)
+		if r.length_squared() < 1.0:
+			return false
 	if walk_mask != null:
 		var x := int(q.x * walk_mask.get_width())
 		var y := int(q.y * walk_mask.get_height())

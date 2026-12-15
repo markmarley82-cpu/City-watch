@@ -224,6 +224,51 @@
      210,
      180
     ]
+   },
+   {
+    "sheet": "res://assets/rooms/fx/loop-ralph.webp",
+    "night_sheet": "res://assets/rooms/fx/loop-ralph-night.webp",
+    "cell": [
+     176,
+     144
+    ],
+    "frames": 8,
+    "row": 1,
+    "at": [
+     1069,
+     481
+    ],
+    "foot": [
+     88,
+     99
+    ],
+    "block": [
+     68,
+     26
+    ],
+    "clock": "ralph",
+    "when": "always",
+    "ms": [
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320
+    ],
+    "spot": {
+     "id": "lm-shop-stationer-ralph",
+     "title": "Ralph",
+     "kind": "examine",
+     "radius": 0.03,
+     "stand": [
+      0.54688,
+      0.5
+     ],
+     "text": "Most of him has gone a bit grey and a bit deaf and a bit blind. The nose was never told. It still works for the whole dog, and it has never once missed a treat."
+    }
    }
   ],
   "lm-pet-shop": [

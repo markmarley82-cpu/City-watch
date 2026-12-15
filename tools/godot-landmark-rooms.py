@@ -586,7 +586,8 @@ def dots(mask):
 # Keepers moved off the furniture (room picture pixels), from the keeper placement audit (issues #208, #210).
 # Look-at spots beyond the four green dots. #391/#394: Mark Ledgsay Senior's portrait in James's own shop (the
 # portrait is painted into rooms-v12/shop-stationer.webp). Only "a family portrait" until the story names him.
-EXTRA_SPOTS = {'shop-stationer': [((1215, 560), 'A family portrait',
+# Its spot is in front of Ralph's bed (#508), not on it: he lies under the portrait.
+EXTRA_SPOTS = {'shop-stationer': [((1195, 635), 'A family portrait',
     'A stern man in a good brown coat, painted with more care than skill. Somebody dusts the frame every day.',
     {'after': 'CW-ST-04', 'after_finding': 'proved', 'title_after': 'Mark Ledgsay Senior', 'look': [round(1270 / 2048, 5), round(399 / 1280, 5)]})]}
 KEEPER_AT = {'bucket': (348, 436), 'artificers-workshop': (689.78, 888), 'seamstresses-guild': (1880, 856),
