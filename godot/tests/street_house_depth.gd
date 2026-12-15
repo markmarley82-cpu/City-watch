@@ -18,6 +18,10 @@ func find_sprite(area: String, suffix: String) -> Dictionary:
 	return {}
 
 
+func _or_fixture(found: Dictionary, fixture: Dictionary) -> Dictionary:
+	return found if not found.is_empty() else fixture
+
+
 func previous(s: Dictionary) -> float:
 	var dst: Array = s.dst
 	return dst[1] + dst[3] - dst[2] / 4.0
@@ -30,14 +34,17 @@ func depth(s: Dictionary) -> float:
 func _initialize() -> void:
 	await process_frame
 	var ramkin := find_sprite("d07", "/ramkin-house.webp")
-	var cottage := find_sprite("d07", "/u-16541cc20c0f.webp")
-	var other_copy := find_sprite("northwest", "/u-16541cc20c0f.webp")
+	# The cream house and the shop were later taken off the street because
+	# they hid Ramkin House and the Bandstand. Their records from the map are
+	# kept here so the sorting rule is still tested with the real art.
+	var cottage := _or_fixture(find_sprite("d07", "/u-16541cc20c0f.webp"), {"tex": "res://assets/city/d07/u-16541cc20c0f.webp", "src": [0, 0, 381, 416], "dst": [1556.7120825667787, 1764.0247687035626, 343.15373763183646, 374.67704686310753], "flat": false, "order": 52})
+	var other_copy := _or_fixture(find_sprite("northwest", "/u-16541cc20c0f.webp"), {"tex": "res://assets/city/northwest/u-16541cc20c0f.webp", "src": [0, 0, 381, 416], "dst": [1556.7120825667787, 1764.0247687035626, 343.15373763183646, 374.67704686310753], "flat": false, "order": 82})
 	var bandstand := find_sprite("d07", "/hide-park-bandstand.webp")
-	var shop := find_sprite("d07", "/u-9d3da000c3c3.webp")
+	var shop := _or_fixture(find_sprite("d07", "/u-9d3da000c3c3.webp"), {"tex": "res://assets/city/d07/u-9d3da000c3c3.webp", "src": [0, 0, 400, 420], "dst": [1697.6439999999998, 2028.324, 400, 420], "flat": false, "order": 55, "glow": "res://assets/city/lights/u-9d3da000c3c3-lights.webp"})
 	var roof := find_sprite("northwest", "/canvas-6b69f247a22b.webp")
 	var roof_wall := find_sprite("northwest", "/canvas-502ada29e93b.webp")
 	var ground := find_sprite("northwest", "/canvas-0a95cb3b69f2.webp")
-	check(not ramkin.is_empty() and not cottage.is_empty() and not other_copy.is_empty() and not bandstand.is_empty() and not shop.is_empty() and not roof.is_empty() and not roof_wall.is_empty() and not ground.is_empty(), "both copies of the repro are in the production map")
+	check(not ramkin.is_empty() and not cottage.is_empty() and not other_copy.is_empty() and not bandstand.is_empty() and not shop.is_empty() and not roof.is_empty() and not roof_wall.is_empty() and not ground.is_empty(), "the repro houses and landmarks are found")
 	if failures:
 		quit(failures)
 		return
