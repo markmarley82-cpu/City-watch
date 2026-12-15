@@ -761,10 +761,16 @@ func _show_menu() -> void:
 		first.grab_focus()
 
 
+const PUBS := ["landmark-drum", "lm-bucket", "lm-singing-hippos", "lm-stab-in-the-back", "lm-trolls-head", "lm-shop-tavern",
+	"lm-butchers-eagle", "lm-biers"]
+const EATERIES := ["lm-hargas", "lm-curry-gardens", "street-curry-house", "lm-shop-eating-house", "lm-coffee-house", "lm-tea-rooms"]
+
 func _open_room(data: Dictionary) -> void:
 	_close_menu()
-	Audio.scene("tavern" if data["id"] == "landmark-drum" else "interior")
-	Audio.ambience({"hearth": 0.4, "crowd": 0.35 if data["id"] == "landmark-drum" else 0.0})
+	# Pubs have a crowd and pub music; places you eat have a quieter murmur (15 Dec: only the Drum had any).
+	var pub: bool = PUBS.has(data["id"])
+	Audio.scene("tavern" if pub else "interior")
+	Audio.ambience({"hearth": 0.4, "crowd": 0.35 if pub else (0.15 if EATERIES.has(data["id"]) else 0.0)})
 	Audio.play("door-open")
 	room = RoomScene.new()
 	add_child(room)

@@ -5005,7 +5005,10 @@ func _city_life(delta: float) -> void:
 		water = maxf(water, 0.75)
 	var a2 = get_tree().root.get_node_or_null("Audio")
 	if a2 != null and a2.has_method("ambience"):
-		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45})
+		# ...and the rain, when it rains (15 Dec: the rain sound was never played).
+		var wet: float = street_life.rain if is_instance_valid(street_life) else 0.0
+		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45,
+			"rain": clampf(wet, 0.0, 1.0) * 0.5})
 
 
 func _doorway_word() -> void:

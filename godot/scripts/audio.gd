@@ -33,6 +33,9 @@ const SETTINGS := "user://settings.cfg"
 ## The sliders in Settings still run from nothing to full; "full" is now this much of the old loudness.
 const MUSIC_TRIM := 0.3
 const EFFECTS_TRIM := 0.4
+## Evens out the recordings (measured 15 Dec, mean loudness): most sit near -24 dB; the clue chime was near -39
+## and barely heard, the reward and doors a little quiet, the whistle the loudest thing in the game.
+const FX_LEVEL := {"clue": 4.0, "reward": 2.0, "door-open": 1.8, "door-close": 1.5, "ui": 1.5, "arrest": 1.4, "whistle": 0.6}
 const AMBIENCE_TRIM := 0.3
 var music_volume := 0.6
 var effects_volume := 0.8
@@ -301,7 +304,7 @@ func play(id: String, gain := 1.0) -> void:
 	var p: AudioStreamPlayer = _fx_pool[_fx_next]
 	_fx_next = (_fx_next + 1) % _fx_pool.size()
 	p.stream = stream
-	p.volume_db = _db(effects_volume * gain * EFFECTS_TRIM)
+	p.volume_db = _db(effects_volume * gain * EFFECTS_TRIM * float(FX_LEVEL.get(id, 1.0)))
 	p.play()
 
 

@@ -1158,6 +1158,14 @@ func _process(delta: float) -> void:
 			player_sprite.flip_h = moved.x > 0
 		if player_sprite.animation != "walk":
 			player_sprite.play("walk")
+		# Your boots on the floor (15 Dec: rooms were silent underfoot). Stone in the grand and the grim places,
+		# boards everywhere else.
+		_step_in -= delta
+		if _step_in <= 0.0:
+			_step_in = 0.4
+			var a = get_tree().root.get_node_or_null("Audio")
+			if a != null:
+				a.play("step" if _stone_floor() else "step-wood", 0.18)
 	elif player_sprite.animation != "idle":
 		player_sprite.play("idle")
 
@@ -1649,3 +1657,14 @@ func _keys_dir() -> Vector2:
 	# Walking with the keys was taken out (Mark, 15 Dec 2026): you walk by clicking. Kept as one
 	# place so the key-walking code paths stay quiet rather than half-removed.
 	return Vector2.ZERO
+
+
+var _step_in := 0.0
+const STONE_FLOORS := ["landmark-crypt", "lm-the-tanty", "landmark-temple", "lm-temple-of-blind-io", "lm-temple-of-offler",
+	"landmark-palace", "landmark-bank", "landmark-mint", "lm-royal-art-museum", "lm-dwarf-bread-museum", "landmark-opera",
+	"lm-university-great-hall", "landmark-archives", "lm-tower-of-art", "lm-gong-tower", "landmark-post-office",
+	"lm-pork-futures-warehouse", "lm-dragon-sanctuary", "lm-shop-stationer", "lm-lady-sybil-hospital"]
+
+
+func _stone_floor() -> bool:
+	return STONE_FLOORS.has(str(data.get("id", ""))) or str(data.get("id", "")).begins_with("guild-")
