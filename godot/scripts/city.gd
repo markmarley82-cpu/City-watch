@@ -420,6 +420,8 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 				window_glows.append(g)
 		actors.add_child(holder)
 		node = holder
+		if str(sp.get("landmark", "")) == "tower-of-art":
+			_add_ravens(holder)
 		if dst[3] > 70:
 			entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
 			tall.append(entry)
@@ -1180,6 +1182,8 @@ func _process(delta: float) -> void:
 	_move_lost(delta)
 	var _p5 := Time.get_ticks_usec()
 	_move_carts(delta)
+	_tick_ravens(delta)
+	_tick_unloaders(delta)
 	if _prof: _prof_add("_move_carts(delta)", _p5)
 	var _p6 := Time.get_ticks_usec()
 	_city_life(delta)
@@ -5426,7 +5430,7 @@ func _find_cart_runs() -> void:
 			if name.contains(t[0]):
 				var at = _near_cart_cell(Vector2i(d["cell"][0], d["cell"][1]), 6)
 				if at != null:
-					cart_stops.append({"cell": at, "name": str(d["name"]), "kind": t[1]})
+					cart_stops.append({"cell": at, "name": str(d["name"]), "kind": t[1], "door": Vector2i(d["cell"][0], d["cell"][1])})
 				break
 	cart_list = cart_cells.keys()
 	if _cart_grid == null:
@@ -5607,6 +5611,10 @@ func _move_carts(delta: float) -> void:
 				carts.erase(c)
 			else:
 				c["unloading"] = randf_range(7.0, 12.0)
+				if c["kind"] == "goods":
+					for st in cart_stops:
+						if st["name"] == c["going"] and st.has("door"):
+							_start_unloader(c, st["door"])
 			continue
 		var next: Vector2i = c["route"][0]
 		var step: Vector2i = next - c["cell"]
@@ -5644,6 +5652,160 @@ func _move_carts(delta: float) -> void:
 			c["route"].pop_front()
 		else:
 			node.position += dir * move
+
+
+# ---------------------------------------------------------------- the ravens of the Tower of Art (art #528)
+
+const RAVEN_PERCH := Vector2(-1946.0, 5072.0)       # on a merlon of the front battlement (world)
+const RAVEN_RING := Vector2(-1990.0, 4955.0)        # the middle of the circle they fly, above the top
+var ravens: Array = []      # [{"sprite", "holder", "kind", "a", "speed", "rx", "ry", "t"}]
+
+
+func _add_ravens(holder: Node2D) -> void:
+	## One on the battlement, two going round and round the top. The far side of the circle is behind the stone.
+	if not ResourceLoader.exists("res://assets/city/fx/tower-raven-flight.webp"):
+		return
+	var fly: Texture2D = load("res://assets/city/fx/tower-raven-flight.webp")
+	var sit: Texture2D = load("res://assets/city/fx/tower-raven-perch.webp")
+	var perch := Sprite2D.new()
+	perch.texture = AtlasTexture.new()
+	(perch.texture as AtlasTexture).atlas = sit
+	(perch.texture as AtlasTexture).region = Rect2(0, 0, 112, 112)
+	perch.centered = false
+	perch.offset = -Vector2(68, 99)
+	perch.scale = Vector2.ONE * 0.34
+	perch.position = RAVEN_PERCH - holder.position
+	holder.add_child(perch)
+	ravens.append({"sprite": perch, "holder": holder, "kind": "perch", "sheet": sit, "t": randf() * 4.0})
+	for i in 2:
+		var b := Sprite2D.new()
+		var at := AtlasTexture.new()
+		at.atlas = fly
+		at.region = Rect2(0, 0, 160, 160)
+		b.texture = at
+		b.centered = true
+		b.offset = Vector2(80 - 78, 80 - 78)
+		b.scale = Vector2.ONE * 0.46
+		holder.add_child(b)
+		ravens.append({"sprite": b, "holder": holder, "kind": "fly", "a": i * PI + randf() * 0.6, "speed": 0.42 + i * 0.07,
+			"rx": 150.0 + i * 40.0, "ry": 48.0 + i * 14.0, "lift": float(i) * 26.0, "t": randf()})
+
+
+func _tick_ravens(delta: float) -> void:
+	for r in ravens.duplicate():
+		var spr: Sprite2D = r["sprite"]
+		if not is_instance_valid(spr):
+			ravens.erase(r)
+			continue
+		r["t"] = float(r["t"]) + delta
+		var at: AtlasTexture = spr.texture
+		if r["kind"] == "perch":
+			# Mostly still; now and then a dip of the head.
+			at.region = Rect2(112 if fmod(float(r["t"]), 5.0) > 4.3 else 0, 0, 112, 112)
+			continue
+		# They go to roost after dark.
+		spr.visible = night_amount() < 0.6
+		r["a"] = float(r["a"]) + float(r["speed"]) * delta
+		var a := float(r["a"])
+		var holder: Node2D = r["holder"]
+		var world := RAVEN_RING + Vector2(cos(a) * float(r["rx"]), sin(a) * float(r["ry"]) - float(r["lift"]) + sin(a * 2.3) * 8.0)
+		spr.position = world - holder.position
+		spr.flip_h = -sin(a) < 0.0      # going round anticlockwise on screen: facing the way it flies
+		# Flap three beats, then a long glide.
+		var beat := fmod(float(r["t"]), 2.4)
+		var f := int(beat / 0.12) if beat < 0.6 else 5
+		at.region = Rect2((f % 3) * 160, (f / 3) * 160, 160, 160)
+		# Behind the tower on the far side of the circle, in front on the near side.
+		var behind := sin(a) < 0.0
+		var want := 0 if behind else holder.get_child_count() - 1
+		if spr.get_index() != want:
+			holder.move_child(spr, want)
+
+
+# ---------------------------------------------------------------- a docker unloads the goods cart (art #529)
+
+var unloaders: Array = []    # [{"cart", "node", "sprite", "sack", "from", "to", "t"}]
+const UNLOAD_FOOT := Vector2(170, 425)
+
+
+func _start_unloader(c: Dictionary, door_cell: Vector2i) -> void:
+	## A goods cart pulled up at a warehouse, a quay or a chandler's: a docker carries a sack in.
+	if not ResourceLoader.exists("res://assets/city/fx/wharfinger-docker-unload.webp"):
+		return
+	var node: Node2D = c["node"]
+	if not _on_screen(node.position, 200.0):
+		return
+	var tex: Texture2D = load("res://assets/city/fx/wharfinger-docker-unload.webp")
+	var spr := Sprite2D.new()
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = Rect2(0, 0, 400, 448)
+	spr.texture = at
+	spr.centered = false
+	spr.offset = -UNLOAD_FOOT
+	spr.scale = Vector2.ONE * (HUMAN / 347.0)
+	var holder := Node2D.new()
+	holder.add_child(spr)
+	# He starts at the tail of the cart and walks a short way towards the door with the sack.
+	var door := to_world(door_cell)
+	var side := (door - node.position)
+	if side.length() < 1.0:
+		side = Vector2(1, 0.5)
+	var from := node.position + side.normalized() * 26.0
+	var to := from + side.normalized() * minf(70.0, maxf(30.0, side.length() - 20.0))
+	if not walkable.has(to_cell(to)):
+		to = from + side.normalized() * 30.0
+	holder.position = from
+	holder.modulate.a = 0.0
+	spr.flip_h = (to - from).x < 0.0
+	actors.add_child(holder)
+	unloaders.append({"cart": c, "node": holder, "sprite": spr, "sack": null, "from": from, "to": to, "t": 0.0})
+
+
+func _tick_unloaders(delta: float) -> void:
+	for u in unloaders.duplicate():
+		var holder: Node2D = u["node"]
+		if not is_instance_valid(holder):
+			unloaders.erase(u)
+			continue
+		u["t"] = float(u["t"]) + delta
+		var t := float(u["t"])
+		var spr: Sprite2D = u["sprite"]
+		var at: AtlasTexture = spr.texture
+		var c: Dictionary = u["cart"]
+		var f := 0
+		if t < 0.7: f = 0                                  # reaches up for it
+		elif t < 1.4: f = 1                                # takes the weight
+		elif t < 3.4:                                      # carries it over
+			f = 2 + int((t - 1.4) / 0.25) % 2
+			holder.position = (u["from"] as Vector2).lerp(u["to"], (t - 1.4) / 2.0)
+		elif t < 4.0: f = 4                                # puts it down
+		else:
+			f = 5
+			if u["sack"] == null:
+				var sack := Sprite2D.new()
+				sack.texture = load("res://assets/city/fx/wharfinger-sack-setdown.webp")
+				sack.centered = false
+				sack.offset = -Vector2(96, 133)
+				sack.scale = Vector2.ONE * (HUMAN / 347.0) * 0.9
+				var sh := Node2D.new()
+				sh.add_child(sack)
+				sh.position = holder.position + Vector2(10.0 if not spr.flip_h else -10.0, 2.0)
+				actors.add_child(sh)
+				u["sack"] = sh
+		at.region = Rect2((f % 3) * 400, (f / 3) * 448, 400, 448)
+		holder.modulate.a = minf(1.0, holder.modulate.a + delta * 3.0)
+		# When the cart moves off, he goes in and the sack is taken in after him.
+		var done: bool = not carts.has(c) or float(c["unloading"]) <= 0.0
+		if done or t > 30.0:
+			holder.modulate.a -= delta * 2.5
+			if u["sack"] != null:
+				(u["sack"] as Node2D).modulate.a = holder.modulate.a
+			if holder.modulate.a <= 0.0:
+				if u["sack"] != null:
+					(u["sack"] as Node).queue_free()
+				holder.queue_free()
+				unloaders.erase(u)
 
 
 # ---------------------------------------------------------------- your partner talks as you walk
