@@ -31,8 +31,8 @@ func _initialize() -> void:
 	await _save("controls")
 	audio.rebind("interact", KEY_F)
 	print("interact now ", audio.keys["interact"], " hint ", audio.hint())
-	audio.rebind("move_up", KEY_F)
-	print("after clash: up ", audio.keys["move_up"], " interact ", audio.keys["interact"])
+	audio.rebind("map", KEY_F)
+	print("after clash: map ", audio.keys["map"], " interact ", audio.keys["interact"])
 	audio.reset_keys()
 	main._continue()
 	for i in 30: await process_frame

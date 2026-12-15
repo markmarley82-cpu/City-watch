@@ -48,11 +48,10 @@ const DISPLAY_MODES := [["fullscreen", "Fullscreen"], ["exclusive", "Exclusive f
 
 ## Keys: the first in each list is the one shown in prompts and the one you rebind.
 const DEFAULT_KEYS := {
-	"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
+	# No walking keys: you walk by clicking (Mark, 15 Dec 2026).
 	"interact": [KEY_E, KEY_SPACE, KEY_ENTER], "leave": [KEY_ESCAPE], "notebook": [KEY_N], "map": [KEY_M], "run": [KEY_SHIFT],
 }
-const KEY_LABELS := [["move_up", "Walk up"], ["move_down", "Walk down"], ["move_left", "Walk left"], ["move_right", "Walk right"],
-	["run", "Run (hold)"], ["interact", "Talk, look, go in"], ["leave", "Menu, back"], ["notebook", "Notebook"], ["map", "City map"]]
+const KEY_LABELS := [["run", "Run (hold)"], ["interact", "Talk, look, go in"], ["leave", "Menu, back"], ["notebook", "Notebook"], ["map", "City map"]]
 var keys := {}
 
 var _players: Array = []

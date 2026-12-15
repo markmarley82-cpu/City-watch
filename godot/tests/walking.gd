@@ -1,6 +1,6 @@
 extends SceneTree
-## How well does walking work? Hold each key from many spots and see how often you
-## actually move; click many spots and see that you always get somewhere near.
+## How well does walking work? Click many spots and see that you always get somewhere near.
+## (Walking with the keys was taken out, Mark 15 Dec 2026.)
 func _initialize() -> void:
 	await process_frame
 	var game = root.get_node("Game")
@@ -20,21 +20,6 @@ func _initialize() -> void:
 		var cells: Array = c.walkable.keys()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
-		var moving := 0
-		var frames := 0
-		for trial in 40:
-			c.cross_cool = 1e9
-			c.player.position = c.to_world(cells[rng.randi() % cells.size()])
-			var key: String = ["move_up", "move_down", "move_left", "move_right"][trial % 4]
-			Input.action_press(key)
-			for f in 45:
-				var before: Vector2 = c.player.position
-				await process_frame
-				frames += 1
-				if c.player.position.distance_to(before) > 0.5: moving += 1
-			Input.action_release(key)
-			await process_frame
-		print(area, " keys: moving ", int(100.0 * moving / frames), "% of the time")
 		var arrived := 0
 		var corners := 0
 		var total := 0.0

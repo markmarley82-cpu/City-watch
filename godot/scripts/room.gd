@@ -1062,7 +1062,7 @@ func _process(delta: float) -> void:
 		return
 
 	var start := player.position
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var dir := _keys_dir()
 	if dir != Vector2.ZERO:
 		route.clear()
 		pending_spot = null
@@ -1112,7 +1112,7 @@ func _process(delta: float) -> void:
 
 	var near = _nearest_spot()
 	if near == null:
-		prompt.text = "WASD or right-click to walk.   Esc to leave."
+		prompt.text = "Right-click to walk.   Esc to leave."
 	elif near["kind"] == "exit":
 		prompt.text = _e() + "Leave"
 	elif _case_at(near) != null:
@@ -1590,3 +1590,9 @@ func _close_dialogue() -> void:
 		var next := after_dialogue
 		after_dialogue = Callable()
 		next.call()
+
+
+func _keys_dir() -> Vector2:
+	# Walking with the keys was taken out (Mark, 15 Dec 2026): you walk by clicking. Kept as one
+	# place so the key-walking code paths stay quiet rather than half-removed.
+	return Vector2.ZERO

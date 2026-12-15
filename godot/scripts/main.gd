@@ -669,7 +669,7 @@ func _show_controls(waiting := "") -> void:
 	var box := _screen()
 	box.add_theme_constant_override("separation", 8)
 	_title_label(box, "Controls", 48, Color("f3e6c4"))
-	_title_label(box, "Press a key now (Esc cancels)." if waiting != "" else "Click an action, then press its new key. The mouse always works: right-click to walk, left-click doors and people.", 22, Color("c9b58a"))
+	_title_label(box, "Press a key now (Esc cancels)." if waiting != "" else "You walk with the mouse: right-click where to go, left-click doors and people. Click an action below, then press its new key.", 22, Color("c9b58a"))
 	for row in Audio.KEY_LABELS:
 		var names: Array = []
 		for code in Audio.keys[row[0]]:
@@ -751,7 +751,7 @@ func _show_menu() -> void:
 	box.add_child(back)
 
 	var help := Label.new()
-	help.text = "WASD or arrows to walk, or right-click where to go.   Left-click or E to look / talk.   Esc to leave."
+	help.text = "Right-click where to go (hold it to keep walking).   Left-click or E to look / talk.   Esc to leave."
 	help.add_theme_font_size_override("font_size", 18)
 	help.add_theme_color_override("font_color", Color("a8987a"))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

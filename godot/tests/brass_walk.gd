@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5: await process_frame
-	for mode in ["keys", "click"]:
+	for mode in ["click"]:   # walking with the keys was taken out (Mark, 15 Dec 2026)
 		main.city_area = "watch-square"
 		main._open_city("cell:136,158")
 		for i in 15: await process_frame
@@ -20,25 +20,16 @@ func _initialize() -> void:
 		for step in 40:
 			var c = main.city
 			c.since_incident = -1e9
-			if mode == "keys":
-				Input.action_press("move_down")
-				Input.action_press("move_left")
-				for i in 60:
-					await process_frame
-					if main.city != c: break
-				Input.action_release("move_down")
-				Input.action_release("move_left")
-			else:
-				var here: Vector2i = c.to_cell(c.player.position)
-				var click := InputEventMouseButton.new()
-				click.button_index = MOUSE_BUTTON_RIGHT
-				click.pressed = true
-				c.fake_mouse = c.to_world(Vector2i(136, mini(here.y + 9, 200)))
-				click.position = c.get_viewport().get_canvas_transform() * c.fake_mouse
-				c._unhandled_input(click)
-				for i in 300:
-					await process_frame
-					if main.city != c or (c.route.is_empty() and i > 20): break
+			var here: Vector2i = c.to_cell(c.player.position)
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_RIGHT
+			click.pressed = true
+			c.fake_mouse = c.to_world(Vector2i(136, mini(here.y + 9, 200)))
+			click.position = c.get_viewport().get_canvas_transform() * c.fake_mouse
+			c._unhandled_input(click)
+			for i in 300:
+				await process_frame
+				if main.city != c or (c.route.is_empty() and i > 20): break
 			for i in 8: await process_frame
 			if hops[-1] != main.city_area: hops.append(main.city_area)
 			far = maxi(far, main.city.to_cell(main.city.player.position).y)

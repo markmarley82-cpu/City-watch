@@ -16,7 +16,7 @@ func _initialize() -> void:
 	if OS.get_environment("X") != "":
 		spans = spans.filter(func(q): return str(q[0]) == OS.get_environment("X"))
 	for sp in spans:
-		for mode in ["keys", "click"]:
+		for mode in ["click"]:   # walking with the keys was taken out (Mark, 15 Dec 2026)
 			var from := Vector2i(sp[0], sp[1])
 			var to := Vector2i(sp[0], sp[2])
 			if not D.anywhere(from) or not D.anywhere(to):
@@ -33,19 +33,10 @@ func _initialize() -> void:
 				var here: Vector2i = c.to_cell(c.player.position)
 				best = minf(best, Vector2(here - to).length())
 				if best <= 3.0: break
-				if mode == "click":
-					c.walk_to(c.to_world(to))
-					for i in 600:
-						await process_frame
-						if main.city != c or c.route.is_empty(): break
-				else:
-					Input.action_press("move_down")
-					Input.action_press("move_left")
-					for i in 240:
-						await process_frame
-						if main.city != c: break
-					Input.action_release("move_down")
-					Input.action_release("move_left")
+				c.walk_to(c.to_world(to))
+				for i in 600:
+					await process_frame
+					if main.city != c or c.route.is_empty(): break
 				for i in 10: await process_frame
 				if false: print("   step ", step, " at ", main.city.to_cell(main.city.player.position), " in ", main.city_area)
 				if hops[-1] != main.city_area: hops.append(main.city_area)

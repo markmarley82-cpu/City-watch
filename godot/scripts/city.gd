@@ -1098,7 +1098,7 @@ func _process(delta: float) -> void:
 	if _info_keys():
 		return
 	var start := player.position
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var dir := _keys_dir()
 	var pace := SPEED * (RUN if Input.is_action_pressed("run") else 1.0) * (1.12 if _has("boots") else 1.0)
 	if dir != Vector2.ZERO:
 		pending = null
@@ -1288,7 +1288,7 @@ func _process(delta: float) -> void:
 		prompt.text = "[E]  " + _talk_to(near_person["info"])
 		enter_button.text = "Talk"
 	else:
-		prompt.text = "%s %s %s %s or right-click to walk   ·   %s menu" % [_k("move_up"), _k("move_left"), _k("move_down"), _k("move_right"), _k("leave")]
+		prompt.text = "Right-click to walk   ·   %s menu" % _k("leave")
 	enter_button.visible = (near_door != null and _is_open(near_door)) or (near_door == null and near_person != null)
 	if _busy():
 		enter_button.visible = false
@@ -1834,10 +1834,10 @@ func _try_cross(delta: float, moved: Vector2) -> void:
 	# Walking with the keys into the edge.
 	if not route.is_empty():
 		return
-	if Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO:
+	if _keys_dir() == Vector2.ZERO:
 		return
 	for reach in [40.0, 70.0]:
-		var probe := to_cell(player.position + Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized() * reach)
+		var probe := to_cell(player.position + _keys_dir().normalized() * reach)
 		if walkable.has(probe):
 			return
 		for c in [probe, probe + Vector2i(1, 0), probe + Vector2i(0, 1), probe + Vector2i(-1, 0), probe + Vector2i(0, -1)]:
@@ -7084,3 +7084,9 @@ static func _talk_to(info: Dictionary) -> String:
 	if n in PROPER_NAMES:
 		return "Talk to " + (("the " + n.substr(4)) if n.begins_with("The ") else n)
 	return "Talk to the " + n.to_lower()
+
+
+func _keys_dir() -> Vector2:
+	# Walking with the keys was taken out (Mark, 15 Dec 2026): you walk by clicking. Kept as one
+	# place so the key-walking code paths stay quiet rather than half-removed.
+	return Vector2.ZERO
