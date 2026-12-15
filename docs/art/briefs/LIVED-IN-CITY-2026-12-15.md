@@ -4,7 +4,7 @@ Mark, 15 December 2026: make the city feel lived in, like a proper world from th
 serves is `docs/LIVED-IN-PLAN.md`; read it and `docs/lore/CITY-WATCH-LORE-BIBLE.md` (section 6, "Communities and
 everyday life") first.
 
-Hand in **one pull request per batch below**, in order (A first). Art only: image files in the folders named,
+Hand in **one pull request per batch below**, in order (A first), all in one go without stopping between them. Art only: image files in the folders named,
 nothing under `godot/scripts/`, `godot/data/`, `godot/scenes/`, `godot/tests/` or `tools/`. Claude wires everything
 and checks it in the game.
 
@@ -15,7 +15,13 @@ and checks it in the game.
 ```
 ART JOB: A LIVED-IN CITY (City Watch, Godot PC build). Repo markmarley82-cpu/City-watch.
 Read first: docs/LIVED-IN-PLAN.md and docs/lore/CITY-WATCH-LORE-BIBLE.md section 6. Lore is king (Snuff era).
-Art only. One pull request per batch, in order A, B, C, D, E. Do not wire anything; Claude does that.
+Art only. Do not wire anything; Claude does that.
+
+WORK WITHOUT STOPPING. Mark has to keep typing "continue" when you stop after every small piece: do not do that.
+Do not stop to report, summarise, ask questions or check in between figures, files or batches. Make every file
+in a batch, then open that batch's pull request, then go straight on to the next batch in the same turn, A to E.
+Only stop when all five batches are handed in, or if you truly cannot go on (then say exactly why, once).
+If you run out of room in one reply, end with the single word CONTINUING and pick up at the very next file.
 
 STYLE FOR EVERYTHING: match the title-poster look already in godot/assets/cast/street/ (painted storybook
 caricature, warm and human, natural tones, NOT big-head anime, NOT photo-realistic). Put troll.webp, dwarf.webp,
