@@ -3345,6 +3345,8 @@ func _begin_scene(s: Dictionary, place: String) -> void:
 		r2["speaker"] = ""
 	if extra.has("prop") and str(s.get("speaker", "")) == "":
 		play_pickup()       # down on one knee for it, when the recruit has those frames
+	if s.has("show"):
+		r2["show"] = str(s["show"])    # the thing itself, held up to look at (art #520 E)
 	_step_result(r2, place)
 
 
@@ -3383,6 +3385,8 @@ func _step_result(r: Dictionary, place: String) -> void:
 		_clue_cards(notes)
 		if not notes.is_empty():
 			_partner_remark()
+		if r.has("show"):
+			_later(0.6, func(): open_picture(str(r["show"])))
 	talk(str(r.get("speaker", "")), _brief(r), _witness_node(place), after)
 
 

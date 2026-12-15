@@ -490,7 +490,7 @@ Q.append({'id': 'CW-SQ-15', 'title': 'Lilac', 'rank': 3, 'where': 'the Temple of
 
 # 16. Going Postal: the clacks overhead keeps a dead man's name moving. "A man is not dead while his name is still spoken."
 Q.append({'id': 'CW-SQ-16', 'title': 'In the Overhead', 'rank': 3, 'where': 'the Clacks Tower',
-    'starter': {'place': 'sq-clacks', 'speaker': 'An old tower-man', 'sheet': 'docker', 'call': '“Corporal. Got a minute? It’s not a crime. It ought to be.”'},
+    'starter': {'place': 'sq-clacks', 'speaker': 'An old tower-man', 'sheet': 'clacks-towerman', 'call': '“Corporal. Got a minute? It’s not a crime. It ought to be.”'},
     'giverLine': 'An old tower-man: “There’s a name in the overhead, Corporal. Always has been. Goes up and down the line, never stops, nobody pays for it. Now there’s a new manager says it’s wasted shutter-time and it’s to come off. He took it off last night. You can’t do that. You can’t.”',
     'brief': 'Find out who took the name out of the clacks overhead, and get it put back.',
     'clues': {
@@ -538,7 +538,7 @@ FINALES = {
             'intro': 'He decides he is an assassin after all, briefly.',
             'won': ['Collared', 'The black coat comes off in your hand, and he comes with it.'],
             'lost': ['Gone', 'He is off up the street with his coat flapping.']}},
-    'CW-SQ-14': {'needs': ['fake'], 'place': 'sq-beggars', 'who': 'street-beggar', 'length': 18, 'height': 56,
+    'CW-SQ-14': {'needs': ['fake'], 'place': 'sq-beggars', 'who': 'street-beggar', 'art': 'fake-beggar', 'length': 18, 'height': 56,
         'name': 'The man in new boots', 'gives_caught': ['collared'], 'stamp': 'NICKED',
         'see': 'Coming back from Scoone Avenue with a heavy cup: clean rags, new boots. He sees the stripes and he is off, and the new boots are very good for running.',
         'caught': 'His cup is heavier than a month of Ron’s. His name, it turns out, is not Ron. It is Mr Pettigrew, and he has a house.',
@@ -550,7 +550,14 @@ FINALES = {
 }
 
 # Speakers on the street who should be standing there when you come to them (their figure).
-SPEAKERS = {'A porter': 'produce-vendor', 'The scruffy dog': 'gaspode', 'A Guild runner': 'urchin', 'A flower girl': 'street-children'}
+SPEAKERS = {'A porter': 'produce-vendor', 'The scruffy dog': 'gaspode', 'A Guild runner': 'urchin', 'A flower girl': 'flower-girl'}
+
+# Evidence to look at closely after a scene (art #520 E): quest, scene -> picture.
+SHOW = {('CW-SQ-02', 'register'): 'thieves-register', ('CW-SQ-06', 'loaf'): 'loaf-file',
+        ('CW-SQ-07', 'slate'): 'golem-receipt', ('CW-SQ-09', 'table'): 'rune-bar',
+        ('CW-SQ-11', 'note'): 'no-contract-note', ('CW-SQ-11', 'ledger'): 'assassins-ledger',
+        ('CW-SQ-13', 'ralph'): 'toll-bundle', ('CW-SQ-14', 'book'): 'pitch-book',
+        ('CW-SQ-15', 'jars'): 'lilac-grave', ('CW-SQ-16', 'codebook'): 'overhead-slip'}
 
 for q in Q:
     q['side'] = True
@@ -563,6 +570,8 @@ for q in Q:
     for sc in q['scenes']:
         if sc.get('speaker') in SPEAKERS:
             sc['sheet'] = SPEAKERS[sc['speaker']]
+        if (q['id'], sc['id']) in SHOW:
+            sc['show'] = 'res://assets/evidence/%s.webp' % SHOW[(q['id'], sc['id'])]
 
 ids = {q['id'] for q in Q}
 data['cases'] = [c for c in data['cases'] if c['id'] not in ids] + Q

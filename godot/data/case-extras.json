@@ -1191,6 +1191,7 @@
     ],
     "place": "sq-beggars",
     "who": "street-beggar",
+    "art": "fake-beggar",
     "length": 18,
     "height": 56,
     "name": "The man in new boots",

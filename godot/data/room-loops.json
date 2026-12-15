@@ -247,6 +247,10 @@
      26
     ],
     "clock": "ralph",
+    "fetch_to": [
+     1010,
+     715
+    ],
     "when": "always",
     "ms": [
      320,

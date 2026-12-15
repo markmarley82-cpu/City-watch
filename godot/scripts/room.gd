@@ -860,7 +860,115 @@ func _case_scene(lead: Dictionary) -> void:
 		_case_choice(lead["scene"])
 		return
 	var r: Dictionary = game.play_scene(game.active_case(), lead["scene"])
+	if lead["scene"].get("ralph", false) and _ralph_fetch(func(): _case_told(r, lead["scene"])):
+		return      # told once he has got up and found the biscuit (the clue is yours already)
 	_case_told(r, lead["scene"])
+
+
+# ---------------------------------------------------------------- Ralph fetches a treat (art #520 D)
+
+var _ralph := {}      # while he is out of his bed: what he is doing, and where his bed is
+
+
+func _ralph_fetch(then: Callable) -> bool:
+	## Ralph's Nose: the biscuit goes down by the counter, and he gets up for it, trots over and eats it,
+	## leaving the bed (and what is under the blanket) behind. False if this room has no Ralph to do it.
+	var entry := {}
+	for l in loops:
+		if str(l["clock"]) == "ralph":
+			entry = l
+	if entry.is_empty() or not _ralph.is_empty():
+		return false
+	var night := painted_night and ResourceLoader.exists("res://assets/rooms/fx/ralph-fetch-night.webp")
+	var sheet := "res://assets/rooms/fx/ralph-fetch%s.webp" % ("-night" if night else "")
+	var bed_path := "res://assets/rooms/fx/ralph-bed-empty%s.webp" % ("-night" if night else "")
+	if not ResourceLoader.exists(sheet) or not ResourceLoader.exists(bed_path):
+		return false
+	var spr: Sprite2D = entry["sprite"]
+	var tex: Texture2D = load(sheet)
+	var rows: Array = []
+	for r in 3:
+		var row: Array = []
+		for i in 8:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(i * 176, r * 144, 176, 144)
+			row.append(at)
+		rows.append(row)
+	var bed := Sprite2D.new()
+	bed.centered = false
+	bed.texture = load(bed_path)
+	bed.position = spr.position
+	bed.offset = spr.offset
+	bed.modulate = spr.modulate
+	spr.get_parent().add_child(bed)
+	spr.get_parent().move_child(bed, spr.get_index())     # under him while he climbs out of it
+	loops.erase(entry)
+	var home := spr.position
+	var goal := home + Vector2(-150.0, 120.0)
+	var src := {}
+	for l2 in JSON.parse_string(FileAccess.get_file_as_string("res://data/room-loops.json")).get("rooms", {}).get(str(data.get("id", "")), []):
+		if str(l2.get("clock", "")) == "ralph":
+			src = l2
+	if src.get("fetch_to") is Array:
+		goal = Vector2(float(src["fetch_to"][0]), float(src["fetch_to"][1]))     # where the biscuit lands: by the counter
+	_ralph = {"entry": entry, "sprite": spr, "bed": bed, "rows": rows, "home": home, "goal": goal,
+		"phase": "up", "t": 0.0, "then": then}
+	var a = get_tree().root.get_node_or_null("Audio")
+	if a != null:
+		a.play("ui", 0.5)
+	return true
+
+
+func _tick_ralph(delta: float) -> void:
+	if _ralph.is_empty():
+		return
+	var spr: Sprite2D = _ralph["sprite"]
+	if not is_instance_valid(spr):
+		_ralph = {}
+		return
+	_ralph["t"] = float(_ralph["t"]) + delta
+	var t := float(_ralph["t"])
+	var rows: Array = _ralph["rows"]
+	match str(_ralph["phase"]):
+		"up":
+			# up out of the bed, a stretch, ears up
+			spr.texture = rows[0][mini(int(t / 0.13), 7)]
+			if t >= 8 * 0.13 + 0.2:
+				_ralph["phase"] = "trot"; _ralph["t"] = 0.0
+		"trot", "back":
+			var to: Vector2 = _ralph["goal"] if str(_ralph["phase"]) == "trot" else _ralph["home"]
+			var step := to - spr.position
+			spr.flip_h = step.x < 0.0          # painted trotting right
+			spr.texture = rows[1][int(t / 0.09) % 8]
+			if step.length() <= 120.0 * delta:
+				spr.position = to
+				if str(_ralph["phase"]) == "trot":
+					_ralph["phase"] = "eat"; _ralph["t"] = 0.0
+				else:
+					_ralph_home()
+			else:
+				spr.position += step.normalized() * 120.0 * delta
+		"eat":
+			# nose down, the biscuit, a wag; he stays at it while you lift his blanket and read
+			spr.texture = rows[2][int(t / 0.14) % 8]
+			var then: Callable = _ralph["then"]
+			if then.is_valid() and t > 1.7:
+				_ralph["then"] = Callable()      # you watch him at it a moment, then the words
+				then.call()
+			if t > 3.0 and not then.is_valid() and not talking and (compare == null or not is_instance_valid(compare)):
+				_ralph["phase"] = "back"; _ralph["t"] = 0.0
+
+
+func _ralph_home() -> void:
+	## Back in his bed, and the usual sleepy loop again.
+	var spr: Sprite2D = _ralph["sprite"]
+	spr.flip_h = false
+	spr.position = _ralph["home"]
+	if is_instance_valid(_ralph["bed"]):
+		(_ralph["bed"] as Node).queue_free()
+	loops.append(_ralph["entry"])
+	_ralph = {}
 
 
 func _case_choice(scene: Dictionary) -> void:
@@ -908,6 +1016,10 @@ func _case_told(r: Dictionary, scene: Dictionary) -> void:
 	_open_dialogue(str(r["title"]), body)
 	_fill_shop(false)
 	_case_refresh()
+	if scene.has("show") and ResourceLoader.exists(str(scene["show"])):
+		# The thing itself, to look at closely (art #520 E): the register page, the note, the tickets.
+		var path := str(scene["show"])
+		shop_box.add_child(load("res://scripts/ui.gd").leather_button("Look at it closely", func(): open_picture(path), 22))
 	# Something here to set beside what you already hold? Then you can look at the two together.
 	var Compare = load("res://scripts/compare.gd")
 	var which: String = Compare.after_scene(str(game.active_case()["id"]), str(scene["id"])) if game.active_case() != null else ""
@@ -918,6 +1030,44 @@ func _case_told(r: Dictionary, scene: Dictionary) -> void:
 				compare = Compare.open(ui, game, which)
 				compare.closed.connect(func(): compare = null)
 		shop_box.add_child(load("res://scripts/ui.gd").leather_button(str(it["again"] if Compare.is_found(game, which) else it["offer"]), look, 22))
+
+
+func open_picture(path: String) -> void:
+	## One piece of evidence held up to look at, as on the street (city.gd). Click, E or Esc puts it away.
+	if compare != null and is_instance_valid(compare):
+		return
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.78)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(shade)
+	var pic := TextureRect.new()
+	pic.texture = load(path)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.offset_left = 160; pic.offset_right = -160; pic.offset_top = 90; pic.offset_bottom = -110
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(pic)
+	var hint := Label.new()
+	hint.text = "Click, E or Esc to put it away"
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.add_theme_color_override("font_color", Color("e2c98f"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_top = -80; hint.offset_bottom = -40
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(hint)
+	ui.add_child(holder)
+	compare = holder
+	var close := func():
+		if is_instance_valid(holder):
+			compare = null
+			holder.queue_free()
+	holder.set_meta("close", close)
+	shade.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed: close.call_deferred())
 
 
 # ---------------------------------------------------------------- walking rules
@@ -1122,11 +1272,14 @@ func _tick_breath(delta: float) -> void:
 func _process(delta: float) -> void:
 	_tick_room_light(delta)
 	_tick_loops(delta)
+	_tick_ralph(delta)
 	_tick_breath(delta)
 	_follow_camera()
 	_front_body(0, player.position, float(_look().get("size", 1.0)))
 	_tick_hover(delta, get_global_mouse_position(), get_viewport().get_mouse_position())
 	if compare != null and is_instance_valid(compare):
+		if compare.has_meta("close") and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave")):
+			(compare.get_meta("close") as Callable).call()
 		return      # the notebook is open on the two documents: the room waits
 	if talking:
 		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("leave"):

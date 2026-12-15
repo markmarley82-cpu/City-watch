@@ -4651,7 +4651,8 @@
      "text": "Every licensed job in the city, by night and by street, in a careful hand. Mr Boggis runs a fat finger down last night’s page and stops, and sighs. “Ferret. Busy night, didn’t check the street book.” He looks pained. “A receipt is a receipt, officer. We are not animals.”",
      "gives": [
       "register"
-     ]
+     ],
+     "show": "res://assets/evidence/thieves-register.webp"
     },
     {
      "id": "boggis",
@@ -5003,7 +5004,8 @@
         "text": "You wrap the loaf in your handkerchief. It is evidence. It is also, you notice, very good bread."
        }
       ]
-     }
+     },
+     "show": "res://assets/evidence/loaf-file.webp"
     }
    ],
    "file": {
@@ -5072,7 +5074,8 @@
      "text": "He is waiting in the tack room, very still. When you come in he writes, slowly and neatly, and holds up the slate: ALL SACKS TO THE QUAY. I HAVE THE CHIT. He hands you a folded paper too. It is not the chit. It says he paid four hundred dollars for himself, in full, and belongs to himself. He wants you to read it first.",
      "gives": [
       "slate"
-     ]
+     ],
+     "show": "res://assets/evidence/golem-receipt.webp"
     },
     {
      "id": "quay",
@@ -5217,7 +5220,8 @@
      "text": "Cut into the table, fresh and pale: a dwarfish rune, and not a friendly one. The barman will not say what it means. A troll at the next table says it for him, loudly, and the room goes quiet in the way rooms do just before furniture starts moving.",
      "gives": [
       "rune"
-     ]
+     ],
+     "show": "res://assets/evidence/rune-bar.webp"
     },
     {
      "id": "ironmonger",
@@ -5407,7 +5411,8 @@
      "text": "Cream paper, good ink, a careful hand: “Your name has been put down. A fee of fifty dollars to the bearer will see it taken off. A FRIEND.” No crest, no seal. The paper is better than the job deserves: thick, smooth, and it doesn’t curl in the damp.",
      "gives": [
       "note"
-     ]
+     ],
+     "show": "res://assets/evidence/no-contract-note.webp"
     },
     {
      "id": "ledger",
@@ -5422,7 +5427,8 @@
      "text": "Lord Downey runs one long finger down the page, then turns the book so you can see. No Thimble. “The Guild does not send notes, constable. The Guild does not take money from the client. And the Guild,” he says, holding the note at arm’s length, “has never in its history signed itself A FRIEND.” He hands it back. “Do let us know who did. We take an interest in our reputation.”",
      "gives": [
       "ledger"
-     ]
+     ],
+     "show": "res://assets/evidence/assassins-ledger.webp"
     }
    ],
    "file": {
@@ -5585,7 +5591,8 @@
      "text": "Mr Ledgsay is in the back. You drop the biscuit on the floor by the counter. Nothing happens. Then one grey ear lifts, and the nose wakes up before the rest of him. Ralph gets up, stretches every inch, trots over with great dignity and eats it. While he is busy, you lift his blanket. Underneath: a bundle of toll tickets, unused, tied with string, every seal sharp and new.",
      "gives": [
       "bed"
-     ]
+     ],
+     "show": "res://assets/evidence/toll-bundle.webp"
     }
    ],
    "file": {
@@ -5641,7 +5648,8 @@
      "text": "Every pitch in the city, by street, in a hand you could cut cheese with. Queen Molly turns to Scoone Avenue with one finger: VACANT, underlined twice. “Nobody begs there. The rich don’t give. They call the Watch.” She narrows her eyes. “So who’s been taking from it, and using our Ron’s name?”",
      "gives": [
       "book"
-     ]
+     ],
+     "show": "res://assets/evidence/pitch-book.webp"
     },
     {
      "id": "avenue",
@@ -5727,7 +5735,8 @@
      "text": "Seven old stones at the back, plain, the names worn soft. A jar on each, with water in it and nothing else. Small footprints in the frost between them, going carefully, so as not to step on anyone.",
      "gives": [
       "jars"
-     ]
+     ],
+     "show": "res://assets/evidence/lilac-grave.webp"
     },
     {
      "id": "florist",
@@ -5775,7 +5784,7 @@
      "gives": [
       "girl"
      ],
-     "sheet": "street-children"
+     "sheet": "flower-girl"
     }
    ],
    "file": {
@@ -5823,7 +5832,7 @@
    "starter": {
     "place": "sq-clacks",
     "speaker": "An old tower-man",
-    "sheet": "docker",
+    "sheet": "clacks-towerman",
     "call": "“Corporal. Got a minute? It’s not a crime. It ought to be.”"
    },
    "giverLine": "An old tower-man: “There’s a name in the overhead, Corporal. Always has been. Goes up and down the line, never stops, nobody pays for it. Now there’s a new manager says it’s wasted shutter-time and it’s to come off. He took it off last night. You can’t do that. You can’t.”",
@@ -5844,7 +5853,8 @@
      "text": "Rows of codes, the overhead, the messages that keep the line itself running. Halfway down: GNU John Dearheart. A neat pencil line through it, and beside it, initials, and “wasted shutter-time”, underlined.",
      "gives": [
       "codebook"
-     ]
+     ],
+     "show": "res://assets/evidence/overhead-slip.webp"
     },
     {
      "id": "operator",

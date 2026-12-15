@@ -126,7 +126,7 @@ const PICTURES := ["pie", "curry", "cordial", "truncheon", "boots", "lantern", "
 
 
 ## The side quests' things (art #520, batch E1): one sheet, eight across, 128 x 128 each.
-const QUEST_PICTURES := ["biscuit", "sausage", "charcoal", "loaf", "crumpet", "book", "lilac", "coffee"]
+const QUEST_PICTURES := ["biscuit", "sausage", "charcoal", "loaf", "dwarfloaf", "book", "lilac", "coffee"]
 
 
 static func picture(id: String) -> Texture2D:

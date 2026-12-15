@@ -99,6 +99,16 @@ func _initialize() -> void:
 					game.state["kit"] = {need: 1}
 				room._use(spot)
 				for i in 3: await process_frame
+				if sc.get("ralph", false):
+					# Ralph gets up and trots over for the biscuit first; the words come when he has it.
+					var waited := 0
+					while not room.dialogue.visible and waited < 900:
+						await process_frame
+						waited += 1
+					if not room.dialogue.visible:
+						_fail("%s %s: Ralph never got to the biscuit" % [kase["id"], sc["id"]])
+					elif room._ralph.is_empty() or str(room._ralph["phase"]) != "eat":
+						_fail("%s %s: Ralph is not eating when the words come" % [kase["id"], sc["id"]])
 				if sc.has("choice"):
 					var first_button = null
 					for b in room.shop_box.get_children():

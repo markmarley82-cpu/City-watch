@@ -330,6 +330,51 @@
    "walks": false,
    "wide": 176
   },
+  "child-ball": {
+   "foot": [
+    151,
+    428
+   ],
+   "visible": 225,
+   "walks": true,
+   "wide": 93
+  },
+  "child-hopscotch": {
+   "foot": [
+    152,
+    429
+   ],
+   "visible": 221,
+   "walks": true,
+   "wide": 92
+  },
+  "clacks-manager": {
+   "foot": [
+    150,
+    429
+   ],
+   "visible": 340,
+   "walks": true,
+   "wide": 167
+  },
+  "clacks-runner": {
+   "foot": [
+    152,
+    429
+   ],
+   "visible": 224,
+   "walks": true,
+   "wide": 95
+  },
+  "clacks-towerman": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 341,
+   "walks": true,
+   "wide": 184
+  },
   "clerk-woman": {
    "foot": [
     145,
@@ -510,6 +555,33 @@
    "walks": true,
    "wide": 155
   },
+  "dwarf-apprentice": {
+   "foot": [
+    151,
+    429
+   ],
+   "visible": 236,
+   "walks": true,
+   "wide": 122
+  },
+  "dwarf-elder": {
+   "foot": [
+    152,
+    429
+   ],
+   "visible": 236,
+   "walks": true,
+   "wide": 143
+  },
+  "dwarf-woman": {
+   "foot": [
+    152,
+    428
+   ],
+   "visible": 240,
+   "walks": true,
+   "wide": 131
+  },
   "eagle-landlord": {
    "foot": [
     146,
@@ -518,6 +590,15 @@
    "visible": 344,
    "walks": true,
    "wide": 206
+  },
+  "fake-beggar": {
+   "foot": [
+    150,
+    430
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 192
   },
   "farmer": {
    "foot": [
@@ -546,6 +627,15 @@
    "walks": true,
    "wide": 202
   },
+  "flower-girl": {
+   "foot": [
+    153,
+    428
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 160
+  },
   "foul-ole-ron": {
    "foot": [
     154,
@@ -564,6 +654,15 @@
    "walks": true,
    "wide": 134
   },
+  "gentlewoman": {
+   "foot": [
+    160,
+    433
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 199
+  },
   "gimlet": {
    "foot": [
     162,
@@ -581,6 +680,24 @@
    "visible": 200,
    "walks": true,
    "wide": 118
+  },
+  "goblin-porter": {
+   "foot": [
+    150,
+    431
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 204
+  },
+  "golem": {
+   "foot": [
+    151,
+    429
+   ],
+   "visible": 346,
+   "walks": true,
+   "wide": 201
   },
   "guild-alchemists-assistant": {
    "foot": [
@@ -753,6 +870,15 @@
    "walks": true,
    "wide": 121
   },
+  "lamplighter": {
+   "foot": [
+    152,
+    431
+   ],
+   "visible": 339,
+   "walks": true,
+   "wide": 160
+  },
   "lance-constable-junior": {
    "foot": [
     160,
@@ -770,6 +896,15 @@
    "visible": 340,
    "walks": false,
    "wide": 111
+  },
+  "librarian": {
+   "foot": [
+    150,
+    430
+   ],
+   "visible": 252,
+   "walks": true,
+   "wide": 212
   },
   "lodging": {
    "foot": [
@@ -1049,6 +1184,15 @@
    "visible": 300,
    "walks": true,
    "wide": 127
+  },
+  "poor-man-boots": {
+   "foot": [
+    150,
+    429
+   ],
+   "visible": 338,
+   "walks": true,
+   "wide": 124
   },
   "pork-clerk": {
    "foot": [
@@ -1428,6 +1572,15 @@
    "walks": true,
    "wide": 76
   },
+  "street-preacher": {
+   "foot": [
+    152,
+    429
+   ],
+   "visible": 342,
+   "walks": true,
+   "wide": 165
+  },
   "street-stallholder": {
    "foot": [
     153,
@@ -1437,6 +1590,15 @@
    "walks": true,
    "wide": 188
   },
+  "street-sweeper": {
+   "foot": [
+    151,
+    429
+   ],
+   "visible": 340,
+   "walks": true,
+   "wide": 171
+  },
   "student-wizard": {
    "foot": [
     149,
@@ -1445,6 +1607,15 @@
    "visible": 330,
    "walks": true,
    "wide": 134
+  },
+  "swamp-dragon": {
+   "foot": [
+    157,
+    426
+   ],
+   "visible": 120,
+   "walks": true,
+   "wide": 107
   },
   "tanty-warder": {
    "foot": [
@@ -1545,6 +1716,33 @@
    "walks": true,
    "wide": 288
   },
+  "troll-hauler": {
+   "foot": [
+    150,
+    434
+   ],
+   "visible": 406,
+   "walks": true,
+   "wide": 239
+  },
+  "troll-woman": {
+   "foot": [
+    152,
+    432
+   ],
+   "visible": 409,
+   "walks": true,
+   "wide": 196
+  },
+  "troll-young": {
+   "foot": [
+    152,
+    432
+   ],
+   "visible": 412,
+   "walks": true,
+   "wide": 225
+  },
   "trolls-head-barman": {
    "foot": [
     162,
@@ -1580,6 +1778,24 @@
    "visible": 225,
    "walks": true,
    "wide": 99
+  },
+  "vampire-ribbon": {
+   "foot": [
+    155,
+    430
+   ],
+   "visible": 341,
+   "walks": true,
+   "wide": 155
+  },
+  "washerwoman": {
+   "foot": [
+    152,
+    433
+   ],
+   "visible": 342,
+   "walks": true,
+   "wide": 184
   },
   "watch-outpost": {
    "foot": [
