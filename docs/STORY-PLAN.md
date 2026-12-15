@@ -32,6 +32,33 @@ Vetinari's job. His brothers are in on it.
   taught us all. Mark just had the hands for it."
 - Small touch: Ledgsay's shop sign with "& Sons" painted out but faintly showing.
 
+## Change agreed 15 December: a slow reveal you dig up, and a villain who thinks he's right
+
+Mark, 15 Dec (voice): "I intended it to be not a surprise, but a slow reveal ... go check some old paperwork at the
+library or the palace and find out the connection yourself ... then it'll put a motive to it." And: give James a
+conviction, a man who believes the paperwork makes it legal (like Reacher Gilt, or Lord Rust, sure he is the
+reasonable one).
+
+Checked against the plan above: **the motive is already here** (Senior lost the seal-cutter's post and died bitter;
+James wants the seal office back as justice), but the player is only *told* it at the very end. So the change is
+how it comes out, not what it is:
+
+- **Piece the family together yourself, slowly.** The clues already exist and just need pointing at: the portrait
+  of Mark Ledgsay Senior on James's wall, the "& Sons" painted out on the shop sign, the brothers' likeness, the
+  takings book. Each goes in the notebook when you notice it. No "M. Ledgsay" in the records early (Mark's 11 Dec
+  rule still holds): you only go looking once the family link is in your notebook.
+- **Then dig up the motive.** A lead in beat 4 or 5: the old appointments in the Guild Archives (or the Palace
+  records): thirty years ago the city's licensed seal-cutter, M. Ledgsay, was struck off when the post was
+  abolished (or given to a cheaper man). That is the *why*, found by you, before the ending.
+- **James's conviction.** He never thinks he is a criminal. Every fake carries a proper-looking seal, every fine a
+  receipt; to him a signed, sealed paper *makes* a thing right, and the city's paper was never honest anyway, so
+  his is merely better. His lines should argue it calmly ("Everything I sold was properly sealed, Corporal. That is
+  rather more than the city ever managed."). The ending lands harder when he is sure he is the reasonable one.
+- Lore check: Guild records and Palace clerks are in keeping (the Guild of Engravers is gone by this era, so the
+  post was a city appointment, not a guild one).
+
+Status: **agreed as direction, not built yet.**
+
 ## Five beats, one per rank, with action in every one
 
 1. **Recruit.** Collar a purse-snatcher who waves a Thieves' Guild licence; keep it in the notebook. Get a
