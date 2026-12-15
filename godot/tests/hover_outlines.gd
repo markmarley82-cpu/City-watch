@@ -67,8 +67,8 @@ func _initialize() -> void:
 		room.set_process(false)
 		var room_hits := 0
 		for spot in room.hotspots:
-			if spot["kind"] != "examine":
-				continue
+			if spot["kind"] != "examine" or spot.has("_sprite"):
+				continue   # a loop's own spot (Ralph) is hovered by its drawn pixels, not a painted outline: tests/ralph.gd
 			var id := str(spot["id"])
 			# Keep the original 24-fixture baseline: this excludes the later shoeing-bay rail.
 			if id == "lm-shop-smithy-0":
