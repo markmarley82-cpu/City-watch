@@ -55,8 +55,8 @@
   "market": {
    "name": "the Market Hall",
    "at": [
-    59,
-    273,
+    56,
+    270,
     "E046"
    ],
    "street_name": "the Market Hall approach",
@@ -160,8 +160,8 @@
   "musicians": {
    "name": "the Musicians’ Guild banquet stores",
    "at": [
-    98,
-    267,
+    99,
+    268,
     "APRON:guild-musicians"
    ],
    "door": "guild-musicians",
