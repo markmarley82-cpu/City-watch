@@ -751,7 +751,10 @@ func _show_menu() -> void:
 	box.add_child(back)
 
 	var help := Label.new()
-	help.text = "Right-click where to go (hold it to keep walking).   Left-click or E to look / talk.   Esc to leave."
+	var au = get_tree().root.get_node_or_null("Audio")
+	var ki: String = au.key_name("interact") if au != null else "E"
+	var kl: String = au.key_name("leave") if au != null else "Esc"
+	help.text = "Right-click where to go (hold it to keep walking).   Left-click or %s to look / talk.   %s to leave." % [ki, kl]
 	help.add_theme_font_size_override("font_size", 18)
 	help.add_theme_color_override("font_color", Color("a8987a"))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

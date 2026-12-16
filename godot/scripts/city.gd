@@ -348,11 +348,24 @@ func _add_step(budget: int) -> void:
 		rec["cells"].append(cell)
 	for dr in d["doors"]:
 		if not door_ids.has(dr["id"]):
-			door_ids[dr["id"]] = true
 			var dd: Dictionary = (dr as Dictionary).duplicate(true)
+			door_ids[dr["id"]] = dd
 			doors.append(dd)
 			if built:
 				_add_door_mark(dd)
+		else:
+			# The same door in a second district: a district that can't reach the entrance gives a stand
+			# square some way off. Whichever district loads first, use the square nearest the real entrance (#545).
+			var had: Dictionary = door_ids[dr["id"]]
+			if dr.has("door") and _door_gap(dr) < _door_gap(had) and walkable.has(Vector2i(int(dr["cell"][0]), int(dr["cell"][1]))):
+				had["cell"] = (dr["cell"] as Array).duplicate()
+				if dr.has("arrive"):
+					had["arrive"] = dr["arrive"]
+				if built:
+					for m in door_marks:
+						if is_instance_valid(m) and str((m as Node).get_meta("door_id", "")) == str(had["id"]):
+							(m as Node).queue_free()
+					_add_door_mark(had)
 	for l in d.get("lights", []):
 		var lk := Vector2i(int(l[0]) / 6, int(l[1]) / 6)
 		if not light_keys.has(lk):
@@ -1235,6 +1248,11 @@ func _process(delta: float) -> void:
 		near_door = null      # no "Enter Smithy" while you are after the lad: doors wait until he is cornered
 	var here_actions: Array = bridge.actions_at(to_cell(player.position), 4.2) if bridge != null else []
 	here_actions = here_actions.filter(func(a): return a[0] != "alarm")
+	# Menu/Back works wherever you stand, even beside a case, an offer or the bridge (#547).
+	if Input.is_action_just_pressed("leave") and not _busy():
+		save_where()
+		leave_city.emit()
+		return
 	if pending != null and pending["kind"] == "case" and route.is_empty() and not _busy():
 		# You clicked the case's own mark or one of its people. Once you are there, get on with it; if
 		# there is no way to it, let the click go (and never do some other thing you happen to be near).
@@ -1308,7 +1326,7 @@ func _process(delta: float) -> void:
 			prompt.text = str(near_door["name"]) + ("  ·  shut for the night" if _shut_for_night(near_door) else "  ·  shut")
 		enter_button.text = verb + str(near_door["name"])
 	elif near_person != null:
-		prompt.text = "[E]  " + _talk_to(near_person["info"])
+		prompt.text = _e() + _talk_to(near_person["info"])
 		enter_button.text = "Talk"
 	else:
 		prompt.text = "Right-click to walk   ·   %s menu" % _k("leave")
@@ -1339,9 +1357,6 @@ func _process(delta: float) -> void:
 			return
 	if Input.is_action_just_pressed("interact") and (near_door != null or near_person != null):
 		_enter()
-	if Input.is_action_just_pressed("leave"):
-		save_where()
-		leave_city.emit()
 
 
 class LateStep extends Node:
@@ -1620,6 +1635,11 @@ func _show_near_door_marks() -> void:
 			(m as Node2D).visible = (m as Node2D).position.distance_squared_to(player.position) < 200.0 * 200.0
 
 
+func _door_gap(d: Dictionary) -> float:
+	var at: Array = d.get("door", d["cell"])
+	return Vector2(float(d["cell"][0]) - float(at[0]), float(d["cell"][1]) - float(at[1])).length()
+
+
 func _add_door_marks() -> void:
 	## A faint ring on the cobbles at every door you can use, and a brighter one for pointing.
 	for d in doors:
@@ -1637,6 +1657,7 @@ func _add_door_mark(d: Dictionary) -> void:
 	mark.position = to_world(Vector2i(d["cell"][0], d["cell"][1]))
 	mark.z_index = -40
 	mark.visible = false
+	mark.set_meta("door_id", str(d.get("id", "")))
 	add_child(mark)
 	door_marks.append(mark)
 
@@ -4850,7 +4871,7 @@ func open_picture(path: String) -> void:
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pic)
 	var hint := Label.new()
-	hint.text = "Click, E or Esc to put it away"
+	hint.text = "Click, %s or %s to put it away" % [_k("interact"), _k("leave")]
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color("e2c98f"))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

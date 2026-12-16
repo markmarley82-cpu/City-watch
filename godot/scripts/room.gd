@@ -1061,7 +1061,7 @@ func open_picture(path: String) -> void:
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(pic)
 	var hint := Label.new()
-	hint.text = "Click, E or Esc to put it away"
+	hint.text = "Click, %s or %s to put it away" % [_key("interact"), _key("leave")]
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color("e2c98f"))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1358,7 +1358,7 @@ func _process(delta: float) -> void:
 
 	var near = _nearest_spot()
 	if near == null:
-		prompt.text = "Right-click to walk.   Esc to leave."
+		prompt.text = "Right-click to walk.   %s to leave." % _key("leave")
 	elif near["kind"] == "exit":
 		prompt.text = _e() + "Leave"
 	elif _case_at(near) != null:
@@ -1853,3 +1853,9 @@ const STONE_FLOORS := ["landmark-crypt", "lm-the-tanty", "landmark-temple", "lm-
 
 func _stone_floor() -> bool:
 	return STONE_FLOORS.has(str(data.get("id", ""))) or str(data.get("id", "")).begins_with("guild-")
+
+
+func _key(action: String) -> String:
+	## The key the player has set for this (Settings can change it).
+	var a = get_tree().root.get_node_or_null("Audio")
+	return a.key_name(action) if a != null else action
