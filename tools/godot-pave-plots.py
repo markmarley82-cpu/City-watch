@@ -19,6 +19,7 @@ import cv2
 from PIL import Image
 
 CW, CH = 28.0, 14.0
+SIGNED = set(json.load(open('tools/street-pass-signed.json'))['sheets']) if os.path.exists('tools/street-pass-signed.json') else set()
 BASE_REF = os.environ.get('BASE_REF', 'b72d4640')     # the last commit before plots were paved
 REC = 'godot/data/open-streets.json'
 rec = json.load(open(REC))
@@ -178,6 +179,7 @@ for f, m in maps.items():
         part = canvas[g['y'] - y0:g['y'] - y0 + im.height, g['x'] - x0:g['x'] - x0 + im.width]
         now = np.asarray(Image.open(path).convert('RGBA'))
         if now.shape == part.shape and np.array_equal(part, now): continue
+        if os.path.relpath(path) in SIGNED: continue   # hand-painted by the street art pass (#549): never painted over
         Image.fromarray(part, 'RGBA').save(path, quality=90)
         changed_sheets += 1
 print('ground sheets repainted:', changed_sheets)
