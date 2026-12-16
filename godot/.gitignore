@@ -1,3 +1,7 @@
 .godot/
 *.import
 export/
+
+# test screenshots land in the game folder; never commit them (the icon is the only picture kept here)
+/*.png
+!/icon.png
