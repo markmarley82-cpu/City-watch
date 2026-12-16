@@ -1,1 +1,19 @@
-{"why": "Ground sheets hand-painted in the citywide street art pass (#549). tools/godot-pave-plots.py never writes these.", "sheets": []}
+{
+ "why": "Ground sheets hand-painted in the citywide street art pass (#549). tools/godot-pave-plots.py never writes these.",
+ "sheets": [
+  "godot/assets/city/centre/ground_1_0.webp",
+  "godot/assets/city/d01/ground_1_0.webp",
+  "godot/assets/city/d09/ground_0_0.webp",
+  "godot/assets/city/d09/ground_0_1.webp",
+  "godot/assets/city/d09/ground_1_0.webp",
+  "godot/assets/city/d09/ground_1_1.webp",
+  "godot/assets/city/d18/ground_0_1.webp",
+  "godot/assets/city/d18/ground_1_1.webp",
+  "godot/assets/city/d19/ground_0_0.webp",
+  "godot/assets/city/d19/ground_0_1.webp",
+  "godot/assets/city/east/ground_0_0.webp",
+  "godot/assets/city/east/ground_1_0.webp",
+  "godot/assets/city/shades/ground_2_0.webp",
+  "godot/assets/city/south/ground_2_0.webp"
+ ]
+}
