@@ -1,0 +1,14 @@
+{
+ "commit": "ec04d163",
+ "what": "White = squares you can walk on (street) at ec04d163. Quarter scale: pixel (px,py) is world (origin_x + 4*px, origin_y + 4*py).",
+ "origin": [
+  -9962,
+  -405
+ ],
+ "scale": 4,
+ "size": [
+  4240,
+  2263
+ ],
+ "cell_to_world": "x = 28*(a-b), y = 14*(a+b) (square centre)"
+}
