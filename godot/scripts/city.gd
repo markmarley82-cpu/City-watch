@@ -3813,7 +3813,7 @@ func _tick_job(delta: float, moved: bool) -> void:
 			job["pause"] = 1.6
 		else:
 			fig.position += to_go.normalized() * minf(to_go.length(), 60.0 * delta)
-			spr.flip_h = to_go.x > 0
+			spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 			spr.play("walk")
 	_pin_at(fig.position + Vector2(0, -20), Color("ff8a5c") if float(job["warn"]) > 0.0 else Color("9fd0ff"))
 	var gap := Vector2(to_cell(player.position) - to_cell(fig.position)).length()
@@ -3822,7 +3822,7 @@ func _tick_job(delta: float, moved: bool) -> void:
 		job["meter"] = maxf(0.0, float(job["meter"]) - delta * 0.5)
 		if float(job["warn"]) <= 0.0:
 			# He stops and looks, once, then carries on with his round.
-			spr.flip_h = player.position.x > fig.position.x
+			spr.flip_h = (player.position.x > fig.position.x) != bool(spr.get_meta("faces_right", false))
 			job["pause"] = 1.2
 		job["warn"] = 1.5
 	elif gap <= 11.0 and not moved:
@@ -4031,7 +4031,8 @@ func _show_talk_line() -> void:
 	talk_wait = 0.25
 	talk_shown = 0.0
 	if talk_anchor != null and is_instance_valid(talk_anchor) and talk_anchor != player and talk_anchor.get_child_count() > 0 and talk_anchor.get_child(0) is AnimatedSprite2D:
-		(talk_anchor.get_child(0) as AnimatedSprite2D).flip_h = player.position.x > talk_anchor.position.x
+		var ta := talk_anchor.get_child(0) as AnimatedSprite2D
+		ta.flip_h = (player.position.x > talk_anchor.position.x) != bool(ta.get_meta("faces_right", false))
 
 
 func _next_talk() -> void:
@@ -4434,7 +4435,7 @@ func _tick_meet() -> void:
 	_job_hud(str(f.get("task", "Go and have a word.")), false)
 	_pin_at(fig.position + Vector2(0, -20), Color("ffd36b"))
 	var spr: AnimatedSprite2D = fig.get_child(0)
-	spr.flip_h = player.position.x > fig.position.x
+	spr.flip_h = (player.position.x > fig.position.x) != bool(spr.get_meta("faces_right", false))
 	if fig.position.distance_to(player.position) > 70.0:
 		if not fig.get_meta("walks", true):
 			return      # no walking frames painted for this one yet: he stands and waits rather than slides
@@ -4481,7 +4482,7 @@ func _finale_done(done: String, fig: Node2D, f: Dictionary) -> void:
 	if done == "caught":
 		var spr: AnimatedSprite2D = fig.get_child(0)
 		spr.play("idle")
-		spr.flip_h = player.position.x > fig.position.x
+		spr.flip_h = (player.position.x > fig.position.x) != bool(spr.get_meta("faces_right", false))
 		if a != null:
 			a.play("arrest" if str(f.get("stamp", "NICKED")) == "NICKED" else "clue")
 		g.state["merit"] = g.merit() + 1
@@ -4563,7 +4564,7 @@ func _tick_chase(delta: float) -> void:
 	if done == "caught" and f.has("fight"):
 		# Run down, he turns and puts his fists up: the collar is a fight (after_fight finishes it).
 		spr.play("idle")
-		spr.flip_h = player.position.x > fig.position.x
+		spr.flip_h = (player.position.x > fig.position.x) != bool(spr.get_meta("faces_right", false))
 		case_fight = {"f": f, "fig": fig}
 		talk(str(f.get("name", "")), str(f["fight"].get("intro", "")), fig, func(): fight_requested.emit(str(f["fight"]["kind"])))
 		return
@@ -5000,7 +5001,7 @@ func _move_runner(delta: float) -> void:
 			bridge.lookout_at = to_cell(runner.position)    # cornered: in the yard, or wherever you headed him off
 			_game().state["bridge"]["lookout_at"] = [bridge.lookout_at.x, bridge.lookout_at.y]
 		spr.play("idle")
-		spr.flip_h = player.position.x > runner.position.x
+		spr.flip_h = (player.position.x > runner.position.x) != bool(spr.get_meta("faces_right", false))
 		return
 	# He is quicker than your walk and slower than your run, puts on a spurt if you get close, and
 	# hangs about at the next corner if you fall right behind (it is your first day; he can't be lost).
@@ -5020,7 +5021,7 @@ func _move_runner(delta: float) -> void:
 		runner_route.pop_front()
 	else:
 		runner.position += to_go.normalized() * step
-		spr.flip_h = to_go.x > 0
+		spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 	spr.play("walk")
 
 
@@ -5338,7 +5339,7 @@ func _greet(p: Dictionary) -> void:
 		if not heard.is_empty() and randf() < 0.5:
 			pool = heard
 	var node: Node2D = p["node"]
-	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > node.position.x
+	(p["sprite"] as AnimatedSprite2D).flip_h = (player.position.x > node.position.x) != bool(p["info"].get("walk_right", false))
 	p["talking"] = 2.2
 	p["route"] = []
 	var l := Label.new()
@@ -5482,7 +5483,7 @@ func _move_street_life(delta: float) -> void:
 						node.position = c["route"].pop_front()
 					else:
 						node.position += to_go.normalized() * 150.0 * delta
-						spr.flip_h = to_go.x > 0
+						spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 					if (c["route"] as Array).is_empty():
 						spr.play("idle")
 				elif gap < 52.0:
@@ -5499,7 +5500,7 @@ func _move_street_life(delta: float) -> void:
 						node.position = c["route"].pop_front()
 					else:
 						node.position += to_go2.normalized() * 120.0 * delta
-						spr.flip_h = to_go2.x > 0
+						spr.flip_h = (to_go2.x > 0) != bool(spr.get_meta("faces_right", false))
 					if (c["route"] as Array).is_empty():
 						spr.play("idle")
 						c["rest"] = randf_range(2.0, 6.0)
@@ -5875,7 +5876,7 @@ func _tick_touches(delta: float) -> void:
 				continue
 			var cell := Vector2i(int(t["stand"][0]), int(t["stand"][1]))
 			var key := "%s@%d,%d" % [t["id"], cell.x, cell.y]
-			if touches.has(key) or not walkable.has(cell) or not ResourceLoader.exists(str(t["sheet"])):
+			if touches.has(key) or _touch_skip.has(key) or not walkable.has(cell) or not ResourceLoader.exists(str(t["sheet"])):
 				continue
 			if to_world(cell).distance_to(player.position) > 1400.0:
 				continue
@@ -5904,6 +5905,24 @@ func _tick_touches(delta: float) -> void:
 		at.region = Rect2(col * cw, float(info["row"]) * float(info["cell"][1]), cw, float(info["cell"][1]))
 
 
+var _touch_skip := {}
+
+
+func _touch_wall(stand: Vector2i) -> Vector2:
+	## The nearest shop door to where the touch stands: its spot on the building front.
+	var best := Vector2.INF
+	var best_d := 4.5
+	for d in doors:
+		if d.get("exit", false):
+			continue
+		var c := Vector2i(int(d["cell"][0]), int(d["cell"][1]))
+		var dist := Vector2(c - stand).length()
+		if dist < best_d:
+			best_d = dist
+			best = to_world(c)
+	return best
+
+
 func _add_touch(key: String, info: Dictionary, cell: Vector2i) -> void:
 	var at := AtlasTexture.new()
 	at.atlas = load(str(info["sheet"]))
@@ -5919,7 +5938,14 @@ func _add_touch(key: String, info: Dictionary, cell: Vector2i) -> void:
 	var base := to_world(cell) + Vector2(-10.0, -6.0)
 	holder.position = base
 	if info.get("hang", false):
-		spr.position = Vector2(0, -50.0)
+		# Hung on the shop's own wall by its door, at about the height of a shop sign; not in mid-air
+		# over the street. With no door near, it is left out rather than floating.
+		var wall := _touch_wall(cell)
+		if wall == Vector2.INF:
+			holder.free()
+			_touch_skip[key] = true
+			return
+		spr.position = wall - base + Vector2(0, -60.0)
 	actors.add_child(holder)
 	touches[key] = {"sprite": spr, "info": info, "t": 0.0, "next": randf_range(1.0, 8.0)}
 
@@ -6082,6 +6108,16 @@ var lost_mum: Node2D = null
 var mum_route: Array = []
 
 
+static var _right_ids := {}
+
+
+static func _faces_right(sheet: String) -> bool:
+	if _right_ids.is_empty():
+		for q in load("res://scripts/street_people.gd").PEOPLE:
+			_right_ids[str(q["id"])] = bool(q.get("walk_right", false))
+	return bool(_right_ids.get(sheet.get_file().get_basename(), false))
+
+
 func _figure(sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, height: float) -> Node2D:
 	## A street figure from a sheet: idle (row 0) and walk (row 1). The new painted
 	## sheet is used instead whenever there is one of the same name.
@@ -6108,6 +6144,8 @@ func _figure(sheet: String, cell: Vector2i, foot: Vector2, visible_px: float, he
 	spr.offset = -foot
 	spr.scale = Vector2.ONE * (height / visible_px)
 	spr.play("idle")
+	# Sheets painted facing right (the street folk marked walk_right): turning to face someone flips the other way.
+	spr.set_meta("faces_right", _faces_right(sheet))
 	var n := Node2D.new()
 	n.set_meta("walks", swap == null or bool(swap.get("walks", true)))
 	n.add_child(spr)
@@ -6141,7 +6179,7 @@ func _move_lost(delta: float) -> void:
 		lost_mum.position = mum_route.pop_front()
 	else:
 		lost_mum.position += to_go.normalized() * step
-		spr.flip_h = to_go.x > 0
+		spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 	spr.play("walk")
 	if mum_route.is_empty():
 		spr.play("idle")
@@ -6472,7 +6510,7 @@ func _move_walkers(delta: float) -> void:
 		if w.get("spin", false) and spr != null:
 			(spr as Node2D).rotation += delta * 7.0 * signf(to_go.x if absf(to_go.x) > 0.1 else 1.0)
 		elif spr is AnimatedSprite2D:
-			spr.flip_h = to_go.x > 0
+			spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 			if spr.animation != "walk" and n.get_meta("walks", true):
 				spr.play("walk")
 		# Gone from view is as good as gone.
@@ -7019,7 +7057,7 @@ func _incident_play_tick(delta: float, type: String, gap: float) -> void:
 				froute.pop_front()
 			else:
 				who.position += to_go.normalized() * fstep
-				spr.flip_h = to_go.x > 0
+				spr.flip_h = (to_go.x > 0) != bool(spr.get_meta("faces_right", false))
 			if spr.animation != "walk":
 				spr.play("walk")
 		elif spr.animation != "idle":
@@ -7077,7 +7115,7 @@ func _incident_play_tick(delta: float, type: String, gap: float) -> void:
 				route.pop_front()
 			else:
 				goose.position += to_go2.normalized() * step
-				gs.flip_h = to_go2.x > 0
+				gs.flip_h = (to_go2.x > 0) != bool(gs.get_meta("faces_right", false))
 			if gs.animation != "walk":
 				gs.play("walk")
 		elif gs.animation != "idle":
@@ -7300,6 +7338,7 @@ func _add_people() -> void:
 		spr.scale = Vector2(k, k)
 		spr.play("idle")
 		spr.frame = rng.randi() % 6
+		spr.set_meta("faces_right", bool(info.get("walk_right", false)))
 		var node := Node2D.new()
 		node.position = to_world(cell)
 		var shadow: Sprite2D = load("res://scripts/ui.gd").shadow(11, 4, 0.5)
@@ -7321,9 +7360,7 @@ func _move_people(delta: float) -> void:
 		if (p["route"] as Array).is_empty():
 			p["wait"] -= delta
 			if spr.animation != "idle":
-				spr.play("idle")
-				if p["info"].get("walk_right", false):
-					spr.flip_h = p.get("right", false)
+				spr.play("idle")      # keeps the facing of the walk: the idle rows face the same way as the walk rows
 			if p.get("inside", 0.0) > 0.0:
 				# Gone in somewhere; back out in a while (not before morning, if it's home for the night).
 				p["inside"] -= delta
@@ -7507,7 +7544,8 @@ func _talk(p: Dictionary) -> void:
 	p["talking"] = 6.0
 	p["route"] = []
 	p.erase("chat_after")      # whatever they were off to do, they stopped to talk to you instead
-	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
+	# Turn to face you: sheets painted facing right (walk_right) are flipped the other way round (#544).
+	(p["sprite"] as AnimatedSprite2D).flip_h = (player.position.x > (p["node"] as Node2D).position.x) != bool(p["info"].get("walk_right", false))
 	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
 	load("res://scripts/footnotes.gd").show(ui.get_child(0), str(p["info"]["name"]) + ": " + line, null)
 
@@ -7517,7 +7555,7 @@ func _buy_paper(p: Dictionary) -> void:
 	var who := str(p["info"]["name"])
 	p["talking"] = 6.0
 	p["route"] = []
-	(p["sprite"] as AnimatedSprite2D).flip_h = player.position.x > (p["node"] as Node2D).position.x
+	(p["sprite"] as AnimatedSprite2D).flip_h = (player.position.x > (p["node"] as Node2D).position.x) != bool(p["info"].get("walk_right", false))
 	player_sprite.flip_h = (p["node"] as Node2D).position.x > player.position.x
 	var Notes = load("res://scripts/footnotes.gd")
 	if Game.coins() < PAPER_PRICE:

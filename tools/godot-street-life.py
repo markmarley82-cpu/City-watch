@@ -8,6 +8,7 @@ from functools import lru_cache
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -330,7 +331,9 @@ def main():
             x,y=world(cell)
             if not in_area((x,y),area) or not clear(x,y,69):
                 continue
-            if made<5 and all((x-u)**2+(y-v)**2>=360**2 for u,v in occupied["washing-line"]):
+            # Dec 2026 play test: the lines hung in mid-air over the street with neither end on a wall.
+            # Left out unless WASHING=1.
+            if os.environ.get("WASHING") == "1" and made<5 and all((x-u)**2+(y-v)**2>=360**2 for u,v in occupied["washing-line"]):
                 for half in (40,49,59,68,79):
                     ly,ry = y-88-half/2,y-88+half/2
                     left=supports(x-half,ly)
@@ -391,6 +394,10 @@ def main():
                     continue
                 score=abs(dx)+abs(dy+71)*.7
                 options.append((score,x,y,max(ground_sort(s) for s in support)))
+        # Dec 2026 play test: the added bracket signs floated over roofs and in the street, and the
+        # painted shop fronts already carry their own signs. Left out unless SHOP_SIGNS=1.
+        if os.environ.get("SHOP_SIGNS") != "1":
+            continue
         for _,x,y,sy in sorted(options):
             if add("shop-sign",(x,y),door_areas[ident],sy+2,door=ident,cell=sign,scale=.176,gap=31):
                 break
