@@ -269,6 +269,26 @@ for k, t in things.items():
             removed.add(k); _inside += 1; _lm_removed.add(k)
             break
 print('filler houses built into a landmark taken out:', _inside)
+# Lone houses standing in the middle of a path (Mark's play test, 16 Dec: "buildings in the middle of paths"):
+# an ordinary house with no door, touching no other building, with walkable street all round it. Taken out and
+# its plot paved as street. Houses joined to others in a row or block stay: they make the streets.
+DARK = True    # the shaded paving is street in the game too
+_walk_now = walk | open_ground(walk, footprints(removed))
+DARK = False
+_foot_now = footprints(removed)
+_lone = 0
+_dbg = Counter()
+for k, t in sorted(things.items(), key=lambda kt: kt[1]['F']):
+    if not t['house'] or k in removed or k in protected: continue
+    _ring = {(c[0] + dx, c[1] + dy) for c in t['cells'] for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - t['cells']
+    if any(o != k and (things[o]['house'] or things[o]['size'] >= 4) for c in _ring for o in _foot_now.get(c, ())): continue   # joined to another building
+    _dbg['alone'] += 1
+    _dbg['walk%d' % (10 * sum(1 for c in _ring if c in _walk_now) // len(_ring))] += 1
+    if sum(1 for c in _ring if c in _walk_now) < 0.9 * len(_ring): continue
+    # ground painted under it (pave-plots lays street over the slab), and never by the water
+    if any(colour(c) is None or watery(colour(c)) for c in t['cells']): continue
+    removed.add(k); _lone += 1
+print('lone houses in the middle of a path taken out:', _lone, _dbg)
 # Steps and porches left behind by houses taken out (15 Dec: a stoop standing alone in Ramkin's square): a small
 # picture lying mostly in the foot of a removed house's picture goes with it.
 _gone = [k for k in removed if things.get(k, {}).get('house')]
