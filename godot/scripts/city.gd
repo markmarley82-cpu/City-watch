@@ -5313,8 +5313,78 @@ func _city_life(delta: float) -> void:
 	if a2 != null and a2.has_method("ambience"):
 		# ...and the rain, when it rains (15 Dec: the rain sound was never played).
 		var wet: float = street_life.rain if is_instance_valid(street_life) else 0.0
-		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet, "water": water * 0.45,
-			"rain": clampf(wet, 0.0, 1.0) * 0.5})
+		var hour := _clock() / 60.0
+		var day := 1.0 - night_amount()
+		var market := 0.0
+		if ["Sator Square", "The Cattle Market", "Cheapside", "Short Street"].has(street) or _near_door(["market"], 700.0) > 0.0:
+			market = maxf(0.6, _near_door(["market"], 700.0)) * day
+		# The living city (#534): birds at first light, the market by day, the pub after dark, the smithy, the
+		# clacks overhead, the thick Ankh, and the quiet of the small hours.
+		a2.ambience({"city": 0.32 * quiet, "crowd": clampf(near / 9.0, 0.0, 1.0) * 0.3 * quiet * (1.0 - 0.6 * market),
+			"water": water * 0.25, "river": water * 0.4, "rain": clampf(wet, 0.0, 1.0) * 0.5,
+			"dawn": (0.45 if hour >= 5.0 and hour < 8.5 else 0.0) * (1.0 - clampf(wet, 0.0, 1.0)),
+			"market": market * 0.4,
+			"pub": _near_door(PUBS, 420.0) * (0.25 + 0.3 * night_amount()),
+			"smithy": _near_door(["smithy", "forge", "ironwork", "burleigh"], 380.0) * 0.4 * day,
+			"clacks": _near_door(["clacks"], 650.0) * 0.4,
+			"night": 0.35 * clampf((night_amount() - 0.5) * 2.0, 0.0, 1.0)})
+		_city_calls(a2, hour, day, market)
+
+
+const PUBS := ["mended drum", "the bucket", "biers", "troll's head", "butcher's eagle", "singing hippos", "stab in the back", "coaching inn", "gin shop"]
+var _calls := {"cry": 12.0, "dog": 30.0, "drunk": 60.0, "ravens": 20.0}
+var _bell_hour := -1
+var _carts_heard := {}
+
+
+func _near_door(words: Array, reach: float) -> float:
+	## How close the nearest door whose name has one of these words is: 1 on the step, 0 at reach or beyond.
+	var best := 0.0
+	for d in doors:
+		var n := str(d["name"]).to_lower()
+		for w in words:
+			if n.contains(w):
+				var dist := to_world(Vector2i(int(d["cell"][0]), int(d["cell"][1]))).distance_to(player.position)
+				best = maxf(best, clampf(1.0 - dist / reach, 0.0, 1.0))
+				break
+	return best
+
+
+func _city_calls(a2: Node, hour: float, day: float, market: float) -> void:
+	## Now and then, never on a beat (#543: sparse and staggered): a hawker, a dog, the hour bell, a cart going
+	## by, the ravens over the Tower of Art, a drunk on his way home. Called every half second.
+	if _busy():
+		return
+	for k in _calls:
+		_calls[k] = float(_calls[k]) - 0.5
+	var h := int(hour)
+	if _bell_hour >= 0 and h != _bell_hour and h >= 6 and h <= 22:
+		a2.play("bell", 0.8)
+	_bell_hour = h
+	if float(_calls["cry"]) <= 0.0:
+		_calls["cry"] = randf_range(14.0, 40.0) * (0.6 if market > 0.0 else 1.0)
+		if day > 0.5 and (market > 0.0 or randf() < 0.4):
+			a2.play("street-cry", randf_range(0.6, 1.0))
+	if float(_calls["dog"]) <= 0.0:
+		_calls["dog"] = randf_range(25.0, 80.0)
+		if randf() < 0.3 + 0.5 * (1.0 - day):
+			a2.play("dog", randf_range(0.4, 0.9))
+	if float(_calls["drunk"]) <= 0.0:
+		_calls["drunk"] = randf_range(60.0, 150.0)
+		if day < 0.4 and _near_door(PUBS, 900.0) > 0.0:
+			a2.play("drunk", 0.7)
+	if float(_calls["ravens"]) <= 0.0:
+		_calls["ravens"] = randf_range(25.0, 60.0)
+		if day > 0.3 and _near_door(["unseen university", "tower of art", "great hall", "library"], 1200.0) > 0.0:
+			a2.play("ravens", 0.7)
+	for c in carts:
+		var node = c.get("node") if c is Dictionary else null
+		if node == null or not is_instance_valid(node):
+			continue
+		var id := (node as Node).get_instance_id()
+		if not _carts_heard.has(id) and (node as Node2D).position.distance_to(player.position) < 380.0:
+			_carts_heard[id] = true
+			a2.play("cart", 0.7)
 
 
 func _doorway_word() -> void:

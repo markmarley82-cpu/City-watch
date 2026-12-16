@@ -26,6 +26,12 @@ const FX := {
 	"shove": ["fight/shove-1.mp3", "fight/shove-2.mp3"], "grit": ["fight/grit-1.mp3"],
 	"step": ["fx/step-stone-1.mp3", "fx/step-stone-2.mp3", "fx/step-stone-3.mp3", "fx/step-stone-4.mp3"],
 	"step-wood": ["fx/step-wood-1.mp3", "fx/step-wood-2.mp3", "fx/step-wood-3.mp3", "fx/step-wood-4.mp3"],
+	# The living city (#534/#542): one-shots heard now and then in the street.
+	"street-cry": ["ambience/street-cry-1.ogg", "ambience/street-cry-2.ogg", "ambience/street-cry-3.ogg", "ambience/street-cry-4.ogg",
+		"ambience/street-cry-5.ogg", "ambience/street-cry-6.ogg", "ambience/street-cry-7.ogg", "ambience/street-cry-8.ogg"],
+	"dog": ["ambience/dog-1.ogg", "ambience/dog-2.ogg", "ambience/dog-3.ogg", "ambience/dog-4.ogg"],
+	"cart": ["ambience/cart-cobbles.ogg"], "bell": ["ambience/bell-hour.ogg"], "ravens": ["ambience/ravens.ogg"],
+	"drunk": ["ambience/drunk-singing.ogg"],
 }
 const SETTINGS := "user://settings.cfg"
 
@@ -35,7 +41,7 @@ const MUSIC_TRIM := 0.3
 const EFFECTS_TRIM := 0.4
 ## Evens out the recordings (measured 15 Dec, mean loudness): most sit near -24 dB; the clue chime was near -39
 ## and barely heard, the reward and doors a little quiet, the whistle the loudest thing in the game.
-const FX_LEVEL := {"clue": 4.0, "reward": 2.0, "door-open": 1.8, "door-close": 1.5, "ui": 1.5, "arrest": 1.4, "whistle": 0.6}
+const FX_LEVEL := {"street-cry": 0.5, "dog": 0.45, "cart": 0.6, "bell": 0.7, "ravens": 0.5, "drunk": 0.5, "clue": 4.0, "reward": 2.0, "door-open": 1.8, "door-close": 1.5, "ui": 1.5, "arrest": 1.4, "whistle": 0.6}
 const AMBIENCE_TRIM := 0.3
 var music_volume := 0.6
 var effects_volume := 0.8
@@ -297,8 +303,7 @@ func _next_track() -> void:
 func play(id: String, gain := 1.0) -> void:
 	if effects_volume <= 0.001 or not FX.has(id):
 		return
-	var files: Array = FX[id]
-	var stream: AudioStream = load("res://assets/audio/" + files[randi() % files.size()])
+	var stream: AudioStream = load("res://assets/audio/" + _next_take(id))
 	if stream == null:
 		return
 	var p: AudioStreamPlayer = _fx_pool[_fx_next]
@@ -308,12 +313,38 @@ func play(id: String, gain := 1.0) -> void:
 	p.play()
 
 
+var _bags := {}     # id -> the takes not played yet this round
+var _last_take := {}
+
+
+func _next_take(id: String) -> String:
+	## Every take in turn, shuffled, before any comes round again, and never the same one twice running
+	## across rounds either (#543: the same footstep twice in a row).
+	var files: Array = FX[id]
+	if files.size() == 1:
+		return files[0]
+	var bag: Array = _bags.get(id, [])
+	if bag.is_empty():
+		bag = files.duplicate()
+		bag.shuffle()
+		if bag[0] == _last_take.get(id, ""):
+			bag.push_back(bag.pop_front())
+	var take: String = bag.pop_front()
+	_bags[id] = bag
+	_last_take[id] = take
+	return take
+
+
 # ---------------------------------------------------------------- the sound of the place
 
 ## Looping background layers (street, crowd, river, hearth, rain). Call ambience()
 ## with how loud each should be (0-1); anything left out fades away.
 const AMBIENCE := {"city": "ambience/city-a.mp3", "crowd": "ambience/crowd-loop.mp3", "water": "ambience/water-a.mp3",
-	"hearth": "ambience/hearth-a.mp3", "rain": "ambience/rain-a.mp3"}
+	"hearth": "ambience/hearth-a.mp3", "rain": "ambience/rain-a.mp3",
+	# The living city (#534/#542): beds that come and go with the hour and the place.
+	"dawn": "ambience/dawn-birds.ogg", "market": "ambience/market-day.ogg", "pub": "ambience/pub-night.ogg",
+	"smithy": "ambience/smithy.ogg", "clacks": "ambience/clacks.ogg", "river": "ambience/river-ankh.ogg",
+	"night": "ambience/night-quiet.ogg"}
 var _amb := {}        # layer -> AudioStreamPlayer
 var _amb_want := {}   # layer -> level
 
@@ -327,6 +358,8 @@ func ambience(levels: Dictionary) -> void:
 				continue
 			if stream is AudioStreamMP3:
 				(stream as AudioStreamMP3).loop = true
+			elif stream is AudioStreamOggVorbis:
+				(stream as AudioStreamOggVorbis).loop = true
 			var p := AudioStreamPlayer.new()
 			p.stream = stream
 			p.volume_db = -60.0
