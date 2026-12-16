@@ -1,5 +1,5 @@
 {
- "commit": "ec04d163",
+ "commit": "58c6b9cc",
  "what": "White = squares you can walk on (street) at ec04d163. Quarter scale: pixel (px,py) is world (origin_x + 4*px, origin_y + 4*py).",
  "origin": [
   -9962,
@@ -10,5 +10,10 @@
   4240,
   2263
  ],
- "cell_to_world": "x = 28*(a-b), y = 14*(a+b) (square centre)"
+ "cell_to_world": "x = 28*(a-b), y = 14*(a+b) (square centre)",
+ "files": {
+  "walkable-street-mask.png": "white = walkable street",
+  "doors-keep-clear-mask.png": "white = door squares and their stand squares (2-square radius): keep thresholds and steps readable, don't paint them over",
+  "removed-house-plots-mask.png": "white = rough ground of houses taken out (lone houses, #548): old slabs to paint as street"
+ }
 }
