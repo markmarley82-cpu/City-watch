@@ -289,6 +289,16 @@ for k, t in sorted(things.items(), key=lambda kt: kt[1]['F']):
     if any(colour(c) is None or watery(colour(c)) for c in t['cells']): continue
     removed.add(k); _lone += 1
 print('lone houses in the middle of a path taken out:', _lone, _dbg)
+# Houses merged into a neighbour's picture, picked out by eye (#548: two roofs cut across each other). Taken
+# out unless they carry a door; the neighbour stays. tools/open-streets-remove.json lists them by picture name and where they stand.
+_pick = json.load(open('tools/open-streets-remove.json'))['remove'] if os.path.exists('tools/open-streets-remove.json') else []
+_picked = 0
+for k, t in things.items():
+    if k in removed or [k[0].split('/')[-1].split('.')[0], k[1][0], k[1][1]] not in _pick: continue
+    if k in protected:
+        print('  kept (has a door):', k[0].split('/')[-1]); continue
+    removed.add(k); _picked += 1
+print('houses merged into a neighbour taken out:', _picked)
 # Steps and porches left behind by houses taken out (15 Dec: a stoop standing alone in Ramkin's square): a small
 # picture lying mostly in the foot of a removed house's picture goes with it.
 _gone = [k for k in removed if things.get(k, {}).get('house')]
