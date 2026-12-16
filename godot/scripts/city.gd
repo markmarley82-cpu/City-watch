@@ -370,8 +370,15 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 	var dst: Array = sp["dst"]
 	var key := "%d,%d,%d,%d" % [int(dst[0]) / 3, int(dst[1]) / 3, int(dst[2]) / 3, int(dst[3]) / 3]
 	if sprite_nodes.has(key):
-		sprite_nodes[key]["owners"] += 1
+		var had: Dictionary = sprite_nodes[key]
+		had["owners"] += 1
 		rec["keys"].append(key)
+		# The same house is in several districts, and only some of them carry its lit windows (#203):
+		# whichever district loads first, the lights go on.
+		if sp.has("glow") and not had.get("glow", false) and had["node"] is Node2D and (had["node"] as Node2D).get_child_count() > 0:
+			var first := (had["node"] as Node2D).get_child(0) as Sprite2D
+			if first != null and _add_glow(id, sp, dst, had["node"], first.position):
+				had["glow"] = true
 		return
 	var tex: Texture2D = _picture(id, sp["tex"])
 	if tex == null:
@@ -387,6 +394,7 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 	s.scale = Vector2(dst[2] / maxf(1.0, src[2]), dst[3] / maxf(1.0, src[3]))
 	var node: Node = s
 	var entry = null
+	var glowing := false
 	if (sp["flat"] and not HouseDepth.is_raised_roof(sp["tex"])) or _is_deck(dst):
 		# Flat things, and anything you walk on top of (a bridge), lie under everybody's feet.
 		s.position = Vector2(dst[0], dst[1])
@@ -400,24 +408,7 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 		holder.position = Vector2(dst[0], sort_y)
 		s.position = Vector2(0, dst[1] - sort_y)
 		holder.add_child(s)
-		if sp.has("glow"):
-			# Its windows and lanterns, painted on a sheet of their own: lit as night comes on.
-			var lit: Texture2D = _picture(id, sp["glow"])
-			if lit != null:
-				var g := Sprite2D.new()
-				g.texture = lit
-				g.centered = false
-				g.scale = Vector2(dst[2] / maxf(1.0, float(lit.get_width())), dst[3] / maxf(1.0, float(lit.get_height())))
-				g.position = s.position
-				if _glow_mat == null:
-					_glow_mat = CanvasItemMaterial.new()
-					_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-				g.material = _glow_mat
-				var n := night_amount()
-				g.modulate = Color(1.5, 1.3, 1.0, n)
-				g.visible = n > 0.02
-				holder.add_child(g)
-				window_glows.append(g)
+		glowing = sp.has("glow") and _add_glow(id, sp, dst, holder, s.position)
 		actors.add_child(holder)
 		node = holder
 		if str(sp.get("landmark", "")) == "tower-of-art":
@@ -425,10 +416,32 @@ func _add_sprite(id: String, sp: Dictionary, rec: Dictionary) -> void:
 		if dst[3] > 70:
 			entry = [s, holder, Rect2(dst[0], dst[1], dst[2], dst[3]), tex, Rect2(src[0], src[1], src[2], src[3])]
 			tall.append(entry)
-	sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry}
+	sprite_nodes[key] = {"node": node, "owners": 1, "tall": entry, "glow": glowing}
 
 
 static var _glow_mat: CanvasItemMaterial
+
+
+func _add_glow(id: String, sp: Dictionary, dst: Array, holder: Node, at: Vector2) -> bool:
+	## Its windows and lanterns, painted on a sheet of their own: lit as night comes on.
+	var lit: Texture2D = _picture(id, sp["glow"])
+	if lit == null:
+		return false
+	var g := Sprite2D.new()
+	g.texture = lit
+	g.centered = false
+	g.scale = Vector2(dst[2] / maxf(1.0, float(lit.get_width())), dst[3] / maxf(1.0, float(lit.get_height())))
+	g.position = at
+	if _glow_mat == null:
+		_glow_mat = CanvasItemMaterial.new()
+		_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	g.material = _glow_mat
+	var n := night_amount()
+	g.modulate = Color(1.5, 1.3, 1.0, n)
+	g.visible = n > 0.02
+	holder.add_child(g)
+	window_glows.append(g)
+	return true
 var window_glows: Array = []     # the lit-window sheets of the landmark buildings in view
 
 
