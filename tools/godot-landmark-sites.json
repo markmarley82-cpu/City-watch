@@ -101,5 +101,8 @@
  {"name": "hide-park-gates", "label": "Hide Park Gates", "street": "Hide Park", "size": 5, "front": [133, 52]},
  {"name": "hide-park-bandstand", "label": "The Bandstand", "street": "Hide Park", "size": 5, "front": [123, 54]},
  {"name": "hide-park-boathouse", "label": "The Boathouse", "street": "Hide Park", "size": 5, "front": [141, 51], "room": "lm-hide-park-boathouse"},
- {"name": "hide-park-speakers-corner", "label": "Speakers\u2019 Corner", "street": "Hide Park", "size": 5, "front": [98, 70]}
+ {"name": "hide-park-speakers-corner", "label": "Speakers\u2019 Corner", "street": "Hide Park", "size": 5, "front": [98, 70]},
+ {"name": "opera-house", "label": "Opera House", "street": "Pseudopolis Yard", "size": 6, "front": [130, 146], "replace": ["canvas-df53026ef83d"]},
+ {"name": "temple-of-small-gods", "label": "Temple of Small Gods", "street": "Street of Small Gods", "near": [116, 290], "size": 6, "mirror": true, "front": [126, 283]},
+ {"name": "thieves-guild", "label": "Thieves' Guild", "street": "", "near": [135, 239], "size": 5, "front": [126, 254]}
 ]

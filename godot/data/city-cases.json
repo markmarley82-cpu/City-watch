@@ -76,8 +76,8 @@
   "temple": {
    "name": "the Temple of Small Gods",
    "at": [
-    116,
-    290,
+    127,
+    281,
     "APRON:temple"
    ],
    "door": "temple",
@@ -264,8 +264,8 @@
   "thieves": {
    "name": "the Thieves’ Guild registry",
    "at": [
-    135,
-    240,
+    124,
+    255,
     "APRON:guild-thieves"
    ],
    "door": "guild-thieves",
@@ -292,6 +292,154 @@
    "at": [
     82,
     246,
+    "STREET"
+   ]
+  },
+  "sq-short-street": {
+   "name": "Short Street, by the cobbler’s",
+   "at": [
+    115,
+    268,
+    "STREET"
+   ]
+  },
+  "sq-thieves": {
+   "name": "outside the Thieves’ Guild",
+   "at": [
+    133,
+    243,
+    "STREET"
+   ]
+  },
+  "sq-market": {
+   "name": "the Market Hall approach",
+   "at": [
+    61,
+    271,
+    "STREET"
+   ]
+  },
+  "sq-elm-street": {
+   "name": "Elm Street, by Mrs Cake’s",
+   "at": [
+    89,
+    246,
+    "STREET"
+   ]
+  },
+  "sq-morphic": {
+   "name": "Morphic Street",
+   "at": [
+    99,
+    57,
+    "STREET"
+   ]
+  },
+  "sq-lag-lane": {
+   "name": "Lag Lane, by the Tanty",
+   "at": [
+    141,
+    124,
+    "STREET"
+   ]
+  },
+  "sq-hobson": {
+   "name": "outside Hobson’s Livery Stable",
+   "at": [
+    97,
+    211,
+    "STREET"
+   ]
+  },
+  "sq-whirligig": {
+   "name": "Whirligig Alley, by the Dwarf Bread Museum",
+   "at": [
+    50,
+    258,
+    "STREET"
+   ]
+  },
+  "sq-trolls-head": {
+   "name": "the Shades, by the Troll’s Head",
+   "at": [
+    88,
+    259,
+    "STREET"
+   ]
+  },
+  "sq-sator": {
+   "name": "Sator Square, by the University gates",
+   "at": [
+    188,
+    248,
+    "STREET"
+   ]
+  },
+  "sq-assassins": {
+   "name": "outside the Assassins’ Guild",
+   "at": [
+    112,
+    241,
+    "STREET"
+   ]
+  },
+  "assassins": {
+   "name": "the Assassins’ Guild",
+   "at": [
+    114,
+    239,
+    "APRON:guild-assassins"
+   ],
+   "door": "guild-assassins",
+   "spot": "talk"
+  },
+  "sq-biers": {
+   "name": "the Shades, by Biers",
+   "at": [
+    94,
+    259,
+    "STREET"
+   ]
+  },
+  "sq-polestaff": {
+   "name": "Polestaff Lane, by the pet shop",
+   "at": [
+    134,
+    137,
+    "STREET"
+   ]
+  },
+  "sq-beggars": {
+   "name": "outside the Beggars’ Guild",
+   "at": [
+    166,
+    279,
+    "STREET"
+   ]
+  },
+  "beggars": {
+   "name": "the Beggars’ Guild",
+   "at": [
+    168,
+    277,
+    "APRON:guild-beggars"
+   ],
+   "door": "guild-beggars",
+   "spot": "talk"
+  },
+  "sq-temple": {
+   "name": "behind the Temple of Small Gods",
+   "at": [
+    118,
+    292,
+    "STREET"
+   ]
+  },
+  "sq-clacks": {
+   "name": "the foot of the Clacks Tower",
+   "at": [
+    127,
+    206,
     "STREET"
    ]
   },
@@ -577,14 +725,6 @@
    "room": "lm-engraver-back",
    "through": "Go through to the back room"
   },
-  "sq-short-street": {
-   "name": "Short Street, by the cobbler’s",
-   "at": [
-    115,
-    268,
-    "STREET"
-   ]
-  },
   "in-cobbler": {
    "name": "the cobbler’s, Short Street",
    "at": [
@@ -605,30 +745,6 @@
    "door": "landmark:cockbill-street-house",
    "spot": "talk"
   },
-  "sq-thieves": {
-   "name": "outside the Thieves’ Guild",
-   "at": [
-    133,
-    243,
-    "STREET"
-   ]
-  },
-  "sq-market": {
-   "name": "the Market Hall approach",
-   "at": [
-    61,
-    271,
-    "STREET"
-   ]
-  },
-  "sq-elm-street": {
-   "name": "Elm Street, by Mrs Cake’s",
-   "at": [
-    89,
-    246,
-    "STREET"
-   ]
-  },
   "in-mrscake": {
    "name": "Mrs Cake’s Lodging House",
    "at": [
@@ -639,22 +755,6 @@
    "door": "landmark:mrs-cakes-lodging-house",
    "spot": "talk"
   },
-  "sq-morphic": {
-   "name": "Morphic Street",
-   "at": [
-    99,
-    57,
-    "STREET"
-   ]
-  },
-  "sq-lag-lane": {
-   "name": "Lag Lane, by the Tanty",
-   "at": [
-    141,
-    124,
-    "STREET"
-   ]
-  },
   "in-bakery": {
    "name": "the Corner Bakery",
    "at": [
@@ -664,30 +764,6 @@
    ],
    "door": "bakery",
    "spot": "talk"
-  },
-  "sq-hobson": {
-   "name": "outside Hobson’s Livery Stable",
-   "at": [
-    97,
-    211,
-    "STREET"
-   ]
-  },
-  "sq-whirligig": {
-   "name": "Whirligig Alley, by the Dwarf Bread Museum",
-   "at": [
-    50,
-    258,
-    "STREET"
-   ]
-  },
-  "sq-trolls-head": {
-   "name": "the Shades, by the Troll’s Head",
-   "at": [
-    88,
-    259,
-    "STREET"
-   ]
   },
   "in-trolls-head": {
    "name": "the Troll’s Head",
@@ -709,14 +785,6 @@
    "door": "landmark:treacle-dwarf-ironmonger",
    "spot": "talk"
   },
-  "sq-sator": {
-   "name": "Sator Square, by the University gates",
-   "at": [
-    188,
-    248,
-    "STREET"
-   ]
-  },
   "in-uu": {
    "name": "Unseen University",
    "at": [
@@ -726,32 +794,6 @@
    ],
    "door": "landmark:university-gates",
    "spot": "talk"
-  },
-  "sq-assassins": {
-   "name": "outside the Assassins’ Guild",
-   "at": [
-    112,
-    241,
-    "STREET"
-   ]
-  },
-  "assassins": {
-   "name": "the Assassins’ Guild",
-   "at": [
-    114,
-    239,
-    "APRON:guild-assassins"
-   ],
-   "door": "guild-assassins",
-   "spot": "talk"
-  },
-  "sq-biers": {
-   "name": "the Shades, by Biers",
-   "at": [
-    94,
-    259,
-    "STREET"
-   ]
   },
   "in-biers": {
    "name": "Biers",
@@ -763,13 +805,15 @@
    "door": "landmark:biers",
    "spot": "talk"
   },
-  "sq-polestaff": {
-   "name": "Polestaff Lane, by the pet shop",
+  "in-yard-coffee": {
+   "name": "the coffee house, Pseudopolis Yard",
    "at": [
-    134,
-    137,
-    "STREET"
-   ]
+    110,
+    135,
+    "DOOR"
+   ],
+   "door": "landmark:yard-coffee-stall-house",
+   "spot": "talk"
   },
   "in-petshop": {
    "name": "the pet shop, Polestaff Lane",
@@ -781,32 +825,6 @@
    "door": "landmark:polestaff-pet-shop",
    "spot": "talk"
   },
-  "sq-beggars": {
-   "name": "outside the Beggars’ Guild",
-   "at": [
-    166,
-    279,
-    "STREET"
-   ]
-  },
-  "beggars": {
-   "name": "the Beggars’ Guild",
-   "at": [
-    168,
-    277,
-    "APRON:guild-beggars"
-   ],
-   "door": "guild-beggars",
-   "spot": "talk"
-  },
-  "sq-temple": {
-   "name": "behind the Temple of Small Gods",
-   "at": [
-    118,
-    292,
-    "STREET"
-   ]
-  },
   "in-florist": {
    "name": "the florist, Salis Street",
    "at": [
@@ -817,14 +835,6 @@
    "door": "landmark:salis-street-florist",
    "spot": "talk"
   },
-  "sq-clacks": {
-   "name": "the foot of the Clacks Tower",
-   "at": [
-    127,
-    206,
-    "STREET"
-   ]
-  },
   "in-clacks": {
    "name": "the Clacks Tower",
    "at": [
@@ -833,16 +843,6 @@
     "DOOR"
    ],
    "door": "landmark:clacks-tower",
-   "spot": "talk"
-  },
-  "in-yard-coffee": {
-   "name": "the coffee house, Pseudopolis Yard",
-   "at": [
-    110,
-    135,
-    "DOOR"
-   ],
-   "door": "landmark:yard-coffee-stall-house",
    "spot": "talk"
   }
  },

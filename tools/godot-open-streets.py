@@ -231,8 +231,11 @@ for rnd in range(14):
 # jammed against Ramkin House, a slate one between its gates and the Bandstand). A named building's front door should
 # be seen from the street. Only ordinary houses with no door of their own, drawn in front of the door (their foot
 # lower on screen) with the door point inside their picture.
-_own_door = {c for c, d in doors.items() if not str(d.get('id', '')).startswith('landmark:')}
-_lm_doors = {tuple(d.get('door', d['cell'])) for d in doors.values() if str(d.get('id', '')).startswith('landmark:')}
+# Older doors that now have a landmark of their own (Opera House #527, Temple of Small Gods and Thieves' Guild #531).
+NAMED_DOORS = {'opera', 'temple', 'guild-thieves'}
+def _named(d): return str(d.get('id', '')).startswith('landmark:') or d.get('id') in NAMED_DOORS
+_own_door = {c for c, d in doors.items() if not _named(d)}
+_lm_doors = {tuple(d.get('door', d['cell'])) for d in doors.values() if _named(d)}
 _hiding = 0
 _lm_removed = set()
 for k, t in things.items():

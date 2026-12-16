@@ -19,7 +19,7 @@ from PIL import Image
 ART = 'art-review/landmarks-v1/'
 ART2 = 'art-review/landmarks-v2/'
 ART3 = 'art-review/landmarks-v3/'
-ART_DIRS = (ART, ART2, ART3, 'art-review/landmarks-v4/', 'art-review/landmarks-v5/', 'art-review/landmarks-v6/')
+ART_DIRS = (ART, ART2, ART3, 'art-review/landmarks-v4/', 'art-review/landmarks-v5/', 'art-review/landmarks-v6/', 'art-review/landmarks-v7/')
 OUT = 'godot/assets/city/landmarks/'
 DATA = 'godot/data/landmarks.json'
 CW, CH = 28.0, 14.0
@@ -322,7 +322,9 @@ for s in sites:
             hit = False
             if not sp.get('flat') and sp['dst'][2] < 1000 and 'landmark' not in sp:
                 r = front_of(sp)
-                if r and r[1] >= 2 and r[2] >= 2 and snap(r[0]) in cells:
+                if any(t in sp['tex'] for t in s.get('replace', [])):
+                    hit = True      # an old painting of the same building, which this one replaces (the Opera House, #527)
+                elif r and r[1] >= 2 and r[2] >= 2 and snap(r[0]) in cells:
                     assert r[1] <= 7 and r[2] <= 7 and r[3] <= 480, (name, 'would remove something big', sp['tex'])
                     hit = True
                 elif r and r[0] in cells and r[1] < 3 and r[2] < 3 and r[3] <= 260:

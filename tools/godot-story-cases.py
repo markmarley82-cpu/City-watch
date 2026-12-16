@@ -238,7 +238,7 @@ FINALES = {
 PLACES = {'shades-street': {'name': 'the Shades, after dark', 'at': [82, 246, 'STREET']},
           'ledgsay-door': {'name': 'outside Mr Ledgsay’s, Upper Broad Way', 'at': [157, 283, 'STREET']},
           'short-street': {'name': 'Short Street', 'at': [115, 262, 'STREET']},
-          'thieves': {'name': 'the Thieves’ Guild registry', 'at': [135, 240, 'APRON:guild-thieves'], 'door': 'guild-thieves', 'spot': 'talk'}}
+          'thieves': {'name': 'the Thieves’ Guild registry', 'at': [124, 255, 'APRON:guild-thieves'], 'door': 'guild-thieves', 'spot': 'talk'}}
 PERMIT = {
     'clues': {
         'key': 'Set beside a true Guild licence from Mr Boggis, the purse-snatcher’s licence has the little key by its number printed backwards. It is a forgery, and on the same paper as the permit.',
