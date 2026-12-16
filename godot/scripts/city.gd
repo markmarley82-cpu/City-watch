@@ -1187,6 +1187,7 @@ func _process(delta: float) -> void:
 	_move_carts(delta)
 	_tick_ravens(delta)
 	_tick_lamp_cover(delta)
+	_tick_touches(delta)
 	_tick_unloaders(delta)
 	if _prof: _prof_add("_move_carts(delta)", _p5)
 	var _p6 := Time.get_ticks_usec()
@@ -5851,6 +5852,76 @@ func _tick_ravens(delta: float) -> void:
 		var want := 0 if behind else holder.get_child_count() - 1
 		if spr.get_index() != want:
 			holder.move_child(spr, want)
+
+
+# ---------------------------------------------------------------- small touches by the shops (art #530)
+## A tray of pies set out at Cheapside, the scale dipping at the fishmonger's, a cow that won't be led past the
+## Butcher's Eagle: one small thing at each of fifty shops, by its door, playing its few keys now and then.
+
+var _touch_data: Array = []
+var touches := {}            # id@stand -> {"sprite", "info", "t", "next"}
+var _touch_scan := 0.0
+
+
+func _tick_touches(delta: float) -> void:
+	if _touch_data.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/small-touches.json"))
+		_touch_data = d["touches"] if d is Dictionary else [null]
+	_touch_scan -= delta
+	if _touch_scan <= 0.0:
+		_touch_scan = 1.0
+		for t in _touch_data:
+			if t == null:
+				continue
+			var cell := Vector2i(int(t["stand"][0]), int(t["stand"][1]))
+			var key := "%s@%d,%d" % [t["id"], cell.x, cell.y]
+			if touches.has(key) or not walkable.has(cell) or not ResourceLoader.exists(str(t["sheet"])):
+				continue
+			if to_world(cell).distance_to(player.position) > 1400.0:
+				continue
+			_add_touch(key, t, cell)
+	for key in touches.keys():
+		var e: Dictionary = touches[key]
+		var spr: Sprite2D = e["sprite"]
+		if not is_instance_valid(spr):
+			touches.erase(key)
+			continue
+		var info: Dictionary = e["info"]
+		if int(info["cels"]) < 2:
+			continue
+		e["t"] = float(e["t"]) + delta
+		var t := float(e["t"])
+		var at: AtlasTexture = spr.texture
+		var cw := float(info["cell"][0])
+		var col := 0
+		if t >= float(e["next"]):
+			var k := int((t - float(e["next"])) / 0.42)
+			if k < 3:
+				col = k + 1
+			else:
+				e["t"] = 0.0
+				e["next"] = randf_range(5.0, 10.0)
+		at.region = Rect2(col * cw, float(info["row"]) * float(info["cell"][1]), cw, float(info["cell"][1]))
+
+
+func _add_touch(key: String, info: Dictionary, cell: Vector2i) -> void:
+	var at := AtlasTexture.new()
+	at.atlas = load(str(info["sheet"]))
+	at.region = Rect2(0, float(info["row"]) * float(info["cell"][1]), float(info["cell"][0]), float(info["cell"][1]))
+	var spr := Sprite2D.new()
+	spr.texture = at
+	spr.centered = false
+	spr.offset = -Vector2(float(info["anchor"][0]), float(info["anchor"][1]))
+	spr.scale = Vector2.ONE * (float(info["width"]) / maxf(8.0, float(info["opaque_w"])))
+	var holder := Node2D.new()
+	holder.add_child(spr)
+	# By the door, a little towards the shop; things that hang go up at about the height of a shop sign.
+	var base := to_world(cell) + Vector2(-10.0, -6.0)
+	holder.position = base
+	if info.get("hang", false):
+		spr.position = Vector2(0, -50.0)
+	actors.add_child(holder)
+	touches[key] = {"sprite": spr, "info": info, "t": 0.0, "next": randf_range(1.0, 8.0)}
 
 
 # ---------------------------------------------------------------- a docker unloads the goods cart (art #529)

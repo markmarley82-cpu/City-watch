@@ -1,0 +1,1155 @@
+{
+ "_about": "Small street touches (art #530): a prop or a little scene by a shop, placed beside its stand square, playing its keys now and then.",
+ "touches": [
+  {
+   "id": "cut-scale",
+   "place": "Fishmonger",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 0,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 29,
+   "opaque_w": 79,
+   "stand": [
+    121,
+    117
+   ],
+   "what": "Weighs a fish; the scale dips and settles."
+  },
+  {
+   "id": "pie-tray",
+   "place": "Pie Shop",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 1,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 36,
+   "opaque_w": 87,
+   "stand": [
+    100,
+    226
+   ],
+   "what": "Carries hot pies out, sets the tray on the ledge and takes a step back."
+  },
+  {
+   "id": "spice-scoop",
+   "place": "The Curry Gardens",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 2,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 27,
+   "opaque_w": 87,
+   "stand": [
+    125,
+    264
+   ],
+   "what": "Shows a little bowl of spices, then takes it straight back inside."
+  },
+  {
+   "id": "deli-parcel",
+   "place": "Gimlet's Hole Food Delicatessen",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 3,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 24,
+   "opaque_w": 87,
+   "stand": [
+    46,
+    237
+   ],
+   "what": "Hands a wrapped order over; the customer takes it with both hands."
+  },
+  {
+   "id": "butcher-block",
+   "place": "The Butcher's Eagle",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 4,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 44,
+   "opaque_w": 87,
+   "stand": [
+    62,
+    256
+   ],
+   "what": "Sets the two weights out beside the block, then wipes the worktop."
+  },
+  {
+   "id": "pepper-basket",
+   "place": "Shatta",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 5,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 31,
+   "opaque_w": 87,
+   "stand": [
+    122,
+    217
+   ],
+   "what": "Lifts a basket to show the peppers, then lowers it when the shopper picks one."
+  },
+  {
+   "id": "ale-sample",
+   "place": "Brewhouse",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 6,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 17,
+   "opaque_w": 87,
+   "stand": [
+    102,
+    162
+   ],
+   "what": "Sets down a short tasting mug and waits for the brewer's verdict."
+  },
+  {
+   "id": "flour-delivery",
+   "place": "Dwarf Bakery",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 7,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 27,
+   "opaque_w": 87,
+   "stand": [
+    53,
+    223
+   ],
+   "what": "Sets a flour sack by the jamb and dusts both hands off."
+  },
+  {
+   "id": "harga-caddy",
+   "place": "Harga's House of Ribs",
+   "sheet": "res://assets/city/touches/ambient-market.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 8,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 20,
+   "opaque_w": 69,
+   "stand": [
+    26,
+    238
+   ],
+   "what": "Puts the table caddy outside and turns both grinders to face the same way."
+  },
+  {
+   "id": "engraver-vise",
+   "place": "Engraver",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 0,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 87,
+   "stand": [
+    146,
+    151
+   ],
+   "what": "Runs a cloth over the plate and tilts their head to inspect the reflection."
+  },
+  {
+   "id": "binder-press",
+   "place": "Bookbinder",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 1,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 32,
+   "opaque_w": 87,
+   "stand": [
+    150,
+    158
+   ],
+   "what": "Leans into the screw press, stops, then gives it one more careful turn."
+  },
+  {
+   "id": "lock-demo",
+   "place": "Locksmith",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 2,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 22,
+   "opaque_w": 70,
+   "stand": [
+    107,
+    267
+   ],
+   "what": "Tests a display padlock; the key chain swings and falls still."
+  },
+  {
+   "id": "wig-block",
+   "place": "Wigmaker",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 3,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 27,
+   "opaque_w": 79,
+   "stand": [
+    145,
+    237
+   ],
+   "what": "Checks the curls on the stand and nudges one into place."
+  },
+  {
+   "id": "glass-drop",
+   "place": "Glassblower",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 4,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 19,
+   "opaque_w": 30,
+   "stand": [
+    132,
+    269
+   ],
+   "what": "A shopper taps the blue glass and it rocks gently on its cord."
+  },
+  {
+   "id": "florist-posy",
+   "place": "Florist",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 5,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 23,
+   "opaque_w": 87,
+   "stand": [
+    114,
+    116
+   ],
+   "what": "Turns a tied bunch for a customer to see the flowers, not just the paper."
+  },
+  {
+   "id": "blotter-line",
+   "place": "Stationer",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 6,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 40,
+   "opaque_w": 87,
+   "stand": [
+    157,
+    281
+   ],
+   "what": "Hangs three damp blotters; the short line stirs once then settles."
+  },
+  {
+   "id": "ribbon-hat",
+   "place": "Milliner",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 7,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 87,
+   "stand": [
+    105,
+    61
+   ],
+   "what": "Raises a hat on its block into the light for a customer to see the ribbon."
+  },
+  {
+   "id": "pull-duck",
+   "place": "Short Street Toy Shop",
+   "sheet": "res://assets/city/touches/ambient-trades.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 8,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 21,
+   "opaque_w": 87,
+   "stand": [
+    112,
+    265
+   ],
+   "what": "Lets a child pull a wooden duck for a few steps beside the doorway."
+  },
+  {
+   "id": "net-mending",
+   "place": "Net Loft",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 0,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 37,
+   "opaque_w": 87,
+   "stand": [
+    18,
+    234
+   ],
+   "what": "Tests a patched knot and puts the net back on the bundle."
+  },
+  {
+   "id": "herring-rack",
+   "place": "Smokehouse",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 1,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 35,
+   "opaque_w": 87,
+   "stand": [
+    26,
+    229
+   ],
+   "what": "Straightens the outside drying rack and checks the ties."
+  },
+  {
+   "id": "tar-brush",
+   "place": "Ship’s Chandler",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 2,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 23,
+   "opaque_w": 87,
+   "stand": [
+    33,
+    148
+   ],
+   "what": "Sets the tar pot outside, carefully laying the brush across the rim."
+  },
+  {
+   "id": "sail-seam",
+   "place": "Sailmaker",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 3,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 39,
+   "opaque_w": 87,
+   "stand": [
+    77,
+    67
+   ],
+   "what": "Presses a loose seam flat under a sandbag before threading the needle."
+  },
+  {
+   "id": "rope-splice",
+   "place": "Rope Walk",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 4,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 35,
+   "opaque_w": 87,
+   "stand": [
+    65,
+    79
+   ],
+   "what": "Holds out the splice for a waiting customer to tug."
+  },
+  {
+   "id": "warehouse-tally",
+   "place": "Pork Futures Warehouse",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 5,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 43,
+   "opaque_w": 87,
+   "stand": [
+    73,
+    254
+   ],
+   "what": "Counts loads by pointing to the chalk marks on the crate, not an evidence item."
+  },
+  {
+   "id": "chandler-blocks",
+   "place": "Ship’s Chandler",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 6,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 28,
+   "opaque_w": 68,
+   "stand": [
+    33,
+    148
+   ],
+   "what": "Lifts a display pair of blocks; the little pulleys sway on the rope."
+  },
+  {
+   "id": "scrap-pail",
+   "place": "Harry King's Yard",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 7,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 77,
+   "stand": [
+    24,
+    237
+   ],
+   "what": "Sets down the pail and shifts one stray tin lid back into it."
+  },
+  {
+   "id": "boat-plane",
+   "place": "Boatwright",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 8,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 35,
+   "opaque_w": 87,
+   "stand": [
+    100,
+    122
+   ],
+   "what": "Puts down the plane and peels the curled shaving off the board."
+  },
+  {
+   "id": "customs-weights",
+   "place": "Customs Shed",
+   "sheet": "res://assets/city/touches/ambient-docks.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 9,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 87,
+   "stand": [
+    35,
+    135
+   ],
+   "what": "Checks both weight handles before returning to the shed; no delivery route implied."
+  },
+  {
+   "id": "watch-cloak",
+   "place": "Dolly Sisters Watch House",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 0,
+   "cels": 4,
+   "anchor": [
+    64,
+    19
+   ],
+   "hang": true,
+   "width": 37,
+   "opaque_w": 44,
+   "stand": [
+    164,
+    307
+   ],
+   "what": "An off-duty cloak moves once on its peg when the door swings, then settles."
+  },
+  {
+   "id": "hospital-linen",
+   "place": "Lady Sybil Free Hospital",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 1,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 27,
+   "opaque_w": 87,
+   "stand": [
+    144,
+    249
+   ],
+   "what": "Carries a fresh basin of folded bandages to the entrance, keeping the door clear."
+  },
+  {
+   "id": "watering-can",
+   "place": "Small Gods Cemetery",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 2,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 26,
+   "opaque_w": 87,
+   "stand": [
+    105,
+    283
+   ],
+   "what": "Returns the can after watering entrance flowers; stay away from the lilac grave."
+  },
+  {
+   "id": "sanctuary-scoop",
+   "place": "Sunshine Sanctuary for Sick Dragons",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 3,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 28,
+   "opaque_w": 87,
+   "stand": [
+    99,
+    54
+   ],
+   "what": "Puts a feeding scoop down by the bowl, without adding a dragon encounter."
+  },
+  {
+   "id": "times-bundles",
+   "place": "The Ankh-Morpork Times",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 4,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 30,
+   "opaque_w": 87,
+   "stand": [
+    18,
+    210
+   ],
+   "what": "Sets out one tied batch of papers for a runner, no extra seller or prompt."
+  },
+  {
+   "id": "counter-beads",
+   "place": "Counting House",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 5,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 30,
+   "opaque_w": 87,
+   "stand": [
+    102,
+    271
+   ],
+   "what": "Checks a wooden abacus against a tally, then counts one row again."
+  },
+  {
+   "id": "gong-toolkit",
+   "place": "The Gong Tower",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 6,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 87,
+   "stand": [
+    102,
+    264
+   ],
+   "what": "A worker makes sure the felt mallet is back in its case, not another gong signal."
+  },
+  {
+   "id": "folded-shawl",
+   "place": "Temple of Blind Io",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 7,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 48,
+   "opaque_w": 87,
+   "stand": [
+    114,
+    278
+   ],
+   "what": "Leaves a folded shawl on the waiting bench and sits beside it."
+  },
+  {
+   "id": "student-slates",
+   "place": "Unseen University",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 8,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 30,
+   "opaque_w": 87,
+   "stand": [
+    190,
+    246
+   ],
+   "what": "A student sets a bundle of slates down and checks the knot."
+  },
+  {
+   "id": "lantern-polish",
+   "place": "Treacle Mine Road Watch House",
+   "sheet": "res://assets/city/touches/ambient-civic.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 9,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 26,
+   "opaque_w": 87,
+   "stand": [
+    45,
+    210
+   ],
+   "what": "Places the unlit lamp beside a cloth before polishing the glass."
+  },
+  {
+   "id": "barber-towels",
+   "place": "Barber",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 0,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 32,
+   "opaque_w": 74,
+   "stand": [
+    110,
+    259
+   ],
+   "what": "Brings out a clean towel stack and levels it on the stool."
+  },
+  {
+   "id": "costume-bundle",
+   "place": "Theatrical Costumier",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 1,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 33,
+   "opaque_w": 87,
+   "stand": [
+    90,
+    135
+   ],
+   "what": "Carries one lopsided bundle, pauses, and gets a better grip on the hat."
+  },
+  {
+   "id": "tavern-board",
+   "place": "The Bucket",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 2,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 39,
+   "opaque_w": 78,
+   "stand": [
+    31,
+    209
+   ],
+   "what": "Straightens the crooked board beside the door without taking it inside."
+  },
+  {
+   "id": "tea-tray",
+   "place": "Tea Rooms",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 3,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 33,
+   "opaque_w": 87,
+   "stand": [
+    109,
+    154
+   ],
+   "what": "Sets out two mismatched cups for waiting customers."
+  },
+  {
+   "id": "fiddle-case",
+   "place": "Music Shop",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 4,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 39,
+   "opaque_w": 87,
+   "stand": [
+    107,
+    120
+   ],
+   "what": "Bends to check that the bow is still in the case before going inside."
+  },
+  {
+   "id": "park-glove",
+   "place": "The Bandstand",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 5,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 41,
+   "opaque_w": 87,
+   "stand": [
+    121,
+    56
+   ],
+   "what": "A visitor pats one pocket, then notices the glove left on the seat."
+  },
+  {
+   "id": "boathouse-oars",
+   "place": "The Boathouse",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 6,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 41,
+   "opaque_w": 87,
+   "stand": [
+    139,
+    53
+   ],
+   "what": "Checks the lashing on a pair of oars laid clear of the path."
+  },
+  {
+   "id": "outfitter-swatches",
+   "place": "Gentlemen’s Outfitter",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 7,
+   "cels": 4,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 26,
+   "opaque_w": 87,
+   "stand": [
+    139,
+    156
+   ],
+   "what": "Tilts a fan of cloth samples so a shopper can compare two colours."
+  },
+  {
+   "id": "lodging-scraper",
+   "place": "Lodging House",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 8,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 26,
+   "opaque_w": 87,
+   "stand": [
+    157,
+    123
+   ],
+   "what": "A resident scrapes each boot before going in."
+  },
+  {
+   "id": "armillary",
+   "place": "Astrologer",
+   "sheet": "res://assets/city/touches/ambient-social.webp",
+   "cell": [
+    128,
+    128
+   ],
+   "row": 9,
+   "cels": 1,
+   "anchor": [
+    64,
+    107
+   ],
+   "hang": false,
+   "width": 29,
+   "opaque_w": 64,
+   "stand": [
+    122,
+    303
+   ],
+   "what": "Points out a brass ring on the model, no fortune-telling mechanic."
+  },
+  {
+   "id": "stubborn-cow",
+   "place": "The Butcher's Eagle",
+   "sheet": "res://assets/city/touches/ambient-stubborn-cow.webp",
+   "cell": [
+    256,
+    320
+   ],
+   "row": 0,
+   "cels": 4,
+   "anchor": [
+    177,
+    299
+   ],
+   "hang": false,
+   "width": 95,
+   "opaque_w": 198,
+   "stand": [
+    62,
+    256
+   ],
+   "what": "Cow plants her feet; drover pulls; cow steps and drover catches their balance."
+  },
+  {
+   "id": "cobbler-boot",
+   "place": "Cobbler",
+   "sheet": "res://assets/city/touches/ambient-cobbler-boot.webp",
+   "cell": [
+    256,
+    320
+   ],
+   "row": 0,
+   "cels": 4,
+   "anchor": [
+    112,
+    299
+   ],
+   "hang": false,
+   "width": 56,
+   "opaque_w": 124,
+   "stand": [
+    115,
+    270
+   ],
+   "what": "Cobbler raises the repaired boot, presses the sole with a thumb, lowers it again."
+  }
+ ]
+}
