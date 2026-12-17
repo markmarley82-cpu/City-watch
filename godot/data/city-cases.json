@@ -370,8 +370,8 @@
   "sq-sator": {
    "name": "Sator Square, by the University gates",
    "at": [
-    188,
-    248,
+    176,
+    150,
     "STREET"
    ]
   },
@@ -576,8 +576,8 @@
   "in-hall": {
    "name": "the Great Hall, Unseen University",
    "at": [
-    190,
-    246,
+    173,
+    148,
     "DOOR"
    ],
    "door": "landmark:university-gates",
@@ -788,8 +788,8 @@
   "in-uu": {
    "name": "Unseen University",
    "at": [
-    190,
-    246,
+    173,
+    148,
     "DOOR"
    ],
    "door": "landmark:university-gates",

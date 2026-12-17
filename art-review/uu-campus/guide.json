@@ -1,0 +1,105 @@
+{
+ "what": "Unseen University campus site on the far bank (branch round-wall). Cells (a,b); world x=28*(a-b), y=14*(a+b).",
+ "campus_block_cells": {
+  "a": [
+   162,
+   184
+  ],
+  "b": [
+   116,
+   146
+  ]
+ },
+ "campus_corners_world": {
+  "north(a162,b116)": [
+   1288,
+   3892
+  ],
+  "east(a184,b116)": [
+   1904,
+   4200
+  ],
+  "south(a184,b146)": [
+   1064,
+   4620
+  ],
+  "west(a162,b146)": [
+   448,
+   4312
+  ]
+ },
+ "wall_runs": [
+  {
+   "side": "north-west",
+   "from": [
+    1288,
+    3892
+   ],
+   "to": [
+    448,
+    4312
+   ]
+  },
+  {
+   "side": "north-east",
+   "from": [
+    1288,
+    3892
+   ],
+   "to": [
+    1904,
+    4200
+   ]
+  },
+  {
+   "side": "south-east",
+   "from": [
+    1904,
+    4200
+   ],
+   "to": [
+    1064,
+    4620
+   ]
+  },
+  {
+   "side": "south-west (Sator Square side, with the Great Gates)",
+   "from": [
+    448,
+    4312
+   ],
+   "to": [
+    1064,
+    4620
+   ]
+  }
+ ],
+ "great_gates": {
+  "now": "university-gates gatehouse, front corner cell (176,146), 6 squares wide, arch faces Sator Square",
+  "world_front": [
+   840,
+   4508
+  ]
+ },
+ "tower_of_art": {
+  "front_cell": [
+   170,
+   130
+  ],
+  "world": [
+   1120,
+   4200
+  ]
+ },
+ "sator_square_cells": {
+  "a": [
+   168,
+   184
+  ],
+  "b": [
+   147,
+   158
+  ]
+ },
+ "building_art_convention": "as landmarks-v7: tool canvas with the front corner at (64+56n, H-64) at source scale; source = asset/0.75; world = source*0.5"
+}
