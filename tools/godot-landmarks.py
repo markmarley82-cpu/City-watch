@@ -40,6 +40,10 @@ if os.path.exists('godot/data/open-streets.json'):
         m.pop('view', None)
         _a = index['areas'][os.path.basename(f)[5:-5]]
         _a['walk'] = [c for c in _a['walk'] if tuple(c) not in _added]
+        m['walk'] += u.get('shut', []); _a['walk'] += u.get('shut_index', [])
+        m.setdefault('lights', []).extend(u.get('lights', []))
+        for _d in m['doors']:
+            if _d['id'] in u.get('doors', {}): _d.update(u['doors'][_d['id']])
     os.remove('godot/data/open-streets.json')
 
 # ---- put back whatever the last run changed

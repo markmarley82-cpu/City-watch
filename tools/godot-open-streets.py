@@ -37,6 +37,11 @@ if os.path.exists(REC):
         m.pop('view', None)
         a = index['areas'][area_of[f]]
         a['walk'] = [c for c in a['walk'] if tuple(c) not in added]
+        # the round wall (tools/city-wall.json): squares shut, lamps and doors moved outside it come back
+        m['walk'] += u.get('shut', []); a['walk'] += u.get('shut_index', [])
+        m.setdefault('lights', []).extend(u.get('lights', []))
+        for d in m['doors']:
+            if d['id'] in u.get('doors', {}): d.update(u['doors'][d['id']])
 if '--undo' in sys.argv:
     for f, m in maps.items(): json.dump(m, open(f, 'w'))
     json.dump(index, open('godot/data/city-index.json', 'w'))
@@ -55,6 +60,13 @@ for m in maps.values():
         doors[tuple(d['cell'])] = d
         doors[tuple(d.get('door', d['cell']))] = d
 
+# ---- the round wall: everything outside this oval is cleared (tools/city-wall.json)
+_wall = json.load(open('tools/city-wall.json')) if os.path.exists('tools/city-wall.json') and not os.environ.get('NO_ROUND') else None
+def inside(c):
+    if _wall is None: return True
+    return ((c[0] - _wall['centre'][0]) / _wall['radius'][0]) ** 2 + ((c[1] - _wall['centre'][1]) / _wall['radius'][1]) ** 2 <= 1.0
+_orig_walk = set(walk)
+walk = {c for c in walk if inside(c)}
 # ---- the painted ground, at quarter size, and the colour of the cobbles
 x0 = min(m['bounds'][0] for m in maps.values()); y0 = min(m['bounds'][1] for m in maps.values())
 x1 = max(m['bounds'][2] for m in maps.values()); y1 = max(m['bounds'][3] for m in maps.values())
@@ -84,6 +96,7 @@ def watery(v):
 DARK = False      # shaded ground is let in only at the end, so it doesn't change which houses come out
 PLOTS = set()   # where removed houses stood: their slab counts as street once they are gone (15 Dec)
 def cobbled(c):
+    if not inside(c): return False
     v = colour(c)
     if c in PLOTS:
         # a removed house's plot is street, but never at the water's edge (15 Dec: plots by the river let you
@@ -460,13 +473,33 @@ claimed = set()
 for f, m in maps.items():
     gx0, gy0, gx1, gy1 = m['bounds']
     grow = {c for c in grow_all if gx0 + 40 <= 28 * (c[0] - c[1]) <= gx1 - 40 and gy0 + 60 <= 14 * (c[0] + c[1]) <= gy1 - 30} & solid_any(m, grow_all)
-    gone = [sp for sp in m['sprites'] if (sp['tex'], tuple(round(v) for v in sp['dst'])) in removed and not sp.get('flat')]
+    def _out(sp):
+        d = sp['dst']
+        return not inside(cell(d[0] + d[2] / 2, d[1] + d[3] - CH))
+    gone = [sp for sp in m['sprites'] if ((sp['tex'], tuple(round(v) for v in sp['dst'])) in removed and not sp.get('flat')) or _out(sp)]
     m['sprites'] = [sp for sp in m['sprites'] if sp not in gone]
-    m['walk'] = m['walk'] + sorted([list(c) for c in grow])
-    index['areas'][area_of[f]]['walk'] = index['areas'][area_of[f]]['walk'] + sorted([list(c) for c in grow])
+    shut = [c for c in m['walk'] if not inside(tuple(c))]
+    m['walk'] = [c for c in m['walk'] if inside(tuple(c))] + sorted([list(c) for c in grow])
+    _ia = index['areas'][area_of[f]]
+    shut_index = [c for c in _ia['walk'] if not inside(tuple(c))]
+    _ia['walk'] = [c for c in _ia['walk'] if inside(tuple(c))] + sorted([list(c) for c in grow])
+    lights_out = [l for l in m.get('lights', []) if not inside(cell(l[0], l[1]))]
+    if lights_out: m['lights'] = [l for l in m['lights'] if l not in lights_out]
+    doors_old = {}
+    for d in m['doors']:
+        if inside(tuple(d.get('door', d['cell']))) and inside(tuple(d['cell'])): continue
+        # a gate outside the round wall: brought in to the nearest street square on the line to the middle
+        doors_old[d['id']] = {'cell': list(d['cell']), 'door': list(d.get('door', d['cell']))}
+        gx, gy = d.get('door', d['cell']); best = None
+        for i in range(1, 400):
+            t = i / 400.0
+            c = (round(gx + (_wall['centre'][0] - gx) * t), round(gy + (_wall['centre'][1] - gy) * t))
+            if inside(c) and (c in walk or c in grow_all):
+                best = c; break
+        if best: d['cell'] = list(best); d['door'] = list(best)
     claimed |= grow
     m['view'] = {'%d,%d' % c: shift[c] for c in sorted(grow) if c in shift}
-    rec['files'][f] = {'walk': sorted([list(c) for c in grow]), 'sprites': gone}
+    rec['files'][f] = {'walk': sorted([list(c) for c in grow]), 'sprites': gone, 'shut': shut, 'shut_index': shut_index, 'lights': lights_out, 'doors': doors_old}
     if os.environ.get('OPEN_DEBUG'): print(area_of[f], 'squares', len(grow), 'houses out', len(gone))
 print('squares written:', len(claimed), 'of', len(added))
 for f, m in maps.items(): json.dump(m, open(f, 'w'))
